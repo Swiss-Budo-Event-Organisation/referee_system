@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useDebounce<T>(value: T, def: T, delay: number = 700,) {
+export function useDebounce<T>(value: T, def: T, delay: number = 700) {
     const [deboucedValue, setDebouncedValue] = useState<T>(def);
     const timeRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -9,6 +9,6 @@ export function useDebounce<T>(value: T, def: T, delay: number = 700,) {
         return () => {
             clearTimeout(timeRef.current);
         };
-    }, [value, delay])
+    }, [value, delay]);
     return deboucedValue;
 }

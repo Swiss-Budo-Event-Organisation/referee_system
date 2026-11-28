@@ -32,8 +32,12 @@ function AccountMenu({ pk }: { pk: number }) {
         </>
     );
     return (
-        <NavDropdown title={title} id="account-menu" align="end"
-            active={["/profile", "/applications", "/security"].some((path) => within(pathname, path))}>
+        <NavDropdown
+            title={title}
+            id="account-menu"
+            align="end"
+            active={["/profile", "/applications", "/security"].some((path) => within(pathname, path))}
+        >
             {profile && (
                 <>
                     <NavDropdown.Header>
@@ -44,18 +48,26 @@ function AccountMenu({ pk }: { pk: number }) {
                 </>
             )}
             <NavDropdown.Item as={Link} to="/profile" eventKey="/profile" active={within(pathname, "/profile")}>
-                <i className="bi bi-person me-2" aria-hidden="true" />Profile
+                <i className="bi bi-person me-2" aria-hidden="true" />
+                Profile
             </NavDropdown.Item>
-            <NavDropdown.Item as={Link} to="/applications" eventKey="/applications"
-                active={within(pathname, "/applications")}>
-                <i className="bi bi-card-checklist me-2" aria-hidden="true" />My applications
+            <NavDropdown.Item
+                as={Link}
+                to="/applications"
+                eventKey="/applications"
+                active={within(pathname, "/applications")}
+            >
+                <i className="bi bi-card-checklist me-2" aria-hidden="true" />
+                My applications
             </NavDropdown.Item>
             <NavDropdown.Item as={Link} to="/security" eventKey="/security" active={within(pathname, "/security")}>
-                <i className="bi bi-shield-lock me-2" aria-hidden="true" />Security
+                <i className="bi bi-shield-lock me-2" aria-hidden="true" />
+                Security
             </NavDropdown.Item>
             <NavDropdown.Divider />
             <NavDropdown.Item as={Link} to="/logout" eventKey="/logout">
-                <i className="bi bi-box-arrow-right me-2" aria-hidden="true" />Log out
+                <i className="bi bi-box-arrow-right me-2" aria-hidden="true" />
+                Log out
             </NavDropdown.Item>
         </NavDropdown>
     );
@@ -72,15 +84,22 @@ export function Header() {
         <Navbar expand="lg" className="bg-body-tertiary border-bottom shadow-sm" fixed="top" collapseOnSelect>
             <Container>
                 <Navbar.Brand as={Link} to="/" className="fw-semibold">
-                    <i className="bi bi-person-badge me-2 text-primary" aria-hidden="true" />Referee Admin
+                    <i className="bi bi-person-badge me-2 text-primary" aria-hidden="true" />
+                    Referee Admin
                 </Navbar.Brand>
                 <Navbar.Toggle aria-controls="main-navbar" />
                 <Navbar.Collapse id="main-navbar">
                     <Nav className="me-auto">
                         {loggedIn && (
                             <>
-                                <NavItem to="/events" active={within(pathname, "/events") && !creating}>Events</NavItem>
-                                {canCreateEvents && <NavItem to="/events/new" active={creating}>New event</NavItem>}
+                                <NavItem to="/events" active={within(pathname, "/events") && !creating}>
+                                    Events
+                                </NavItem>
+                                {canCreateEvents && (
+                                    <NavItem to="/events/new" active={creating}>
+                                        New event
+                                    </NavItem>
+                                )}
                                 {canViewPending && (
                                     <NavItem to="/accounts/pending" active={within(pathname, "/accounts/pending")}>
                                         Pending accounts
@@ -94,7 +113,8 @@ export function Header() {
                         {loggedIn && user.id !== undefined && <AccountMenu pk={user.id} />}
                         {!loggedIn && (
                             <NavItem to="/login" active={within(pathname, "/login")}>
-                                <i className="bi bi-box-arrow-in-right me-2" aria-hidden="true" />Log in
+                                <i className="bi bi-box-arrow-in-right me-2" aria-hidden="true" />
+                                Log in
                             </NavItem>
                         )}
                     </Nav>

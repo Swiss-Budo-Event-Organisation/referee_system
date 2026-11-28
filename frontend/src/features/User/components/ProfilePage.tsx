@@ -1,15 +1,15 @@
-import { useState } from "react"
-import { Stack } from "react-bootstrap"
-import { useQueryClient } from "@tanstack/react-query"
-import LoadingIndicator from "../../../components/LoadingIndicator"
-import { useAddressQuery } from "../../../hooks/useQueries"
-import { createPersonalAddress, updateAddress } from "../../../lib/requests"
-import { AddressType } from "../../../lib/types"
-import { canApproveAccounts, useProfileQuery } from "../hooks/useUserQueries"
-import ExaminationCard from "./ExaminationCard"
-import ProfileSection, { SectionField, SectionValues } from "./ProfileSection"
-import EmailStatus from "../../Accounts/components/EmailStatus"
-import { FieldErrors, NOTIFICATION_CHOICES, updateUser } from "../../Accounts/utils/Accounts"
+import { useState } from "react";
+import { Stack } from "react-bootstrap";
+import { useQueryClient } from "@tanstack/react-query";
+import LoadingIndicator from "../../../components/LoadingIndicator";
+import { useAddressQuery } from "../../../hooks/useQueries";
+import { createPersonalAddress, updateAddress } from "../../../lib/requests";
+import { AddressType } from "../../../lib/types";
+import { canApproveAccounts, useProfileQuery } from "../hooks/useUserQueries";
+import ExaminationCard from "./ExaminationCard";
+import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
+import EmailStatus from "../../Accounts/components/EmailStatus";
+import { FieldErrors, NOTIFICATION_CHOICES, updateUser } from "../../Accounts/utils/Accounts";
 
 const PERSONAL: SectionField[] = [
     { name: "first_name", label: "First name", required: true, autoComplete: "given-name", md: 6 },
@@ -39,7 +39,9 @@ const SHARING: SectionField[] = [
 
 const NOTIFICATIONS: SectionField[] = [
     {
-        name: "approval_notifications", label: "E-mail me when accounts await approval", type: "select",
+        name: "approval_notifications",
+        label: "E-mail me when accounts await approval",
+        type: "select",
         options: NOTIFICATION_CHOICES,
         help: "The e-mail only says how many accounts are waiting, without names.",
     },
@@ -61,7 +63,7 @@ function ProfilePage({ pk }: { pk: number }) {
     const addressId: number | undefined = profileQuery.data?.referee?.address ?? undefined;
     const addressQuery = useAddressQuery(addressId as number, addressId != null);
     if (profileQuery.isLoading || profileQuery.data == null || addressQuery.isLoading) {
-        return <LoadingIndicator />
+        return <LoadingIndicator />;
     }
     const data = profileQuery.data;
     const referee = data.referee ?? {};
@@ -91,9 +93,14 @@ function ProfilePage({ pk }: { pk: number }) {
     }
 
     const email: SectionField = {
-        name: "email", label: "E-mail address", type: "email", autoComplete: "email",
+        name: "email",
+        label: "E-mail address",
+        type: "email",
+        autoComplete: "email",
         help: "A new address needs to be confirmed again.",
-        display: (value) => <EmailStatus email={String(value ?? "")} confirmed={Boolean(data.account?.email_confirmed)} />,
+        display: (value) => (
+            <EmailStatus email={String(value ?? "")} confirmed={Boolean(data.account?.email_confirmed)} />
+        ),
     };
     /** What every section needs to take part in editing one at a time: the others wait meanwhile. */
     function editable(title: string) {
@@ -114,40 +121,72 @@ function ProfilePage({ pk }: { pk: number }) {
 
     return (
         <>
-            <h2>{data.first_name} {data.last_name} ({data.username})</h2>
+            <h2>
+                {data.first_name} {data.last_name} ({data.username})
+            </h2>
             <Stack gap={2}>
-                <ProfileSection {...editable("Personal details")} fields={PERSONAL} defaultOpen
+                <ProfileSection
+                    {...editable("Personal details")}
+                    fields={PERSONAL}
+                    defaultOpen
                     values={{ first_name: data.first_name, last_name: data.last_name, dob: referee.dob }}
-                    onSave={({ first_name, last_name, dob }) => save({ first_name, last_name }, { dob: dob || null })} />
-                <ProfileSection {...editable("Contact")} fields={contact}
+                    onSave={({ first_name, last_name, dob }) => save({ first_name, last_name }, { dob: dob || null })}
+                />
+                <ProfileSection
+                    {...editable("Contact")}
+                    fields={contact}
                     values={{ email: data.email, phone: referee.phone, mobile: referee.mobile }}
-                    onSave={({ email, phone, mobile }) => save({ email }, { phone, mobile })} />
-                <ProfileSection {...editable("Address")} fields={ADDRESS} values={address} validate={validateAddress}
+                    onSave={({ email, phone, mobile }) => save({ email }, { phone, mobile })}
+                />
+                <ProfileSection
+                    {...editable("Address")}
+                    fields={ADDRESS}
+                    values={address}
+                    validate={validateAddress}
                     onSave={saveAddress}
-                    summary={addressQuery.data != null ? (
-                        <address className="mb-0">
-                            {address.street} {address.house_number}<br />
-                            {address.area_code} {address.city}<br />
-                            {address.country}
-                        </address>
-                    ) : <span className="text-body-secondary">Not given</span>} />
-                <ProfileSection {...editable("Bank details")} fields={BANK} values={{ iban: referee.iban }}
-                    onSave={(values) => save({}, values)} />
-                <ProfileSection {...editable("Visible to other users")} fields={SHARING}
+                    summary={
+                        addressQuery.data != null ? (
+                            <address className="mb-0">
+                                {address.street} {address.house_number}
+                                <br />
+                                {address.area_code} {address.city}
+                                <br />
+                                {address.country}
+                            </address>
+                        ) : (
+                            <span className="text-body-secondary">Not given</span>
+                        )
+                    }
+                />
+                <ProfileSection
+                    {...editable("Bank details")}
+                    fields={BANK}
+                    values={{ iban: referee.iban }}
+                    onSave={(values) => save({}, values)}
+                />
+                <ProfileSection
+                    {...editable("Visible to other users")}
+                    fields={SHARING}
                     values={Object.fromEntries(SHARING.map(({ name }) => [name, Boolean(referee[name])]))}
                     onSave={(values) => save({}, values)}
-                    footer={<p className="text-body-secondary small mt-2 mb-0">
-                        Your name is always visible to other users; nothing else is unless you allow it.
-                    </p>} />
+                    footer={
+                        <p className="text-body-secondary small mt-2 mb-0">
+                            Your name is always visible to other users; nothing else is unless you allow it.
+                        </p>
+                    }
+                />
                 {canApproveAccounts(data) && (
-                    <ProfileSection {...editable("Notifications")} fields={NOTIFICATIONS}
+                    <ProfileSection
+                        {...editable("Notifications")}
+                        fields={NOTIFICATIONS}
                         values={{ approval_notifications: data.account?.approval_notifications ?? "never" }}
-                        onSave={(values) => save({ account: values })} />
+                        onSave={(values) => save({ account: values })}
+                    />
                 )}
                 <ExaminationCard user={data.id} />
             </Stack>
         </>
-    )
+    );
 }
 
-export default ProfilePage
+export default ProfilePage;

@@ -26,13 +26,22 @@ export type HistoricSearchType = {
 };
 
 export const NO_HISTORIC_SEARCH: HistoricSearchType = {
-    start_after: "", start_before: "", location: "", status: [], search: "",
+    start_after: "",
+    start_before: "",
+    location: "",
+    status: [],
+    search: "",
 };
 
 /** Whether no criterion is given. */
 export function isEmptySearch(criteria: HistoricSearchType): boolean {
-    return !criteria.start_after && !criteria.start_before && !criteria.location.trim()
-        && criteria.status.length === 0 && !criteria.search.trim();
+    return (
+        !criteria.start_after &&
+        !criteria.start_before &&
+        !criteria.location.trim() &&
+        criteria.status.length === 0 &&
+        !criteria.search.trim()
+    );
 }
 
 /** The query string of a page of applications matching the criteria, empty for the first page of all. */
@@ -51,12 +60,14 @@ export function applicationQuery(page: number, criteria?: HistoricSearchType): s
 }
 
 export async function getApplications(
-    page: number, signal: AbortSignal, criteria?: HistoricSearchType,
+    page: number,
+    signal: AbortSignal,
+    criteria?: HistoricSearchType,
 ): Promise<ApplicationPageType> {
     return getRequest(`/api/applications/${applicationQuery(page, criteria)}`, signal);
 }
 export async function getExaminations(signal: AbortSignal) {
-    return getRequest("/api/examinations/user/", signal)
+    return getRequest("/api/examinations/user/", signal);
 }
 
 /** A sent invitation as its invited referees read it. */

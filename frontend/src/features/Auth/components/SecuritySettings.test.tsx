@@ -18,17 +18,29 @@ vi.mock("../../../lib/allauth", async (importOriginal) => {
     const mocked = Object.fromEntries(
         Object.entries(actual).map(([name, value]) =>
             // Keep the helpers that read responses, mock every call.
-            [name, ["pendingFlow", "needsReauthentication", "isLoggedIn", "errorMessage"].includes(name) ? value : vi.fn()],
+            [
+                name,
+                ["pendingFlow", "needsReauthentication", "isLoggedIn", "errorMessage"].includes(name) ? value : vi.fn(),
+            ],
         ),
     );
     return mocked;
 });
 
 const key = {
-    id: 3, type: "webauthn", name: "Laptop", is_passwordless: true, created_at: 1735689600, last_used_at: null,
+    id: 3,
+    type: "webauthn",
+    name: "Laptop",
+    is_passwordless: true,
+    created_at: 1735689600,
+    last_used_at: null,
 };
 const recovery = {
-    type: "recovery_codes", created_at: 1735689600, last_used_at: null, total_code_count: 10, unused_code_count: 9,
+    type: "recovery_codes",
+    created_at: 1735689600,
+    last_used_at: null,
+    total_code_count: 10,
+    unused_code_count: 9,
 };
 const reauthRequired = {
     status: 401,
@@ -51,7 +63,11 @@ describe("SecuritySettings", () => {
 
     it("sets up the authenticator app after confirming the password", async () => {
         (getTOTP as Mock).mockResolvedValue({
-            status: 404, meta: { secret: "JBSWY3DPEHPK3PXP", totp_url: "otpauth://totp/Referee%20System:john?secret=JBSWY3DPEHPK3PXP" },
+            status: 404,
+            meta: {
+                secret: "JBSWY3DPEHPK3PXP",
+                totp_url: "otpauth://totp/Referee%20System:john?secret=JBSWY3DPEHPK3PXP",
+            },
         });
         (activateTOTP as Mock)
             .mockResolvedValueOnce(reauthRequired)
@@ -142,7 +158,11 @@ describe("SecuritySettings", () => {
         (changePassword as Mock).mockResolvedValue({
             status: 400,
             errors: [
-                { code: "enter_current_password", param: "current_password", message: "Please type your current password." },
+                {
+                    code: "enter_current_password",
+                    param: "current_password",
+                    message: "Please type your current password.",
+                },
             ],
         });
         const user = userEvent.setup();

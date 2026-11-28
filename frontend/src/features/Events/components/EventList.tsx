@@ -1,15 +1,19 @@
-import { Alert, Container, Row } from "react-bootstrap"
-import { type EventType } from "../../../lib/types"
-import LoadingIndicator from "../../../components/LoadingIndicator"
-import { filterWrapperText } from "../utils/Events"
-import { useEventsQuery } from "../hooks/useEventsQueries"
-import EventCard from "./EventCard"
+import { Alert, Container, Row } from "react-bootstrap";
+import { type EventType } from "../../../lib/types";
+import LoadingIndicator from "../../../components/LoadingIndicator";
+import { filterWrapperText } from "../utils/Events";
+import { useEventsQuery } from "../hooks/useEventsQueries";
+import EventCard from "./EventCard";
 
 function EventList({ searchTerm }: { searchTerm: string }) {
-    const eventsQuery = useEventsQuery()
-    if (eventsQuery.isPending) return <LoadingIndicator />
+    const eventsQuery = useEventsQuery();
+    if (eventsQuery.isPending) return <LoadingIndicator />;
     if (eventsQuery.isError) {
-        return <Alert variant="danger" className="mt-3">The events could not be loaded. Please reload the page.</Alert>
+        return (
+            <Alert variant="danger" className="mt-3">
+                The events could not be loaded. Please reload the page.
+            </Alert>
+        );
     }
     const events: EventType[] = eventsQuery.data ?? [];
     const shown = events.filter(filterWrapperText(searchTerm));
@@ -24,10 +28,12 @@ function EventList({ searchTerm }: { searchTerm: string }) {
     return (
         <Container className="px-0 mt-3">
             <Row xs={1} lg={2} className="g-3">
-                {shown.map((event) => <EventCard event={event} key={event.id} />)}
+                {shown.map((event) => (
+                    <EventCard event={event} key={event.id} />
+                ))}
             </Row>
         </Container>
-    )
+    );
 }
 
-export default EventList
+export default EventList;

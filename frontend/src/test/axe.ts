@@ -7,13 +7,13 @@ import { expect } from "vitest";
  * (colour contrast) are left to manual and browser testing.
  */
 export async function expectNoAxeViolations(container: Element = document.body) {
-  const results = await axe.run(container, {
-    rules: {
-      "color-contrast": { enabled: false },
-    },
-  });
-  const violations = results.violations.map(
-    (v) => `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.map((n) => n.target.join(" ")).join("\n  ")}`,
-  );
-  expect(violations).toEqual([]);
+    const results = await axe.run(container, {
+        rules: {
+            "color-contrast": { enabled: false },
+        },
+    });
+    const violations = results.violations.map(
+        (v) => `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.map((n) => n.target.join(" ")).join("\n  ")}`,
+    );
+    expect(violations).toEqual([]);
 }

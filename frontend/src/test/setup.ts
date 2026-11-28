@@ -5,17 +5,17 @@ import { clearTokens } from "../lib/auth";
 
 // jsdom does not implement matchMedia, MainLayout uses it for the theme.
 Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+    })),
 });
 
 // jsdom does not implement scrolling, the event form scrolls to its errors.
@@ -25,9 +25,9 @@ Object.defineProperty(window, "scrollTo", { writable: true, value: vi.fn() });
 configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
-  cleanup();
-  clearTokens();
-  localStorage.clear();
-  sessionStorage.clear();
-  document.documentElement.removeAttribute("data-bs-theme");
+    cleanup();
+    clearTokens();
+    localStorage.clear();
+    sessionStorage.clear();
+    document.documentElement.removeAttribute("data-bs-theme");
 });

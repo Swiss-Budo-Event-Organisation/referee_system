@@ -5,7 +5,7 @@ import { UserContext } from "../layouts/UserContext";
 
 function UserApplications() {
     const { user } = useContext(UserContext);
-    if (user.id === undefined) return <NotFound />
+    if (user.id === undefined) return <NotFound />;
     return (
         <>
             <h1 className="mb-4">My applications</h1>
@@ -14,4 +14,4 @@ function UserApplications() {
     );
 }
 
-export default UserApplications
+export default UserApplications;

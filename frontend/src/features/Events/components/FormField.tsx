@@ -60,10 +60,19 @@ function FormField({ id, label, errors, required = false, md, help, children }: 
         <Form.Group as={Col} md={md} className="mb-3" controlId={id}>
             <Form.Label>
                 {label}
-                {required && <span className="text-danger" aria-hidden="true"> *</span>}
+                {required && (
+                    <span className="text-danger" aria-hidden="true">
+                        {" "}
+                        *
+                    </span>
+                )}
             </Form.Label>
             {control}
-            {help && <Form.Text id={helpId} muted>{help}</Form.Text>}
+            {help && (
+                <Form.Text id={helpId} muted>
+                    {help}
+                </Form.Text>
+            )}
             {errorId && (
                 // d-block: the control may be wrapped, e.g. in an input group.
                 <div id={errorId}>

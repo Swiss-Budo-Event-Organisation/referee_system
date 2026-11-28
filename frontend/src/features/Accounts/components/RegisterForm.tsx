@@ -29,7 +29,9 @@ function RegisterForm() {
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        const data = Object.fromEntries(FIELDS.map(({ name }) => [name, String(form.get(name) ?? "")])) as RegistrationData;
+        const data = Object.fromEntries(
+            FIELDS.map(({ name }) => [name, String(form.get(name) ?? "")]),
+        ) as RegistrationData;
         if (data.password !== data.password_repeat) {
             setErrors({ password_repeat: ["The passwords do not match."] });
             return;
@@ -50,10 +52,12 @@ function RegisterForm() {
             <>
                 <h1>Register</h1>
                 <Alert variant="success" className="mt-4">
-                    <Alert.Heading as="h2" className="h5">Your registration is awaiting approval</Alert.Heading>
+                    <Alert.Heading as="h2" className="h5">
+                        Your registration is awaiting approval
+                    </Alert.Heading>
                     <p className="mb-0">
-                        A staff member will review your account. We sent you an e-mail, and you will get another
-                        one with a link once your account is approved. Until then you cannot log in.
+                        A staff member will review your account. We sent you an e-mail, and you will get another one
+                        with a link once your account is approved. Until then you cannot log in.
                     </p>
                 </Alert>
                 <Link to="/login">Back to log in</Link>
@@ -64,12 +68,12 @@ function RegisterForm() {
     return (
         <>
             <h1>Register</h1>
-            <p className="text-body-secondary">
-                A staff member approves new accounts before you can log in.
-            </p>
+            <p className="text-body-secondary">A staff member approves new accounts before you can log in.</p>
             <Form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-3">
                 {errors.general?.map((message) => (
-                    <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>{message}</Alert>
+                    <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
+                        {message}
+                    </Alert>
                 ))}
                 <Row xs={1} md={2}>
                     {FIELDS.map(({ name, label, type, autoComplete }) => (
@@ -85,7 +89,9 @@ function RegisterForm() {
                         </FormField>
                     ))}
                 </Row>
-                <SubmitButton busy={saving} busyLabel="Registering…">Register</SubmitButton>
+                <SubmitButton busy={saving} busyLabel="Registering…">
+                    Register
+                </SubmitButton>
                 <p className="mt-4 mb-0">
                     Already have an account? <Link to="/login">Log in</Link>
                 </p>

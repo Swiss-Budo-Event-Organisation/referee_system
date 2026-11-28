@@ -9,10 +9,14 @@ export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<bo
     const [options, setOptions] = useState<ConfirmOptions | null>(null);
     const resolve = useRef<((confirmed: boolean) => void) | null>(null);
 
-    const confirm = useCallback((next: ConfirmOptions) => new Promise<boolean>((done) => {
-        resolve.current = done;
-        setOptions(next);
-    }), []);
+    const confirm = useCallback(
+        (next: ConfirmOptions) =>
+            new Promise<boolean>((done) => {
+                resolve.current = done;
+                setOptions(next);
+            }),
+        [],
+    );
 
     function close(confirmed: boolean) {
         resolve.current?.(confirmed);

@@ -68,7 +68,9 @@ function LoginForm({ next }: { next: string | null }) {
             if (!supported || controller.signal.aborted) return;
             passkeyLogin({ mediation: "conditional", signal: controller.signal })
                 .then((res) => handle(res, "The passkey was not accepted."))
-                .catch(() => { /* Aborted or dismissed. */ });
+                .catch(() => {
+                    /* Aborted or dismissed. */
+                });
         });
         return () => controller.abort();
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,7 +94,11 @@ function LoginForm({ next }: { next: string | null }) {
         return (
             <>
                 <h1>Two-factor authentication</h1>
-                {error && <Alert variant="danger" className="mt-4">{error}</Alert>}
+                {error && (
+                    <Alert variant="danger" className="mt-4">
+                        {error}
+                    </Alert>
+                )}
                 {canUseCode && (
                     <Form onSubmit={submitCode} className="mt-4">
                         <Form.Group className="mb-3">
@@ -101,23 +107,41 @@ function LoginForm({ next }: { next: string | null }) {
                                     ? "Code from your authenticator app, or a recovery code"
                                     : "Recovery code"}
                             </Form.Label>
-                            <Form.Control name="code" id="code" autoComplete="one-time-code"
-                                inputMode="numeric" disabled={isLoading}
+                            <Form.Control
+                                name="code"
+                                id="code"
+                                autoComplete="one-time-code"
+                                inputMode="numeric"
+                                disabled={isLoading}
                                 // The only field of this step, which the user just asked for.
                                 // eslint-disable-next-line jsx-a11y-x/no-autofocus
-                                autoFocus />
+                                autoFocus
+                            />
                         </Form.Group>
-                        <SubmitButton busy={isLoading} busyLabel="Verifying…">Verify</SubmitButton>
+                        <SubmitButton busy={isLoading} busyLabel="Verifying…">
+                            Verify
+                        </SubmitButton>
                     </Form>
                 )}
                 {canUseKey && (
-                    <Button variant="outline-primary" className="mt-3" disabled={isLoading}
-                        onClick={() => run(mfaAuthenticateWebAuthn, "The security key was not accepted.")}>
+                    <Button
+                        variant="outline-primary"
+                        className="mt-3"
+                        disabled={isLoading}
+                        onClick={() => run(mfaAuthenticateWebAuthn, "The security key was not accepted.")}
+                    >
                         Use a passkey or security key
                     </Button>
                 )}
                 <div className="mt-4">
-                    <Button variant="link" className="p-0" onClick={() => { setStep({ name: "password" }); setError(null); }}>
+                    <Button
+                        variant="link"
+                        className="p-0"
+                        onClick={() => {
+                            setStep({ name: "password" });
+                            setError(null);
+                        }}
+                    >
                         Back to log in
                     </Button>
                 </div>
@@ -133,20 +157,35 @@ function LoginForm({ next }: { next: string | null }) {
                 <Row xs={1} md={2}>
                     <Form.Group className="mb-3" as={Col} controlId="username">
                         <Form.Label>Username</Form.Label>
-                        <Form.Control name="username" type="text" autoComplete="username webauthn"
-                            autoCapitalize="none" spellCheck={false} disabled={isLoading} />
+                        <Form.Control
+                            name="username"
+                            type="text"
+                            autoComplete="username webauthn"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            disabled={isLoading}
+                        />
                     </Form.Group>
                     <Form.Group className="mb-3" as={Col} controlId="password">
                         <Form.Label>Password</Form.Label>
-                        <Form.Control name="password" type="password" autoComplete="current-password"
-                            disabled={isLoading} />
+                        <Form.Control
+                            name="password"
+                            type="password"
+                            autoComplete="current-password"
+                            disabled={isLoading}
+                        />
                     </Form.Group>
                 </Row>
                 <div className="d-flex flex-wrap gap-2">
-                    <SubmitButton busy={isLoading} busyLabel="Logging in…">Log in</SubmitButton>
+                    <SubmitButton busy={isLoading} busyLabel="Logging in…">
+                        Log in
+                    </SubmitButton>
                     {webauthnSupported() && (
-                        <Button variant="outline-primary" disabled={isLoading}
-                            onClick={() => run(() => passkeyLogin(), "The passkey was not accepted.")}>
+                        <Button
+                            variant="outline-primary"
+                            disabled={isLoading}
+                            onClick={() => run(() => passkeyLogin(), "The passkey was not accepted.")}
+                        >
                             <i className="bi bi-key me-1" aria-hidden="true" /> Log in with a passkey
                         </Button>
                     )}

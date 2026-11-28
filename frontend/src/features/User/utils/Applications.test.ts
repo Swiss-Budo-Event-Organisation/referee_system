@@ -4,11 +4,25 @@ import { filterApplications } from "./Applications";
 
 const now = new Date("2026-06-15T12:00:00");
 
-function application(id: number, start: string, has_invitation: boolean, name = "Swiss Open", location = "Bern Arena"): ApplicationType {
+function application(
+    id: number,
+    start: string,
+    has_invitation: boolean,
+    name = "Swiss Open",
+    location = "Bern Arena",
+): ApplicationType {
     return {
-        id, user: 1, created: "", modified: "", competition: id, status: 0, has_invitation,
+        id,
+        user: 1,
+        created: "",
+        modified: "",
+        competition: id,
+        status: 0,
+        has_invitation,
         competition_overview: {
-            id, start, info: "Kata",
+            id,
+            start,
+            info: "Kata",
             event: { id, name, start, end: null, location: { id, name: location, description: "", address: 1 } },
         },
     };

@@ -9,7 +9,7 @@ function NotFound() {
                 <i className="bi bi-arrow-left me-1" aria-hidden="true" /> Go to the events
             </Link>
         </div>
-    )
+    );
 }
 
-export default NotFound
+export default NotFound;

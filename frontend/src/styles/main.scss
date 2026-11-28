@@ -10,8 +10,8 @@ body {
 main {
     flex-grow: 1;
 }
-@import '../../node_modules/bootstrap/scss/bootstrap.scss';
-@import '../../node_modules/bootstrap-icons/font/bootstrap-icons.scss';
+@import "../../node_modules/bootstrap/scss/bootstrap.scss";
+@import "../../node_modules/bootstrap-icons/font/bootstrap-icons.scss";
 
 /*
  * Application cards, see APPLICATION_STATUS in features/Events/utils/Application.ts.
@@ -24,24 +24,44 @@ main {
         color: var(--bs-#{$variant}-text-emphasis);
     }
 }
-.no-show, .declined, .cancelled, .not-selected, .applied, .selected, .invited, .participated {
+.no-show,
+.declined,
+.cancelled,
+.not-selected,
+.applied,
+.selected,
+.invited,
+.participated {
     border-radius: 0.5rem;
     border-width: 3px;
     overflow: hidden;
 }
-.participated, .invited { @include application-status(success); }
-.selected { @include application-status(info); }
-.applied { @include application-status(primary); }
-.declined { @include application-status(warning); }
-.no-show { @include application-status(danger); }
-.not-selected, .cancelled {
+.participated,
+.invited {
+    @include application-status(success);
+}
+.selected {
+    @include application-status(info);
+}
+.applied {
+    @include application-status(primary);
+}
+.declined {
+    @include application-status(warning);
+}
+.no-show {
+    @include application-status(danger);
+}
+.not-selected,
+.cancelled {
     @include application-status(secondary);
     border-color: var(--bs-border-color);
     .card-body {
         color: var(--bs-secondary-color);
     }
 }
-.invited, .participated {
+.invited,
+.participated {
     .card-body {
         background-color: var(--bs-success-bg-subtle);
     }
@@ -54,7 +74,10 @@ main {
 }
 
 @font-face {
-  font-display: block;
-  font-family: "bootstrap-icons";
-  src: local("bootstrap-icons"), url("/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2") format("woff2"), url("/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff") format("woff");
+    font-display: block;
+    font-family: "bootstrap-icons";
+    src:
+        local("bootstrap-icons"),
+        url("/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2") format("woff2"),
+        url("/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff") format("woff");
 }

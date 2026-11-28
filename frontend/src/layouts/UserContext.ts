@@ -6,5 +6,10 @@ type ContextProp = {
     setUser: CallableFunction;
     theme: string;
     toggleTheme: CallableFunction;
-}
-export const UserContext = createContext<ContextProp>({ "user": {}, "setUser": () => { }, "theme": "light", "toggleTheme": () => { } });
+};
+export const UserContext = createContext<ContextProp>({
+    user: {},
+    setUser: () => {},
+    theme: "light",
+    toggleTheme: () => {},
+});

@@ -3,7 +3,14 @@ import { Button, ButtonGroup, Card, Form, InputGroup, Row } from "react-bootstra
 import { LicenseType } from "../../../lib/types";
 import { extractDay } from "../../../lib/helper";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
-import { categoryOptions, CategoryType, CompetitionDayForm, FieldErrors, nowLocal, RefereeOptionType } from "../utils/EventForm";
+import {
+    categoryOptions,
+    CategoryType,
+    CompetitionDayForm,
+    FieldErrors,
+    nowLocal,
+    RefereeOptionType,
+} from "../utils/EventForm";
 import FormField from "./FormField";
 
 type Options = {
@@ -25,7 +32,15 @@ type CompetitionDayFieldsProps = {
 };
 
 function CompetitionDayFields({
-    day, index, errors, options, disabled, canRemove, onChange, onCopy, onRemove,
+    day,
+    index,
+    errors,
+    options,
+    disabled,
+    canRemove,
+    onChange,
+    onCopy,
+    onRemove,
 }: CompetitionDayFieldsProps) {
     const id = (field: string) => `day-${day.key}-${field}`;
     const text = (field: keyof CompetitionDayForm) => ({
@@ -56,7 +71,12 @@ function CompetitionDayFields({
                         <span className="visually-hidden"> ({title})</span>
                     </Button>
                     {canRemove && (
-                        <Button variant="outline-danger" onClick={onRemove} disabled={disabled} aria-label={`Remove ${title}`}>
+                        <Button
+                            variant="outline-danger"
+                            onClick={onRemove}
+                            disabled={disabled}
+                            aria-label={`Remove ${title}`}
+                        >
                             <i className="bi bi-trash" aria-hidden="true" /> Remove
                         </Button>
                     )}
@@ -91,13 +111,21 @@ function CompetitionDayFields({
                     <FormField id={id("invitor")} label="Invited by" required md={6} errors={errors.invitor}>
                         <Form.Select {...text("invitor")}>
                             <option value="">Choose…</option>
-                            {options.referees.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                            {options.referees.map((r) => (
+                                <option key={r.id} value={r.id}>
+                                    {r.name}
+                                </option>
+                            ))}
                         </Form.Select>
                     </FormField>
                     <FormField id={id("head-referee")} label="Head referee" md={6} errors={errors.headReferee}>
                         <Form.Select {...text("headReferee")}>
                             <option value="">Not yet known</option>
-                            {options.referees.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                            {options.referees.map((r) => (
+                                <option key={r.id} value={r.id}>
+                                    {r.name}
+                                </option>
+                            ))}
                         </Form.Select>
                     </FormField>
                 </Row>
@@ -106,13 +134,27 @@ function CompetitionDayFields({
                     <FormField id={id("minimum-level")} label="Minimum license" md={6} errors={errors.minimumLevel}>
                         <Form.Select {...text("minimumLevel")} onChange={changeMinimumLevel}>
                             <option value="">No license required</option>
-                            {options.licenses.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                            {options.licenses.map((l) => (
+                                <option key={l.id} value={l.id}>
+                                    {l.name}
+                                </option>
+                            ))}
                         </Form.Select>
                     </FormField>
-                    <FormField id={id("desired-level")} label="Desired license" required md={6} errors={errors.desiredLevel}>
+                    <FormField
+                        id={id("desired-level")}
+                        label="Desired license"
+                        required
+                        md={6}
+                        errors={errors.desiredLevel}
+                    >
                         <Form.Select {...text("desiredLevel")}>
                             <option value="">Choose…</option>
-                            {options.licenses.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                            {options.licenses.map((l) => (
+                                <option key={l.id} value={l.id}>
+                                    {l.name}
+                                </option>
+                            ))}
                         </Form.Select>
                     </FormField>
                 </Row>
@@ -140,8 +182,13 @@ function CompetitionDayFields({
                 />
                 {day.application && (
                     <Row>
-                        <FormField id={id("application-open")} label="Registration opens" md={6} errors={errors.applicationOpen}
-                            help="Leave empty to open registration right away.">
+                        <FormField
+                            id={id("application-open")}
+                            label="Registration opens"
+                            md={6}
+                            errors={errors.applicationOpen}
+                            help="Leave empty to open registration right away."
+                        >
                             <InputGroup hasValidation>
                                 <Form.Control type="datetime-local" {...text("applicationOpen")} />
                                 <Button
@@ -154,15 +201,25 @@ function CompetitionDayFields({
                                 </Button>
                             </InputGroup>
                         </FormField>
-                        <FormField id={id("application-close")} label="Registration closes" md={6} errors={errors.applicationClose}
-                            help="Leave empty to keep it open until the competition starts.">
+                        <FormField
+                            id={id("application-close")}
+                            label="Registration closes"
+                            md={6}
+                            errors={errors.applicationClose}
+                            help="Leave empty to keep it open until the competition starts."
+                        >
                             <Form.Control type="datetime-local" {...text("applicationClose")} />
                         </FormField>
                     </Row>
                 )}
 
                 <FormField id={id("info")} label="Information" errors={errors.info}>
-                    <Form.Control as="textarea" rows={2} placeholder="e.g. age groups, weigh-in, schedule" {...text("info")} />
+                    <Form.Control
+                        as="textarea"
+                        rows={2}
+                        placeholder="e.g. age groups, weigh-in, schedule"
+                        {...text("info")}
+                    />
                 </FormField>
             </Card.Body>
         </Card>

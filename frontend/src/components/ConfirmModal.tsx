@@ -20,7 +20,16 @@ type ConfirmModalProps = ConfirmOptions & {
 };
 
 /** Asks before an action that is hard to undo. Cancel has the focus, so Enter does not go ahead by mistake. */
-export function ConfirmModal({ show, title, body, confirmLabel, variant = "danger", busy = false, onConfirm, onCancel }: ConfirmModalProps) {
+export function ConfirmModal({
+    show,
+    title,
+    body,
+    confirmLabel,
+    variant = "danger",
+    busy = false,
+    onConfirm,
+    onCancel,
+}: ConfirmModalProps) {
     const titleId = useId();
     const cancel = useRef<HTMLButtonElement>(null);
     return (
@@ -30,8 +39,12 @@ export function ConfirmModal({ show, title, body, confirmLabel, variant = "dange
             </Modal.Header>
             {body && <Modal.Body className="text-start">{body}</Modal.Body>}
             <Modal.Footer>
-                <Button ref={cancel} variant="secondary" onClick={onCancel} disabled={busy}>Cancel</Button>
-                <Button variant={variant} onClick={onConfirm} disabled={busy}>{confirmLabel}</Button>
+                <Button ref={cancel} variant="secondary" onClick={onCancel} disabled={busy}>
+                    Cancel
+                </Button>
+                <Button variant={variant} onClick={onConfirm} disabled={busy}>
+                    {confirmLabel}
+                </Button>
             </Modal.Footer>
         </Modal>
     );

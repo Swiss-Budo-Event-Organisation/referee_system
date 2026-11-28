@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-import { Spinner } from "react-bootstrap"
+import { useEffect, useState } from "react";
+import { Spinner } from "react-bootstrap";
 
 type Props = {
     size?: string;
@@ -16,13 +16,17 @@ function LoadingIndicator({ size = "3rem", center = true, delay = center ? 200 :
         return () => clearTimeout(timer);
     }, [delay]);
     const spinner = (
-        <Spinner animation="border" role="status" style={{ "width": size, "height": size }}
-            className={visible ? undefined : "invisible"}>
+        <Spinner
+            animation="border"
+            role="status"
+            style={{ width: size, height: size }}
+            className={visible ? undefined : "invisible"}
+        >
             <span className="visually-hidden">Loading…</span>
         </Spinner>
-    )
-    if (center) return <div className="text-center my-4">{spinner}</div>
-    return spinner
+    );
+    if (center) return <div className="text-center my-4">{spinner}</div>;
+    return spinner;
 }
 
 export default LoadingIndicator;

@@ -24,14 +24,23 @@ type MultiSelectDropdownProps = {
  * are ticked and the menu stays open while picking.
  */
 function MultiSelectDropdown({
-    id, options, selected, onChange, placeholder = "Choose…", searchPlaceholder = "Search…",
-    isInvalid = false, disabled = false,
+    id,
+    options,
+    selected,
+    onChange,
+    placeholder = "Choose…",
+    searchPlaceholder = "Search…",
+    isInvalid = false,
+    disabled = false,
 }: MultiSelectDropdownProps) {
     const [query, setQuery] = useState("");
 
     const term = query.trim().toLowerCase();
     const filtered = term ? options.filter((o) => o.label.toLowerCase().includes(term)) : options;
-    const summary = options.filter((o) => selected.includes(o.value)).map((o) => o.label).join(", ");
+    const summary = options
+        .filter((o) => selected.includes(o.value))
+        .map((o) => o.label)
+        .join(", ");
 
     function toggle(value: number) {
         onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
@@ -46,7 +55,12 @@ function MultiSelectDropdown({
     }
 
     return (
-        <Dropdown autoClose="outside" onToggle={(show) => { if (!show) setQuery(""); }}>
+        <Dropdown
+            autoClose="outside"
+            onToggle={(show) => {
+                if (!show) setQuery("");
+            }}
+        >
             <Dropdown.Toggle
                 as="button"
                 type="button"
@@ -72,7 +86,9 @@ function MultiSelectDropdown({
                         autoFocus
                     />
                 </div>
-                {filtered.length === 0 && <Dropdown.ItemText className="text-body-secondary">No matches</Dropdown.ItemText>}
+                {filtered.length === 0 && (
+                    <Dropdown.ItemText className="text-body-secondary">No matches</Dropdown.ItemText>
+                )}
                 {filtered.map((option) => {
                     const checked = selected.includes(option.value);
                     return (

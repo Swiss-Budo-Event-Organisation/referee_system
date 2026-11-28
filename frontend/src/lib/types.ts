@@ -12,20 +12,20 @@ export type EventType = {
     end: string | null;
     can_edit?: boolean;
     can_view_details?: boolean;
-}
+};
 export type LocationType = {
     id: number;
     name: string;
     description: string;
     address: number;
-}
+};
 export type AddressType = {
     street: string;
     house_number: string | null;
     area_code: string | null;
     city: string;
     country: string | null;
-}
+};
 export type CompetitionType = {
     id: number;
     event: number;
@@ -46,12 +46,12 @@ export type CompetitionType = {
     modified: string;
     /** Whether the user may prepare the invitation (its invitor, staff). */
     can_invite?: boolean;
-}
+};
 export type LicenseType = {
     id: number;
     name: string;
     parent?: number;
-}
+};
 
 export type ApplicationType = {
     id: number;
@@ -69,7 +69,7 @@ export type ApplicationType = {
     has_invitation?: boolean;
     /** The competition applied for, in the user's own applications. */
     competition_overview?: CompetitionOverviewType;
-}
+};
 
 /** A competition with its event, as listed with the user's own applications. */
 export type CompetitionOverviewType = {
@@ -83,14 +83,14 @@ export type CompetitionOverviewType = {
         start: string;
         end: string | null;
     };
-}
+};
 
 export type UserType = {
     id?: number;
     firstname?: string;
     lastname?: string;
     isAuthenticated?: boolean;
-}
+};
 
 export type ExamType = {
     id: number;
@@ -103,6 +103,6 @@ export type ExamType = {
     grade?: number;
     passed: boolean;
     note_external: string;
-}
+};
 
 export type ThemeLiteral = "light" | "dark";

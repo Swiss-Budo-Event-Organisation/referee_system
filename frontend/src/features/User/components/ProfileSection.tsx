@@ -49,7 +49,8 @@ type ProfileSectionProps = {
 function shown(field: SectionField, value: SectionValue): ReactNode {
     if (field.display) return field.display(value);
     if (field.type === "switch") return value ? "Yes" : "No";
-    if (field.type === "select") return field.options?.find((option) => option.value === value)?.label ?? String(value ?? "");
+    if (field.type === "select")
+        return field.options?.find((option) => option.value === value)?.label ?? String(value ?? "");
     return value ? String(value) : <span className="text-body-secondary">Not given</span>;
 }
 
@@ -58,7 +59,18 @@ function shown(field: SectionField, value: SectionValue): ReactNode {
  * form to edit that part of the profile.
  */
 function ProfileSection({
-    title, fields, values, onSave, validate, summary, footer, defaultOpen = false, editing, onEdit, onDone, blockedBy = null,
+    title,
+    fields,
+    values,
+    onSave,
+    validate,
+    summary,
+    footer,
+    defaultOpen = false,
+    editing,
+    onEdit,
+    onDone,
+    blockedBy = null,
 }: ProfileSectionProps) {
     const [open, setOpen] = useState(defaultOpen);
     const [errors, setErrors] = useState<FieldErrors>({});
@@ -70,8 +82,9 @@ function ProfileSection({
     function edit() {
         if (blockedBy !== null) {
             // Lead the user to the section that is open instead.
-            const form = [...document.querySelectorAll<HTMLElement>("[data-profile-form]")]
-                .find((element) => element.dataset.profileForm === blockedBy);
+            const form = [...document.querySelectorAll<HTMLElement>("[data-profile-form]")].find(
+                (element) => element.dataset.profileForm === blockedBy,
+            );
             form?.querySelector<HTMLElement>("input, select, textarea")?.focus();
             return;
         }
@@ -92,7 +105,8 @@ function ProfileSection({
             data[name] = type === "switch" ? form.get(name) === "on" : String(form.get(name) ?? "").trim();
         }
         const missing: FieldErrors = Object.fromEntries(
-            fields.filter((field) => field.required && !data[field.name])
+            fields
+                .filter((field) => field.required && !data[field.name])
                 .map(({ name }) => [name, ["This field is required."]]),
         );
         const found = { ...missing, ...validate?.(data) };
@@ -115,12 +129,23 @@ function ProfileSection({
     const hint = blockedBy !== null ? `Save or cancel "${blockedBy}" first.` : undefined;
     const pen = !editing && (
         <>
-            <Button variant="link" size="sm" className={`p-0${hint ? " opacity-50" : ""}`}
-                aria-label={`Edit ${title.toLowerCase()}`} aria-disabled={hint ? true : undefined}
-                aria-describedby={hint ? hintId : undefined} title={hint ?? "Edit"} onClick={edit}>
+            <Button
+                variant="link"
+                size="sm"
+                className={`p-0${hint ? " opacity-50" : ""}`}
+                aria-label={`Edit ${title.toLowerCase()}`}
+                aria-disabled={hint ? true : undefined}
+                aria-describedby={hint ? hintId : undefined}
+                title={hint ?? "Edit"}
+                onClick={edit}
+            >
                 <i className="bi bi-pencil" aria-hidden="true" />
             </Button>
-            {hint && <span id={hintId} className="visually-hidden">{hint}</span>}
+            {hint && (
+                <span id={hintId} className="visually-hidden">
+                    {hint}
+                </span>
+            )}
         </>
     );
     return (
@@ -128,33 +153,66 @@ function ProfileSection({
             {editing ? (
                 <Form ref={formRef} onSubmit={handleSubmit} noValidate aria-label={title} data-profile-form={title}>
                     {errors.general?.map((message) => (
-                        <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>{message}</Alert>
+                        <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
+                            {message}
+                        </Alert>
                     ))}
                     <Row>
-                        {fields.map((field) => field.type === "switch" ? (
-                            <Form.Group key={field.name} className="mb-2" controlId={id(field.name)}>
-                                <Form.Check type="switch" name={field.name} label={field.label}
-                                    defaultChecked={Boolean(values[field.name])} disabled={saving} />
-                            </Form.Group>
-                        ) : (
-                            <FormField key={field.name} id={id(field.name)} label={field.label} md={field.md ?? 12}
-                                errors={errors[field.name]} required={field.required} help={field.help}>
-                                {field.type === "select" ? (
-                                    <Form.Select name={field.name} defaultValue={String(values[field.name] ?? "")}
-                                        isInvalid={Boolean(errors[field.name])} disabled={saving}>
-                                        {field.options?.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                                    </Form.Select>
-                                ) : (
-                                    <Form.Control name={field.name} type={field.type ?? "text"}
-                                        autoComplete={field.autoComplete} defaultValue={String(values[field.name] ?? "")}
-                                        isInvalid={Boolean(errors[field.name])} disabled={saving} />
-                                )}
-                            </FormField>
-                        ))}
+                        {fields.map((field) =>
+                            field.type === "switch" ? (
+                                <Form.Group key={field.name} className="mb-2" controlId={id(field.name)}>
+                                    <Form.Check
+                                        type="switch"
+                                        name={field.name}
+                                        label={field.label}
+                                        defaultChecked={Boolean(values[field.name])}
+                                        disabled={saving}
+                                    />
+                                </Form.Group>
+                            ) : (
+                                <FormField
+                                    key={field.name}
+                                    id={id(field.name)}
+                                    label={field.label}
+                                    md={field.md ?? 12}
+                                    errors={errors[field.name]}
+                                    required={field.required}
+                                    help={field.help}
+                                >
+                                    {field.type === "select" ? (
+                                        <Form.Select
+                                            name={field.name}
+                                            defaultValue={String(values[field.name] ?? "")}
+                                            isInvalid={Boolean(errors[field.name])}
+                                            disabled={saving}
+                                        >
+                                            {field.options?.map(({ value, label }) => (
+                                                <option key={value} value={value}>
+                                                    {label}
+                                                </option>
+                                            ))}
+                                        </Form.Select>
+                                    ) : (
+                                        <Form.Control
+                                            name={field.name}
+                                            type={field.type ?? "text"}
+                                            autoComplete={field.autoComplete}
+                                            defaultValue={String(values[field.name] ?? "")}
+                                            isInvalid={Boolean(errors[field.name])}
+                                            disabled={saving}
+                                        />
+                                    )}
+                                </FormField>
+                            ),
+                        )}
                     </Row>
                     <div className="d-flex gap-2">
-                        <SubmitButton busy={saving} busyLabel="Saving…">Save</SubmitButton>
-                        <Button variant="outline-secondary" onClick={stopEditing} disabled={saving}>Cancel</Button>
+                        <SubmitButton busy={saving} busyLabel="Saving…">
+                            Save
+                        </SubmitButton>
+                        <Button variant="outline-secondary" onClick={stopEditing} disabled={saving}>
+                            Cancel
+                        </Button>
                     </div>
                 </Form>
             ) : (

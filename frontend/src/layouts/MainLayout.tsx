@@ -11,29 +11,34 @@ import { Footer } from "../components/Footer";
 function MainLayout() {
     const preferesDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const defaultTheme = preferesDarkMode ? "dark" : "light";
-    let selectedTheme = localStorage.getItem("theme")
+    let selectedTheme = localStorage.getItem("theme");
     if (!selectedTheme) {
-        localStorage.setItem("theme", defaultTheme)
-        selectedTheme = defaultTheme
+        localStorage.setItem("theme", defaultTheme);
+        selectedTheme = defaultTheme;
     }
-    document.documentElement.setAttribute("data-bs-theme", selectedTheme || defaultTheme)
+    document.documentElement.setAttribute("data-bs-theme", selectedTheme || defaultTheme);
     const id = getUser();
-    const [user, setUser] = useState<UserType>({ id, "isAuthenticated": id !== undefined });
+    const [user, setUser] = useState<UserType>({ id, isAuthenticated: id !== undefined });
     const [theme, setTheme] = useState<string>(selectedTheme || defaultTheme);
     const main = useRef<HTMLElement>(null);
     usePageTitle(main);
     function toggleTheme(): void {
         setTheme((prev) => {
-            const next: ThemeLiteral = (prev === "light") ? "dark" : "light"
+            const next: ThemeLiteral = prev === "light" ? "dark" : "light";
             document.documentElement.setAttribute("data-bs-theme", next);
-            localStorage.setItem("theme", next)
+            localStorage.setItem("theme", next);
             return next;
         });
     }
     return (
-        <UserContext.Provider value={{ user, setUser, theme, toggleTheme }} >
-            <a href="#main" className="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-body border rounded shadow"
-                style={{ zIndex: 1100 }}>Skip to main content</a>
+        <UserContext.Provider value={{ user, setUser, theme, toggleTheme }}>
+            <a
+                href="#main"
+                className="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-body border rounded shadow"
+                style={{ zIndex: 1100 }}
+            >
+                Skip to main content
+            </a>
             <header>
                 <Header />
             </header>
@@ -46,7 +51,7 @@ function MainLayout() {
             <ToastContainer autoClose={10000} />
             <Footer />
         </UserContext.Provider>
-    )
+    );
 }
 
-export default MainLayout
+export default MainLayout;

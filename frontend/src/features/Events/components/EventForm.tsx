@@ -71,7 +71,12 @@ function summaryItems(errors: EventFormErrors, form: EventFormState, locationMod
         messages.forEach((message) => items.push({ key: `${key}-${message}`, target, text: `${label}: ${message}` }));
     for (const [field, messages] of Object.entries(errors.event)) {
         if (field === "location") {
-            add("event-location", locationMode === "existing" ? "event-location" : "location-name", "Location", messages);
+            add(
+                "event-location",
+                locationMode === "existing" ? "event-location" : "location-name",
+                "Location",
+                messages,
+            );
         } else {
             const [id, label] = EVENT_FIELDS[field] ?? [null, field];
             add(`event-${field}`, id, label, messages);
@@ -225,7 +230,6 @@ function EventForm({ event }: Props) {
         mutation.mutate({ payload: buildEventPayload(current), next });
     }
 
-
     const items = summaryItems(errors, form, locationMode);
 
     return (
@@ -234,7 +238,9 @@ function EventForm({ event }: Props) {
 
             {(errors.general.length > 0 || items.length > 0) && (
                 <Alert variant="danger" tabIndex={-1} data-error-summary>
-                    {errors.general.map((message) => <div key={message}>{message}</div>)}
+                    {errors.general.map((message) => (
+                        <div key={message}>{message}</div>
+                    ))}
                     {items.length > 0 && (
                         <>
                             <div className="fw-semibold">
@@ -244,11 +250,16 @@ function EventForm({ event }: Props) {
                                 {items.map(({ key, target, text }) => (
                                     <li key={key}>
                                         {target ? (
-                                            <Button variant="link" className="alert-link p-0 align-baseline text-start"
-                                                onClick={() => document.getElementById(target)?.focus()}>
+                                            <Button
+                                                variant="link"
+                                                className="alert-link p-0 align-baseline text-start"
+                                                onClick={() => document.getElementById(target)?.focus()}
+                                            >
                                                 {text}
                                             </Button>
-                                        ) : text}
+                                        ) : (
+                                            text
+                                        )}
                                     </li>
                                 ))}
                             </ul>
@@ -258,7 +269,9 @@ function EventForm({ event }: Props) {
             )}
 
             <Card className="mb-4" as="section" aria-label="Event">
-                <Card.Header><strong>Event</strong></Card.Header>
+                <Card.Header>
+                    <strong>Event</strong>
+                </Card.Header>
                 <Card.Body>
                     <FormField id="event-name" label="Name" required errors={errors.event.name}>
                         <Form.Control type="text" placeholder="e.g. Swiss Judo Open" {...eventField("name")} />
@@ -269,16 +282,30 @@ function EventForm({ event }: Props) {
 
                     <fieldset className="mb-2">
                         <legend className="form-label fs-6 mb-2">
-                            Location<span className="text-danger" aria-hidden="true"> *</span>
+                            Location
+                            <span className="text-danger" aria-hidden="true">
+                                {" "}
+                                *
+                            </span>
                         </legend>
                         <Form.Check
-                            inline type="radio" name="location-mode" id="location-existing" label="Existing location"
-                            checked={locationMode === "existing"} disabled={disabled || noLocations}
+                            inline
+                            type="radio"
+                            name="location-mode"
+                            id="location-existing"
+                            label="Existing location"
+                            checked={locationMode === "existing"}
+                            disabled={disabled || noLocations}
                             onChange={() => update({ locationMode: "existing" })}
                         />
                         <Form.Check
-                            inline type="radio" name="location-mode" id="location-new" label="New location"
-                            checked={locationMode === "new"} disabled={disabled}
+                            inline
+                            type="radio"
+                            name="location-mode"
+                            id="location-new"
+                            label="New location"
+                            checked={locationMode === "new"}
+                            disabled={disabled}
                             onChange={() => update({ locationMode: "new" })}
                         />
                     </fieldset>
@@ -287,39 +314,85 @@ function EventForm({ event }: Props) {
                             <Form.Select {...eventField("location")}>
                                 <option value="">Choose…</option>
                                 {(locations.data as LocationType[]).map((l) => (
-                                    <option key={l.id} value={l.id}>{l.name}</option>
+                                    <option key={l.id} value={l.id}>
+                                        {l.name}
+                                    </option>
                                 ))}
                             </Form.Select>
                         </FormField>
                     ) : (
                         <>
                             {errors.event.location?.map((message) => (
-                                <div key={message} className="invalid-feedback d-block mb-2">{message}</div>
+                                <div key={message} className="invalid-feedback d-block mb-2">
+                                    {message}
+                                </div>
                             ))}
                             <Row>
-                                <FormField id="location-name" label="Venue name" required md={6} errors={errors.newLocation.name}>
+                                <FormField
+                                    id="location-name"
+                                    label="Venue name"
+                                    required
+                                    md={6}
+                                    errors={errors.newLocation.name}
+                                >
                                     <Form.Control type="text" {...locationField("name")} />
                                 </FormField>
-                                <FormField id="location-description" label="Description" md={6} errors={errors.newLocation.description}>
-                                    <Form.Control type="text" placeholder="e.g. entrance, parking" {...locationField("description")} />
+                                <FormField
+                                    id="location-description"
+                                    label="Description"
+                                    md={6}
+                                    errors={errors.newLocation.description}
+                                >
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="e.g. entrance, parking"
+                                        {...locationField("description")}
+                                    />
                                 </FormField>
                             </Row>
                             <Row>
-                                <FormField id="location-street" label="Street" required md={9} errors={errors.newLocation.street}>
+                                <FormField
+                                    id="location-street"
+                                    label="Street"
+                                    required
+                                    md={9}
+                                    errors={errors.newLocation.street}
+                                >
                                     <Form.Control type="text" {...locationField("street")} />
                                 </FormField>
-                                <FormField id="location-house-number" label="Number" md={3} errors={errors.newLocation.houseNumber}>
+                                <FormField
+                                    id="location-house-number"
+                                    label="Number"
+                                    md={3}
+                                    errors={errors.newLocation.houseNumber}
+                                >
                                     <Form.Control type="text" {...locationField("houseNumber")} />
                                 </FormField>
                             </Row>
                             <Row>
-                                <FormField id="location-area-code" label="Postal code" md={3} errors={errors.newLocation.areaCode}>
+                                <FormField
+                                    id="location-area-code"
+                                    label="Postal code"
+                                    md={3}
+                                    errors={errors.newLocation.areaCode}
+                                >
                                     <Form.Control type="text" {...locationField("areaCode")} />
                                 </FormField>
-                                <FormField id="location-city" label="City" required md={5} errors={errors.newLocation.city}>
+                                <FormField
+                                    id="location-city"
+                                    label="City"
+                                    required
+                                    md={5}
+                                    errors={errors.newLocation.city}
+                                >
                                     <Form.Control type="text" {...locationField("city")} />
                                 </FormField>
-                                <FormField id="location-country" label="Country" md={4} errors={errors.newLocation.country}>
+                                <FormField
+                                    id="location-country"
+                                    label="Country"
+                                    md={4}
+                                    errors={errors.newLocation.country}
+                                >
                                     <Form.Control type="text" {...locationField("country")} />
                                 </FormField>
                             </Row>
@@ -354,7 +427,9 @@ function EventForm({ event }: Props) {
                 <Button type="submit" variant="outline-primary" disabled={disabled} data-next="edit">
                     {editing ? "Save and continue editing" : "Save and edit"}
                 </Button>
-                <SubmitButton busy={disabled} busyLabel="Saving…" data-next="detail">Save</SubmitButton>
+                <SubmitButton busy={disabled} busyLabel="Saving…" data-next="detail">
+                    Save
+                </SubmitButton>
             </div>
         </Form>
     );

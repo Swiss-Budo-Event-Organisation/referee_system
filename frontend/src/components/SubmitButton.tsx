@@ -15,7 +15,13 @@ type SubmitButtonProps = Omit<ComponentProps<typeof Button>, "children"> & {
  * aria-disabled rather than disabled: a disabled button would drop the focus.
  */
 function SubmitButton({
-    busy = false, busyLabel, children, type = "submit", className, onClick, ...props
+    busy = false,
+    busyLabel,
+    children,
+    type = "submit",
+    className,
+    onClick,
+    ...props
 }: SubmitButtonProps) {
     function handleClick(event: MouseEvent<HTMLButtonElement>) {
         if (busy) {
@@ -25,9 +31,14 @@ function SubmitButton({
         onClick?.(event);
     }
     return (
-        <Button type={type} aria-disabled={busy || undefined} aria-busy={busy || undefined}
+        <Button
+            type={type}
+            aria-disabled={busy || undefined}
+            aria-busy={busy || undefined}
             className={`${className ?? ""}${busy ? " disabled" : ""}`.trim() || undefined}
-            onClick={handleClick} {...props}>
+            onClick={handleClick}
+            {...props}
+        >
             {busy && <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />}
             {busy && busyLabel ? busyLabel : children}
         </Button>

@@ -55,20 +55,30 @@ function ExaminationModal({ exam, show, onHide }: Props) {
                     <dd className="col-8 mb-1">{exam.grade ?? "–"}</dd>
                     <dt className="col-4 fw-normal text-body-secondary">Result</dt>
                     <dd className="col-8 mb-1">
-                        {exam.passed
-                            ? <><i className="bi bi-check text-success" aria-hidden="true" /> Passed</>
-                            : <><i className="bi bi-x text-danger" aria-hidden="true" /> Failed</>}
+                        {exam.passed ? (
+                            <>
+                                <i className="bi bi-check text-success" aria-hidden="true" /> Passed
+                            </>
+                        ) : (
+                            <>
+                                <i className="bi bi-x text-danger" aria-hidden="true" /> Failed
+                            </>
+                        )}
                     </dd>
                     {exam.note_external && (
                         <>
                             <dt className="col-4 fw-normal text-body-secondary">Note</dt>
-                            <dd className="col-8 mb-1" style={{ whiteSpace: "pre-line" }}>{exam.note_external}</dd>
+                            <dd className="col-8 mb-1" style={{ whiteSpace: "pre-line" }}>
+                                {exam.note_external}
+                            </dd>
                         </>
                     )}
                 </dl>
             </Modal.Body>
             <Modal.Footer>
-                <Button variant="secondary" onClick={onHide}>Close</Button>
+                <Button variant="secondary" onClick={onHide}>
+                    Close
+                </Button>
             </Modal.Footer>
         </Modal>
     );

@@ -54,34 +54,64 @@ function ReauthModal({ flows, onDone }: Props) {
             <Modal.Body>
                 {error && <Alert variant="danger">{error}</Alert>}
                 {byPassword && (
-                    <Form onSubmit={(e) => { const value = field(e, "password"); confirm(() => reauthenticate(value), "The password is wrong."); }}>
+                    <Form
+                        onSubmit={(e) => {
+                            const value = field(e, "password");
+                            confirm(() => reauthenticate(value), "The password is wrong.");
+                        }}
+                    >
                         <Form.Group className="mb-3">
                             <Form.Label htmlFor="reauth-password">Password</Form.Label>
-                            <Form.Control id="reauth-password" name="password" type="password"
-                                autoComplete="current-password" disabled={busy}
+                            <Form.Control
+                                id="reauth-password"
+                                name="password"
+                                type="password"
+                                autoComplete="current-password"
+                                disabled={busy}
                                 // The first field of a dialog the user's action opened.
                                 // eslint-disable-next-line jsx-a11y-x/no-autofocus
-                                autoFocus />
+                                autoFocus
+                            />
                         </Form.Group>
-                        <Button type="submit" disabled={busy}>Confirm</Button>
+                        <Button type="submit" disabled={busy}>
+                            Confirm
+                        </Button>
                     </Form>
                 )}
                 {byCode && (
-                    <Form className={byPassword ? "mt-4" : ""}
-                        onSubmit={(e) => { const value = field(e, "code").trim(); confirm(() => mfaReauthenticate(value), "The code is wrong."); }}>
+                    <Form
+                        className={byPassword ? "mt-4" : ""}
+                        onSubmit={(e) => {
+                            const value = field(e, "code").trim();
+                            confirm(() => mfaReauthenticate(value), "The code is wrong.");
+                        }}
+                    >
                         <Form.Group className="mb-3">
                             <Form.Label htmlFor="reauth-code">
-                                {byPassword ? "Or a code from your authenticator app" : "Code from your authenticator app"}
+                                {byPassword
+                                    ? "Or a code from your authenticator app"
+                                    : "Code from your authenticator app"}
                             </Form.Label>
-                            <Form.Control id="reauth-code" name="code" autoComplete="one-time-code"
-                                inputMode="numeric" disabled={busy} />
+                            <Form.Control
+                                id="reauth-code"
+                                name="code"
+                                autoComplete="one-time-code"
+                                inputMode="numeric"
+                                disabled={busy}
+                            />
                         </Form.Group>
-                        <Button type="submit" variant="outline-primary" disabled={busy}>Confirm with code</Button>
+                        <Button type="submit" variant="outline-primary" disabled={busy}>
+                            Confirm with code
+                        </Button>
                     </Form>
                 )}
                 {byKey && (
-                    <Button variant="outline-primary" className="mt-4" disabled={busy}
-                        onClick={() => confirm(webauthnReauthenticate, "The security key was not accepted.")}>
+                    <Button
+                        variant="outline-primary"
+                        className="mt-4"
+                        disabled={busy}
+                        onClick={() => confirm(webauthnReauthenticate, "The security key was not accepted.")}
+                    >
                         Use a passkey or security key
                     </Button>
                 )}

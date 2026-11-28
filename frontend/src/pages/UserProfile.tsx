@@ -5,7 +5,7 @@ import { UserContext } from "../layouts/UserContext";
 
 function UserProfile() {
     const { user } = useContext(UserContext);
-    if (user.id === undefined) return <NotFound />
+    if (user.id === undefined) return <NotFound />;
     return (
         <>
             <h1 className="mb-4">Profile</h1>
@@ -14,4 +14,4 @@ function UserProfile() {
     );
 }
 
-export default UserProfile
+export default UserProfile;

@@ -44,7 +44,9 @@ function matches(app: ApplicationType, search: string): boolean {
         competition.event.location?.name,
         competition.info,
         formattedDateRange(competition.start),
-    ].join(" ").toLowerCase();
+    ]
+        .join(" ")
+        .toLowerCase();
     return words.every((word) => text.includes(word));
 }
 
@@ -53,7 +55,10 @@ function matches(app: ApplicationType, search: string): boolean {
  * soonest first, past ones and all of them latest first.
  */
 export function filterApplications(
-    applications: ApplicationType[], tab: ApplicationTab, search: string, now: Date = new Date(),
+    applications: ApplicationType[],
+    tab: ApplicationTab,
+    search: string,
+    now: Date = new Date(),
 ): ApplicationType[] {
     const start = (app: ApplicationType) => new Date(app.competition_overview?.start ?? 0).getTime();
     const direction = tab === "past" || tab === "all" ? -1 : 1;

@@ -21,7 +21,7 @@ export function registrationClosedReason(competition: CompetitionType, now: Date
 
 export function handleApply(id: number) {
     return async function handlerFunction() {
-        api.post("/api/applications/", { "competition": id, "user": getUser() })
+        api.post("/api/applications/", { competition: id, user: getUser() })
             .then((res) => {
                 if (res.status === 201) {
                     toast.success("Your application was received and registered.");
@@ -37,10 +37,10 @@ export function handleApply(id: number) {
                 } else {
                     console.error(error);
                 }
-            })
-    }
+            });
+    };
 }
 
 export async function getCompetition(id: number, signal: AbortSignal) {
-    return getRequest(`/api/competition/${id}`, signal)
+    return getRequest(`/api/competition/${id}`, signal);
 }

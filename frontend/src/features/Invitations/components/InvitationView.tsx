@@ -78,10 +78,18 @@ function RefereeTable({ rows, form, setForm, disabled, onRemove }: TableProps) {
                                 />
                             </td>
                             <td>
-                                <label htmlFor={`invite-${referee}`} className="mb-0">{name}</label>
+                                <label htmlFor={`invite-${referee}`} className="mb-0">
+                                    {name}
+                                </label>
                                 {application && !application.has_email && (
-                                    <Badge bg="warning" text="dark" className="ms-2 fw-normal" title="This referee will not get the e-mail.">
-                                        <i className="bi bi-exclamation-triangle" aria-hidden="true" /> no e-mail address
+                                    <Badge
+                                        bg="warning"
+                                        text="dark"
+                                        className="ms-2 fw-normal"
+                                        title="This referee will not get the e-mail."
+                                    >
+                                        <i className="bi bi-exclamation-triangle" aria-hidden="true" /> no e-mail
+                                        address
                                     </Badge>
                                 )}
                             </td>
@@ -90,7 +98,9 @@ function RefereeTable({ rows, form, setForm, disabled, onRemove }: TableProps) {
                                     <StatusBadge status={application.status} label={application.status_display} />
                                 ) : (
                                     <>
-                                        <Badge bg="body-tertiary" className="border text-body fw-normal">Not applied</Badge>
+                                        <Badge bg="body-tertiary" className="border text-body fw-normal">
+                                            Not applied
+                                        </Badge>
                                         <Button
                                             variant="link"
                                             size="sm"
@@ -139,9 +149,18 @@ function AddReferee({ options, onAdd, disabled }: AddProps) {
         <Form.Group>
             <Form.Label htmlFor="add-referee">Add a referee who did not apply</Form.Label>
             <InputGroup>
-                <Form.Select id="add-referee" value={referee} onChange={(e) => setReferee(e.target.value)} disabled={disabled}>
+                <Form.Select
+                    id="add-referee"
+                    value={referee}
+                    onChange={(e) => setReferee(e.target.value)}
+                    disabled={disabled}
+                >
                     <option value="">Choose a referee…</option>
-                    {options.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                    {options.map((r) => (
+                        <option key={r.id} value={r.id}>
+                            {r.name}
+                        </option>
+                    ))}
                 </Form.Select>
                 <Button variant="outline-primary" onClick={add} disabled={disabled || !referee}>
                     <i className="bi bi-person-plus" aria-hidden="true" /> Add
@@ -205,7 +224,10 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                 <ul className="list-unstyled d-flex flex-wrap gap-2 mb-2" aria-label="Further recipients">
                     {recipients.map((r) => (
                         <li key={r.key}>
-                            <Badge bg="body-tertiary" className="border text-body fw-normal d-inline-flex align-items-center gap-1">
+                            <Badge
+                                bg="body-tertiary"
+                                className="border text-body fw-normal d-inline-flex align-items-center gap-1"
+                            >
                                 <i className={`bi ${r.icon}`} aria-hidden="true" /> {r.label}
                                 <Button
                                     variant="link"
@@ -230,7 +252,11 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                     disabled={disabled}
                 >
                     <option value="">Choose a user…</option>
-                    {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                    {options.map(([id, name]) => (
+                        <option key={id} value={id}>
+                            {name}
+                        </option>
+                    ))}
                 </Form.Select>
                 <Button variant="outline-secondary" onClick={addUser} disabled={disabled || !user}>
                     Add user
@@ -276,7 +302,15 @@ function Preview({ form, names }: { form: InvitationForm; names: Map<number, str
             ) : (
                 <ul className="mb-0 ps-3">
                     {invited.map((r) => (
-                        <li key={r.id}>{r.head ? <><strong>{r.name}</strong> (head referee)</> : r.name}</li>
+                        <li key={r.id}>
+                            {r.head ? (
+                                <>
+                                    <strong>{r.name}</strong> (head referee)
+                                </>
+                            ) : (
+                                r.name
+                            )}
+                        </li>
                     ))}
                 </ul>
             )}
@@ -336,8 +370,9 @@ function InvitationContent({ data, referees }: ContentProps) {
         const further = copies ? ` and ${copies} further recipient${copies === 1 ? "" : "s"}` : "";
         const confirmed = await confirm({
             title: data.last_sent ? "Send the update?" : "Send the invitation?",
-            body: `The e-mail goes to ${count} referee${count === 1 ? "" : "s"}${further}. `
-                + "Sent e-mails cannot be called back.",
+            body:
+                `The e-mail goes to ${count} referee${count === 1 ? "" : "s"}${further}. ` +
+                "Sent e-mails cannot be called back.",
             confirmLabel: data.last_sent ? "Send update" : "Send invitation",
             variant: "primary",
         });
@@ -369,7 +404,9 @@ function InvitationContent({ data, referees }: ContentProps) {
             )}
             {errors.length > 0 && (
                 <Alert variant="danger">
-                    {errors.map((m) => <div key={m}>{m}</div>)}
+                    {errors.map((m) => (
+                        <div key={m}>{m}</div>
+                    ))}
                 </Alert>
             )}
             <Row className="g-4">
@@ -406,8 +443,8 @@ function InvitationContent({ data, referees }: ContentProps) {
                             </Form.Text>
                             {data.applications.some((a) => a.status === CANCELLED && a.selectable) && (
                                 <Form.Text className="d-block mt-1">
-                                    <i className="bi bi-shield-lock" aria-hidden="true" /> As a staff member you may also
-                                    invite cancelled applications; they become selected, and invited once sent.
+                                    <i className="bi bi-shield-lock" aria-hidden="true" /> As a staff member you may
+                                    also invite cancelled applications; they become selected, and invited once sent.
                                 </Form.Text>
                             )}
                         </Card.Body>
@@ -415,7 +452,9 @@ function InvitationContent({ data, referees }: ContentProps) {
                 </Col>
                 <Col lg={5}>
                     <Card className="shadow-sm">
-                        <Card.Header><h2 className="h6 mb-0 fw-bold">E-mail</h2></Card.Header>
+                        <Card.Header>
+                            <h2 className="h6 mb-0 fw-bold">E-mail</h2>
+                        </Card.Header>
                         <Card.Body>
                             <Form.Group className="mb-3" controlId="invitation-subject">
                                 <Form.Label>Subject</Form.Label>
@@ -465,7 +504,8 @@ function InvitationContent({ data, referees }: ContentProps) {
                                 disabled={disabled || !canSend}
                                 aria-describedby={canSend ? undefined : "invitation-send-missing"}
                             >
-                                <i className="bi bi-send" aria-hidden="true" /> {data.last_sent ? "Send update" : "Send invitation"}
+                                <i className="bi bi-send" aria-hidden="true" />{" "}
+                                {data.last_sent ? "Send update" : "Send invitation"}
                             </Button>
                         </Card.Footer>
                     </Card>
@@ -489,13 +529,17 @@ function InvitationView({ pk }: { pk: number }) {
                 {status === 404
                     ? "This competition does not exist."
                     : status === 403
-                        ? "Only the invitor of this competition may invite referees."
-                        : "The invitation could not be loaded. Please reload the page."}
+                      ? "Only the invitor of this competition may invite referees."
+                      : "The invitation could not be loaded. Please reload the page."}
             </Alert>
         );
     }
     if (referees.isError) {
-        return <Alert variant="danger" className="mt-4">The referees could not be loaded. Please reload the page.</Alert>;
+        return (
+            <Alert variant="danger" className="mt-4">
+                The referees could not be loaded. Please reload the page.
+            </Alert>
+        );
     }
     const { competition } = query.data;
 
@@ -511,7 +555,12 @@ function InvitationView({ pk }: { pk: number }) {
                         {extractTime(competition.start)}–{extractTime(competition.end)}
                         <span className="mx-2">·</span>
                         <i className="bi bi-geo-alt" aria-hidden="true" /> {competition.location}
-                        {competition.info && <><span className="mx-2">·</span>{competition.info}</>}
+                        {competition.info && (
+                            <>
+                                <span className="mx-2">·</span>
+                                {competition.info}
+                            </>
+                        )}
                     </div>
                 </div>
                 <Link to={`/events/${competition.event}`} className="btn btn-outline-secondary">
