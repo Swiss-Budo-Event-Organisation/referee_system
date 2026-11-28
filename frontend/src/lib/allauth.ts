@@ -67,8 +67,7 @@ async function call<T = Data>(
     }
     if (sessionToken) headers["X-Session-Token"] = sessionToken;
     const res = await client.request({ method, url: path, data, headers });
-    const body: AllauthResponse<T> =
-        res.data && typeof res.data === "object" ? res.data : { status: res.status };
+    const body: AllauthResponse<T> = res.data && typeof res.data === "object" ? res.data : { status: res.status };
     const meta = body.meta;
     if (meta?.access_token) {
         setTokens(meta.access_token, meta.refresh_token);
@@ -127,9 +126,7 @@ export async function mfaAuthenticateWebAuthn() {
  * Log in with a passkey alone. With mediation "conditional" the browser
  * offers the passkeys in the username field's autofill.
  */
-export async function passkeyLogin(
-    extra: { mediation?: CredentialMediationRequirement; signal?: AbortSignal } = {},
-) {
+export async function passkeyLogin(extra: { mediation?: CredentialMediationRequirement; signal?: AbortSignal } = {}) {
     sessionToken = null;
     const options = await call("get", "/auth/webauthn/login", undefined, { authenticated: false });
     const credential = await getCredential(options.data.request_options, extra);

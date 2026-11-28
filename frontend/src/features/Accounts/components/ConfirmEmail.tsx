@@ -17,14 +17,24 @@ function ConfirmEmail({ token, loggedIn }: { token: string | null; loggedIn: boo
         let active = true;
         confirmEmail(token)
             .then(() => active && setState({ status: "done" }))
-            .catch((error) => active && setState({
-                status: "failed",
-                message: fieldErrors(error).general?.[0] ?? "This link is invalid or has expired.",
-            }));
-        return () => { active = false; };
+            .catch(
+                (error) =>
+                    active &&
+                    setState({
+                        status: "failed",
+                        message: fieldErrors(error).general?.[0] ?? "This link is invalid or has expired.",
+                    }),
+            );
+        return () => {
+            active = false;
+        };
     }, [token]);
 
-    const next = loggedIn ? <Link to="/events">Continue</Link> : <Link to="/login">Log in to complete your profile</Link>;
+    const next = loggedIn ? (
+        <Link to="/events">Continue</Link>
+    ) : (
+        <Link to="/login">Log in to complete your profile</Link>
+    );
     return (
         <>
             <h1>Confirm your e-mail address</h1>

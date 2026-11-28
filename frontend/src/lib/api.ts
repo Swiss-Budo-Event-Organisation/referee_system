@@ -2,8 +2,8 @@ import axios from "axios";
 import { refreshToken, validToken } from "./auth";
 
 export const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL
-})
+    baseURL: import.meta.env.VITE_API_URL,
+});
 
 const requestPending = new Map();
 
@@ -21,21 +21,22 @@ api.interceptors.request.use(
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
-        return config
+        return config;
     },
     (error) => {
         const requestID = `${error.config.url}_${error.config.method}`;
-        requestPending.delete(requestID)
-        return Promise.reject(error)
-    }
-)
+        requestPending.delete(requestID);
+        return Promise.reject(error);
+    },
+);
 
 api.interceptors.response.use(
     (response) => {
         const requestID = `${response.config.url}_${response.config.method}`;
         requestPending.delete(requestID);
-        return response
-    }, async (error) => {
+        return response;
+    },
+    async (error) => {
         const config = error.config;
         if (config) {
             requestPending.delete(`${config.url}_${config.method}`);
@@ -51,12 +52,11 @@ api.interceptors.response.use(
             }
         }
         return Promise.reject(error);
-    }
-)
+    },
+);
 
 export async function getRequest(url: string, signal: AbortSignal) {
-    return api.get(url, { signal })
-        .then((res) => res.data)
+    return api.get(url, { signal }).then((res) => res.data);
 }
 
-export default api
+export default api;

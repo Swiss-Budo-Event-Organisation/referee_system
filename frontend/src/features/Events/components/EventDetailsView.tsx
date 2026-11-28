@@ -22,7 +22,13 @@ function Highlight({ text, search }: { text: string; search: string }) {
     const start = search ? text.toLowerCase().indexOf(search.toLowerCase()) : -1;
     if (start < 0) return <>{text}</>;
     const end = start + search.length;
-    return <>{text.slice(0, start)}<mark className="px-0">{text.slice(start, end)}</mark>{text.slice(end)}</>;
+    return (
+        <>
+            {text.slice(0, start)}
+            <mark className="px-0">{text.slice(start, end)}</mark>
+            {text.slice(end)}
+        </>
+    );
 }
 
 function endTime(competition: CompetitionType): string {
@@ -65,7 +71,8 @@ type DayProps = {
 };
 
 function CompetitionDay({ competition, applications, total, search, lookups }: DayProps) {
-    const referee = (id: number | null) => (id === null ? "–" : lookups.referees.find((r) => r.id === id)?.name ?? "–");
+    const referee = (id: number | null) =>
+        id === null ? "–" : (lookups.referees.find((r) => r.id === id)?.name ?? "–");
     const categories = competition.category
         .map((id) => lookups.categories.find((c) => c.id === id)?.name)
         .filter(Boolean);
@@ -83,11 +90,17 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                 {competition.info && <span>· {competition.info}</span>}
                 <span className="ms-auto d-flex gap-1 flex-wrap align-items-center">
                     {categories.map((name) => (
-                        <Badge key={name} bg="body-tertiary" className="border text-body fw-normal">{name}</Badge>
+                        <Badge key={name} bg="body-tertiary" className="border text-body fw-normal">
+                            {name}
+                        </Badge>
                     ))}
                     {competition.can_invite && (
-                        <Link to={`/competitions/${competition.id}/invitation`} className="btn btn-sm btn-outline-primary ms-2">
+                        <Link
+                            to={`/competitions/${competition.id}/invitation`}
+                            className="btn btn-sm btn-outline-primary ms-2"
+                        >
                             <i className="bi bi-envelope" aria-hidden="true" /> Invitation
+                            <span className="visually-hidden"> for {title}</span>
                         </Link>
                     )}
                 </span>
@@ -99,7 +112,9 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                         <dl className="row mb-0 small">
                             <Detail label="Invited by">{referee(competition.invitor)}</Detail>
                             <Detail label="Head referee">{referee(competition.head_referee)}</Detail>
-                            <Detail label="Desired license">{license(competition.desired_level, lookups.licenses)}</Detail>
+                            <Detail label="Desired license">
+                                {license(competition.desired_level, lookups.licenses)}
+                            </Detail>
                             <Detail label="Minimum license">
                                 {competition.minimum_level === null
                                     ? "No license required"
@@ -125,18 +140,28 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                         </div>
                         {applications.length === 0 ? (
                             <p className="text-body-secondary mb-0">
-                                {search ? `No referee matching “${search}” applied for this day.` : "No applications yet."}
+                                {search
+                                    ? `No referee matching “${search}” applied for this day.`
+                                    : "No applications yet."}
                             </p>
                         ) : (
                             <Table size="sm" hover className="mb-0 align-middle">
                                 <thead>
-                                    <tr><th>Referee</th><th>Status</th><th className="text-end">Applied on</th></tr>
+                                    <tr>
+                                        <th>Referee</th>
+                                        <th>Status</th>
+                                        <th className="text-end">Applied on</th>
+                                    </tr>
                                 </thead>
                                 <tbody>
                                     {applications.map((a) => (
                                         <tr key={a.id}>
-                                            <td><Highlight text={a.name} search={search} /></td>
-                                            <td><ApplicationStatus application={a} /></td>
+                                            <td>
+                                                <Highlight text={a.name} search={search} />
+                                            </td>
+                                            <td>
+                                                <ApplicationStatus application={a} />
+                                            </td>
                                             <td className="text-end text-body-secondary">{extractDay(a.created)}</td>
                                         </tr>
                                     ))}
@@ -153,14 +178,16 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
 /** Status counts over all days, in the order of the list. */
 function StatusSummary({ applications }: { applications: EventApplicationType[] }) {
     const counts = new Map<number, { label: string; count: number; sample: EventApplicationType }>();
-    [...applications].sort((a, b) => b.status - a.status).forEach((a) => {
-        const entry = counts.get(a.status);
-        if (entry) entry.count += 1;
-        else counts.set(a.status, { label: a.status_display, count: 1, sample: a });
-    });
+    [...applications]
+        .sort((a, b) => b.status - a.status)
+        .forEach((a) => {
+            const entry = counts.get(a.status);
+            if (entry) entry.count += 1;
+            else counts.set(a.status, { label: a.status_display, count: 1, sample: a });
+        });
     if (counts.size === 0) return null;
     return (
-        <div className="d-flex flex-wrap gap-2" aria-label="Applications by status">
+        <div className="d-flex flex-wrap gap-2" role="group" aria-label="Applications by status">
             {[...counts.values()].map(({ label, count, sample }) => (
                 <span key={label} className="d-inline-flex align-items-center gap-1">
                     <ApplicationStatus application={sample} /> <span className="small">{count}</span>
@@ -178,7 +205,7 @@ function EventDetailsContent({ event }: { event: EventType }) {
     const referees = useRefereesQuery();
 
     const queries = [applications, categories, licenses, referees];
-    if (queries.some((q) => q.isLoading)) return <LoadingIndicator size="15rem" />;
+    if (queries.some((q) => q.isLoading)) return <LoadingIndicator />;
     if (queries.some((q) => q.isError)) {
         return <Alert variant="danger">The details could not be loaded. Please reload the page.</Alert>;
     }
@@ -199,17 +226,20 @@ function EventDetailsContent({ event }: { event: EventType }) {
                     <Row className="g-3 align-items-center">
                         <Col md={7}>
                             <InputGroup>
-                                <InputGroup.Text><i className="bi bi-search" aria-hidden="true" /></InputGroup.Text>
+                                <InputGroup.Text>
+                                    <i className="bi bi-search" aria-hidden="true" />
+                                </InputGroup.Text>
                                 <Form.Control
                                     type="search"
                                     placeholder="Search referee by name…"
                                     aria-label="Search referee"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    autoFocus
                                 />
                                 {search && (
-                                    <Button variant="outline-secondary" onClick={() => setSearch("")}>Clear</Button>
+                                    <Button variant="outline-secondary" onClick={() => setSearch("")}>
+                                        Clear
+                                    </Button>
                                 )}
                             </InputGroup>
                             {term && (
@@ -246,7 +276,7 @@ function EventDetailsContent({ event }: { event: EventType }) {
 function EventDetailsView({ pk }: { pk: number }) {
     const eventQuery = useEventQuery(pk);
 
-    if (eventQuery.isLoading) return <LoadingIndicator size="15rem" />;
+    if (eventQuery.isLoading) return <LoadingIndicator />;
     if (eventQuery.isError || !eventQuery.data) {
         const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
         return (
@@ -270,9 +300,11 @@ function EventDetailsView({ pk }: { pk: number }) {
                 <div>
                     <h1 className="mb-1">{event.name}</h1>
                     <div className="text-body-secondary">
-                        <i className="bi bi-calendar-event" aria-hidden="true" /> {formattedDateRange(event.start, event.end)}
+                        <i className="bi bi-calendar-event" aria-hidden="true" />{" "}
+                        {formattedDateRange(event.start, event.end)}
                         <span className="mx-2">·</span>
-                        <i className="bi bi-geo-alt" aria-hidden="true" /> <LocationAddress location={event.location}>, </LocationAddress>
+                        <i className="bi bi-geo-alt" aria-hidden="true" />{" "}
+                        <LocationAddress location={event.location}>, </LocationAddress>
                     </div>
                     {event.info && <p className="mt-2 mb-0">{event.info}</p>}
                 </div>

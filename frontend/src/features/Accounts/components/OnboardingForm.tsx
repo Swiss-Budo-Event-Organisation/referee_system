@@ -1,9 +1,11 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Form, Row } from "react-bootstrap";
+import { Alert, Form, Row } from "react-bootstrap";
 import FormField from "../../Events/components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import SubmitButton from "../../../components/SubmitButton";
+import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useProfileQuery } from "../../User/hooks/useUserQueries";
 import { useAddressQuery } from "../../../hooks/useQueries";
 import { createPersonalAddress, updateAddress } from "../../../lib/requests";
@@ -43,10 +45,12 @@ function OnboardingForm({ pk }: { pk: number }) {
     const navigate = useNavigate();
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
+    const formRef = useRef<HTMLFormElement>(null);
+    useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
     const addressId: number | undefined = profile.data?.referee?.address ?? undefined;
     const address = useAddressQuery(addressId as number, addressId != null);
 
-    if (profile.isLoading || profile.data == null || address.isLoading) return <LoadingIndicator size="15rem" />;
+    if (profile.isLoading || profile.data == null || address.isLoading) return <LoadingIndicator />;
     const data = profile.data;
     const referee = data.referee ?? {};
     const current: Partial<AddressType> = address.data ?? {};
@@ -61,7 +65,9 @@ function OnboardingForm({ pk }: { pk: number }) {
         const hasAddress = Object.values(addressData).some(Boolean);
         const missing = [
             ...Object.entries(required),
-            ...(hasAddress ? ADDRESS.filter((field) => field.required).map(({ name }) => [name, addressData[name]]) : []),
+            ...(hasAddress
+                ? ADDRESS.filter((field) => field.required).map(({ name }) => [name, addressData[name]])
+                : []),
         ].filter(([, value]) => !value);
         if (missing.length) {
             setErrors(Object.fromEntries(missing.map(([name]) => [name, ["This field is required."]])));
@@ -92,25 +98,56 @@ function OnboardingForm({ pk }: { pk: number }) {
         <>
             <h1>Welcome{data.first_name ? `, ${data.first_name}` : ""}</h1>
             <p className="text-body-secondary">
-                Please check your name. Everything else is optional: fill in what you like now and change it
-                any time on your profile.
+                Please check your name. Everything else is optional: fill in what you like now and change it any time on
+                your profile.
             </p>
-            <Form onSubmit={handleSubmit} noValidate>
-                {errors.general?.map((message) => <Alert key={message} variant="danger">{message}</Alert>)}
+            <Form ref={formRef} onSubmit={handleSubmit} noValidate>
+                {errors.general?.map((message) => (
+                    <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
+                        {message}
+                    </Alert>
+                ))}
                 <Row xs={1} md={2}>
                     <FormField id="onboarding-first_name" label="First name" errors={errors.first_name} required>
-                        <Form.Control name="first_name" defaultValue={data.first_name} autoComplete="given-name"
-                            required isInvalid={Boolean(errors.first_name)} disabled={saving} />
+                        <Form.Control
+                            name="first_name"
+                            defaultValue={data.first_name}
+                            autoComplete="given-name"
+                            required
+                            isInvalid={Boolean(errors.first_name)}
+                            disabled={saving}
+                        />
                     </FormField>
                     <FormField id="onboarding-last_name" label="Last name" errors={errors.last_name} required>
-                        <Form.Control name="last_name" defaultValue={data.last_name} autoComplete="family-name"
-                            required isInvalid={Boolean(errors.last_name)} disabled={saving} />
+                        <Form.Control
+                            name="last_name"
+                            defaultValue={data.last_name}
+                            autoComplete="family-name"
+                            required
+                            isInvalid={Boolean(errors.last_name)}
+                            disabled={saving}
+                        />
                     </FormField>
                     {OPTIONAL.map(({ name, label, type, autoComplete }) => (
-                        <FormField key={name} id={`onboarding-${name}`} label={label} errors={errors[name]}
-                            help={name === "iban" ? "Only staff members and the invitors of your competitions see it." : undefined}>
-                            <Form.Control name={name} type={type} autoComplete={autoComplete}
-                                defaultValue={referee[name] ?? ""} isInvalid={Boolean(errors[name])} disabled={saving} />
+                        <FormField
+                            key={name}
+                            id={`onboarding-${name}`}
+                            label={label}
+                            errors={errors[name]}
+                            help={
+                                name === "iban"
+                                    ? "Only staff members and the invitors of your competitions see it."
+                                    : undefined
+                            }
+                        >
+                            <Form.Control
+                                name={name}
+                                type={type}
+                                autoComplete={autoComplete}
+                                defaultValue={referee[name] ?? ""}
+                                isInvalid={Boolean(errors[name])}
+                                disabled={saving}
+                            />
                         </FormField>
                     ))}
                 </Row>
@@ -119,8 +156,14 @@ function OnboardingForm({ pk }: { pk: number }) {
                     <Row>
                         {ADDRESS.map(({ name, label, md, autoComplete, required }) => (
                             <FormField key={name} id={`onboarding-${name}`} label={label} md={md} errors={errors[name]}>
-                                <Form.Control name={name} autoComplete={autoComplete} defaultValue={current[name] ?? ""}
-                                    required={required} isInvalid={Boolean(errors[name])} disabled={saving} />
+                                <Form.Control
+                                    name={name}
+                                    autoComplete={autoComplete}
+                                    defaultValue={current[name] ?? ""}
+                                    required={required}
+                                    isInvalid={Boolean(errors[name])}
+                                    disabled={saving}
+                                />
                             </FormField>
                         ))}
                     </Row>
@@ -129,12 +172,23 @@ function OnboardingForm({ pk }: { pk: number }) {
                 <fieldset className="mb-3">
                     <legend className="h6">Other users may see</legend>
                     {SHARING.map(({ name, label }) => (
-                        <Form.Check key={name} type="switch" id={`onboarding-${name}`} name={name} label={label}
-                            defaultChecked={Boolean(referee[name])} disabled={saving} />
+                        <Form.Check
+                            key={name}
+                            type="switch"
+                            id={`onboarding-${name}`}
+                            name={name}
+                            label={label}
+                            defaultChecked={Boolean(referee[name])}
+                            disabled={saving}
+                        />
                     ))}
-                    <Form.Text muted>Your name is always visible to other users; nothing else is unless you allow it.</Form.Text>
+                    <Form.Text muted>
+                        Your name is always visible to other users; nothing else is unless you allow it.
+                    </Form.Text>
                 </fieldset>
-                {saving ? <LoadingIndicator center={false} /> : <Button type="submit">Save and continue</Button>}
+                <SubmitButton busy={saving} busyLabel="Saving…">
+                    Save and continue
+                </SubmitButton>
             </Form>
         </>
     );

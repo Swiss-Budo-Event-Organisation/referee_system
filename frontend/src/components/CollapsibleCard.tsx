@@ -27,10 +27,17 @@ function CollapsibleCard({ title, defaultOpen = false, open, onToggle, actions, 
     return (
         <Card>
             <CardHeader className={`d-flex align-items-center column-gap-2${isOpen ? "" : " border-bottom-0"}`}>
-                <Button variant="link" className="d-flex align-items-center gap-2 p-0 me-auto text-reset text-decoration-none"
-                    aria-expanded={isOpen} aria-controls={bodyId} onClick={toggle}>
+                <Button
+                    variant="link"
+                    className="d-flex align-items-center gap-2 p-0 me-auto text-reset text-decoration-none"
+                    aria-expanded={isOpen}
+                    aria-controls={bodyId}
+                    onClick={toggle}
+                >
                     <i className={`bi bi-chevron-${isOpen ? "down" : "right"} small`} aria-hidden="true" />
-                    <CardTitle as="span" className="mb-0">{title}</CardTitle>
+                    <CardTitle as="span" className="mb-0">
+                        {title}
+                    </CardTitle>
                 </Button>
                 {actions}
             </CardHeader>

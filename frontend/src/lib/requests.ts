@@ -1,7 +1,6 @@
 import api, { getRequest } from "./api";
 import { AddressType } from "./types";
 
-
 export async function getAddress(pk: number, signal: AbortSignal) {
     return getRequest(`/api/address/${pk}/`, signal);
 }

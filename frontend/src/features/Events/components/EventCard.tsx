@@ -1,31 +1,35 @@
-import { useNavigate } from "react-router-dom"
-import { Button, Card, Col } from "react-bootstrap"
-import { type EventType } from "../../../lib/types"
-import { formattedDateRange } from "../../../lib/helper"
-import { useAddressQuery } from "../../../hooks/useQueries"
+import { Link } from "react-router-dom";
+import { Card, Col } from "react-bootstrap";
+import { type EventType } from "../../../lib/types";
+import { formattedDateRange } from "../../../lib/helper";
+import { useAddressQuery } from "../../../hooks/useQueries";
 
 function EventCard({ event }: { event: EventType }) {
-    const navigate = useNavigate();
     const addressQuery = useAddressQuery(event.location.address);
+    const city = addressQuery.data?.city;
     return (
         <Col>
-            <Card className="">
-                <Card.Header className="d-flex justify-content-between bg-primary text-white">
-                    <p className="">
-                        {formattedDateRange(event.start, event.end)}
-                    </p>
-                    <p className="">
-                        {event.location.name} ({!addressQuery.isPending && addressQuery.data.city})
-                    </p>
+            <Card className="h-100">
+                <Card.Header className="d-flex flex-wrap justify-content-between column-gap-3 bg-primary text-white">
+                    <span>{formattedDateRange(event.start, event.end)}</span>
+                    <span>
+                        {event.location.name}
+                        {city ? ` (${city})` : ""}
+                    </span>
                 </Card.Header>
-                <Card.Body>
-                    <Card.Title>{event.name}</Card.Title>
-                    <Card.Text>{event.info}</Card.Text>
-                    <Button variant="primary" onClick={() => navigate(`/events/${event.id}`)}>Details</Button>
+                <Card.Body className="d-flex flex-column align-items-start">
+                    <Card.Title as="h2" className="h5">
+                        {event.name}
+                    </Card.Title>
+                    {event.info && <Card.Text>{event.info}</Card.Text>}
+                    {/* stretched-link makes the whole card open the event. */}
+                    <Link to={`/events/${event.id}`} className="btn btn-primary stretched-link mt-auto">
+                        Details<span className="visually-hidden"> of {event.name}</span>
+                    </Link>
                 </Card.Body>
             </Card>
         </Col>
-    )
+    );
 }
 
-export default EventCard
+export default EventCard;

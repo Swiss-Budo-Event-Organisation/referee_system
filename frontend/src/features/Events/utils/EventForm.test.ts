@@ -98,9 +98,7 @@ describe("validateEventForm", () => {
         const errors = validateEventForm(form);
         expect(errors.event.name).toBeDefined();
         expect(errors.competitions[0]).toBeUndefined();
-        expect(Object.keys(errors.competitions[1]).sort()).toEqual(
-            ["category", "date", "desiredLevel", "invitor"],
-        );
+        expect(Object.keys(errors.competitions[1]).sort()).toEqual(["category", "date", "desiredLevel", "invitor"]);
     });
 
     it("checks the new location and registration dates", () => {
@@ -152,7 +150,11 @@ describe("buildEventPayload", () => {
         expect(payload.competitions[0].minimum_level).toBeNull();
         expect(payload).not.toHaveProperty("location");
         expect(payload.new_location?.address).toEqual({
-            street: "Main", house_number: "", area_code: "", city: "Bern", country: "Switzerland",
+            street: "Main",
+            house_number: "",
+            area_code: "",
+            city: "Bern",
+            country: "Switzerland",
         });
         expect(payload.competitions[0].application_open).toBeNull();
         expect(payload.competitions[0].application_close).toBeNull();
@@ -211,7 +213,10 @@ describe("eventToForm", () => {
 
     it("ends long competitions at midnight", () => {
         const form = eventToForm({
-            id: 1, name: "Marathon", info: "", location: 3,
+            id: 1,
+            name: "Marathon",
+            info: "",
+            location: 3,
             competitions: [{ ...competition, duration: "1 02:00:00" }],
         });
         expect(form.competitions[0].endTime).toBe("23:59");

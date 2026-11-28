@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { addCopyEmail, chooseHeadReferee, InvitationForm, invitationPayload, invitedReferees, toggleReferee } from "./Invitation";
+import {
+    addCopyEmail,
+    chooseHeadReferee,
+    InvitationForm,
+    invitationPayload,
+    invitedReferees,
+    toggleReferee,
+} from "./Invitation";
 
 const form: InvitationForm = {
-    referees: [1, 2], headReferee: null, subject: " Invitation ", message: "Hi", copyUsers: [], copyEmails: [],
+    referees: [1, 2],
+    headReferee: null,
+    subject: " Invitation ",
+    message: "Hi",
+    copyUsers: [],
+    copyEmails: [],
 };
 
 describe("invitation form", () => {
@@ -34,7 +46,11 @@ describe("invitation form", () => {
     });
 
     it("lists the head referee first, then by name", () => {
-        const names = new Map([[1, "Zoe"], [2, "Anna"], [3, "Mia"]]);
+        const names = new Map([
+            [1, "Zoe"],
+            [2, "Anna"],
+            [3, "Mia"],
+        ]);
         expect(invitedReferees({ ...form, referees: [1, 2, 3], headReferee: 3 }, names)).toEqual([
             { id: 3, name: "Mia", head: true },
             { id: 2, name: "Anna", head: false },

@@ -1,7 +1,7 @@
 import RegisterForm from "../features/Accounts/components/RegisterForm";
 
 function Register() {
-    return <RegisterForm />
+    return <RegisterForm />;
 }
 
-export default Register
+export default Register;

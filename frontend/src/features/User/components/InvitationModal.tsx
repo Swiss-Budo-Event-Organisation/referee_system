@@ -24,7 +24,9 @@ function InvitationContent({ invitation }: { invitation: ReceivedInvitationType 
                     {extractDay(invitation.start)}, {extractTime(invitation.start)}–{extractTime(invitation.end)}
                 </dd>
                 <dt className="col-3 fw-normal text-body-secondary">Location</dt>
-                <dd className="col-9 mb-1">{invitation.location}, {invitation.address}</dd>
+                <dd className="col-9 mb-1">
+                    {invitation.location}, {invitation.address}
+                </dd>
                 {invitation.info && (
                     <>
                         <dt className="col-3" />
@@ -35,7 +37,15 @@ function InvitationContent({ invitation }: { invitation: ReceivedInvitationType 
             <h3 className="h6 mb-1">Invited referees ({invitation.referees.length})</h3>
             <ul className="mb-0" aria-label="Invited referees">
                 {invitation.referees.map((r) => (
-                    <li key={r.name}>{r.head ? <><strong>{r.name}</strong> (head referee)</> : r.name}</li>
+                    <li key={r.name}>
+                        {r.head ? (
+                            <>
+                                <strong>{r.name}</strong> (head referee)
+                            </>
+                        ) : (
+                            r.name
+                        )}
+                    </li>
                 ))}
             </ul>
         </>
@@ -50,9 +60,7 @@ function InvitationModal({ application, show, onHide }: Props) {
     return (
         <Modal show={show} onHide={onHide} size="lg" scrollable aria-labelledby={`invitation-title-${application}`}>
             <Modal.Header closeButton>
-                <Modal.Title id={`invitation-title-${application}`}>
-                    {query.data?.subject ?? "Invitation"}
-                </Modal.Title>
+                <Modal.Title id={`invitation-title-${application}`}>{query.data?.subject ?? "Invitation"}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {query.isLoading && <LoadingIndicator />}
@@ -60,7 +68,9 @@ function InvitationModal({ application, show, onHide }: Props) {
                 {query.data && <InvitationContent invitation={query.data} />}
             </Modal.Body>
             <Modal.Footer>
-                <Button variant="secondary" onClick={onHide}>Close</Button>
+                <Button variant="secondary" onClick={onHide}>
+                    Close
+                </Button>
             </Modal.Footer>
         </Modal>
     );

@@ -9,7 +9,7 @@ import NotFound from "./NotFound";
 
 function EventEditor({ pk }: { pk: number }) {
     const query = useEditableEventQuery(pk);
-    if (query.isLoading) return <LoadingIndicator size="15rem" />;
+    if (query.isLoading) return <LoadingIndicator />;
     if (query.isError || !query.data) {
         const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
         if (status === 404) return <NotFound />;
