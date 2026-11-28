@@ -4,6 +4,8 @@ from .base import MIDDLEWARE
 from .base import database_config
 from .base import env
 
+# Core
+# ------------------------------------------------------------------------------
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env(
     "SECRET_KEY",
@@ -15,12 +17,23 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["localhost", "0.0.0.0", "127.0.0.1"]
 
+# Database
+# ------------------------------------------------------------------------------
 DATABASES = database_config()
+
+# Authentication and passwords
+# ------------------------------------------------------------------------------
+AUTH_PASSWORD_VALIDATORS = []
 
 # Passkeys over plain http://localhost.
 MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = True
 
+# Celery
+# ------------------------------------------------------------------------------
+CELERY_TASK_EAGER_PROPAGATES = True
 
+# django-debug-toolbar
+# ------------------------------------------------------------------------------
 INSTALLED_APPS += ["debug_toolbar"]
 
 MIDDLEWARE += ["debug_toolbar.middleware.DebugToolbarMiddleware"]
@@ -42,9 +55,3 @@ if env("USE_DOCKER", default="no") == "yes":
 
     hostname, _, ips = socket.gethostbyname_ex(socket.gethostname())
     INTERNAL_IPS += [".".join([*ip.split(".")[:-1], "1"]) for ip in ips]
-
-CELERY_TASK_EAGER_PROPAGATES = True
-
-# Password validation
-
-AUTH_PASSWORD_VALIDATORS = []
