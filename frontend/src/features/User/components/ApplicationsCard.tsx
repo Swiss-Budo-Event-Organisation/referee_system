@@ -1,9 +1,10 @@
-import { ReactElement, useMemo, useState } from "react";
-import { Alert, Button, Card, CardBody, CardHeader, CardText, CardTitle, Form, InputGroup, Nav, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { useMemo, useState } from "react";
+import { Alert, Button, Card, CardBody, CardHeader, CardText, CardTitle, Form, InputGroup, Nav } from "react-bootstrap";
 import { ApplicationType, CompetitionOverviewType } from "../../../lib/types";
 import { extractTime, formattedDateRange } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { LocationAddress } from "../../../components/Location";
+import StatusBadge from "../../Events/components/StatusBadge";
 import { applicationStatusClass, applicationStatusInfo } from "../../Events/utils/Application";
 import { useApplicationQuery } from "../hooks/useUserQueries";
 import { APPLICATION_TABS, ApplicationTab, filterApplications } from "../utils/Applications";
@@ -56,10 +57,12 @@ function ApplicationsList({ user }: { user: number }) {
             />
             {search && <Button variant="outline-secondary" onClick={() => setSearch("")}>Clear</Button>}
         </InputGroup>
-        <Nav variant="tabs" activeKey={tab} onSelect={(key) => key && setTab(key as ApplicationTab)} className="mb-3">
+        <Nav variant="tabs" activeKey={tab} onSelect={(key) => key && setTab(key as ApplicationTab)} className="mb-3"
+            aria-label="Show applications">
             {APPLICATION_TABS.map(({ key, title }) => (
                 <Nav.Item key={key}>
-                    <Nav.Link eventKey={key}>{title}</Nav.Link>
+                    {/* The tabs filter one list, so they act as toggle buttons. */}
+                    <Nav.Link eventKey={key} aria-pressed={tab === key}>{title}</Nav.Link>
                 </Nav.Item>
             ))}
         </Nav>
@@ -97,21 +100,23 @@ function ApplicationsList({ user }: { user: number }) {
 function Application({ app }: { app: ApplicationType }) {
     const competition: CompetitionOverviewType | undefined = app.competition_overview
     if (competition == null) return <></>
+    const description = applicationStatusInfo(app.status);
     return <>
-        <Card className={applicationStatusClass(app.status)}>
-            <CardHeader className={"d-flex justify-content-between"}>
-                <CardTitle>{competition.event.name} &ndash; {formattedDateRange(competition.start)} &ndash; {extractTime(competition.start)}</CardTitle>
-                <div>
-                    <OverlayTrigger placement="left" delay={{ show: 250, hide: 500 }} overlay={renderTooltip(app.status)}><i className="bi bi-info-circle" aria-label={applicationStatusInfo(app.status)}></i></OverlayTrigger>
-                </div>
+        <Card className={`${applicationStatusClass(app.status)} mb-3`}>
+            <CardHeader className="d-flex flex-wrap justify-content-between align-items-center column-gap-3 row-gap-1">
+                <CardTitle as="h2" className="h6 mb-0">
+                    {competition.event.name} &ndash; {formattedDateRange(competition.start)} &ndash; {extractTime(competition.start)}
+                </CardTitle>
+                <StatusBadge status={app.status} />
             </CardHeader>
             {/* The button sits next to the text if there is room, else below it, on the right. */}
             <CardBody className="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
                 <div className="me-auto">
-                    <CardText className={competition.info ? undefined : "mb-0"}>
+                    <CardText className="mb-1">
                         {<LocationAddress location={competition.event.location}>&nbsp;&ndash;&nbsp;</LocationAddress>}
                     </CardText>
-                    {competition.info && <CardText className="mb-0">{competition.info}</CardText>}
+                    {competition.info && <CardText className="mb-1">{competition.info}</CardText>}
+                    {description && <CardText className="small mb-0">{description}</CardText>}
                 </div>
                 {app.has_invitation && (
                     <div className="ms-auto">
@@ -134,14 +139,6 @@ function ShowInvitation({ application }: { application: number }) {
             <InvitationModal application={application} show={show} onHide={() => setShow(false)} />
         </>
     );
-}
-
-function renderTooltip(code: number) {
-    return function (props: object): ReactElement {
-        return <Tooltip {...props}>
-            {applicationStatusInfo(code)}
-        </Tooltip>;
-    }
 }
 
 export default ApplicationsList

@@ -13,64 +13,44 @@ main {
 @import '../../node_modules/bootstrap/scss/bootstrap.scss';
 @import '../../node_modules/bootstrap-icons/font/bootstrap-icons.scss';
 
+/*
+ * Application cards, see APPLICATION_STATUS in features/Events/utils/Application.ts.
+ * Bootstrap's theme variables keep the colours readable in the light and the dark theme.
+ */
+@mixin application-status($variant) {
+    border-color: var(--bs-#{$variant});
+    .card-header {
+        background-color: var(--bs-#{$variant}-bg-subtle);
+        color: var(--bs-#{$variant}-text-emphasis);
+    }
+}
 .no-show, .declined, .cancelled, .not-selected, .applied, .selected, .invited, .participated {
     border-radius: 0.5rem;
     border-width: 3px;
     overflow: hidden;
 }
-.no-show {
-    border-color: $danger;
-    .card-body {
-        background-color: lighten($danger, 40%);
-    }
-}
-.no-show, .declined {
-    .card-header {
-        background-color: $danger;
-        color: $light;
-    }
-}
+.participated, .invited { @include application-status(success); }
+.selected { @include application-status(info); }
+.applied { @include application-status(primary); }
+.declined { @include application-status(warning); }
+.no-show { @include application-status(danger); }
 .not-selected, .cancelled {
-    .card-header {
-        background-color: $gray-200;
-        color: $gray-600;
-    }
+    @include application-status(secondary);
+    border-color: var(--bs-border-color);
     .card-body {
-        color: $gray-600;
+        color: var(--bs-secondary-color);
     }
 }
-.declined {
-    border-color: $red;
-}
-.not-selected {
-    border-color: $orange;
-}
-.cancelled {
-    border-color: $gray-200;
-    .card-header {
-        text-decoration: line-through;
-    }
-}
-.applied {
-    border-color: $cyan;
-}
-.selected, .invited, .participated {
-    border-color: $green;
-    .card-header {
-        background-color: $green;
-        color: $white;
-    }
-}
-.invited {
+.invited, .participated {
     .card-body {
-        background-color: lighten($green, 50%);
+        background-color: var(--bs-success-bg-subtle);
     }
 }
-.participated {
-    .card-body {
-        background-color: $green;
-        color: $white;
-    }
+.no-show .card-body {
+    background-color: var(--bs-danger-bg-subtle);
+}
+.cancelled .card-title {
+    text-decoration: line-through;
 }
 
 @font-face {
