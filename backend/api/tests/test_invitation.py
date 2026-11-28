@@ -653,3 +653,266 @@ class TestReadOwnInvitation(InvitationTestCase):
             reverse("application-invitation", args=[application.pk])
         )
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class TestMarkInvitationSent(InvitationTestCase):
+    """The invitor sends the e-mail from their own mail program."""
+
+    def mark_sent(self, *referees, head_referee=None, roles=None, **kwargs):
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(
+                reverse("competition-invitation-mark-sent", args=[self.competition.pk]),
+                self.data(referees, head_referee, roles, **kwargs),
+                format="json",
+            )
+
+    def test_marks_invited_and_declined_without_mails(self):
+        response = self.mark_sent(self.anna, self.ben, head_referee=self.anna)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(self.status_of(self.anna), Status.INVITED)
+        self.assertEqual(self.status_of(self.ben), Status.INVITED)
+        self.assertEqual(self.status_of(self.cleo), Status.DECLINED)
+        self.assertEqual(len(mail.outbox), 0)
+        invitation = Invitation.objects.get()
+        self.assertIsNotNone(invitation.sent)
+        self.assertEqual(invitation.sender, self.invitor)
+        self.assertFalse(invitation.emailed)
+        self.assertEqual(competition_head_referee(self.competition), self.anna)
+
+    def test_responds_with_the_overview_and_the_email(self):
+        response = self.mark_sent(
+            self.anna, self.dan, head_referee=self.anna, copy_emails=["o@example.ch"]
+        )
+        data = response.data
+        self.assertIsNotNone(data["last_sent"]["sent"])
+        self.assertFalse(data["last_sent"]["emailed"])
+        self.assertIsNone(data["invitation"]["id"])
+        self.assertEqual(len(data["applications"]), 4)
+        email = data["email"]
+        self.assertEqual(email["subject"], "Invitation Swiss Open")
+        self.assertTrue(email["body"].startswith("Hello\n"))
+        self.assertIn("Head referee (1):\n- Anna Arm\n", email["body"])
+        self.assertIn("Referees (1):\n- Dan Dojo\n", email["body"])
+        self.assertNotIn("update of the invitation", email["body"])
+        self.assertEqual(
+            email["recipients"],
+            ["anna@example.ch", "invitor@example.ch", "o@example.ch"],
+        )
+        self.assertEqual(email["missing_email"], ["Dan Dojo"])
+
+    def test_needs_referees_and_head_referee(self):
+        response = self.mark_sent(self.anna)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("head_referee", response.data)
+        response = self.mark_sent()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("referees", response.data)
+        self.assertFalse(Invitation.objects.filter(sent__isnull=False).exists())
+        self.assertEqual(self.status_of(self.anna), Status.APPLIED)
+
+    def test_others_may_not(self):
+        self.client.force_authenticate(self.anna.user)
+        response = self.mark_sent(self.anna, head_referee=self.anna)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(None)
+        response = self.mark_sent(self.anna, head_referee=self.anna)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertFalse(Invitation.objects.exists())
+        self.assertEqual(self.status_of(self.anna), Status.APPLIED)
+
+    def test_staff_may(self):
+        self.client.force_authenticate(make_user("staff", is_staff=True))
+        response = self.mark_sent(self.anna, head_referee=self.anna)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+    def test_only_post(self):
+        url = reverse("competition-invitation-mark-sent", args=[self.competition.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    def test_sending_an_update_by_email_afterwards(self):
+        self.mark_sent(self.anna, self.ben, head_referee=self.anna)
+        response = self.send(self.anna, self.cleo, head_referee=self.cleo)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertTrue(response.data["last_sent"]["emailed"])
+        first, update = Invitation.objects.order_by("created")
+        self.assertFalse(first.emailed)
+        self.assertTrue(update.emailed)
+        self.assertEqual(update.previous_invitation, first)
+        self.assertEqual(self.status_of(self.ben), Status.DECLINED)
+        self.assertEqual(self.status_of(self.cleo), Status.INVITED)
+        self.assertEqual(
+            sorted(m.to[0] for m in mail.outbox),
+            ["anna@example.ch", "cleo@example.ch", "invitor@example.ch"],
+        )
+        self.assertIn("update of the invitation", mail.outbox[0].body)
+
+    def test_marking_an_update_as_sent(self):
+        self.send(self.anna, head_referee=self.anna)
+        mail.outbox.clear()
+        response = self.mark_sent(self.anna, self.ben, head_referee=self.ben)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(self.status_of(self.ben), Status.INVITED)
+        self.assertIn("update of the invitation", response.data["email"]["body"])
+
+
+class TestInvitationEmailText(InvitationTestCase):
+    """The e-mail to copy into the invitor's own mail program, unsaved."""
+
+    def setUp(self):
+        super().setUp()
+        self.coach = make_user("coach", first_name="Carl", last_name="Coach")
+        self.coach.email = "coach@example.ch"
+        self.coach.save()
+        self.nomail = make_user("nomail", first_name="No", last_name="Mail")
+
+    def email(self, *referees, head_referee=None, roles=None, **kwargs):
+        return self.client.post(
+            reverse("competition-invitation-email", args=[self.competition.pk]),
+            self.data(referees, head_referee, roles, **kwargs),
+            format="json",
+        )
+
+    def test_renders_the_email_of_the_form(self):
+        response = self.email(
+            self.anna,
+            self.ben,
+            self.cleo,
+            self.dan,
+            head_referee=self.ben,
+            roles={self.cleo: Role.OBSERVER, self.dan: Role.CANDIDATE},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        data = response.data
+        self.assertEqual(data["subject"], "Invitation Swiss Open")
+        body = data["body"]
+        self.assertTrue(body.startswith("Hello\n"))
+        self.assertIn("See you on the mat.", body)
+        self.assertIn("Swiss Open\nDate: ", body)
+        self.assertIn(
+            "Head referee (1):\n- Ben Bein\n\n"
+            "Observers (1):\n- Cleo Clinch\n\n"
+            "Referees (1):\n- Anna Arm\n\n"
+            "Candidates (1):\n- Dan Dojo\n",
+            body,
+        )
+        self.assertNotIn("update of the invitation", body)
+        self.assertEqual(
+            data["recipients"],
+            [
+                "ben@example.ch",
+                "cleo@example.ch",
+                "anna@example.ch",
+                "invitor@example.ch",
+            ],
+        )
+        self.assertEqual(data["missing_email"], ["Dan Dojo"])
+
+    def test_body_is_the_email_a_further_recipient_gets(self):
+        form = {
+            "head_referee": self.anna,
+            "roles": {self.ben: Role.EXAM_CANDIDATE},
+            "copy_emails": ["office@example.ch"],
+        }
+        body = self.email(self.anna, self.ben, **form).data["body"]
+        self.send(self.anna, self.ben, **form)
+        copy = next(m for m in mail.outbox if m.to == ["office@example.ch"])
+        self.assertEqual(body, copy.body)
+
+    def test_recipients_in_order_without_repetitions(self):
+        response = self.email(
+            self.anna,
+            self.dan,
+            head_referee=self.anna,
+            copy_users=[self.coach.pk, self.nomail.pk, self.invitor.pk],
+            copy_emails=["office@example.ch", "ANNA@example.ch", "Office@example.ch"],
+        )
+        self.assertEqual(
+            response.data["recipients"],
+            [
+                "anna@example.ch",
+                "invitor@example.ch",
+                "coach@example.ch",
+                "office@example.ch",
+            ],
+        )
+        self.assertEqual(response.data["missing_email"], ["Dan Dojo", "No Mail"])
+
+    def test_saves_nothing(self):
+        self.save(self.anna, subject="Draft")
+        draft = Invitation.objects.get()
+        modified = draft.modified
+        response = self.email(self.ben, self.cleo, head_referee=self.ben)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(Invitation.objects.count(), 1)
+        draft.refresh_from_db()
+        self.assertEqual(draft.subject, "Draft")
+        self.assertEqual(draft.modified, modified)
+        self.assertEqual(
+            [r.application.user for r in draft.invited_referees.all()], [self.anna]
+        )
+        self.assertEqual(self.status_of(self.anna), Status.SELECTED)
+        self.assertEqual(self.status_of(self.ben), Status.NOTSELECTED)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_creates_no_draft_nor_applications(self):
+        response = self.email(self.dan, head_referee=self.anna)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertFalse(Invitation.objects.exists())
+        self.assertFalse(Application.objects.filter(user=self.dan).exists())
+        self.assertEqual(self.status_of(self.anna), Status.APPLIED)
+
+    def test_works_without_a_head_referee(self):
+        response = self.email(self.anna, self.ben)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertNotIn("Head referee", response.data["body"])
+        self.assertIn("Referees (2):\n- Anna Arm\n- Ben Bein\n", response.data["body"])
+
+    def test_is_an_update_once_an_invitation_was_sent(self):
+        self.send(self.anna, head_referee=self.anna)
+        response = self.email(self.anna, self.ben, head_referee=self.ben)
+        self.assertIn("update of the invitation", response.data["body"])
+
+    def test_validates_like_saving(self):
+        response = self.email(self.anna, roles={self.anna: "coach"})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("referees", response.data)
+        response = self.email(
+            self.anna,
+            self.ben,
+            roles={self.anna: Role.HEAD_REFEREE, self.ben: Role.HEAD_REFEREE},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(
+            "Only one head referee can be selected.", str(response.data["referees"])
+        )
+        response = self.email(self.anna, copy_emails=["not an address"])
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("copy_emails", response.data)
+
+    def test_others_may_not(self):
+        self.client.force_authenticate(self.anna.user)
+        self.assertEqual(self.email(self.anna).status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(None)
+        self.assertEqual(
+            self.email(self.anna).status_code, status.HTTP_401_UNAUTHORIZED
+        )
+
+    def test_staff_may(self):
+        self.client.force_authenticate(make_user("staff", is_staff=True))
+        self.assertEqual(self.email(self.anna).status_code, status.HTTP_200_OK)
+
+
+class TestInvitationEmailed(InvitationTestCase):
+    def test_sent_by_email_is_marked_as_emailed(self):
+        response = self.send(self.anna, head_referee=self.anna)
+        self.assertTrue(Invitation.objects.get().emailed)
+        self.assertTrue(response.data["last_sent"]["emailed"])
+
+    def test_overview_shows_emailed(self):
+        self.assertTrue(self.client.get(self.url()).data["invitation"]["emailed"])
+        self.save(self.anna)
+        data = self.client.get(self.url()).data
+        self.assertTrue(data["invitation"]["emailed"])
+        self.assertIsNone(data["last_sent"])

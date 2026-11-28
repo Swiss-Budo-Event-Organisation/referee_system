@@ -35,6 +35,18 @@ export type InvitationDataType = {
     created: string | null;
     modified: string | null;
     sent: string | null;
+    /** False when it was marked as sent without sending the e-mail. */
+    emailed: boolean;
+};
+
+/** The e-mail of an invitation, for sending it yourself. */
+export type InvitationEmailType = {
+    subject: string;
+    body: string;
+    /** The addresses of the invited referees and the further recipients. */
+    recipients: string[];
+    /** Invited referees without an e-mail address. */
+    missing_email: string[];
 };
 
 export type InvitationOverviewType = {
@@ -57,6 +69,8 @@ export type InvitationOverviewType = {
     applications: InvitationApplicationType[];
     /** Only after sending: invited referees without an e-mail address. */
     missing_email?: string[];
+    /** Only after marking it as sent: the e-mail to send yourself. */
+    email?: InvitationEmailType;
 };
 
 export type InvitationForm = {
@@ -95,8 +109,16 @@ export function addCopyEmail(form: InvitationForm, value: string): InvitationFor
     return { ...form, copyEmails: [...form.copyEmails, email] };
 }
 
+export type InvitationPayload = {
+    referees: InvitedRefereeData[];
+    subject: string;
+    message: string;
+    copy_users: number[];
+    copy_emails: string[];
+};
+
 /** The request body; each referee is invited once. */
-export function invitationPayload(form: InvitationForm) {
+export function invitationPayload(form: InvitationForm): InvitationPayload {
     const byReferee = new Map<number, Role>();
     form.referees.forEach(({ referee, role }) => {
         if (!byReferee.has(referee)) byReferee.set(referee, role);

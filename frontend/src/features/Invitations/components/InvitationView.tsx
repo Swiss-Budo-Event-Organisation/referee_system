@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { Alert, Badge, Button, Card, Col, Form, InputGroup, Row, Table } from "react-bootstrap";
+import { Alert, Badge, Button, ButtonGroup, Card, Col, Dropdown, Form, InputGroup, Row, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
@@ -11,7 +11,8 @@ import { useConfirm } from "../../../hooks/useConfirm";
 import StatusBadge from "../../Events/components/StatusBadge";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
 import { RefereeOptionType } from "../../Events/utils/EventForm";
-import { useInvitationQuery } from "../hooks/useInvitationQueries";
+import { useInvitationEmailMutation, useInvitationQuery, useMarkSentMutation } from "../hooks/useInvitationQueries";
+import EmailModal, { EmailState } from "./EmailModal";
 import {
     addCopyEmail,
     errorMessages,
@@ -20,6 +21,7 @@ import {
     InvitationForm,
     invitationForm,
     InvitationOverviewType,
+    InvitationPayload,
     invitationPayload,
     invitedGroups,
     isInvited,
@@ -333,9 +335,16 @@ function Preview({ form, names }: { form: InvitationForm; names: Map<number, str
     );
 }
 
-type ContentProps = { data: InvitationOverviewType; referees: RefereeOptionType[] };
+type ContentProps = {
+    data: InvitationOverviewType;
+    referees: RefereeOptionType[];
+    /** Show the e-mail of the form, to send it yourself. */
+    onCopyEmail: (payload: InvitationPayload) => void;
+    /** Show the e-mail returned after marking the invitation as sent. */
+    onShowEmail: (state: EmailState) => void;
+};
 
-function InvitationContent({ data, referees }: ContentProps) {
+function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: ContentProps) {
     const queryClient = useQueryClient();
     const [form, setForm] = useState<InvitationForm>(() => invitationForm(data));
     const [errors, setErrors] = useState<string[]>([]);
@@ -375,6 +384,14 @@ function InvitationContent({ data, referees }: ContentProps) {
         },
         onError: (error) => setErrors(errorMessages(error, "The invitation could not be saved.")),
     });
+    const markSent = useMarkSentMutation(competition.id, competition.event, {
+        onSuccess: (result) => {
+            setErrors([]);
+            toast.success("The invitation was marked as sent without e-mail.");
+            if (result.email) onShowEmail({ email: result.email });
+        },
+        onError: (error) => setErrors(errorMessages(error, "The invitation could not be marked as sent.")),
+    });
 
     function save(e: FormEvent) {
         e.preventDefault();
@@ -396,9 +413,21 @@ function InvitationContent({ data, referees }: ContentProps) {
         if (confirmed) mutation.mutate(true);
     }
 
+    async function markAsSent() {
+        const confirmed = await confirm({
+            title: "Mark as sent without e-mail?",
+            body:
+                "Nobody gets an e-mail. The referees are marked as invited and declined exactly as when sending. " +
+                "Send the e-mail yourself: its text is shown next, and “Copy e-mail” shows it again.",
+            confirmLabel: "Mark as sent",
+            variant: "primary",
+        });
+        if (confirmed) markSent.mutate(invitationPayload(form));
+    }
+
     const selected = invitationPayload(form).referees.length;
     const needed = competition.referees;
-    const disabled = mutation.isPending;
+    const disabled = mutation.isPending || markSent.isPending;
     const missing = [
         selected === 0 && "at least one referee",
         headReferee(form) === null && "the head referee",
@@ -410,7 +439,9 @@ function InvitationContent({ data, referees }: ContentProps) {
         <Form onSubmit={save}>
             {data.last_sent && (
                 <Alert variant="info">
-                    The invitation was sent on {dateTime(data.last_sent.sent as string)}.{" "}
+                    {data.last_sent.emailed === false
+                        ? `The invitation was marked as sent on ${dateTime(data.last_sent.sent as string)} without e-mail.`
+                        : `The invitation was sent on ${dateTime(data.last_sent.sent as string)}.`}{" "}
                     {data.invitation.id === null
                         ? "Changes you send now go out as an update to all invited referees."
                         : "The changes saved since then are not sent yet."}
@@ -529,6 +560,29 @@ function InvitationContent({ data, referees }: ContentProps) {
                                 <i className="bi bi-send" aria-hidden="true" />{" "}
                                 {data.last_sent ? "Send update" : "Send invitation"}
                             </Button>
+                            <Dropdown as={ButtonGroup} align="end">
+                                <Dropdown.Toggle
+                                    variant="outline-secondary"
+                                    aria-label="More send options"
+                                    title="More send options"
+                                    disabled={disabled}
+                                >
+                                    <i className="bi bi-three-dots" aria-hidden="true" />
+                                </Dropdown.Toggle>
+                                <Dropdown.Menu>
+                                    <Dropdown.Item
+                                        as="button"
+                                        type="button"
+                                        onClick={() => onCopyEmail(invitationPayload(form))}
+                                    >
+                                        <i className="bi bi-clipboard" aria-hidden="true" /> Copy e-mail…
+                                    </Dropdown.Item>
+                                    <Dropdown.Item as="button" type="button" onClick={markAsSent} disabled={!canSend}>
+                                        <i className="bi bi-check2-square" aria-hidden="true" /> Mark as sent without
+                                        e-mail…
+                                    </Dropdown.Item>
+                                </Dropdown.Menu>
+                            </Dropdown>
                         </Card.Footer>
                     </Card>
                 </Col>
@@ -542,6 +596,16 @@ function InvitationContent({ data, referees }: ContentProps) {
 function InvitationView({ pk }: { pk: number }) {
     const query = useInvitationQuery(pk);
     const referees = useRefereesQuery();
+    const [email, setEmail] = useState<EmailState | null>(null);
+    const emailMutation = useInvitationEmailMutation(pk);
+
+    function copyEmail(payload: InvitationPayload) {
+        setEmail({ loading: true });
+        emailMutation.mutate(payload, {
+            onSuccess: (result) => setEmail({ email: result }),
+            onError: (error) => setEmail({ errors: errorMessages(error, "The e-mail could not be made.") }),
+        });
+    }
 
     if (query.isLoading || referees.isLoading) return <LoadingIndicator />;
     if (query.isError || !query.data) {
@@ -594,7 +658,10 @@ function InvitationView({ pk }: { pk: number }) {
                 key={`${query.data.invitation.id}-${query.data.invitation.modified}-${query.data.last_sent?.sent}`}
                 data={query.data}
                 referees={referees.data as RefereeOptionType[]}
+                onCopyEmail={copyEmail}
+                onShowEmail={setEmail}
             />
+            <EmailModal state={email} onHide={() => setEmail(null)} />
         </div>
     );
 }

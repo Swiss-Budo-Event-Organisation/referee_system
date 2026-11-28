@@ -122,6 +122,8 @@ class InvitedRefereeInline(admin.TabularInline):
 @admin.register(Invitation)
 class InvitationAdmin(CompetitionScopedAdmin):
     inlines = [InvitedRefereeInline]
+    list_display = ["__str__", "competition", "sent", "emailed"]
+    list_filter = ["emailed"]
 
 
 @admin.register(InvitedReferee)

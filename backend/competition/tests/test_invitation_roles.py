@@ -215,6 +215,10 @@ class TestInvitationFormSerializer(InvitationRolesTestCase):
 class TestRolesMigration(TransactionTestCase):
     """The invited referees and the head referee move into InvitedReferee."""
 
+    # Every migration test flushes the database afterwards; this restores
+    # the data of the data migrations (licenses, categories) beforehand.
+    serialized_rollback = True
+
     before = [
         ("competition", "0012_category_admins_address_permissions"),
         ("referee", "0010_referee_optional_phone_mobile"),
