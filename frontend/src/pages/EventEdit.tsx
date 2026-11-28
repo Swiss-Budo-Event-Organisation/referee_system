@@ -24,8 +24,15 @@ function EventEditor({ pk }: { pk: number }) {
     return (
         <>
             <EventForm event={query.data} />
-            <h2 className="h4 mb-3">Applications</h2>
-            <EventApplications eventId={pk} competitions={query.data.competitions} />
+            {/* Not part of the form above: its Save buttons don't apply here. */}
+            <section className="border-top pt-4 mb-5">
+                <h2 className="h4 mb-1">Applications</h2>
+                <p className="text-body-secondary mb-3">
+                    <i className="bi bi-info-circle" aria-hidden="true" /> Changes in this section are saved
+                    immediately.
+                </p>
+                <EventApplications eventId={pk} competitions={query.data.competitions} />
+            </section>
         </>
     );
 }

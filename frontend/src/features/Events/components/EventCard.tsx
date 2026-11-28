@@ -23,8 +23,8 @@ function EventCard({ event }: { event: EventType }) {
                     </Card.Title>
                     {event.info && <Card.Text>{event.info}</Card.Text>}
                     {/* stretched-link makes the whole card open the event. */}
-                    <Link to={`/events/${event.id}`} className="btn btn-primary stretched-link mt-auto">
-                        Details<span className="visually-hidden"> of {event.name}</span>
+                    <Link to={`/events/${event.id}`} className="btn btn-outline-primary stretched-link mt-auto">
+                        Open event<span className="visually-hidden">: {event.name}</span>
                     </Link>
                 </Card.Body>
             </Card>

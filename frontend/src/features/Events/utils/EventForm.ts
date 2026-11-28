@@ -189,6 +189,26 @@ export function nextCompetitionDay(day: CompetitionDayForm): CompetitionDayForm 
     };
 }
 
+/** A day's values without its key, which only tells React the days apart. */
+function withoutKey(day: CompetitionDayForm): Omit<CompetitionDayForm, "key"> {
+    const values: Partial<CompetitionDayForm> = { ...day };
+    delete values.key;
+    return values as Omit<CompetitionDayForm, "key">;
+}
+
+/** Whether the form differs from how it started, i.e. leaving it would lose changes. */
+export function formChanged(initial: EventForm, current: EventForm): boolean {
+    const comparable = (form: EventForm) =>
+        JSON.stringify({ ...form, competitions: form.competitions.map(withoutKey) });
+    return comparable(initial) !== comparable(current);
+}
+
+/** Whether removing the day loses something: it is saved or anything was entered. */
+export function dayHasContent(day: CompetitionDayForm): boolean {
+    if (day.id !== null) return true;
+    return JSON.stringify(withoutKey(day)) !== JSON.stringify(withoutKey(emptyCompetitionDay()));
+}
+
 /** The current local time as a "YYYY-MM-DDTHH:MM" value. */
 export function nowLocal(now: Date = new Date()): string {
     const pad = (n: number) => String(n).padStart(2, "0");

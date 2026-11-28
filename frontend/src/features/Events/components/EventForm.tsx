@@ -1,12 +1,13 @@
-import { ChangeEvent, FormEvent, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { Alert, Button, Card, Form, Row } from "react-bootstrap";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useBlocker, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { toast } from "react-toastify";
 import api from "../../../lib/api";
 import { LocationType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { ConfirmModal } from "../../../components/ConfirmModal";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useLicenseQuery } from "../../../hooks/useQueries";
@@ -21,6 +22,7 @@ import {
     eventToForm,
     EventForm as EventFormState,
     EventFormErrors,
+    formChanged,
     hasErrors,
     NewLocationForm,
     nextCompetitionDay,
@@ -108,12 +110,28 @@ type Props = {
 
 function EventForm({ event }: Props) {
     const editing = event !== undefined;
-    const [form, setForm] = useState<EventFormState>(() => (event ? eventToForm(event) : emptyEventForm()));
+    /** The form as last loaded or saved, to tell whether leaving would lose changes. */
+    const [initial, setInitial] = useState<EventFormState>(() => (event ? eventToForm(event) : emptyEventForm()));
+    const [form, setForm] = useState<EventFormState>(initial);
     const [errors, setErrors] = useState<EventFormErrors>(emptyErrors);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const formRef = useRef<HTMLFormElement>(null);
     useFocusOnError(formRef, errors, hasErrors(errors));
+
+    // Ask before leaving with unsaved changes, but not on the way out after saving.
+    const dirty = formChanged(initial, form);
+    const leaveAfterSave = useRef(false);
+    const blocker = useBlocker(
+        ({ currentLocation, nextLocation }) =>
+            dirty && !leaveAfterSave.current && currentLocation.pathname !== nextLocation.pathname,
+    );
+    useEffect(() => {
+        if (!dirty) return;
+        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener("beforeunload", warn);
+        return () => window.removeEventListener("beforeunload", warn);
+    }, [dirty]);
 
     const locations = useLocationsQuery();
     const categories = useCategoriesQuery();
@@ -135,14 +153,15 @@ function EventForm({ event }: Props) {
             queryClient.invalidateQueries({ queryKey: ["event", saved.id] });
             queryClient.invalidateQueries({ queryKey: ["locations"] });
             toast.success(editing ? `${saved.name} was saved.` : `${saved.name} was created.`);
-            if (next === "detail") {
-                navigate(`/events/${saved.id}`);
-            } else if (editing) {
+            if (next === "edit" && editing) {
                 // Stay here; new days now have an id.
-                setForm(eventToForm(saved));
+                const reloaded = eventToForm(saved);
+                setInitial(reloaded);
+                setForm(reloaded);
                 setErrors(emptyErrors());
             } else {
-                navigate(`/events/${saved.id}/edit`);
+                leaveAfterSave.current = true;
+                navigate(next === "detail" ? `/events/${saved.id}` : `/events/${saved.id}/edit`);
             }
         },
         onError: (error) => {
@@ -309,7 +328,7 @@ function EventForm({ event }: Props) {
                         />
                     </fieldset>
                     {locationMode === "existing" ? (
-                        <FormField id="event-location" label="Venue" errors={errors.event.location}>
+                        <FormField id="event-location" label="Venue" required errors={errors.event.location}>
                             <Form.Select {...eventField("location")}>
                                 <option value="">Choose…</option>
                                 {(locations.data as LocationType[]).map((l) => (
@@ -357,7 +376,11 @@ function EventForm({ event }: Props) {
                                     md={9}
                                     errors={errors.newLocation.street}
                                 >
-                                    <Form.Control type="text" {...locationField("street")} />
+                                    <Form.Control
+                                        type="text"
+                                        autoComplete="address-line1"
+                                        {...locationField("street")}
+                                    />
                                 </FormField>
                                 <FormField
                                     id="location-house-number"
@@ -375,7 +398,12 @@ function EventForm({ event }: Props) {
                                     md={3}
                                     errors={errors.newLocation.areaCode}
                                 >
-                                    <Form.Control type="text" {...locationField("areaCode")} />
+                                    <Form.Control
+                                        type="text"
+                                        autoComplete="postal-code"
+                                        inputMode="numeric"
+                                        {...locationField("areaCode")}
+                                    />
                                 </FormField>
                                 <FormField
                                     id="location-city"
@@ -384,7 +412,11 @@ function EventForm({ event }: Props) {
                                     md={5}
                                     errors={errors.newLocation.city}
                                 >
-                                    <Form.Control type="text" {...locationField("city")} />
+                                    <Form.Control
+                                        type="text"
+                                        autoComplete="address-level2"
+                                        {...locationField("city")}
+                                    />
                                 </FormField>
                                 <FormField
                                     id="location-country"
@@ -392,7 +424,11 @@ function EventForm({ event }: Props) {
                                     md={4}
                                     errors={errors.newLocation.country}
                                 >
-                                    <Form.Control type="text" {...locationField("country")} />
+                                    <Form.Control
+                                        type="text"
+                                        autoComplete="country-name"
+                                        {...locationField("country")}
+                                    />
                                 </FormField>
                             </Row>
                         </>
@@ -424,12 +460,20 @@ function EventForm({ event }: Props) {
                     Cancel
                 </Link>
                 <Button type="submit" variant="outline-primary" disabled={disabled} data-next="edit">
-                    {editing ? "Save and continue editing" : "Save and edit"}
+                    Save and continue editing
                 </Button>
                 <SubmitButton busy={disabled} busyLabel="Saving…" data-next="detail">
                     Save
                 </SubmitButton>
             </div>
+            <ConfirmModal
+                show={blocker.state === "blocked"}
+                title="Discard your changes?"
+                body="Your changes to this event have not been saved."
+                confirmLabel="Discard changes"
+                onConfirm={() => blocker.proceed?.()}
+                onCancel={() => blocker.reset?.()}
+            />
         </Form>
     );
 }

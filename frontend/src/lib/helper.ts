@@ -25,6 +25,7 @@ export function extractTime(date: string): string {
     return `${dateObject.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
 }
 
-export function license(id: number, licenses: LicenseType[]) {
-    return licenses.find((item) => item.id === id)?.name;
+/** The name of the license, or undefined while the licenses are unknown. */
+export function license(id: number | null, licenses: LicenseType[] | undefined) {
+    return licenses?.find((item) => item.id === id)?.name;
 }

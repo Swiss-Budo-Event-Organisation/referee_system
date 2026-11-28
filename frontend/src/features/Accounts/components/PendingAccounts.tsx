@@ -64,7 +64,7 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
                         <Modal.Header closeButton>
                             <Modal.Title id={`delete-title-${account.id}`}>Delete the registration?</Modal.Title>
                         </Modal.Header>
-                        <Modal.Body className="text-start">
+                        <Modal.Body className="text-start text-break">
                             The registration of {name} ({account.email}) will be deleted. This cannot be undone.
                         </Modal.Body>
                         <Modal.Footer>

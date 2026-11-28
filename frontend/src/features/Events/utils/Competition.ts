@@ -1,4 +1,4 @@
-import { toast } from "react-toastify";
+import { isAxiosError } from "axios";
 import api, { getRequest } from "../../../lib/api";
 import { getUser } from "../../../lib/auth";
 import { CompetitionType } from "../../../lib/types";
@@ -19,26 +19,24 @@ export function registrationClosedReason(competition: CompetitionType, now: Date
     return null;
 }
 
-export function handleApply(id: number) {
-    return async function handlerFunction() {
-        api.post("/api/applications/", { competition: id, user: getUser() })
-            .then((res) => {
-                if (res.status === 201) {
-                    toast.success("Your application was received and registered.");
-                }
-            })
-            .catch((error) => {
-                if (error.status === 400) {
-                    for (const value of Object.values(error.response?.data ?? {})) {
-                        toast.error(String(value));
-                    }
-                } else if (error.status === 403) {
-                    toast.error(error.response?.data?.detail ?? "You are not allowed to apply.");
-                } else {
-                    console.error(error);
-                }
-            });
-    };
+/** Applies the logged-in user for the competition. */
+export async function applyForCompetition(id: number) {
+    return api.post("/api/applications/", { competition: id, user: getUser() });
+}
+
+/** What to tell the user when the application failed. */
+export function applyErrorMessages(error: unknown): string[] {
+    if (isAxiosError(error)) {
+        const data = error.response?.data;
+        if (error.response?.status === 400 && data && typeof data === "object") {
+            const messages = Object.values(data).flatMap((value) =>
+                Array.isArray(value) ? value.map(String) : [String(value)],
+            );
+            if (messages.length > 0) return messages;
+        }
+        if (error.response?.status === 403) return [data?.detail ?? "You are not allowed to apply."];
+    }
+    return ["Your application could not be sent. Please try again."];
 }
 
 export async function getCompetition(id: number, signal: AbortSignal) {

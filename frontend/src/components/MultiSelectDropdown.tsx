@@ -17,6 +17,11 @@ type MultiSelectDropdownProps = {
     searchPlaceholder?: string;
     isInvalid?: boolean;
     disabled?: boolean;
+    /** Passed on to the toggle, e.g. by FormField. */
+    "aria-describedby"?: string;
+    "aria-invalid"?: boolean;
+    /** A button can't be aria-required, so the toggle is described as required instead. */
+    "aria-required"?: boolean;
 };
 
 /**
@@ -32,15 +37,18 @@ function MultiSelectDropdown({
     searchPlaceholder = "Search…",
     isInvalid = false,
     disabled = false,
+    "aria-describedby": describedBy,
+    "aria-invalid": ariaInvalid,
+    "aria-required": ariaRequired,
 }: MultiSelectDropdownProps) {
     const [query, setQuery] = useState("");
 
     const term = query.trim().toLowerCase();
     const filtered = term ? options.filter((o) => o.label.toLowerCase().includes(term)) : options;
-    const summary = options
-        .filter((o) => selected.includes(o.value))
-        .map((o) => o.label)
-        .join(", ");
+    const chosen = options.filter((o) => selected.includes(o.value));
+    const summary = chosen.map((o) => o.label).join(", ");
+    const requiredId = `${id}-required`;
+    const describedByIds = [ariaRequired ? requiredId : undefined, describedBy].filter(Boolean).join(" ") || undefined;
 
     function toggle(value: number) {
         onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
@@ -68,9 +76,26 @@ function MultiSelectDropdown({
                 bsPrefix="form-select"
                 className={`text-start text-truncate${isInvalid ? " is-invalid" : ""}`}
                 disabled={disabled}
+                aria-invalid={ariaInvalid || isInvalid || undefined}
+                aria-describedby={describedByIds}
             >
-                {summary || <span className="text-body-secondary">{placeholder}</span>}
+                {chosen.length > 0 ? (
+                    <>
+                        <span className="badge rounded-pill text-bg-secondary me-2">
+                            {chosen.length}
+                            <span className="visually-hidden">{" selected: "}</span>
+                        </span>
+                        {summary}
+                    </>
+                ) : (
+                    <span className="text-body-secondary">{placeholder}</span>
+                )}
             </Dropdown.Toggle>
+            {ariaRequired && (
+                <span id={requiredId} className="visually-hidden">
+                    Required
+                </span>
+            )}
             <Dropdown.Menu className="w-100 pt-0 shadow" style={{ maxHeight: "18rem", overflowY: "auto" }}>
                 <div className="p-2 border-bottom sticky-top bg-body">
                     <Form.Control

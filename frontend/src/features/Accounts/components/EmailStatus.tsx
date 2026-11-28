@@ -16,7 +16,7 @@ function EmailStatus({ email, confirmed }: { email: string; confirmed: boolean }
     if (!email) return <span className="text-body-secondary">Not given</span>;
     return (
         <span className="d-inline-flex flex-wrap align-items-center column-gap-2 row-gap-1">
-            {email}
+            <span className="text-break">{email}</span>
             {confirmed ? (
                 <Badge bg="success">Confirmed</Badge>
             ) : (

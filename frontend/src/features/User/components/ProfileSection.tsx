@@ -17,6 +17,8 @@ export type SectionField = {
     options?: { value: string; label: string }[];
     required?: boolean;
     autoComplete?: string;
+    spellCheck?: boolean;
+    autoCapitalize?: string;
     md?: number;
     help?: string;
     /** How the value is shown outside the edit mode. */
@@ -55,7 +57,7 @@ function shown(field: SectionField, value: SectionValue): ReactNode {
 }
 
 /**
- * A collapsible card of profile data. The pen in its header opens it as a
+ * A collapsible card of profile data. The Edit button in its header opens it as a
  * form to edit that part of the profile.
  */
 function ProfileSection({
@@ -130,16 +132,16 @@ function ProfileSection({
     const pen = !editing && (
         <>
             <Button
-                variant="link"
+                variant="outline-secondary"
                 size="sm"
-                className={`p-0${hint ? " opacity-50" : ""}`}
-                aria-label={`Edit ${title.toLowerCase()}`}
+                className={hint ? "opacity-50" : undefined}
                 aria-disabled={hint ? true : undefined}
                 aria-describedby={hint ? hintId : undefined}
-                title={hint ?? "Edit"}
+                title={hint}
                 onClick={edit}
             >
-                <i className="bi bi-pencil" aria-hidden="true" />
+                <i className="bi bi-pencil me-1" aria-hidden="true" />
+                Edit <span className="visually-hidden">{title.toLowerCase()}</span>
             </Button>
             {hint && (
                 <span id={hintId} className="visually-hidden">
@@ -197,6 +199,8 @@ function ProfileSection({
                                             name={field.name}
                                             type={field.type ?? "text"}
                                             autoComplete={field.autoComplete}
+                                            spellCheck={field.spellCheck}
+                                            autoCapitalize={field.autoCapitalize}
                                             defaultValue={String(values[field.name] ?? "")}
                                             isInvalid={Boolean(errors[field.name])}
                                             disabled={saving}

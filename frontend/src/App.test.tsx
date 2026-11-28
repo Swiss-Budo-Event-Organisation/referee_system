@@ -285,7 +285,7 @@ describe("App", () => {
         logIn();
         renderApp("/events/");
         const user = userEvent.setup();
-        const [details] = await screen.findAllByRole("link", { name: /^Details/ });
+        const [details] = await screen.findAllByRole("link", { name: /^Open event/ });
         await user.click(details);
 
         expect(await screen.findByRole("heading", { level: 1, name: "Swiss Open" })).toBeInTheDocument();
@@ -362,7 +362,7 @@ describe("App", () => {
         expect(await screen.findByRole("heading", { name: "New event" })).toBeInTheDocument();
 
         await user.type(screen.getByLabelText(/^Name/), "Swiss Open");
-        await user.selectOptions(screen.getByLabelText("Venue"), "Dojo Bern");
+        await user.selectOptions(screen.getByRole("combobox", { name: "Venue" }), "Dojo Bern");
 
         const day1 = within(screen.getByRole("region", { name: "Day 1" }));
         fireEvent.change(day1.getByLabelText(/^Date/), { target: { value: "2030-12-01" } });
@@ -427,7 +427,7 @@ describe("App", () => {
         renderApp("/events/new");
         const user = userEvent.setup();
         await user.type(await screen.findByLabelText(/^Name/), "Swiss Open");
-        await user.selectOptions(screen.getByLabelText("Venue"), "Dojo Bern");
+        await user.selectOptions(screen.getByRole("combobox", { name: "Venue" }), "Dojo Bern");
         const day1 = within(screen.getByRole("region", { name: "Day 1" }));
         fireEvent.change(day1.getByLabelText(/^Date/), { target: { value: "2030-12-01" } });
         await user.click(day1.getByLabelText(/^Categories/));
@@ -435,7 +435,7 @@ describe("App", () => {
         await user.selectOptions(day1.getByLabelText(/^Invited by/), "John Doe");
         await user.selectOptions(day1.getByLabelText(/^Desired license/), "National B");
 
-        await user.click(screen.getByRole("button", { name: "Save and edit" }));
+        await user.click(screen.getByRole("button", { name: "Save and continue editing" }));
 
         expect(await screen.findByRole("heading", { name: "Edit Swiss Open" })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/events/1/edit");
@@ -492,12 +492,12 @@ describe("App", () => {
             return () => Object.assign(responses, previous);
         }
 
-        it("shows View details and Edit to admins", async () => {
+        it("shows the applications overview and Edit to admins", async () => {
             const restore = withEvent({ can_edit: true, can_view_details: true });
             try {
                 logIn();
                 renderApp("/events/1");
-                expect(await screen.findByRole("link", { name: "View details" })).toHaveAttribute(
+                expect(await screen.findByRole("link", { name: "Applications overview" })).toHaveAttribute(
                     "href",
                     "/events/1/details",
                 );
@@ -507,13 +507,13 @@ describe("App", () => {
             }
         });
 
-        it("shows only View details to observers", async () => {
+        it("shows only the applications overview to observers", async () => {
             const restore = withEvent({ can_edit: false, can_view_details: true });
             try {
                 logIn();
                 renderApp("/events/1");
                 const user = userEvent.setup();
-                await user.click(await screen.findByRole("link", { name: "View details" }));
+                await user.click(await screen.findByRole("link", { name: "Applications overview" }));
 
                 const day = within(await screen.findByRole("region", { name: /^Details/ }));
                 expect(day.getByText("Invited by").nextSibling).toHaveTextContent("John Doe");
@@ -1047,7 +1047,7 @@ describe("App", () => {
 
         const name = await screen.findByLabelText(/^Name/);
         expect(name).toHaveValue("Swiss Open");
-        expect(screen.getByLabelText("Venue")).toHaveValue("1");
+        expect(screen.getByRole("combobox", { name: "Venue" })).toHaveValue("1");
         const day1 = within(screen.getByRole("region", { name: "Day 1" }));
         expect(day1.getByLabelText(/^Date/)).toHaveValue("2030-12-01");
         expect(day1.getByLabelText(/^End/)).toHaveValue("17:00");
@@ -1101,6 +1101,9 @@ describe("App", () => {
         expect(screen.getByRole("button", { name: "Set to cancelled" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Delete from the database" })).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Set to declined" }));
+        const dialog = await screen.findByRole("dialog", { name: "Decline the application of Jane Roe?" });
+        expect(api.patch).not.toHaveBeenCalled();
+        await user.click(within(dialog).getByRole("button", { name: "Set to declined" }));
 
         await waitFor(() => expect(api.patch).toHaveBeenCalledWith("/api/events/1/applications/9/", { status: -3 }));
         expect(await screen.findByText("The application of Jane Roe was declined.")).toBeInTheDocument();

@@ -8,6 +8,7 @@ import { extractDay } from "../../../lib/helper";
 import { CompetitionType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { ConfirmModal } from "../../../components/ConfirmModal";
+import { useConfirm } from "../../../hooks/useConfirm";
 import { useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import { EventApplicationType, RefereeOptionType } from "../utils/EventForm";
 import { useIsStaff } from "../../User/hooks/useUserQueries";
@@ -49,8 +50,26 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
             errorMessages(error, "The application could not be changed.").forEach((m) => toast.error(m)),
     });
 
+    const { confirm, dialog } = useConfirm();
+
     function remove() {
         setDeleting(true);
+    }
+
+    /** Cancelling or declining tells the referee, so ask first. */
+    async function changeStatus(status: typeof CANCELLED | typeof DECLINED) {
+        const cancel = status === CANCELLED;
+        const confirmed = await confirm({
+            title: cancel
+                ? `Cancel the application of ${application.name}?`
+                : `Decline the application of ${application.name}?`,
+            body: cancel
+                ? `The application of ${application.name} will be set to cancelled.`
+                : `The application of ${application.name} will be set to declined.`,
+            confirmLabel: cancel ? "Set to cancelled" : "Set to declined",
+            variant: "warning",
+        });
+        if (confirmed) mutation.mutate(status);
     }
 
     return (
@@ -68,14 +87,14 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
                     <Dropdown.Item
                         as="button"
                         disabled={application.status === CANCELLED}
-                        onClick={() => mutation.mutate(CANCELLED)}
+                        onClick={() => changeStatus(CANCELLED)}
                     >
                         Set to cancelled
                     </Dropdown.Item>
                     <Dropdown.Item
                         as="button"
                         disabled={application.status === DECLINED}
-                        onClick={() => mutation.mutate(DECLINED)}
+                        onClick={() => changeStatus(DECLINED)}
                     >
                         Set to declined
                     </Dropdown.Item>
@@ -98,6 +117,7 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
                 onCancel={() => setDeleting(false)}
                 onConfirm={() => mutation.mutate(null, { onSettled: () => setDeleting(false) })}
             />
+            {dialog}
         </>
     );
 }
@@ -152,7 +172,7 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                             <tr>
                                 <th>Referee</th>
                                 <th>Status</th>
-                                <th>Applied on</th>
+                                <th className="d-none d-sm-table-cell">Applied on</th>
                                 <th>
                                     <span className="visually-hidden">Actions</span>
                                 </th>
@@ -164,11 +184,11 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                                     key={a.id}
                                     className={REMOVED.includes(a.status) ? "text-body-secondary" : undefined}
                                 >
-                                    <td>{a.name}</td>
+                                    <td className="text-break">{a.name}</td>
                                     <td>
                                         <StatusBadge status={a.status} label={a.status_display} />
                                     </td>
-                                    <td>{extractDay(a.created)}</td>
+                                    <td className="d-none d-sm-table-cell">{extractDay(a.created)}</td>
                                     <td className="text-end">
                                         <RemoveApplication eventId={eventId} application={a} />
                                     </td>
@@ -177,31 +197,35 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                         </tbody>
                     </Table>
                 )}
-                <Form onSubmit={handleSubmit}>
-                    <Form.Label htmlFor={selectId}>Add an application</Form.Label>
-                    <InputGroup>
-                        <Form.Select
-                            id={selectId}
-                            value={referee}
-                            onChange={(e) => setReferee(e.target.value)}
-                            disabled={mutation.isPending}
-                        >
-                            <option value="">Choose a referee…</option>
-                            {available.map((r) => (
-                                <option key={r.id} value={r.id}>
-                                    {r.name}
-                                </option>
-                            ))}
-                        </Form.Select>
-                        <Button type="submit" variant="outline-primary" disabled={!referee || mutation.isPending}>
-                            <i className="bi bi-person-plus" aria-hidden="true" /> Add
-                        </Button>
-                    </InputGroup>
-                    <Form.Text>
-                        Admins may add any referee, also outside the registration period and without the required
-                        license or membership.
-                    </Form.Text>
-                </Form>
+                {available.length === 0 ? (
+                    <p className="text-body-secondary mb-0">All referees have already applied for this day.</p>
+                ) : (
+                    <Form onSubmit={handleSubmit}>
+                        <Form.Label htmlFor={selectId}>Add an application</Form.Label>
+                        <InputGroup>
+                            <Form.Select
+                                id={selectId}
+                                value={referee}
+                                onChange={(e) => setReferee(e.target.value)}
+                                disabled={mutation.isPending}
+                            >
+                                <option value="">Choose a referee…</option>
+                                {available.map((r) => (
+                                    <option key={r.id} value={r.id}>
+                                        {r.name}
+                                    </option>
+                                ))}
+                            </Form.Select>
+                            <Button type="submit" variant="outline-primary" disabled={!referee || mutation.isPending}>
+                                <i className="bi bi-person-plus" aria-hidden="true" /> Add
+                            </Button>
+                        </InputGroup>
+                        <Form.Text>
+                            Admins may add any referee, also outside the registration period and without the required
+                            license or membership.
+                        </Form.Text>
+                    </Form>
+                )}
             </Card.Body>
         </Card>
     );

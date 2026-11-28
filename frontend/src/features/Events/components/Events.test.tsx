@@ -1,0 +1,303 @@
+import { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import api, { getRequest } from "../../../lib/api";
+import { CompetitionType } from "../../../lib/types";
+import { logInAs } from "../../../test/utils";
+import { expectNoAxeViolations } from "../../../test/axe";
+import CompetitionDetail from "./CompetitionDetail";
+import EventApplications from "./EventApplications";
+import EventDetailRender from "./EventDetail";
+import EventForm from "./EventForm";
+
+vi.mock("../../../lib/api", () => {
+    const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
+    return { default: api, api, getRequest: vi.fn() };
+});
+
+const location = { id: 1, name: "Dojo Bern", description: "", address: 5 };
+const competition: CompetitionType = {
+    id: 3,
+    event: 1,
+    category: [1],
+    competition_fields: 4,
+    invitor: 7,
+    desired_level: 2,
+    minimum_level: 1,
+    start: "2030-12-01T09:00",
+    info: "Seniors",
+    observers: null,
+    referees: 12,
+    duration: "08:00:00",
+    application: true,
+    application_open: null,
+    application_close: null,
+    modified: "2024-01-01T00:00",
+};
+const event = {
+    id: 1,
+    name: "Swiss Open",
+    info: "Annual tournament",
+    location,
+    slug: "swiss-open",
+    creator: null,
+    created: "2024-01-01T00:00",
+    modified: "2024-01-01T00:00",
+    start: "2030-12-01T09:00",
+    end: "2030-12-02T18:00",
+    competitions: [competition],
+};
+
+let responses: Record<string, unknown>;
+
+/** An error as axios throws it for the given status. */
+function httpError(status: number, data: unknown = {}) {
+    return Object.assign(new Error(`HTTP ${status}`), { isAxiosError: true, status, response: { status, data } });
+}
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    responses = {
+        "/api/events/1": event,
+        "/api/address/5/": {
+            street: "Main Street",
+            house_number: "1",
+            area_code: "3000",
+            city: "Bern",
+            country: "Switzerland",
+        },
+        "api/licenses/": [
+            { id: 1, name: "Regional" },
+            { id: 2, name: "National B" },
+        ],
+        "/api/user/7": { id: 7, username: "john", first_name: "John", last_name: "Doe", permissions: [] },
+        "/api/events/1/applications/": [
+            {
+                id: 9,
+                user: 8,
+                name: "Jane Roe",
+                competition: 3,
+                status: 0,
+                status_display: "Applied",
+                created: "2030-10-02T10:00:00+02:00",
+            },
+        ],
+        "/api/referees/": [
+            { id: 7, user: 7, name: "John Doe" },
+            { id: 8, user: 18, name: "Jane Roe" },
+        ],
+        "/api/locations/": [location],
+        "/api/categories/": [{ id: 1, name: "National", parent: null }],
+    };
+    (getRequest as Mock).mockImplementation(async (url: string) => {
+        if (!(url in responses)) throw new Error(`Unexpected request ${url}`);
+        const value = responses[url];
+        if (value instanceof Error) throw value;
+        return value;
+    });
+    logInAs(7);
+});
+
+/** Renders the element at the path, with other paths showing their name. */
+function renderAt(element: ReactNode, path = "/events/new") {
+    const router = createMemoryRouter(
+        [
+            { path, element },
+            { path: "*", element: <h1>Elsewhere</h1> },
+        ],
+        { initialEntries: [path] },
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+        <QueryClientProvider client={client}>
+            {/* MainLayout's landmark, for axe. */}
+            <main>
+                <RouterProvider router={router} />
+            </main>
+            <ToastContainer />
+        </QueryClientProvider>,
+    );
+    return router;
+}
+
+describe("CompetitionDetail", () => {
+    it("shows the application as busy and can't send it twice", async () => {
+        let fail: (error: unknown) => void = () => {};
+        (api.post as Mock).mockReturnValue(new Promise((_resolve, reject) => (fail = reject)));
+        const user = userEvent.setup();
+        renderAt(<CompetitionDetail competition={competition} />, "/events/1");
+
+        const button = await screen.findByRole("button", { name: /^Apply/ });
+        await user.click(button);
+        const busy = await screen.findByRole("button", { name: /^Applying/ });
+        expect(busy).toHaveAttribute("aria-busy", "true");
+        expect(busy).toHaveAttribute("aria-disabled", "true");
+        await user.click(busy);
+        expect(api.post).toHaveBeenCalledTimes(1);
+
+        fail(httpError(500));
+        expect(await screen.findByText("Your application could not be sent. Please try again.")).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("button", { name: /^Apply/ })).not.toHaveAttribute("aria-busy"));
+    });
+
+    it("shows the server's reasons when the application is refused", async () => {
+        (api.post as Mock).mockRejectedValue(httpError(400, { non_field_errors: ["You have already applied."] }));
+        const user = userEvent.setup();
+        renderAt(<CompetitionDetail competition={competition} />, "/events/1");
+
+        await user.click(await screen.findByRole("button", { name: /^Apply/ }));
+        expect(await screen.findByText("You have already applied.")).toBeInTheDocument();
+    });
+
+    it("still shows the competition when the licenses can't be loaded", async () => {
+        responses["api/licenses/"] = new Error("Network error");
+        renderAt(<CompetitionDetail competition={competition} />, "/events/1");
+
+        expect(await screen.findByText("License could not be loaded")).toBeInTheDocument();
+        expect(screen.getByText("Mats: 4")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /^Apply/ })).toBeInTheDocument();
+    });
+});
+
+describe("EventDetail", () => {
+    it("shows the dates and information of the event", async () => {
+        renderAt(<EventDetailRender pk={1} />, "/events/1");
+
+        expect(await screen.findByRole("heading", { level: 1, name: "Swiss Open" })).toBeInTheDocument();
+        expect(screen.getByText(/1 Dec 2030 - 2 Dec 2030/)).toBeInTheDocument();
+        expect(screen.getByText("Annual tournament")).toBeInTheDocument();
+        expect(await screen.findByText(/Main Street 1/)).toBeInTheDocument();
+        await expectNoAxeViolations();
+    });
+
+    it("says when no competition days are published", async () => {
+        responses["/api/events/1"] = { ...event, competitions: [] };
+        renderAt(<EventDetailRender pk={1} />, "/events/1");
+
+        expect(await screen.findByText("No competition days have been published yet.")).toBeInTheDocument();
+    });
+
+    it("shows the not found page for a missing event", async () => {
+        responses["/api/events/1"] = httpError(404);
+        renderAt(<EventDetailRender pk={1} />, "/events/1");
+
+        expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    });
+});
+
+describe("EventApplications", () => {
+    it("asks before declining an application", async () => {
+        (api.patch as Mock).mockResolvedValue({ data: {} });
+        const user = userEvent.setup();
+        renderAt(<EventApplications eventId={1} competitions={[competition]} />, "/events/1/edit");
+
+        const toggle = await screen.findByRole("button", { name: "Remove the application of Jane Roe" });
+        await user.click(toggle);
+        await user.click(screen.getByRole("button", { name: "Set to declined" }));
+        let dialog = await screen.findByRole("dialog", { name: "Decline the application of Jane Roe?" });
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(api.patch).not.toHaveBeenCalled();
+
+        await user.click(toggle);
+        await user.click(screen.getByRole("button", { name: "Set to cancelled" }));
+        dialog = await screen.findByRole("dialog", { name: "Cancel the application of Jane Roe?" });
+        await user.click(within(dialog).getByRole("button", { name: "Set to cancelled" }));
+        await waitFor(() => expect(api.patch).toHaveBeenCalledWith("/api/events/1/applications/9/", { status: -2 }));
+    });
+
+    it("says when every referee has applied", async () => {
+        responses["/api/referees/"] = [{ id: 8, user: 18, name: "Jane Roe" }];
+        renderAt(<EventApplications eventId={1} competitions={[competition]} />, "/events/1/edit");
+
+        expect(await screen.findByText("All referees have already applied for this day.")).toBeInTheDocument();
+        expect(screen.queryByLabelText("Add an application")).not.toBeInTheDocument();
+        // The date is left out on phones.
+        expect(screen.getByRole("columnheader", { name: "Applied on" })).toHaveClass("d-none", "d-sm-table-cell");
+    });
+});
+
+describe("EventForm", () => {
+    it("removes an empty day right away but asks for one with details", async () => {
+        const user = userEvent.setup();
+        renderAt(<EventForm />);
+
+        await user.click(await screen.findByRole("button", { name: "Add competition day" }));
+        await user.click(screen.getByRole("button", { name: "Remove Day 2" }));
+        expect(screen.queryByRole("region", { name: "Day 2" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Add competition day" }));
+        const day2 = within(screen.getByRole("region", { name: "Day 2" }));
+        fireEvent.change(day2.getByLabelText(/^Date/), { target: { value: "2030-12-02" } });
+        await user.click(day2.getByRole("button", { name: "Remove Day 2" }));
+        let dialog = await screen.findByRole("dialog", { name: "Remove Day 2?" });
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        expect(screen.getByRole("region", { name: "Day 2" })).toBeInTheDocument();
+
+        await user.click(day2.getByRole("button", { name: "Remove Day 2" }));
+        dialog = await screen.findByRole("dialog", { name: "Remove Day 2?" });
+        await user.click(within(dialog).getByRole("button", { name: "Remove day" }));
+        await waitFor(() => expect(screen.queryByRole("region", { name: "Day 2" })).not.toBeInTheDocument());
+    });
+
+    it("asks before leaving with unsaved changes", async () => {
+        const user = userEvent.setup();
+        const router = renderAt(<EventForm />);
+
+        await user.type(await screen.findByLabelText(/^Name/), "Swiss Open");
+        await user.click(screen.getByRole("link", { name: "Cancel" }));
+        let dialog = await screen.findByRole("dialog", { name: "Discard your changes?" });
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(router.state.location.pathname).toBe("/events/new");
+        expect(screen.getByLabelText(/^Name/)).toHaveValue("Swiss Open");
+
+        await user.click(screen.getByRole("link", { name: "Cancel" }));
+        dialog = await screen.findByRole("dialog", { name: "Discard your changes?" });
+        await user.click(within(dialog).getByRole("button", { name: "Discard changes" }));
+        expect(await screen.findByRole("heading", { name: "Elsewhere" })).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe("/events");
+    });
+
+    it("leaves without asking when nothing changed", async () => {
+        const user = userEvent.setup();
+        const router = renderAt(<EventForm />);
+
+        await user.click(await screen.findByRole("link", { name: "Cancel" }));
+        expect(await screen.findByRole("heading", { name: "Elsewhere" })).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe("/events");
+    });
+
+    it("marks the venue as required and helps filling in a new address", async () => {
+        const user = userEvent.setup();
+        renderAt(<EventForm />);
+
+        expect(await screen.findByRole("combobox", { name: "Venue" })).toHaveAttribute("aria-required", "true");
+        await user.click(screen.getByLabelText("New location"));
+        expect(screen.getByLabelText(/^Street/)).toHaveAttribute("autocomplete", "address-line1");
+        expect(screen.getByLabelText("Postal code")).toHaveAttribute("autocomplete", "postal-code");
+        expect(screen.getByLabelText("Postal code")).toHaveAttribute("inputmode", "numeric");
+        expect(screen.getByLabelText(/^City/)).toHaveAttribute("autocomplete", "address-level2");
+        expect(screen.getByLabelText("Country")).toHaveAttribute("autocomplete", "country-name");
+        expect(screen.getByRole("button", { name: "Save and continue editing" })).toBeInTheDocument();
+    });
+
+    it("describes the categories toggle and counts the chosen ones", async () => {
+        const user = userEvent.setup();
+        renderAt(<EventForm />);
+
+        await user.click(await screen.findByRole("button", { name: "Save" }));
+        const toggle = await screen.findByLabelText(/^Categories/);
+        expect(toggle).toHaveAttribute("aria-invalid", "true");
+        expect(toggle).toHaveAccessibleDescription(/Required.*Choose at least one category\./);
+
+        await user.click(toggle);
+        await user.click(screen.getByRole("menuitemcheckbox", { name: "National" }));
+        expect(toggle).toHaveTextContent("1 selected: National");
+    });
+});

@@ -2,7 +2,9 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Button, Card, Form, InputGroup, ListGroup } from "react-bootstrap";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "react-toastify";
+import CopyButton from "../../../components/CopyButton";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import SubmitButton from "../../../components/SubmitButton";
 import { ConfirmOptions } from "../../../components/ConfirmModal";
 import { useConfirm } from "../../../hooks/useConfirm";
 import {
@@ -21,6 +23,7 @@ import {
     renameWebAuthn,
 } from "../../../lib/allauth";
 import { createCredential, webauthnSupported } from "../../../lib/webauthn";
+import { PASSWORD_HELP } from "../../Accounts/utils/Accounts";
 import { useReauth } from "../hooks/useReauth";
 
 function date(timestamp: number | null): string {
@@ -106,8 +109,12 @@ function Password() {
                             required
                             disabled={busy}
                             isInvalid={Boolean(errors.new)}
+                            aria-describedby="new-password-help"
                         />
                         <Form.Control.Feedback type="invalid">{errors.new}</Form.Control.Feedback>
+                        <Form.Text id="new-password-help" muted>
+                            {PASSWORD_HELP}
+                        </Form.Text>
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label htmlFor="repeat-password">Repeat the new password</Form.Label>
@@ -125,9 +132,9 @@ function Password() {
                     <p className="small text-body-secondary">
                         Changing the password logs you out on all other devices.
                     </p>
-                    <Button type="submit" disabled={busy}>
-                        {busy ? "Changing…" : "Change password"}
-                    </Button>
+                    <SubmitButton busy={busy} busyLabel="Changing…">
+                        Change password
+                    </SubmitButton>
                 </Form>
             </Card.Body>
         </Card>
@@ -147,28 +154,44 @@ function AuthenticatorApp({
 }) {
     const [setup, setSetup] = useState<{ secret: string; url: string } | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [starting, setStarting] = useState(false);
+    const [activating, setActivating] = useState(false);
 
     async function start() {
-        const res = await getTOTP();
-        const meta = res.meta as { secret?: string; totp_url?: string } | undefined;
-        if (res.status === 404 && meta?.secret && meta.totp_url) {
-            setSetup({ secret: meta.secret, url: meta.totp_url });
-        } else {
-            toast.error(errorMessage(res, "The setup could not be started."));
+        setStarting(true);
+        try {
+            const res = await getTOTP();
+            const meta = res.meta as { secret?: string; totp_url?: string } | undefined;
+            if (res.status === 404 && meta?.secret && meta.totp_url) {
+                setSetup({ secret: meta.secret, url: meta.totp_url });
+            } else {
+                toast.error(errorMessage(res, "The setup could not be started."));
+            }
+        } catch {
+            toast.error("The setup could not be started.");
+        } finally {
+            setStarting(false);
         }
     }
 
     async function activate(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
-        const res = await withReauth(() => activateTOTP(code));
-        if (res.status === 200) {
-            setSetup(null);
-            setError(null);
-            toast.success("The authenticator app is set up.");
-            reload();
-        } else {
-            setError(errorMessage(res, "The code is wrong."));
+        setActivating(true);
+        try {
+            const res = await withReauth(() => activateTOTP(code));
+            if (res.status === 200) {
+                setSetup(null);
+                setError(null);
+                toast.success("The authenticator app is set up.");
+                reload();
+            } else {
+                setError(errorMessage(res, "The code is wrong."));
+            }
+        } catch {
+            setError("The code could not be checked.");
+        } finally {
+            setActivating(false);
         }
     }
 
@@ -211,23 +234,49 @@ function AuthenticatorApp({
                         <div className="bg-white p-3 d-inline-block mb-3">
                             <QRCodeSVG value={setup.url} size={180} title="QR code for the authenticator app" />
                         </div>
-                        <p className="small">
-                            Or enter this key by hand: <code>{setup.secret}</code>
+                        <p className="small mb-2">
+                            On this device, you can <a href={setup.url}>open the setup in your authenticator app</a>.
                         </p>
+                        <div className="small d-flex flex-wrap align-items-center gap-2 mb-3">
+                            <span>
+                                Or enter this key by hand: <code className="text-break">{setup.secret}</code>
+                            </span>
+                            <CopyButton text={setup.secret} what="key" />
+                        </div>
                         {error && <Alert variant="danger">{error}</Alert>}
                         <Form.Group className="mb-3">
                             <Form.Label htmlFor="totp-code">Code</Form.Label>
-                            <Form.Control id="totp-code" name="code" autoComplete="one-time-code" inputMode="numeric" />
+                            <Form.Control
+                                id="totp-code"
+                                name="code"
+                                autoComplete="one-time-code"
+                                inputMode="numeric"
+                                maxLength={6}
+                                required
+                                disabled={activating}
+                            />
                         </Form.Group>
-                        <Button type="submit">Activate</Button>
-                        <Button variant="link" onClick={() => setSetup(null)}>
-                            Cancel
-                        </Button>
+                        <div className="d-flex flex-wrap gap-2">
+                            <SubmitButton busy={activating} busyLabel="Activating…">
+                                Activate
+                            </SubmitButton>
+                            <Button variant="outline-secondary" onClick={() => setSetup(null)} disabled={activating}>
+                                Cancel
+                            </Button>
+                        </div>
                     </Form>
                 ) : (
                     <>
                         <p>Log in with a code from an app such as a password manager or an authenticator app.</p>
-                        <Button onClick={start}>Set up</Button>
+                        <SubmitButton
+                            type="button"
+                            variant="outline-primary"
+                            busy={starting}
+                            busyLabel="Setting up…"
+                            onClick={start}
+                        >
+                            Set up
+                        </SubmitButton>
                     </>
                 )}
             </Card.Body>
@@ -433,6 +482,11 @@ function SecurityKeys({
     );
 }
 
+/** The codes as a text file to download, one per line. */
+function codesFile(codes: string[]): string {
+    return `data:text/plain;charset=utf-8,${encodeURIComponent(`${codes.join("\n")}\n`)}`;
+}
+
 function RecoveryCodes({
     summary,
     withReauth,
@@ -483,25 +537,40 @@ function RecoveryCodes({
                             {summary.unused_code_count} of {summary.total_code_count} are unused.
                         </p>
                         {codes && (
-                            <ul
-                                className="list-unstyled font-monospace row row-cols-2 row-cols-sm-5 mb-3"
-                                aria-label="Recovery codes"
-                            >
-                                {codes.map((code) => (
-                                    <li key={code} className="col">
-                                        {code}
-                                    </li>
-                                ))}
-                            </ul>
+                            <>
+                                <ul
+                                    className="list-unstyled font-monospace row row-cols-2 row-cols-sm-5 mb-2"
+                                    aria-label="Recovery codes"
+                                >
+                                    {codes.map((code) => (
+                                        <li key={code} className="col text-break">
+                                            {code}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+                                    <CopyButton text={codes.join("\n")} what="recovery codes" />
+                                    <a
+                                        className="btn btn-sm btn-outline-secondary"
+                                        href={codesFile(codes)}
+                                        download="recovery-codes.txt"
+                                    >
+                                        <i className="bi bi-download" aria-hidden="true" /> Download{" "}
+                                        <span className="visually-hidden">recovery codes</span>
+                                    </a>
+                                </div>
+                            </>
                         )}
-                        {!codes && (
-                            <Button className="me-2" onClick={show}>
-                                Show codes
+                        <div className="d-flex flex-wrap gap-2">
+                            {!codes && (
+                                <Button variant="outline-primary" onClick={show}>
+                                    Show codes
+                                </Button>
+                            )}
+                            <Button variant="outline-secondary" onClick={regenerate}>
+                                Create new codes
                             </Button>
-                        )}
-                        <Button variant="outline-secondary" onClick={regenerate}>
-                            Create new codes
-                        </Button>
+                        </div>
                     </>
                 )}
             </Card.Body>

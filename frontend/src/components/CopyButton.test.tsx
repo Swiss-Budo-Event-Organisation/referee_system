@@ -39,4 +39,19 @@ describe("CopyButton", () => {
         expect(screen.getByRole("status")).toHaveTextContent("Press Ctrl+C to copy");
         expect(screen.getByRole("button", { name: "Copy text" })).toBeInTheDocument();
     });
+
+    it("asks to use the menu on touch devices", async () => {
+        const user = userEvent.setup();
+        vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("Denied"));
+        const matchMedia = window.matchMedia;
+        window.matchMedia = (query: string) =>
+            ({ matches: query === "(pointer: coarse)", media: query }) as MediaQueryList;
+        try {
+            render(<Field text="Dear referees" />);
+            await user.click(screen.getByRole("button", { name: "Copy text" }));
+            expect(screen.getByRole("status")).toHaveTextContent("Text selected – use Copy from the menu");
+        } finally {
+            window.matchMedia = matchMedia;
+        }
+    });
 });

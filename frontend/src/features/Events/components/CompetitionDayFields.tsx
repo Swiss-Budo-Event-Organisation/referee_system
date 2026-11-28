@@ -3,10 +3,12 @@ import { Button, ButtonGroup, Card, Form, InputGroup, Row } from "react-bootstra
 import { LicenseType } from "../../../lib/types";
 import { extractDay } from "../../../lib/helper";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
+import { useConfirm } from "../../../hooks/useConfirm";
 import {
     categoryOptions,
     CategoryType,
     CompetitionDayForm,
+    dayHasContent,
     FieldErrors,
     nowLocal,
     RefereeOptionType,
@@ -42,6 +44,7 @@ function CompetitionDayFields({
     onCopy,
     onRemove,
 }: CompetitionDayFieldsProps) {
+    const { confirm, dialog } = useConfirm();
     const id = (field: string) => `day-${day.key}-${field}`;
     const text = (field: keyof CompetitionDayForm) => ({
         value: day[field] as string,
@@ -58,22 +61,44 @@ function CompetitionDayFields({
     }
 
     const title = `Day ${index + 1}`;
+
+    /** An empty new day goes right away; otherwise its details would be lost. */
+    async function remove() {
+        if (dayHasContent(day)) {
+            const confirmed = await confirm({
+                title: `Remove ${title}?`,
+                body: day.id
+                    ? "This day and its details are removed from the event when you save it."
+                    : "The details entered for this day will be lost.",
+                confirmLabel: "Remove day",
+            });
+            if (!confirmed) return;
+        }
+        onRemove();
+    }
+
     return (
         <Card className="mb-4" as="section" aria-label={title}>
-            <Card.Header className="d-flex align-items-center justify-content-between">
+            <Card.Header className="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h3 className="h6 mb-0">
                     {title}
                     {day.date && <span className="text-body-secondary fw-normal"> · {extractDay(day.date)}</span>}
                 </h3>
                 <ButtonGroup size="sm">
-                    <Button variant="outline-secondary" onClick={onCopy} disabled={disabled}>
-                        <i className="bi bi-copy" aria-hidden="true" /> Copy to next day
-                        <span className="visually-hidden"> ({title})</span>
+                    <Button
+                        variant="outline-secondary"
+                        onClick={onCopy}
+                        disabled={disabled}
+                        aria-label={`Copy to next day (${title})`}
+                    >
+                        {/* Short on phones; the accessible name stays complete. */}
+                        <i className="bi bi-copy" aria-hidden="true" /> Copy
+                        <span className="d-none d-sm-inline"> to next day</span>
                     </Button>
                     {canRemove && (
                         <Button
                             variant="outline-danger"
-                            onClick={onRemove}
+                            onClick={remove}
                             disabled={disabled}
                             aria-label={`Remove ${title}`}
                         >
@@ -212,6 +237,7 @@ function CompetitionDayFields({
                     />
                 </FormField>
             </Card.Body>
+            {dialog}
         </Card>
     );
 }

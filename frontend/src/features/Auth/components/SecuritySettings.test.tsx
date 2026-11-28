@@ -79,7 +79,17 @@ describe("SecuritySettings", () => {
         await user.click(await screen.findByRole("button", { name: "Set up" }));
         expect(screen.getByTitle("QR code for the authenticator app")).toBeInTheDocument();
         expect(screen.getByText("JBSWY3DPEHPK3PXP")).toBeInTheDocument();
-        await user.type(screen.getByLabelText("Code"), "123456");
+        expect(screen.getByRole("button", { name: "Copy key" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "open the setup in your authenticator app" })).toHaveAttribute(
+            "href",
+            "otpauth://totp/Referee%20System:john?secret=JBSWY3DPEHPK3PXP",
+        );
+        const code = screen.getByLabelText("Code");
+        expect(code).toBeRequired();
+        expect(code).toHaveAttribute("maxlength", "6");
+        expect(code).toHaveAttribute("inputmode", "numeric");
+        expect(code).toHaveAttribute("autocomplete", "one-time-code");
+        await user.type(code, "123456");
         await user.click(screen.getByRole("button", { name: "Activate" }));
 
         const dialog = await screen.findByRole("dialog");
@@ -92,6 +102,45 @@ describe("SecuritySettings", () => {
         expect(activateTOTP).toHaveBeenCalledTimes(2);
         expect(activateTOTP).toHaveBeenLastCalledWith("123456");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("shows the recovery codes to copy and download", async () => {
+        (getRecoveryCodes as Mock).mockResolvedValue({ status: 200, data: { unused_codes: ["aaaa1111", "bbbb2222"] } });
+        const writeText = vi.spyOn(navigator.clipboard, "writeText");
+        const user = userEvent.setup();
+        render(<SecuritySettings />);
+
+        await user.click(await screen.findByRole("button", { name: "Show codes" }));
+        expect(await screen.findByRole("list", { name: "Recovery codes" })).toHaveTextContent("aaaa1111");
+        await user.click(screen.getByRole("button", { name: "Copy recovery codes" }));
+        expect(writeText).toHaveBeenCalledWith("aaaa1111\nbbbb2222");
+        const download = screen.getByRole("link", { name: "Download recovery codes" });
+        expect(download).toHaveAttribute("download", "recovery-codes.txt");
+        expect(decodeURIComponent(download.getAttribute("href") ?? "")).toBe(
+            "data:text/plain;charset=utf-8,aaaa1111\nbbbb2222\n",
+        );
+    });
+
+    it("cancels the confirmation from its footer", async () => {
+        (getRecoveryCodes as Mock).mockResolvedValue({
+            ...reauthRequired,
+            data: { flows: [{ id: "reauthenticate" }, { id: "mfa_reauthenticate", types: ["recovery_codes"] }] },
+        });
+        const user = userEvent.setup();
+        render(<SecuritySettings />);
+
+        await user.click(await screen.findByRole("button", { name: "Show codes" }));
+        const dialog = await screen.findByRole("dialog");
+        // Without an authenticator app only a recovery code is asked for.
+        expect(within(dialog).getByLabelText("Or a recovery code")).toBeInTheDocument();
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(getRecoveryCodes).toHaveBeenCalledTimes(1);
+    });
+
+    it("explains the password rules", async () => {
+        render(<SecuritySettings />);
+        expect(await screen.findByLabelText("New password")).toHaveAccessibleDescription(/At least 8 characters/);
     });
 
     it("does not repeat the change when the confirmation is cancelled", async () => {

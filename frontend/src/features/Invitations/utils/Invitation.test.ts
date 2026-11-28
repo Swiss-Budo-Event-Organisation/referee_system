@@ -5,6 +5,7 @@ import {
     InvitationForm,
     invitationPayload,
     invitedGroups,
+    payloadSnapshot,
     roleOf,
     setRole,
     toggleReferee,
@@ -106,5 +107,18 @@ describe("invitation form", () => {
         expect(added).toMatchObject({ copyEmails: ["office@example.ch"] });
         expect(addCopyEmail(added as InvitationForm, "Office@Example.ch")).toBe("This address was already added.");
         expect(addCopyEmail(form, "office@example")).toBe("Enter a valid e-mail address.");
+    });
+
+    it("compares payloads regardless of the order of choice", () => {
+        const one = invitationPayload({ ...form, copyUsers: [3, 4], copyEmails: ["a@example.ch", "b@example.ch"] });
+        const other = invitationPayload({
+            ...form,
+            referees: [...form.referees].reverse(),
+            copyUsers: [4, 3],
+            copyEmails: ["b@example.ch", "a@example.ch"],
+        });
+        expect(payloadSnapshot(one)).toBe(payloadSnapshot(other));
+        expect(payloadSnapshot(one)).not.toBe(payloadSnapshot({ ...one, message: "Hello" }));
+        expect(payloadSnapshot(one)).not.toBe(payloadSnapshot(invitationPayload(toggleReferee(form, 1))));
     });
 });

@@ -148,9 +148,26 @@ describe("RegisterForm", () => {
         expect(await screen.findByText("This e-mail address is already in use.")).toBeInTheDocument();
         expect(screen.getByLabelText(/E-mail address/)).toHaveClass("is-invalid");
     });
+
+    it("explains the password rules", () => {
+        renderWith(<RegisterForm />);
+        expect(screen.getByLabelText(/^Password/)).toHaveAccessibleDescription(/At least 8 characters/);
+    });
 });
 
 describe("OnboardingForm", () => {
+    it("offers to try again when the profile could not be loaded", async () => {
+        const user = userEvent.setup();
+        const loaded = responses["/api/user/9"];
+        delete responses["/api/user/9"];
+        renderWith(<OnboardingForm pk={9} />, "/onboarding");
+
+        expect(await screen.findByText("Your profile could not be loaded.")).toBeInTheDocument();
+        responses["/api/user/9"] = loaded;
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByLabelText(/First name/)).toHaveValue("Nina");
+    });
+
     it("requires the name and saves the rest as optional", async () => {
         (api.patch as Mock).mockResolvedValue({ data: {} });
         const user = userEvent.setup();
@@ -308,6 +325,37 @@ describe("PendingAccounts", () => {
                 examinations: [{ license: 3, date: "2020-05-01" }],
             }),
         );
+    });
+
+    it("warns when the groups and licenses could not be loaded", async () => {
+        delete responses["/api/accounts/groups/"];
+        delete responses["api/licenses/"];
+        const user = userEvent.setup();
+        renderWith(<PendingAccounts />);
+
+        const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
+        await user.click(within(row).getByRole("button", { name: "Approve Paul Pending" }));
+        const dialog = await screen.findByRole("dialog", { name: "Approve Paul Pending" });
+        expect(await within(dialog).findByText(/The groups could not be loaded/)).toBeInTheDocument();
+        expect(await within(dialog).findByText(/The licenses could not be loaded/)).toBeInTheDocument();
+    });
+
+    it("starts the next approval afresh", async () => {
+        const user = userEvent.setup();
+        renderWith(<PendingAccounts />);
+
+        const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
+        await user.click(within(row).getByRole("button", { name: "Approve Paul Pending" }));
+        let dialog = await screen.findByRole("dialog", { name: "Approve Paul Pending" });
+        await user.click(within(dialog).getByRole("button", { name: "Add examination" }));
+        expect(within(dialog).getByRole("group", { name: "Examination 1" })).toBeInTheDocument();
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+        await user.click(within(row).getByRole("button", { name: "Approve Paul Pending" }));
+        dialog = await screen.findByRole("dialog", { name: "Approve Paul Pending" });
+        expect(within(dialog).queryByRole("group", { name: "Examination 1" })).not.toBeInTheDocument();
+        expect(within(dialog).getByText("None recorded.")).toBeInTheDocument();
     });
 
     it("deletes a registration after asking", async () => {

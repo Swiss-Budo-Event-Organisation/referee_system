@@ -12,7 +12,14 @@ function ExaminationCard({ user }: { user: number }) {
     const examinationQuery = useExaminationQuery(user);
     return (
         <CollapsibleCard title="Examinations">
-            {examinationQuery.data == null ? (
+            {examinationQuery.isError && examinationQuery.data == null ? (
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                    <CardText className="text-danger mb-0 me-auto">Your examinations could not be loaded.</CardText>
+                    <Button variant="outline-secondary" size="sm" onClick={() => examinationQuery.refetch()}>
+                        Try again
+                    </Button>
+                </div>
+            ) : examinationQuery.data == null ? (
                 <LoadingIndicator center={false} />
             ) : examinationQuery.data.length === 0 ? (
                 <CardText className="text-body-secondary">No examinations yet.</CardText>

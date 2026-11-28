@@ -25,6 +25,15 @@ function ReauthModal({ flows, onDone }: Props) {
     const byPassword = flows.some((flow) => flow.id === "reauthenticate");
     const mfaTypes = flows.find((flow) => flow.id === "mfa_reauthenticate")?.types ?? [];
     const byCode = mfaTypes.includes("totp") || mfaTypes.includes("recovery_codes");
+    // Like the login: recovery codes always work, the app only once it is set up.
+    const byApp = mfaTypes.includes("totp");
+    const codeLabel = byPassword
+        ? byApp
+            ? "Or a code from your authenticator app, or a recovery code"
+            : "Or a recovery code"
+        : byApp
+          ? "Code from your authenticator app, or a recovery code"
+          : "Recovery code";
     const byKey = mfaTypes.includes("webauthn") && webauthnSupported();
 
     async function confirm(action: () => Promise<AllauthResponse>, fallback: string) {
@@ -87,11 +96,7 @@ function ReauthModal({ flows, onDone }: Props) {
                         }}
                     >
                         <Form.Group className="mb-3">
-                            <Form.Label htmlFor="reauth-code">
-                                {byPassword
-                                    ? "Or a code from your authenticator app"
-                                    : "Code from your authenticator app"}
-                            </Form.Label>
+                            <Form.Label htmlFor="reauth-code">{codeLabel}</Form.Label>
                             <Form.Control
                                 id="reauth-code"
                                 name="code"
@@ -116,6 +121,11 @@ function ReauthModal({ flows, onDone }: Props) {
                     </Button>
                 )}
             </Modal.Body>
+            <Modal.Footer>
+                <Button variant="secondary" onClick={() => onDone(false)} disabled={busy}>
+                    Cancel
+                </Button>
+            </Modal.Footer>
         </Modal>
     );
 }

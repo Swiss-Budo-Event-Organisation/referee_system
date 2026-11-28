@@ -4,7 +4,7 @@ import { Alert, Form, Row } from "react-bootstrap";
 import FormField from "../../Events/components/FormField";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { FieldErrors, fieldErrors, register, RegistrationData } from "../utils/Accounts";
+import { FieldErrors, fieldErrors, PASSWORD_HELP, register, RegistrationData } from "../utils/Accounts";
 
 const FIELDS: { name: keyof RegistrationData; label: string; type: string; autoComplete: string }[] = [
     { name: "first_name", label: "First name", type: "text", autoComplete: "given-name" },
@@ -77,7 +77,14 @@ function RegisterForm() {
                 ))}
                 <Row xs={1} md={2}>
                     {FIELDS.map(({ name, label, type, autoComplete }) => (
-                        <FormField key={name} id={`register-${name}`} label={label} errors={errors[name]} required>
+                        <FormField
+                            key={name}
+                            id={`register-${name}`}
+                            label={label}
+                            errors={errors[name]}
+                            required
+                            help={name === "password" ? PASSWORD_HELP : undefined}
+                        >
                             <Form.Control
                                 name={name}
                                 type={type}

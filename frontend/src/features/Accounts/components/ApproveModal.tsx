@@ -48,8 +48,15 @@ function ApproveModal({ account, show, onHide }: Props) {
         setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
     const incomplete = rows.some((row) => !row.license || !row.date);
 
+    /** The next approval starts afresh. */
+    function reset() {
+        setRows([]);
+        setSelectedGroups([]);
+        setErrors([]);
+    }
+
     return (
-        <Modal show={show} onHide={onHide} size="lg" aria-labelledby={`approve-title-${account.id}`}>
+        <Modal show={show} onHide={onHide} onExited={reset} size="lg" aria-labelledby={`approve-title-${account.id}`}>
             <Modal.Header closeButton>
                 <Modal.Title id={`approve-title-${account.id}`}>Approve {name}</Modal.Title>
             </Modal.Header>
@@ -63,6 +70,11 @@ function ApproveModal({ account, show, onHide }: Props) {
                     <Form.Label htmlFor={`approve-groups-${account.id}`}>Groups</Form.Label>
                     {groups.isLoading ? (
                         <LoadingIndicator center={false} />
+                    ) : groups.isError ? (
+                        <Alert variant="warning" className="mb-0">
+                            The groups could not be loaded. You can approve the account without groups and add them
+                            later.
+                        </Alert>
                     ) : (
                         <MultiSelectDropdown
                             id={`approve-groups-${account.id}`}
@@ -74,6 +86,11 @@ function ApproveModal({ account, show, onHide }: Props) {
                     )}
                 </Form.Group>
                 <h3 className="h6">Examinations already passed</h3>
+                {licenses.isError && (
+                    <Alert variant="warning">
+                        The licenses could not be loaded, so no examination can be recorded now.
+                    </Alert>
+                )}
                 {rows.length === 0 && <p className="text-body-secondary small">None recorded.</p>}
                 {rows.map((row, index) => (
                     <Row
