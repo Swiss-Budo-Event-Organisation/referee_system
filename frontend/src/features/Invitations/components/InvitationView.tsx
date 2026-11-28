@@ -12,6 +12,7 @@ import StatusBadge from "../../Events/components/StatusBadge";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
 import { RefereeOptionType } from "../../Events/utils/EventForm";
 import { useInvitationEmailMutation, useInvitationQuery, useMarkSentMutation } from "../hooks/useInvitationQueries";
+import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
 import EmailModal, { EmailState } from "./EmailModal";
 import {
     addCopyEmail,
@@ -25,6 +26,7 @@ import {
     invitationPayload,
     invitedGroups,
     isInvited,
+    payloadSnapshot,
     Role,
     RoleOption,
     roleOf,
@@ -60,14 +62,15 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
         return <p className="text-body-secondary">No applications yet. Add referees below.</p>;
     }
     return (
-        <Table size="sm" hover className="align-middle mb-3">
+        <Table size="sm" hover responsive className="align-middle mb-3">
             <thead>
                 <tr>
                     <th>Invite</th>
                     <th>Referee</th>
                     <th>Status</th>
                     <th>Role</th>
-                    <th className="text-end">Applied on</th>
+                    {/* Left out on phones, where the role needs the room. */}
+                    <th className="text-end d-none d-sm-table-cell">Applied on</th>
                 </tr>
             </thead>
             <tbody>
@@ -85,7 +88,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                     onChange={() => setForm(toggleReferee(form, referee))}
                                 />
                             </td>
-                            <td>
+                            <td className="text-break">
                                 <label htmlFor={`invite-${referee}`} className="mb-0">
                                     {name}
                                 </label>
@@ -112,7 +115,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                         <Button
                                             variant="link"
                                             size="sm"
-                                            className="py-0"
+                                            className="px-2 py-1 ms-1 lh-1 text-body-secondary"
                                             aria-label={`Remove ${name}`}
                                             onClick={() => onRemove(referee)}
                                             disabled={disabled}
@@ -126,6 +129,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                 {selected ? (
                                     <Form.Select
                                         size="sm"
+                                        style={{ minWidth: "8rem" }}
                                         aria-label={`Role of ${name}`}
                                         value={roleOf(form, referee) ?? "referee"}
                                         disabled={disabled || !selectable}
@@ -141,7 +145,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                     <span className="text-body-secondary">–</span>
                                 )}
                             </td>
-                            <td className="text-end text-body-secondary">
+                            <td className="text-end text-body-secondary d-none d-sm-table-cell">
                                 {application ? extractDay(application.created) : "–"}
                             </td>
                         </tr>
@@ -243,13 +247,13 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                         <li key={r.key}>
                             <Badge
                                 bg="body-tertiary"
-                                className="border text-body fw-normal d-inline-flex align-items-center gap-1"
+                                className="border text-body fw-normal d-inline-flex align-items-center gap-1 text-break text-wrap pe-0"
                             >
                                 <i className={`bi ${r.icon}`} aria-hidden="true" /> {r.label}
                                 <Button
                                     variant="link"
                                     size="sm"
-                                    className="p-0 ms-1 lh-1 text-body-secondary"
+                                    className="px-2 py-1 lh-1 text-body-secondary"
                                     aria-label={`Remove ${r.label}`}
                                     onClick={r.remove}
                                     disabled={disabled}
@@ -349,6 +353,10 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
     const [form, setForm] = useState<InvitationForm>(() => invitationForm(data));
     const [errors, setErrors] = useState<string[]>([]);
     const { confirm, dialog } = useConfirm();
+    // What was loaded or last saved, to ask before leaving with changes.
+    const [saved, setSaved] = useState(() => payloadSnapshot(invitationPayload(form)));
+    const dirty = payloadSnapshot(invitationPayload(form)) !== saved;
+    useUnsavedChangesGuard(dirty, confirm);
     const competition = data.competition;
     const applied = new Set(data.applications.map((a) => a.user));
     const names = new Map(referees.map((r) => [r.id, r.name]));
@@ -367,13 +375,13 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
 
     const url = `/api/competition/${competition.id}/invitation/`;
     const mutation = useMutation({
-        mutationFn: async (send: boolean) => {
-            const payload = invitationPayload(form);
+        mutationFn: async ({ send, payload }: { send: boolean; payload: InvitationPayload }) => {
             const response = send ? await api.post(`${url}send/`, payload) : await api.put(url, payload);
             return response.data as InvitationOverviewType;
         },
-        onSuccess: (result, send) => {
+        onSuccess: (result, { send, payload }) => {
             setErrors([]);
+            setSaved(payloadSnapshot(payload));
             queryClient.setQueryData(["competition", competition.id, "invitation"], result);
             queryClient.invalidateQueries({ queryKey: ["event", competition.event] });
             // The new data gives the form a new key, so it starts from what was saved.
@@ -395,7 +403,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
 
     function save(e: FormEvent) {
         e.preventDefault();
-        mutation.mutate(false);
+        mutation.mutate({ send: false, payload: invitationPayload(form) });
     }
 
     async function send() {
@@ -410,7 +418,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
             confirmLabel: data.last_sent ? "Send update" : "Send invitation",
             variant: "primary",
         });
-        if (confirmed) mutation.mutate(true);
+        if (confirmed) mutation.mutate({ send: true, payload: invitationPayload(form) });
     }
 
     async function markAsSent() {
@@ -422,7 +430,9 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
             confirmLabel: "Mark as sent",
             variant: "primary",
         });
-        if (confirmed) markSent.mutate(invitationPayload(form));
+        if (!confirmed) return;
+        const payload = invitationPayload(form);
+        markSent.mutate(payload, { onSuccess: () => setSaved(payloadSnapshot(payload)) });
     }
 
     const selected = invitationPayload(form).referees.length;

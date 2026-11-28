@@ -3,14 +3,15 @@ import { Alert, Badge, Button, Card, Col, Form, InputGroup, Row, Table } from "r
 import { Link } from "react-router-dom";
 import { isAxiosError } from "axios";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import { LocationAddress } from "../../../components/Location";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { extractDay, extractTime, formattedDateRange, license } from "../../../lib/helper";
+import { extractDay, extractTime, license } from "../../../lib/helper";
 import { CompetitionType, EventType, LicenseType } from "../../../lib/types";
 import { useCategoriesQuery, useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import { useEventQuery } from "../hooks/useEventsQueries";
 import { registrationClosedReason } from "../utils/Competition";
 import { CategoryType, durationMinutes, EventApplicationType, RefereeOptionType } from "../utils/EventForm";
+import NotFound from "../../../pages/NotFound";
+import EventSummary from "./EventSummary";
 import StatusBadge from "./StatusBadge";
 
 function ApplicationStatus({ application }: { application: EventApplicationType }) {
@@ -97,7 +98,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                     {competition.can_invite && (
                         <Link
                             to={`/competitions/${competition.id}/invitation`}
-                            className="btn btn-sm btn-outline-primary ms-2"
+                            className="btn btn-outline-primary ms-2"
                         >
                             <i className="bi bi-envelope" aria-hidden="true" /> Invitation
                             <span className="visually-hidden"> for {title}</span>
@@ -129,7 +130,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                         </dl>
                     </Col>
                     <Col lg={8}>
-                        <div className="d-flex justify-content-between align-items-baseline mb-2">
+                        <div className="d-flex flex-wrap justify-content-between align-items-baseline column-gap-2 mb-2">
                             <h3 className="h6 text-uppercase text-body-secondary mb-0">Applications</h3>
                             <span className="small">
                                 {search
@@ -278,9 +279,10 @@ function EventDetailsView({ pk }: { pk: number }) {
     if (eventQuery.isLoading) return <LoadingIndicator />;
     if (eventQuery.isError || !eventQuery.data) {
         const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
+        if (status === 404) return <NotFound />;
         return (
             <Alert variant="warning" className="mt-4">
-                {status === 404 ? "This event does not exist." : "The event could not be loaded."}
+                The event could not be loaded. Please reload the page.
             </Alert>
         );
     }
@@ -298,16 +300,9 @@ function EventDetailsView({ pk }: { pk: number }) {
             <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                 <div>
                     <h1 className="mb-1">{event.name}</h1>
-                    <div className="text-body-secondary">
-                        <i className="bi bi-calendar-event" aria-hidden="true" />{" "}
-                        {formattedDateRange(event.start, event.end)}
-                        <span className="mx-2">·</span>
-                        <i className="bi bi-geo-alt" aria-hidden="true" />{" "}
-                        <LocationAddress location={event.location}>, </LocationAddress>
-                    </div>
-                    {event.info && <p className="mt-2 mb-0">{event.info}</p>}
+                    <EventSummary event={event} />
                 </div>
-                <div className="d-flex gap-2">
+                <div className="d-flex flex-wrap gap-2">
                     <Link to={`/events/${event.id}`} className="btn btn-outline-secondary">
                         <i className="bi bi-arrow-left" aria-hidden="true" /> Back to event
                     </Link>

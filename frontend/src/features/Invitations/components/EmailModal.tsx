@@ -28,7 +28,7 @@ function CopyField({ id, label, value, what, rows, hint }: FieldProps) {
     };
     return (
         <Form.Group className="mb-3" controlId={id}>
-            <div className="d-flex justify-content-between align-items-center mb-1">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                 <Form.Label className="mb-0">{label}</Form.Label>
                 <CopyButton text={value} what={what} target={rows ? textarea : input} />
             </div>

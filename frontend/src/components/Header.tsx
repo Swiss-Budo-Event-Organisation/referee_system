@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import { UserContext } from "../layouts/UserContext";
 import { useCanViewPendingAccounts, useHasPermission, useProfileQuery } from "../features/User/hooks/useUserQueries";
+import { usePendingAccountsQuery } from "../features/Accounts/hooks/useAccountQueries";
 
 /** Whether the path lies at or below the given one, ignoring a trailing slash. */
 function within(pathname: string, path: string): boolean {
@@ -73,6 +74,23 @@ function AccountMenu({ pk }: { pk: number }) {
     );
 }
 
+/** The link to the accounts awaiting approval, with how many are waiting. */
+function PendingAccountsItem({ active }: { active: boolean }) {
+    const count = usePendingAccountsQuery(true).data?.length ?? 0;
+    return (
+        <NavItem to="/accounts/pending" active={active}>
+            Pending accounts
+            {count > 0 && (
+                <>
+                    {" "}
+                    <span className="badge rounded-pill text-bg-danger ms-1">{count}</span>{" "}
+                    <span className="visually-hidden">waiting</span>
+                </>
+            )}
+        </NavItem>
+    );
+}
+
 export function Header() {
     const { user } = useContext(UserContext);
     const { pathname } = useLocation();
@@ -101,9 +119,7 @@ export function Header() {
                                     </NavItem>
                                 )}
                                 {canViewPending && (
-                                    <NavItem to="/accounts/pending" active={within(pathname, "/accounts/pending")}>
-                                        Pending accounts
-                                    </NavItem>
+                                    <PendingAccountsItem active={within(pathname, "/accounts/pending")} />
                                 )}
                             </>
                         )}

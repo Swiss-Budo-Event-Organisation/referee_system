@@ -9,6 +9,10 @@ body {
 }
 main {
     flex-grow: 1;
+    /* Focused by script after moving to another page, but not a tab stop, so no focus ring. */
+    &:focus {
+        outline: none;
+    }
 }
 @import "../../node_modules/bootstrap/scss/bootstrap.scss";
 @import "../../node_modules/bootstrap-icons/font/bootstrap-icons.scss";

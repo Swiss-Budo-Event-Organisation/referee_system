@@ -55,7 +55,8 @@ beforeEach(() => {
 });
 
 function renderPage() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // The applications are retried; without a delay, so a failure shows at once.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
     return render(
         <QueryClientProvider client={client}>
             <MemoryRouter>
@@ -187,5 +188,29 @@ describe("ApplicationsList", () => {
         await user.type(screen.getByLabelText("Text"), "kata");
         await user.click(screen.getByRole("button", { name: "Search" }));
         expect(await screen.findByText("The end lies before the start.")).toBeInTheDocument();
+    });
+
+    it("points to the events when there are no applications", async () => {
+        renderPage();
+        expect(await screen.findByText("You have not applied for any upcoming competition.")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Browse upcoming events" })).toHaveAttribute("href", "/events");
+    });
+
+    it("offers to try again when the applications could not be loaded", async () => {
+        const loaded = responses["/api/applications/"];
+        delete responses["/api/applications/"];
+        const user = userEvent.setup();
+        renderPage();
+        expect(await screen.findByText("Your applications could not be loaded.")).toBeInTheDocument();
+
+        responses["/api/applications/"] = loaded;
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("You have not applied for any upcoming competition.")).toBeInTheDocument();
+    });
+
+    it("keeps the tabs in one row", async () => {
+        renderPage();
+        const nav = (await screen.findByRole("button", { name: "Upcoming" })).closest(".nav");
+        expect(nav).toHaveClass("flex-nowrap", "overflow-x-auto", "text-nowrap");
     });
 });

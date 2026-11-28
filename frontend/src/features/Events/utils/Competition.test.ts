@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registrationClosedReason } from "./Competition";
+import { applyErrorMessages, registrationClosedReason } from "./Competition";
 import { type CompetitionType } from "../../../lib/types";
 
 const competition: CompetitionType = {
@@ -47,5 +47,25 @@ describe("registrationClosedReason", () => {
         expect(registrationClosedReason({ ...competition, application: false }, now)).toBe(
             "Registration is not possible.",
         );
+    });
+});
+
+describe("applyErrorMessages", () => {
+    const error = (status: number, data: unknown) =>
+        Object.assign(new Error(), { isAxiosError: true, response: { status, data } });
+
+    it("passes on the reasons of the server", () => {
+        expect(applyErrorMessages(error(400, { competition: ["Registration is closed."] }))).toEqual([
+            "Registration is closed.",
+        ]);
+        expect(applyErrorMessages(error(403, { detail: "Your license is too low." }))).toEqual([
+            "Your license is too low.",
+        ]);
+    });
+
+    it("asks to try again otherwise", () => {
+        const retry = ["Your application could not be sent. Please try again."];
+        expect(applyErrorMessages(error(500, "Server Error"))).toEqual(retry);
+        expect(applyErrorMessages(new Error("Network Error"))).toEqual(retry);
     });
 });

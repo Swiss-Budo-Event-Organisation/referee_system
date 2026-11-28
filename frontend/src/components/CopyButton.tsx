@@ -14,15 +14,22 @@ type Props = {
 
 type State = "idle" | "copied" | "manual";
 
+/** Whether the device is used by touch, where there is no Ctrl+C but a Copy in the text's menu. */
+function touch(): boolean {
+    return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+}
+
 /** How long "Copied" is shown. */
 const FEEDBACK_MS = 2000;
 
 /**
  * Copies a text to the clipboard. Without clipboard access it selects the
- * text of the field instead and asks to press Ctrl+C.
+ * text of the field instead and asks to press Ctrl+C, or on touch devices to
+ * use Copy from the menu.
  */
 export function CopyButton({ text, what, target, size = "sm", className }: Props) {
     const [state, setState] = useState<State>("idle");
+    const [manualHint, setManualHint] = useState("Press Ctrl+C to copy");
 
     useEffect(() => {
         if (state !== "copied") return;
@@ -41,6 +48,7 @@ export function CopyButton({ text, what, target, size = "sm", className }: Props
                 field.focus();
                 field.select();
             }
+            setManualHint(touch() ? "Text selected – use Copy from the menu" : "Press Ctrl+C to copy");
             setState("manual");
         }
     }
@@ -53,7 +61,7 @@ export function CopyButton({ text, what, target, size = "sm", className }: Props
                 <i className={`bi ${state === "copied" ? "bi-check-lg" : "bi-clipboard"}`} aria-hidden="true" /> {label}
             </Button>
             <span role="status" className={state === "manual" ? "small text-body-secondary" : "visually-hidden"}>
-                {state === "manual" ? "Press Ctrl+C to copy" : state === "copied" ? "Copied" : ""}
+                {state === "manual" ? manualHint : state === "copied" ? "Copied" : ""}
             </span>
         </span>
     );

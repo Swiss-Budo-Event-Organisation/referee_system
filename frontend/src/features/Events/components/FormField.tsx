@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, ReactElement, ReactNode } from "react";
 import { Col, Form } from "react-bootstrap";
+import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 
 type FormFieldProps = {
     id: string;
@@ -17,8 +18,11 @@ type ControlProps = {
     "aria-invalid"?: boolean;
 };
 
-/** Controls of react-bootstrap that render a native form element and take ARIA props. */
-const CONTROLS = new Set<unknown>([Form.Control, Form.Select, Form.Check]);
+/**
+ * Controls that take the ARIA props: those of react-bootstrap rendering a
+ * native form element, and MultiSelectDropdown, which passes them to its toggle.
+ */
+const CONTROLS = new Set<unknown>([Form.Control, Form.Select, Form.Check, MultiSelectDropdown]);
 
 /**
  * The field's control, given the ids of its help and errors, whether it is
@@ -36,7 +40,7 @@ function describe(children: ReactNode, aria: ControlProps): ReactNode {
         });
     }
     // An input group or similar: describe its first control, keep the rest.
-    // Custom components without children, e.g. MultiSelectDropdown, stay as they are.
+    // Other components without children stay as they are.
     if (element.props.children === undefined) return element;
     let done = false;
     const inner = Children.map(element.props.children, (child) => {

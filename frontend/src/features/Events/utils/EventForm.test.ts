@@ -3,10 +3,12 @@ import {
     addDays,
     buildEventPayload,
     categoryOptions,
+    dayHasContent,
     duration,
     emptyCompetitionDay,
     emptyEventForm,
     eventToForm,
+    formChanged,
     hasErrors,
     nextCompetitionDay,
     nowLocal,
@@ -246,5 +248,23 @@ describe("parseServerErrors", () => {
 
     it("falls back to a general message", () => {
         expect(parseServerErrors("Server error").general).toHaveLength(1);
+    });
+});
+
+describe("dayHasContent", () => {
+    it("is false only for a new, untouched day", () => {
+        expect(dayHasContent(emptyCompetitionDay())).toBe(false);
+        expect(dayHasContent({ ...emptyCompetitionDay(), info: "Juniors" })).toBe(true);
+        expect(dayHasContent({ ...emptyCompetitionDay(), category: [1] })).toBe(true);
+        expect(dayHasContent({ ...emptyCompetitionDay(), id: 3 })).toBe(true);
+    });
+});
+
+describe("formChanged", () => {
+    it("ignores the keys of the days but sees every change", () => {
+        const initial = emptyEventForm();
+        expect(formChanged(initial, emptyEventForm())).toBe(false);
+        expect(formChanged(initial, { ...initial, name: "Swiss Open" })).toBe(true);
+        expect(formChanged(initial, { ...initial, competitions: [] })).toBe(true);
     });
 });

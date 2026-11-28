@@ -1,7 +1,7 @@
 import { FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, Form, Row } from "react-bootstrap";
+import { Alert, Button, Form, Row } from "react-bootstrap";
 import FormField from "../../Events/components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
@@ -12,11 +12,20 @@ import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
 import { FieldErrors, fieldErrors, updateUser } from "../utils/Accounts";
 
-const OPTIONAL: { name: string; label: string; type: string; autoComplete?: string }[] = [
-    { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel" },
-    { name: "mobile", label: "Mobile phone number", type: "tel", autoComplete: "tel" },
+type OptionalField = {
+    name: string;
+    label: string;
+    type: string;
+    autoComplete?: string;
+    spellCheck?: boolean;
+    autoCapitalize?: string;
+};
+
+const OPTIONAL: OptionalField[] = [
+    { name: "phone", label: "Phone number", type: "tel", autoComplete: "home tel" },
+    { name: "mobile", label: "Mobile phone number", type: "tel", autoComplete: "mobile tel" },
     { name: "dob", label: "Date of birth", type: "date", autoComplete: "bday" },
-    { name: "iban", label: "IBAN", type: "text" },
+    { name: "iban", label: "IBAN", type: "text", autoComplete: "off", spellCheck: false, autoCapitalize: "characters" },
 ];
 
 const SHARING: { name: string; label: string }[] = [
@@ -50,6 +59,20 @@ function OnboardingForm({ pk }: { pk: number }) {
     const addressId: number | undefined = profile.data?.referee?.address ?? undefined;
     const address = useAddressQuery(addressId as number, addressId != null);
 
+    if (profile.isError || address.isError) {
+        return (
+            <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
+                <span className="me-auto">Your profile could not be loaded.</span>
+                <Button
+                    variant="outline-danger"
+                    size="sm"
+                    onClick={() => (profile.isError ? profile.refetch() : address.refetch())}
+                >
+                    Try again
+                </Button>
+            </Alert>
+        );
+    }
     if (profile.isLoading || profile.data == null || address.isLoading) return <LoadingIndicator />;
     const data = profile.data;
     const referee = data.referee ?? {};
@@ -128,7 +151,7 @@ function OnboardingForm({ pk }: { pk: number }) {
                             disabled={saving}
                         />
                     </FormField>
-                    {OPTIONAL.map(({ name, label, type, autoComplete }) => (
+                    {OPTIONAL.map(({ name, label, type, autoComplete, spellCheck, autoCapitalize }) => (
                         <FormField
                             key={name}
                             id={`onboarding-${name}`}
@@ -144,6 +167,8 @@ function OnboardingForm({ pk }: { pk: number }) {
                                 name={name}
                                 type={type}
                                 autoComplete={autoComplete}
+                                spellCheck={spellCheck}
+                                autoCapitalize={autoCapitalize}
                                 defaultValue={referee[name] ?? ""}
                                 isInvalid={Boolean(errors[name])}
                                 disabled={saving}

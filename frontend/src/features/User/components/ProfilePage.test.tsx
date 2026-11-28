@@ -288,4 +288,61 @@ describe("ProfilePage", () => {
             personal: true,
         });
     });
+
+    it("names the section on its visible Edit button", async () => {
+        renderPage();
+        const edit = await screen.findByRole("button", { name: "Edit personal details" });
+        expect(edit).toHaveTextContent(/^Edit personal details$/);
+        // Only "Edit" is visible, the section is for screen readers.
+        expect(within(edit).getByText("personal details")).toHaveClass("visually-hidden");
+    });
+
+    it("offers to try again when the profile could not be loaded", async () => {
+        delete responses["/api/user/9"];
+        const user = userEvent.setup();
+        renderPage();
+        expect(await screen.findByText("Your profile could not be loaded.")).toBeInTheDocument();
+        expect(screen.queryByRole("status", { name: /Loading/ })).not.toBeInTheDocument();
+
+        responses["/api/user/9"] = profile;
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("nina@example.com")).toBeInTheDocument();
+    });
+
+    it("offers to try again when the address could not be loaded", async () => {
+        delete responses["/api/address/12/"];
+        const user = userEvent.setup();
+        renderPage();
+        expect(await screen.findByText("Your profile could not be loaded.")).toBeInTheDocument();
+
+        responses["/api/address/12/"] = home;
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText(/Main Street 4/)).toBeInTheDocument();
+    });
+
+    it("says when the examinations could not be loaded", async () => {
+        delete responses["/api/examinations/user/"];
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Examinations" }));
+        expect(await screen.findByText("Your examinations could not be loaded.")).toBeInTheDocument();
+
+        responses["/api/examinations/user/"] = [];
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("No examinations yet.")).toBeInTheDocument();
+    });
+
+    it("asks the browser for the right phone numbers and leaves the IBAN alone", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Edit contact" }));
+        expect(screen.getByLabelText("Phone number")).toHaveAttribute("autocomplete", "home tel");
+        expect(screen.getByLabelText("Mobile phone number")).toHaveAttribute("autocomplete", "mobile tel");
+        await user.click(screen.getByRole("button", { name: "Cancel" }));
+        await user.click(screen.getByRole("button", { name: "Edit bank details" }));
+        const iban = screen.getByLabelText("IBAN");
+        expect(iban).toHaveAttribute("autocomplete", "off");
+        expect(iban).toHaveAttribute("spellcheck", "false");
+        expect(iban).toHaveAttribute("autocapitalize", "characters");
+    });
 });

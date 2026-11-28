@@ -103,3 +103,7 @@ export async function sendConfirmation() {
 export async function updateUser(pk: number, data: object) {
     return api.patch(`/api/user/${pk}/`, data);
 }
+
+/** The rules of AUTH_PASSWORD_VALIDATORS in the backend's settings, for the help of new-password fields. */
+export const PASSWORD_HELP =
+    "At least 8 characters, not only digits, not a common password and not too similar to your name, username or e-mail address.";

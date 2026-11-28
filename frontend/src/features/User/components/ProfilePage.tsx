@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Stack } from "react-bootstrap";
+import { Alert, Button, Stack } from "react-bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useAddressQuery } from "../../../hooks/useQueries";
@@ -26,7 +26,14 @@ const ADDRESS: SectionField[] = [
 ];
 
 const BANK: SectionField[] = [
-    { name: "iban", label: "IBAN", help: "Only staff members and the invitors of your competitions see it." },
+    {
+        name: "iban",
+        label: "IBAN",
+        help: "Only staff members and the invitors of your competitions see it.",
+        autoComplete: "off",
+        spellCheck: false,
+        autoCapitalize: "characters",
+    },
 ];
 
 const SHARING: SectionField[] = [
@@ -62,6 +69,20 @@ function ProfilePage({ pk }: { pk: number }) {
     const [editing, setEditing] = useState<string | null>(null);
     const addressId: number | undefined = profileQuery.data?.referee?.address ?? undefined;
     const addressQuery = useAddressQuery(addressId as number, addressId != null);
+    if (profileQuery.isError || addressQuery.isError) {
+        return (
+            <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
+                <span className="me-auto">Your profile could not be loaded.</span>
+                <Button
+                    variant="outline-danger"
+                    size="sm"
+                    onClick={() => (profileQuery.isError ? profileQuery.refetch() : addressQuery.refetch())}
+                >
+                    Try again
+                </Button>
+            </Alert>
+        );
+    }
     if (profileQuery.isLoading || profileQuery.data == null || addressQuery.isLoading) {
         return <LoadingIndicator />;
     }
@@ -115,13 +136,13 @@ function ProfilePage({ pk }: { pk: number }) {
 
     const contact: SectionField[] = [
         email,
-        { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel", md: 6 },
-        { name: "mobile", label: "Mobile phone number", type: "tel", autoComplete: "tel", md: 6 },
+        { name: "phone", label: "Phone number", type: "tel", autoComplete: "home tel", md: 6 },
+        { name: "mobile", label: "Mobile phone number", type: "tel", autoComplete: "mobile tel", md: 6 },
     ];
 
     return (
         <>
-            <h2>
+            <h2 className="text-break">
                 {data.first_name} {data.last_name} ({data.username})
             </h2>
             <Stack gap={2}>

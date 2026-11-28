@@ -132,6 +132,19 @@ export function invitationPayload(form: InvitationForm): InvitationPayload {
     };
 }
 
+/**
+ * What a payload says, independent of the order in which referees and
+ * recipients were chosen: equal snapshots mean nothing changed.
+ */
+export function payloadSnapshot(payload: InvitationPayload): string {
+    return JSON.stringify({
+        ...payload,
+        referees: [...payload.referees].sort((a, b) => a.referee - b.referee),
+        copy_users: [...payload.copy_users].sort((a, b) => a - b),
+        copy_emails: [...payload.copy_emails].sort(),
+    });
+}
+
 export function isInvited(form: InvitationForm, referee: number): boolean {
     return form.referees.some((r) => r.referee === referee);
 }

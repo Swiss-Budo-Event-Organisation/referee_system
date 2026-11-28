@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Alert, Button, Card, CardBody, CardHeader, CardText, CardTitle, Form, InputGroup, Nav } from "react-bootstrap";
 import { ApplicationType, CompetitionOverviewType } from "../../../lib/types";
 import { extractTime, formattedDateRange } from "../../../lib/helper";
@@ -12,11 +13,18 @@ import { HistoricSearchType } from "../utils/User";
 import HistoricSearchForm from "./HistoricSearchForm";
 import InvitationModal from "./InvitationModal";
 
-const EMPTY: Record<ApplicationTab, string> = {
-    upcoming: "You have not applied for any upcoming competition.",
-    invited: "You have not been invited to any upcoming competition.",
-    past: "You have not been invited to any past competition.",
-    all: "You have not applied for any competition yet.",
+const BROWSE = (
+    <Link to="/events" className="text-nowrap">
+        Browse upcoming events
+    </Link>
+);
+
+/** What a tab without applications says, and where to go next. */
+const EMPTY: Record<ApplicationTab, { text: string; next?: ReactNode }> = {
+    upcoming: { text: "You have not applied for any upcoming competition.", next: BROWSE },
+    invited: { text: "You have not been invited to any upcoming competition.", next: BROWSE },
+    past: { text: "You have not been invited to any past competition." },
+    all: { text: "You have not applied for any competition yet.", next: BROWSE },
 };
 
 /** The messages of a refused search, e.g. {"start_after": ["Enter a date…"]}. */
@@ -44,7 +52,17 @@ function ApplicationsList({ user }: { user: number }) {
     const loaded = useMemo(() => pages?.flatMap((page) => page.results) ?? [], [pages]);
     const shown = useMemo(() => filterApplications(loaded, tab, search), [loaded, tab, search]);
     if (applicationQuery.isLoading) return <LoadingIndicator />;
-    if (applicationQuery.data == null) return <></>;
+    if (applicationQuery.data == null) {
+        if (!applicationQuery.isError) return <></>;
+        return (
+            <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
+                <span className="me-auto">Your applications could not be loaded.</span>
+                <Button variant="outline-danger" size="sm" onClick={() => applicationQuery.refetch()}>
+                    Try again
+                </Button>
+            </Alert>
+        );
+    }
     const term = search.trim();
     const total = pages?.[0]?.count ?? 0;
     return (
@@ -70,7 +88,8 @@ function ApplicationsList({ user }: { user: number }) {
                 variant="tabs"
                 activeKey={tab}
                 onSelect={(key) => key && setTab(key as ApplicationTab)}
-                className="mb-3"
+                // One row of tabs that scrolls sideways on small screens.
+                className="mb-3 flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap pt-1 px-1"
                 aria-label="Show applications"
             >
                 {APPLICATION_TABS.map(({ key, title }) => (
@@ -96,7 +115,14 @@ function ApplicationsList({ user }: { user: number }) {
                 (shown.length === 0 ? (
                     searching && total === 0 ? null : (
                         <p className="text-body-secondary" role="status">
-                            {term ? `No application matching “${term}”.` : EMPTY[tab]}
+                            {term ? (
+                                `No application matching “${term}”.`
+                            ) : (
+                                <>
+                                    <span>{EMPTY[tab].text}</span>
+                                    {EMPTY[tab].next && <> {EMPTY[tab].next}</>}
+                                </>
+                            )}
                         </p>
                     )
                 ) : (
