@@ -24,7 +24,6 @@ from helper.models import Address
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
-from referee.models import RefereeRole
 
 PROJECT_APPS = {"accounts", "competition", "referee", "helper"}
 
@@ -56,7 +55,6 @@ class TestAdmin(TestCase):
             license=RefereeLicense.objects.get(name="Regional"),
             date=timezone.now().date(),
         )
-        RefereeRole.objects.get_or_create(name="Test role", defaults={"order": 1})
 
     def registered_project_models(self):
         return [

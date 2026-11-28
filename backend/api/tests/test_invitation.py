@@ -6,10 +6,14 @@ from rest_framework.test import APITestCase
 from api.tests.helpers import make_competition
 from api.tests.helpers import make_event
 from api.tests.helpers import make_user
+from competition.invitations import head_referee as competition_head_referee
 from competition.models import Application
 from competition.models import Invitation
+from competition.models import InvitedReferee
+from competition.permissions import is_head_referee
 
 Status = Application.Status
+Role = InvitedReferee.Role
 
 
 def referee(username, first_name, last_name, email=True):
@@ -41,25 +45,43 @@ class InvitationTestCase(APITestCase):
         name = "competition-invitation-send" if send else "competition-invitation"
         return reverse(name, args=[self.competition.pk])
 
-    def data(self, referees, head_referee=None, **kwargs):
+    def data(self, referees, head_referee=None, roles=None, **kwargs):
+        """
+        The payload: the head referee (added first if missing from the
+        referees) gets the role head referee, the others the role given in
+        `roles` or none at all, which means referee.
+        """
+        referees = list(referees)
+        if head_referee is not None and head_referee not in referees:
+            referees.insert(0, head_referee)
+        roles = roles or {}
+        entries = []
+        for referee in referees:
+            entry = {"referee": referee.pk}
+            if referee == head_referee:
+                entry["role"] = Role.HEAD_REFEREE
+            elif referee in roles:
+                entry["role"] = roles[referee]
+            entries.append(entry)
         return {
-            "referees": [r.pk for r in referees],
-            "head_referee": head_referee.pk if head_referee else None,
+            "referees": entries,
             "subject": "Invitation Swiss Open",
             "message": "See you on the mat.",
             **kwargs,
         }
 
-    def save(self, *referees, head_referee=None, **kwargs):
+    def save(self, *referees, head_referee=None, roles=None, **kwargs):
         return self.client.put(
-            self.url(), self.data(referees, head_referee, **kwargs), format="json"
+            self.url(),
+            self.data(referees, head_referee, roles, **kwargs),
+            format="json",
         )
 
-    def send(self, *referees, head_referee=None, **kwargs):
+    def send(self, *referees, head_referee=None, roles=None, **kwargs):
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(
                 self.url(send=True),
-                self.data(referees, head_referee, **kwargs),
+                self.data(referees, head_referee, roles, **kwargs),
                 format="json",
             )
 
@@ -76,6 +98,35 @@ class TestInvitationAccess(InvitationTestCase):
         self.assertEqual(response.data["invitation"]["id"], None)
         self.assertIn("Swiss Open", response.data["invitation"]["subject"])
         self.assertEqual(len(response.data["applications"]), 3)
+        self.assertNotIn("head_referee", response.data["competition"])
+        self.assertNotIn("head_referee", response.data["invitation"])
+
+    def test_lists_the_roles(self):
+        roles = self.client.get(self.url()).data["roles"]
+        self.assertEqual(
+            roles,
+            [
+                {"value": "head_referee", "label": "Head referee"},
+                {"value": "observer", "label": "Observer"},
+                {"value": "referee", "label": "Referee"},
+                {"value": "exam_candidate", "label": "Exam candidate"},
+                {"value": "candidate", "label": "Candidate"},
+            ],
+        )
+
+    def test_defaults_to_the_selected_applications_as_referees(self):
+        for referee in (self.anna, self.ben):
+            application = self.applied[referee.pk]
+            application.status = Status.SELECTED
+            application.save()
+        data = self.client.get(self.url()).data["invitation"]
+        self.assertCountEqual(
+            data["referees"],
+            [
+                {"referee": self.anna.pk, "role": "referee"},
+                {"referee": self.ben.pk, "role": "referee"},
+            ],
+        )
 
     def test_others_may_not(self):
         self.client.force_authenticate(self.anna.user)
@@ -113,15 +164,100 @@ class TestSaveInvitation(InvitationTestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(self.status_of(self.dan), Status.SELECTED)
         self.assertCountEqual(
-            response.data["invitation"]["referees"], [self.anna.pk, self.dan.pk]
+            response.data["invitation"]["referees"],
+            [
+                {"referee": self.anna.pk, "role": "referee"},
+                {"referee": self.dan.pk, "role": "referee"},
+            ],
         )
 
-    def test_head_referee_is_invited(self):
+    def test_assigns_roles(self):
+        response = self.save(
+            self.anna,
+            self.ben,
+            self.cleo,
+            self.dan,
+            head_referee=self.anna,
+            roles={
+                self.ben: Role.OBSERVER,
+                self.cleo: Role.CANDIDATE,
+                self.dan: Role.EXAM_CANDIDATE,
+            },
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(
+            response.data["invitation"]["referees"],
+            [
+                {"referee": self.anna.pk, "role": "head_referee"},
+                {"referee": self.ben.pk, "role": "observer"},
+                {"referee": self.cleo.pk, "role": "candidate"},
+                {"referee": self.dan.pk, "role": "exam_candidate"},
+            ],
+        )
+        invitation = Invitation.objects.get()
+        self.assertEqual(invitation.head_referee, self.anna)
+        self.assertEqual(
+            invitation.invited_referees.get(application__user=self.ben).role,
+            Role.OBSERVER,
+        )
+
+    def test_role_defaults_to_referee(self):
+        self.save(self.anna)
+        row = InvitedReferee.objects.get()
+        self.assertEqual(row.role, Role.REFEREE)
+        self.assertIsNone(row.invitation.head_referee)
+
+    def test_rejects_invalid_role(self):
+        response = self.save(self.anna, roles={self.anna: "coach"})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("referees", response.data)
+        self.assertFalse(Invitation.objects.exists())
+
+    def test_only_one_head_referee(self):
+        response = self.save(
+            self.anna,
+            self.ben,
+            roles={self.anna: Role.HEAD_REFEREE, self.ben: Role.HEAD_REFEREE},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(
+            "Only one head referee can be selected.", str(response.data["referees"])
+        )
+        self.assertFalse(Invitation.objects.exists())
+
+    def test_each_referee_only_once(self):
+        data = self.data([self.anna])
+        data["referees"].append({"referee": self.anna.pk, "role": "observer"})
+        response = self.client.put(self.url(), data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("referees", response.data)
+
+    def test_many_of_the_other_roles(self):
+        response = self.save(
+            self.anna,
+            self.ben,
+            self.cleo,
+            roles={self.anna: Role.OBSERVER, self.ben: Role.OBSERVER},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(InvitedReferee.objects.filter(role=Role.OBSERVER).count(), 2)
+
+    def test_head_referee_is_kept_in_the_draft(self):
         self.save(self.anna, head_referee=self.ben)
         self.assertEqual(self.status_of(self.ben), Status.SELECTED)
-        # The competition gets the head referee only once it is sent.
-        self.competition.refresh_from_db()
-        self.assertIsNone(self.competition.head_referee)
+        self.assertEqual(Invitation.objects.get().head_referee, self.ben)
+        # The competition has a head referee only once the invitation is sent.
+        self.assertIsNone(competition_head_referee(self.competition))
+        self.assertFalse(is_head_referee(self.ben.user, self.competition))
+
+    def test_changing_roles_in_the_draft(self):
+        self.save(self.anna, self.ben, head_referee=self.anna)
+        response = self.save(self.anna, self.ben, head_referee=self.ben)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(Invitation.objects.get().head_referee, self.ben)
+        self.assertEqual(
+            InvitedReferee.objects.get(application__user=self.anna).role, Role.REFEREE
+        )
 
     def test_saving_again_updates_the_draft(self):
         self.save(self.anna, self.ben)
@@ -151,28 +287,53 @@ class TestSendInvitation(InvitationTestCase):
         self.assertEqual(self.status_of(self.cleo), Status.DECLINED)
         self.assertIsNotNone(response.data["last_sent"]["sent"])
 
-    def test_sets_head_referee_of_the_competition(self):
+    def test_head_referee_of_the_competition(self):
         self.send(self.anna, self.ben, head_referee=self.ben)
-        self.competition.refresh_from_db()
-        self.assertEqual(self.competition.head_referee, self.ben)
+        self.assertEqual(competition_head_referee(self.competition), self.ben)
+        self.assertTrue(is_head_referee(self.ben.user, self.competition))
+        self.assertFalse(is_head_referee(self.anna.user, self.competition))
 
-    def test_mails_list_of_invited_referees_and_head_referee(self):
-        self.send(self.anna, self.ben, self.dan, head_referee=self.ben)
+    def test_mails_list_of_invited_referees_by_role(self):
+        self.send(
+            self.anna,
+            self.ben,
+            self.dan,
+            self.cleo,
+            head_referee=self.ben,
+            roles={self.cleo: Role.OBSERVER},
+        )
         recipients = sorted(m.to[0] for m in mail.outbox)
         # Dan has no e-mail address; the invitor gets a copy.
         self.assertEqual(
-            recipients, ["anna@example.ch", "ben@example.ch", "invitor@example.ch"]
+            recipients,
+            [
+                "anna@example.ch",
+                "ben@example.ch",
+                "cleo@example.ch",
+                "invitor@example.ch",
+            ],
         )
         message = next(m for m in mail.outbox if m.to == ["anna@example.ch"])
         self.assertEqual(message.subject, "Invitation Swiss Open")
         self.assertEqual(message.reply_to, ["invitor@example.ch"])
         self.assertIn("See you on the mat.", message.body)
-        self.assertNotIn("Head referee:", message.body)
-        self.assertIn("- Ben Bein (head referee)\n- Anna Arm\n- Dan Dojo", message.body)
-        self.assertNotIn("Cleo", message.body)
+        self.assertIn(
+            "Head referee (1):\n- Ben Bein\n\n"
+            "Observers (1):\n- Cleo Clinch\n\n"
+            "Referees (2):\n- Anna Arm\n- Dan Dojo\n",
+            message.body,
+        )
+        self.assertNotIn("Candidates", message.body)
         html = message.alternatives[0].content
-        self.assertIn("<strong>Ben Bein</strong> (head referee)", html)
-        self.assertNotIn("<td>Head referee</td>", html)
+        self.assertIn("Head referee (1)</h3>", html)
+        self.assertIn("Referees (2)</h3>", html)
+        self.assertIn("Observers (1)</h3>", html)
+        self.assertLess(
+            html.index("<li>Ben Bein</li>"), html.index("<li>Anna Arm</li>")
+        )
+        self.assertLess(
+            html.index("<li>Cleo Clinch</li>"), html.index("<li>Dan Dojo</li>")
+        )
 
     def test_reports_referees_without_email(self):
         response = self.send(self.anna, self.dan, head_referee=self.anna)
@@ -181,7 +342,10 @@ class TestSendInvitation(InvitationTestCase):
     def test_needs_referees_and_head_referee(self):
         response = self.send(self.anna)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("head_referee", response.data)
+        self.assertEqual(
+            [str(e) for e in response.data["head_referee"]],
+            ["Select the head referee."],
+        )
         response = self.send()
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("referees", response.data)
@@ -205,10 +369,36 @@ class TestUpdateInvitation(InvitationTestCase):
     def test_loads_sent_invitation_as_starting_point(self):
         data = self.client.get(self.url()).data
         self.assertIsNone(data["invitation"]["id"])
-        self.assertCountEqual(
-            data["invitation"]["referees"], [self.anna.pk, self.ben.pk]
+        self.assertEqual(
+            data["invitation"]["referees"],
+            [
+                {"referee": self.anna.pk, "role": "head_referee"},
+                {"referee": self.ben.pk, "role": "referee"},
+            ],
         )
-        self.assertEqual(data["invitation"]["head_referee"], self.anna.pk)
+        self.assertEqual(data["last_sent"]["referees"], data["invitation"]["referees"])
+
+    def test_role_changes_in_the_draft_leave_the_sent_invitation_alone(self):
+        self.save(
+            self.anna, self.ben, head_referee=self.ben, roles={self.anna: Role.OBSERVER}
+        )
+        data = self.client.get(self.url()).data
+        self.assertEqual(
+            data["last_sent"]["referees"],
+            [
+                {"referee": self.anna.pk, "role": "head_referee"},
+                {"referee": self.ben.pk, "role": "referee"},
+            ],
+        )
+        self.assertCountEqual(
+            data["invitation"]["referees"],
+            [
+                {"referee": self.ben.pk, "role": "head_referee"},
+                {"referee": self.anna.pk, "role": "observer"},
+            ],
+        )
+        self.assertEqual(competition_head_referee(self.competition), self.anna)
+        self.assertTrue(is_head_referee(self.anna.user, self.competition))
 
     def test_invited_stay_invited_until_the_update_is_sent(self):
         self.save(self.anna, self.cleo, head_referee=self.anna)
@@ -224,8 +414,10 @@ class TestUpdateInvitation(InvitationTestCase):
         first, update = Invitation.objects.order_by("created")
         self.assertEqual(update.previous_invitation, first)
         self.assertIn("update of the invitation", mail.outbox[0].body)
-        self.competition.refresh_from_db()
-        self.assertEqual(self.competition.head_referee, self.cleo)
+        self.assertEqual(competition_head_referee(self.competition), self.cleo)
+        self.assertEqual(first.head_referee, self.anna)
+        self.assertFalse(is_head_referee(self.anna.user, self.competition))
+        self.assertTrue(is_head_referee(self.cleo.user, self.competition))
 
 
 class TestFurtherRecipients(InvitationTestCase):
@@ -271,7 +463,7 @@ class TestFurtherRecipients(InvitationTestCase):
         )
         copy = next(m for m in mail.outbox if m.to == ["office@example.ch"])
         self.assertTrue(copy.body.startswith("Hello"))
-        self.assertIn("- Anna Arm (head referee)", copy.body)
+        self.assertIn("Head referee (1):\n- Anna Arm\n", copy.body)
         coach = next(m for m in mail.outbox if m.to == ["coach@example.ch"])
         self.assertTrue(coach.body.startswith("Dear Carl Coach"))
 
@@ -377,7 +569,9 @@ class TestReadOwnInvitation(InvitationTestCase):
         self.send(
             self.anna,
             self.ben,
+            self.cleo,
             head_referee=self.ben,
+            roles={self.cleo: Role.CANDIDATE},
             copy_users=[self.coach.pk],
             copy_emails=["office@example.ch"],
         )
@@ -393,9 +587,28 @@ class TestReadOwnInvitation(InvitationTestCase):
         self.assertIsNotNone(data["sent"])
         self.assertFalse(data["is_update"])
         self.assertEqual(
-            data["referees"],
-            [{"name": "Ben Bein", "head": True}, {"name": "Anna Arm", "head": False}],
+            data["groups"],
+            [
+                {
+                    "role": "head_referee",
+                    "label": "Head referee",
+                    "referees": ["Ben Bein"],
+                },
+                {"role": "referee", "label": "Referees", "referees": ["Anna Arm"]},
+                {
+                    "role": "candidate",
+                    "label": "Candidates",
+                    "referees": ["Cleo Clinch"],
+                },
+            ],
         )
+        self.assertNotIn("referees", data)
+        self.assertEqual(data["role"], "referee")
+        self.assertEqual(data["role_display"], "Referee")
+        data = self.read(self.ben).data
+        self.assertEqual(data["role"], "head_referee")
+        self.assertEqual(data["role_display"], "Head referee")
+        self.assertEqual(self.read(self.cleo).data["role"], "candidate")
         # Further recipients stay private.
         self.assertNotIn("office@example.ch", str(data))
         self.assertNotIn("copy_users", data)

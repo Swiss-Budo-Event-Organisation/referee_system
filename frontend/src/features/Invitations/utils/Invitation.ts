@@ -14,13 +14,20 @@ export type InvitationApplicationType = {
     selectable: boolean;
 };
 
+/** InvitedReferee.Role in the backend. */
+export type Role = "referee" | "head_referee" | "observer" | "candidate" | "exam_candidate";
+
+export type RoleOption = { value: Role; label: string };
+
+/** An invited referee and their role. */
+export type InvitedRefereeData = { referee: number; role: Role };
+
 export type InvitationDataType = {
     /** Null until a draft is saved. */
     id: number | null;
     subject: string;
     message: string;
-    referees: number[];
-    head_referee: number | null;
+    referees: InvitedRefereeData[];
     /** Users who get a copy of the e-mail. */
     copy_users: number[];
     /** Further e-mail addresses that get a copy. */
@@ -40,10 +47,11 @@ export type InvitationOverviewType = {
         end: string;
         info: string;
         invitor: number;
-        head_referee: number | null;
         /** Number of referees needed. */
         referees: number | null;
     };
+    /** The roles an invited referee can have, with their labels. */
+    roles: RoleOption[];
     invitation: InvitationDataType;
     last_sent: InvitationDataType | null;
     applications: InvitationApplicationType[];
@@ -52,8 +60,8 @@ export type InvitationOverviewType = {
 };
 
 export type InvitationForm = {
-    referees: number[];
-    headReferee: number | null;
+    /** The invited referees in the order they were selected. */
+    referees: InvitedRefereeData[];
     subject: string;
     message: string;
     copyUsers: number[];
@@ -63,8 +71,7 @@ export type InvitationForm = {
 export function invitationForm(data: InvitationOverviewType): InvitationForm {
     const { invitation } = data;
     return {
-        referees: invitation.referees,
-        headReferee: invitation.head_referee,
+        referees: invitation.referees.map((r) => ({ ...r })),
         subject: invitation.subject,
         message: invitation.message,
         copyUsers: invitation.copy_users ?? [],
@@ -88,15 +95,14 @@ export function addCopyEmail(form: InvitationForm, value: string): InvitationFor
     return { ...form, copyEmails: [...form.copyEmails, email] };
 }
 
-/** The request body; the head referee is always one of the invited. */
+/** The request body; each referee is invited once. */
 export function invitationPayload(form: InvitationForm) {
-    const referees = [...new Set(form.referees)];
-    if (form.headReferee !== null && !referees.includes(form.headReferee)) {
-        referees.unshift(form.headReferee);
-    }
+    const byReferee = new Map<number, Role>();
+    form.referees.forEach(({ referee, role }) => {
+        if (!byReferee.has(referee)) byReferee.set(referee, role);
+    });
     return {
-        referees,
-        head_referee: form.headReferee,
+        referees: [...byReferee].map(([referee, role]) => ({ referee, role })),
         subject: form.subject.trim(),
         message: form.message,
         copy_users: [...new Set(form.copyUsers)],
@@ -104,31 +110,64 @@ export function invitationPayload(form: InvitationForm) {
     };
 }
 
-/** Select or deselect a referee; deselecting the head referee also clears the head referee. */
+export function isInvited(form: InvitationForm, referee: number): boolean {
+    return form.referees.some((r) => r.referee === referee);
+}
+
+/** The role of an invited referee, or null if they are not invited. */
+export function roleOf(form: InvitationForm, referee: number): Role | null {
+    return form.referees.find((r) => r.referee === referee)?.role ?? null;
+}
+
+/** The head referee, or null if none is chosen yet. */
+export function headReferee(form: InvitationForm): number | null {
+    return form.referees.find((r) => r.role === "head_referee")?.referee ?? null;
+}
+
+/** Select a referee, as a referee, or deselect them. */
 export function toggleReferee(form: InvitationForm, referee: number): InvitationForm {
-    if (form.referees.includes(referee)) {
-        return {
-            ...form,
-            referees: form.referees.filter((r) => r !== referee),
-            headReferee: form.headReferee === referee ? null : form.headReferee,
-        };
+    if (isInvited(form, referee)) {
+        return { ...form, referees: form.referees.filter((r) => r.referee !== referee) };
     }
-    return { ...form, referees: [...form.referees, referee] };
+    return { ...form, referees: [...form.referees, { referee, role: "referee" }] };
 }
 
-/** Make a referee head referee; they are invited as well. */
-export function chooseHeadReferee(form: InvitationForm, referee: number | null): InvitationForm {
-    if (referee === null || form.referees.includes(referee)) return { ...form, headReferee: referee };
-    return { ...form, headReferee: referee, referees: [...form.referees, referee] };
+/**
+ * Give an invited referee a role; they are invited if they are not yet.
+ * There is only one head referee, so the previous one becomes a referee.
+ */
+export function setRole(form: InvitationForm, referee: number, role: Role): InvitationForm {
+    const referees = form.referees.map((r): InvitedRefereeData => {
+        if (r.referee === referee) return { referee, role };
+        if (role === "head_referee" && r.role === "head_referee") return { ...r, role: "referee" };
+        return r;
+    });
+    if (!isInvited(form, referee)) referees.push({ referee, role });
+    return { ...form, referees };
 }
 
-export type InvitedReferee = { id: number; name: string; head: boolean };
+/** The groups of the invited referees, in the order of the e-mail. */
+export const ROLE_GROUPS: { role: Role; label: string }[] = [
+    { role: "head_referee", label: "Head referee" },
+    { role: "observer", label: "Observers" },
+    { role: "referee", label: "Referees" },
+    { role: "exam_candidate", label: "Exam candidates" },
+    { role: "candidate", label: "Candidates" },
+];
 
-/** The invited referees as listed in the e-mail: the head referee first, then by name. */
-export function invitedReferees(form: InvitationForm, names: Map<number, string>): InvitedReferee[] {
-    return invitationPayload(form)
-        .referees.map((id) => ({ id, name: names.get(id) ?? "Unknown referee", head: id === form.headReferee }))
-        .sort((a, b) => Number(b.head) - Number(a.head) || a.name.localeCompare(b.name));
+export type InvitedGroup = { role: Role; label: string; referees: { id: number; name: string }[] };
+
+/** The invited referees grouped by role, each group by name; empty groups are left out. */
+export function invitedGroups(form: InvitationForm, names: Map<number, string>): InvitedGroup[] {
+    const invited = invitationPayload(form).referees;
+    return ROLE_GROUPS.map(({ role, label }) => ({
+        role,
+        label,
+        referees: invited
+            .filter((r) => r.role === role)
+            .map((r) => ({ id: r.referee, name: names.get(r.referee) ?? "Unknown referee" }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+    })).filter((group) => group.referees.length > 0);
 }
 
 export function errorMessages(error: unknown, fallback: string): string[] {

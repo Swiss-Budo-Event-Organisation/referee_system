@@ -118,16 +118,6 @@ function CompetitionDayFields({
                             ))}
                         </Form.Select>
                     </FormField>
-                    <FormField id={id("head-referee")} label="Head referee" md={6} errors={errors.headReferee}>
-                        <Form.Select {...text("headReferee")}>
-                            <option value="">Not yet known</option>
-                            {options.referees.map((r) => (
-                                <option key={r.id} value={r.id}>
-                                    {r.name}
-                                </option>
-                            ))}
-                        </Form.Select>
-                    </FormField>
                 </Row>
 
                 <Row>

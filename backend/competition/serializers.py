@@ -3,11 +3,12 @@ from django.db import transaction
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
+from competition.invitations import ROLE_ORDER
 from competition.invitations import current_invitation
 from competition.invitations import default_subject
 from competition.invitations import draft
+from competition.invitations import grouped_referees
 from competition.invitations import invitable_statuses
-from competition.invitations import invited_referees
 from competition.invitations import latest_sent
 from competition.invitations import locked_referees
 from competition.models import Accommodation
@@ -15,6 +16,7 @@ from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
+from competition.models import InvitedReferee
 from competition.permissions import can_invite
 from helper.models import Address
 from helper.models import Location
@@ -54,7 +56,6 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "accommodation_remark",
             "competition",
             "status",
-            "role",
         ]
         read_only_fields = ["created", "modified"]
         validators = [
@@ -69,8 +70,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
 class OwnApplicationSerializer(ApplicationSerializer):
     """
-    Application as seen by the applying referee: status and role are set by
-    the competition admins only. `has_invitation` tells whether the referee
+    Application as seen by the applying referee: the status is set by the
+    competition admins only. `has_invitation` tells whether the referee
     may read the invitation sent last. `competition_overview` describes the
     competition, so that the referee's list can be filtered without loading
     each competition on its own.
@@ -88,7 +89,6 @@ class OwnApplicationSerializer(ApplicationSerializer):
         read_only_fields = [
             *ApplicationSerializer.Meta.read_only_fields,
             "status",
-            "role",
         ]
 
     def get_has_invitation(self, application) -> bool:
@@ -166,7 +166,6 @@ class CompetitionSerializer(serializers.ModelSerializer):
             "competition_fields",
             "category",
             "info",
-            "head_referee",
             "referees",
             "observers",
             "application",
@@ -281,19 +280,26 @@ class CompetitionOverviewSerializer(serializers.ModelSerializer):
 MAX_COPY_EMAILS = 50
 
 
+class InvitedRefereeFormSerializer(serializers.Serializer):
+    """A referee to invite and their role, `referee` if left out."""
+
+    referee = serializers.PrimaryKeyRelatedField(queryset=Referee.objects.all())
+    role = serializers.ChoiceField(
+        choices=InvitedReferee.Role.choices,
+        required=False,
+        default=InvitedReferee.Role.REFEREE,
+    )
+
+
 class InvitationFormSerializer(serializers.Serializer):
     """
     The invitation as prepared by the invitor: the referees to invite, who
-    may or may not have applied, the head referee, the e-mail text and the
-    further recipients of a copy, users or e-mail addresses.
+    may or may not have applied, each with their role, the e-mail text and
+    the further recipients of a copy, users or e-mail addresses. Exactly one
+    referee has to be the head referee before the invitation is sent.
     """
 
-    referees = serializers.PrimaryKeyRelatedField(
-        queryset=Referee.objects.all(), many=True
-    )
-    head_referee = serializers.PrimaryKeyRelatedField(
-        queryset=Referee.objects.all(), allow_null=True, required=False
-    )
+    referees = InvitedRefereeFormSerializer(many=True)
     subject = serializers.CharField(max_length=240)
     message = serializers.CharField(allow_blank=True, required=False, default="")
     copy_users = serializers.PrimaryKeyRelatedField(
@@ -306,14 +312,22 @@ class InvitationFormSerializer(serializers.Serializer):
         max_length=MAX_COPY_EMAILS,
     )
 
+    def validate_referees(self, entries):
+        referees = [entry["referee"] for entry in entries]
+        if len(set(referees)) != len(referees):
+            raise serializers.ValidationError("Each referee can be selected only once.")
+        heads = [e for e in entries if e["role"] == InvitedReferee.Role.HEAD_REFEREE]
+        if len(heads) > 1:
+            raise serializers.ValidationError("Only one head referee can be selected.")
+        return [(entry["referee"], entry["role"]) for entry in entries]
+
     def validate(self, attrs):
         attrs = super().validate(attrs)
         competition = self.context["competition"]
-        referees = list(attrs["referees"])
-        head_referee = attrs.get("head_referee")
-        if head_referee is not None:
-            referees.append(head_referee)
-        locked = locked_referees(competition, referees, self.context.get("user"))
+        referees = attrs["referees"]
+        locked = locked_referees(
+            competition, [r for r, _ in referees], self.context.get("user")
+        )
         if locked:
             names = ", ".join(sorted(r.name for r in locked))
             raise serializers.ValidationError(
@@ -324,7 +338,9 @@ class InvitationFormSerializer(serializers.Serializer):
                 raise serializers.ValidationError(
                     {"referees": ["Select at least one referee."]}
                 )
-            if head_referee is None:
+            if not any(
+                role == InvitedReferee.Role.HEAD_REFEREE for _, role in referees
+            ):
                 raise serializers.ValidationError(
                     {"head_referee": ["Select the head referee."]}
                 )
@@ -364,8 +380,12 @@ def _invitation_data(invitation):
         "id": invitation.pk,
         "subject": invitation.subject,
         "message": invitation.message,
-        "referees": [a.user_id for a in invitation.invited.all()],
-        "head_referee": invitation.head_referee_id,
+        "referees": [
+            {"referee": row.application.user_id, "role": row.role}
+            for row in invitation.invited_referees.select_related(
+                "application"
+            ).order_by("pk")
+        ],
         "copy_users": [u.pk for u in invitation.send_copy.all()],
         "copy_emails": invitation.copy_emails,
         "created": invitation.created,
@@ -374,14 +394,19 @@ def _invitation_data(invitation):
     }
 
 
-def received_invitation(invitation):
+def received_invitation(invitation, application=None):
     """
     A sent invitation as its invited referees read it: the e-mail without
-    its further recipients.
+    its further recipients, the invited referees grouped by role and the
+    role of the given application in it.
     """
     competition = invitation.competition
     event = competition.event
     sender = invitation.sender
+    role = None
+    if application is not None:
+        row = invitation.invited_referees.filter(application=application).first()
+        role = row.role if row is not None else None
     return {
         "subject": invitation.subject,
         "message": invitation.message,
@@ -394,9 +419,15 @@ def received_invitation(invitation):
         "start": competition.start,
         "end": competition.start + competition.duration,
         "info": competition.info,
-        "referees": [
-            {"name": r.name, "head": r.pk == invitation.head_referee_id}
-            for r in invited_referees(invitation)
+        "role": role,
+        "role_display": str(InvitedReferee.Role(role).label) if role else None,
+        "groups": [
+            {
+                "role": group["role"],
+                "label": str(group["label"]),
+                "referees": [r.name for r in group["referees"]],
+            }
+            for group in grouped_referees(invitation)
         ],
     }
 
@@ -422,11 +453,10 @@ def invitation_overview(competition, user=None):
             "subject": default_subject(competition),
             "message": "",
             "referees": [
-                a.user_id
+                {"referee": a.user_id, "role": InvitedReferee.Role.REFEREE.value}
                 for a in applications
                 if a.status in (Application.Status.SELECTED, Application.Status.INVITED)
             ],
-            "head_referee": competition.head_referee_id,
             "copy_users": [],
             "copy_emails": [],
             "created": None,
@@ -444,9 +474,11 @@ def invitation_overview(competition, user=None):
             "end": competition.start + competition.duration,
             "info": competition.info,
             "invitor": competition.invitor_id,
-            "head_referee": competition.head_referee_id,
             "referees": competition.referees,
         },
+        "roles": [
+            {"value": role.value, "label": str(role.label)} for role in ROLE_ORDER
+        ],
         "invitation": invitation,
         "last_sent": _invitation_data(sent),
         "applications": InvitationApplicationSerializer(
@@ -488,7 +520,6 @@ class NestedCompetitionSerializer(serializers.ModelSerializer):
             "competition_fields",
             "category",
             "info",
-            "head_referee",
             "referees",
             "observers",
             "application",

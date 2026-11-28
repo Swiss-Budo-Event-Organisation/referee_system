@@ -12,11 +12,13 @@
       <tr><td>Location</td><td>{{ event.location.name }}, {{ event.location.address }}</td></tr>
       {% if competition.info %}<tr><td></td><td>{{ competition.info }}</td></tr>{% endif %}
     </table>
-    <h3 style="font-size: 1em; margin-bottom: 0.3em;">Invited referees ({{ referees|length }})</h3>
+    {% for group in groups %}
+    <h3 style="font-size: 1em; margin-bottom: 0.3em;">{{ group.label }} ({{ group.referees|length }})</h3>
     <ul>
-      {% for referee in referees %}
-      <li>{% if referee.pk == head_referee.pk %}<strong>{{ referee.name }}</strong> (head referee){% else %}{{ referee.name }}{% endif %}</li>
+      {% for referee in group.referees %}
+      <li>{{ referee.name }}</li>
       {% endfor %}
     </ul>
+    {% endfor %}
   </body>
 </html>

@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from django.db.models import Q
 from django.db.models import QuerySet
 
+from competition.invitations import head_referee
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
@@ -129,3 +130,14 @@ def can_invite(user, competition: Competition) -> bool:
     if user.is_staff or user.is_superuser:
         return True
     return competition.invitor.user_id == user.pk
+
+
+def is_head_referee(user, competition: Competition) -> bool:
+    """
+    Is the user the head referee of the competition, that is of the
+    invitation sent last for it?
+    """
+    if not user.is_authenticated or not user.is_active:
+        return False
+    referee = head_referee(competition)
+    return referee is not None and referee.user_id == user.pk

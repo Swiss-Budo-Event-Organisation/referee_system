@@ -124,7 +124,6 @@ describe("buildEventPayload", () => {
                     duration: "09:30:00",
                     category: [1, 2],
                     invitor: 7,
-                    head_referee: null,
                     minimum_level: 1,
                     desired_level: 2,
                     competition_fields: null,
@@ -178,7 +177,6 @@ describe("eventToForm", () => {
         application: true,
         application_open: "2030-10-01T00:00:00+02:00",
         application_close: null,
-        head_referee: 8,
         modified: "2030-01-01T00:00:00+01:00",
     };
 
@@ -193,7 +191,6 @@ describe("eventToForm", () => {
             endTime: "18:00",
             category: [1, 2],
             invitor: "7",
-            headReferee: "8",
             minimumLevel: "",
             desiredLevel: "2",
             competitionFields: "",

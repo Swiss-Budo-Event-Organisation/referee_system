@@ -72,7 +72,6 @@ const competition = {
     application: true,
     application_open: null,
     application_close: null,
-    head_referee: null,
     modified: "2024-01-01T00:00",
 };
 
@@ -593,15 +592,20 @@ describe("App", () => {
                 end: "2030-12-01T17:00",
                 info: "Seniors",
                 invitor: 7,
-                head_referee: null,
                 referees: 12,
             },
+            roles: [
+                { value: "head_referee", label: "Head referee" },
+                { value: "observer", label: "Observer" },
+                { value: "referee", label: "Referee" },
+                { value: "exam_candidate", label: "Exam candidate" },
+                { value: "candidate", label: "Candidate" },
+            ],
             invitation: {
                 id: null,
                 subject: "Invitation: Swiss Open (01.12.2030)",
                 message: "",
-                referees: [],
-                head_referee: null,
+                referees: [] as { referee: number; role: string }[],
                 copy_users: [],
                 copy_emails: [],
                 created: null,
@@ -680,22 +684,38 @@ describe("App", () => {
                 await user.selectOptions(screen.getByLabelText("Add a referee who did not apply"), "John Doe");
                 await user.click(screen.getByRole("button", { name: "Add" }));
                 expect(screen.getByRole("checkbox", { name: "Invite John Doe" })).toBeChecked();
-                await user.click(screen.getByRole("radio", { name: "John Doe as head referee" }));
+                // Selected referees are referees until given another role.
+                expect(screen.getByRole("combobox", { name: "Role of Jane Roe" })).toHaveValue("referee");
+                expect(screen.queryByRole("combobox", { name: "Role of Joe Rex" })).not.toBeInTheDocument();
+                await user.selectOptions(screen.getByRole("combobox", { name: "Role of John Doe" }), "Head referee");
 
                 const preview = within(screen.getByLabelText("E-mail preview"));
-                expect(preview.queryByText(/Head referee:/)).not.toBeInTheDocument();
-                expect(preview.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-                    "John Doe (head referee)",
-                    "Jane Roe",
+                expect(preview.getByRole("list", { name: "Head referee" })).toHaveTextContent("John Doe");
+                expect(preview.getByRole("list", { name: "Referees" })).toHaveTextContent("Jane Roe");
+
+                // Only one head referee: the previous one becomes a referee.
+                await user.selectOptions(screen.getByRole("combobox", { name: "Role of Jane Roe" }), "Head referee");
+                expect(screen.getByRole("combobox", { name: "Role of John Doe" })).toHaveValue("referee");
+                await user.selectOptions(screen.getByRole("combobox", { name: "Role of John Doe" }), "Observer");
+                expect(
+                    preview
+                        .getAllByRole("list")
+                        .map((list) => [list.getAttribute("aria-labelledby"), list.textContent]),
+                ).toEqual([
+                    ["preview-head_referee", "Jane Roe"],
+                    ["preview-observer", "John Doe"],
                 ]);
+                await expectNoAxeViolations();
 
                 expect(screen.getByLabelText("Message")).toHaveAccessibleDescription(/start your message without one/);
                 await user.type(screen.getByLabelText("Message"), "See you there.");
                 await user.click(screen.getByRole("button", { name: "Save" }));
                 await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
                 expect(api.put).toHaveBeenCalledWith("/api/competition/3/invitation/", {
-                    referees: [8, 7],
-                    head_referee: 7,
+                    referees: [
+                        { referee: 8, role: "head_referee" },
+                        { referee: 7, role: "observer" },
+                    ],
                     subject: "Invitation: Swiss Open (01.12.2030)",
                     message: "See you there.",
                     copy_users: [],
@@ -711,7 +731,7 @@ describe("App", () => {
             const restore = withInvitation();
             responses["/api/competition/3/invitation/"] = {
                 ...invitation,
-                invitation: { ...invitation.invitation, referees: [8], head_referee: 8 },
+                invitation: { ...invitation.invitation, referees: [{ referee: 8, role: "head_referee" }] },
             };
             const sent = {
                 ...invitation,
@@ -732,7 +752,7 @@ describe("App", () => {
                 await waitFor(() =>
                     expect(api.post).toHaveBeenCalledWith(
                         "/api/competition/3/invitation/send/",
-                        expect.objectContaining({ referees: [8], head_referee: 8 }),
+                        expect.objectContaining({ referees: [{ referee: 8, role: "head_referee" }] }),
                     ),
                 );
                 expect(await screen.findByText("The invitation was sent.")).toBeInTheDocument();
@@ -804,7 +824,7 @@ describe("App", () => {
                 await waitFor(() =>
                     expect(api.put).toHaveBeenCalledWith(
                         "/api/competition/3/invitation/",
-                        expect.objectContaining({ referees: [10] }),
+                        expect.objectContaining({ referees: [{ referee: 10, role: "referee" }] }),
                     ),
                 );
             } finally {
@@ -820,6 +840,9 @@ describe("App", () => {
                 const user = userEvent.setup();
                 await user.click(await screen.findByRole("checkbox", { name: "Invite Jane Roe" }));
                 expect(screen.getByRole("button", { name: "Send invitation" })).toBeDisabled();
+                expect(screen.getByText(/To send, choose the head referee/)).toBeInTheDocument();
+                await user.selectOptions(screen.getByRole("combobox", { name: "Role of Jane Roe" }), "Head referee");
+                expect(screen.getByRole("button", { name: "Send invitation" })).toBeEnabled();
             } finally {
                 restore();
             }
@@ -1101,10 +1124,13 @@ describe("App", () => {
             start: "2030-12-01T09:00",
             end: "2030-12-01T17:00",
             info: "Seniors",
-            referees: [
-                { name: "Ben Bein", head: true },
-                { name: "John Doe", head: false },
+            groups: [
+                { role: "head_referee", label: "Head referee", referees: ["Ben Bein"] },
+                { role: "referee", label: "Referees", referees: ["Anna Arm", "John Doe"] },
+                { role: "observer", label: "Observers", referees: ["Olga Obs"] },
             ],
+            role: "observer",
+            role_display: "Observer",
         };
         try {
             logIn();
@@ -1121,10 +1147,17 @@ describe("App", () => {
             expect(dialog.getByText(/by Ina Vitor/)).toBeInTheDocument();
             expect(dialog.getByText(/This is an update/)).toBeInTheDocument();
             expect(dialog.getByText(/Line one/)).toBeInTheDocument();
-            expect(dialog.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-                "Ben Bein (head referee)",
-                "John Doe",
+            expect(dialog.getByText("Your role:")).toHaveTextContent("Your role: Observer");
+            expect(dialog.getByText(/Invited referees \(4\)/)).toBeInTheDocument();
+            expect(
+                dialog.getAllByRole("list").map((list) => [list.getAttribute("aria-labelledby"), list.textContent]),
+            ).toEqual([
+                ["invited-head_referee", "Ben Bein"],
+                ["invited-referee", "Anna ArmJohn Doe"],
+                ["invited-observer", "Olga Obs"],
             ]);
+            expect(dialog.getByRole("list", { name: "Observers" })).toHaveTextContent("Olga Obs");
+            await expectNoAxeViolations();
             // Read only.
             expect(dialog.queryByRole("textbox")).not.toBeInTheDocument();
 

@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
     addCopyEmail,
-    chooseHeadReferee,
+    headReferee,
     InvitationForm,
     invitationPayload,
-    invitedReferees,
+    invitedGroups,
+    roleOf,
+    setRole,
     toggleReferee,
 } from "./Invitation";
 
 const form: InvitationForm = {
-    referees: [1, 2],
-    headReferee: null,
+    referees: [
+        { referee: 1, role: "referee" },
+        { referee: 2, role: "referee" },
+    ],
     subject: " Invitation ",
     message: "Hi",
     copyUsers: [],
@@ -18,26 +22,54 @@ const form: InvitationForm = {
 };
 
 describe("invitation form", () => {
-    it("selects and deselects referees", () => {
-        expect(toggleReferee(form, 3).referees).toEqual([1, 2, 3]);
-        expect(toggleReferee(form, 1).referees).toEqual([2]);
+    it("selects referees as referees and deselects them", () => {
+        expect(toggleReferee(form, 3).referees).toEqual([
+            { referee: 1, role: "referee" },
+            { referee: 2, role: "referee" },
+            { referee: 3, role: "referee" },
+        ]);
+        expect(toggleReferee(form, 1).referees).toEqual([{ referee: 2, role: "referee" }]);
     });
 
     it("clears the head referee when deselecting them", () => {
-        const withHead = { ...form, headReferee: 2 };
-        expect(toggleReferee(withHead, 2)).toMatchObject({ referees: [1], headReferee: null });
-        expect(toggleReferee(withHead, 1).headReferee).toBe(2);
+        const withHead = setRole(form, 2, "head_referee");
+        expect(headReferee(withHead)).toBe(2);
+        expect(headReferee(toggleReferee(withHead, 2))).toBeNull();
+        expect(headReferee(toggleReferee(withHead, 1))).toBe(2);
     });
 
-    it("invites the head referee", () => {
-        expect(chooseHeadReferee(form, 5)).toMatchObject({ referees: [1, 2, 5], headReferee: 5 });
-        expect(chooseHeadReferee(form, 1)).toMatchObject({ referees: [1, 2], headReferee: 1 });
+    it("sets the role of a referee", () => {
+        const changed = setRole(form, 2, "observer");
+        expect(roleOf(changed, 2)).toBe("observer");
+        expect(roleOf(changed, 1)).toBe("referee");
+        expect(roleOf(changed, 3)).toBeNull();
+        // Others may have the same role.
+        expect(roleOf(setRole(changed, 1, "observer"), 2)).toBe("observer");
     });
 
-    it("sends the head referee among the referees and trims the subject", () => {
-        expect(invitationPayload({ ...form, referees: [1, 1], headReferee: 4 })).toEqual({
-            referees: [4, 1],
-            head_referee: 4,
+    it("invites a referee given a role", () => {
+        expect(setRole(form, 5, "candidate").referees).toContainEqual({ referee: 5, role: "candidate" });
+    });
+
+    it("keeps one head referee and makes the previous one a referee", () => {
+        const first = setRole(form, 1, "head_referee");
+        const second = setRole(first, 2, "head_referee");
+        expect(second.referees).toEqual([
+            { referee: 1, role: "referee" },
+            { referee: 2, role: "head_referee" },
+        ]);
+        expect(headReferee(second)).toBe(2);
+        // Other roles leave the head referee alone.
+        expect(headReferee(setRole(second, 1, "observer"))).toBe(2);
+    });
+
+    it("sends each referee once with their role and trims the subject", () => {
+        const twice = { ...form, referees: [...form.referees, { referee: 1, role: "observer" as const }] };
+        expect(invitationPayload(setRole(twice, 2, "head_referee"))).toEqual({
+            referees: [
+                { referee: 1, role: "referee" },
+                { referee: 2, role: "head_referee" },
+            ],
             subject: "Invitation",
             message: "Hi",
             copy_users: [],
@@ -45,17 +77,28 @@ describe("invitation form", () => {
         });
     });
 
-    it("lists the head referee first, then by name", () => {
+    it("groups the invited referees by role, each by name", () => {
         const names = new Map([
             [1, "Zoe"],
             [2, "Anna"],
             [3, "Mia"],
+            [4, "Ben"],
         ]);
-        expect(invitedReferees({ ...form, referees: [1, 2, 3], headReferee: 3 }, names)).toEqual([
-            { id: 3, name: "Mia", head: true },
-            { id: 2, name: "Anna", head: false },
-            { id: 1, name: "Zoe", head: false },
+        let invited = toggleReferee(toggleReferee(form, 3), 4);
+        invited = setRole(setRole(invited, 3, "head_referee"), 4, "exam_candidate");
+        expect(invitedGroups(invited, names)).toEqual([
+            { role: "head_referee", label: "Head referee", referees: [{ id: 3, name: "Mia" }] },
+            {
+                role: "referee",
+                label: "Referees",
+                referees: [
+                    { id: 2, name: "Anna" },
+                    { id: 1, name: "Zoe" },
+                ],
+            },
+            { role: "exam_candidate", label: "Exam candidates", referees: [{ id: 4, name: "Ben" }] },
         ]);
+        expect(invitedGroups({ ...form, referees: [] }, names)).toEqual([]);
     });
 
     it("adds valid e-mail addresses once", () => {

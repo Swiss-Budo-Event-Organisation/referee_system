@@ -5,6 +5,7 @@ import { useReceivedInvitationQuery } from "../hooks/useUserQueries";
 import { ReceivedInvitationType } from "../utils/User";
 
 function InvitationContent({ invitation }: { invitation: ReceivedInvitationType }) {
+    const invited = invitation.groups.reduce((sum, group) => sum + group.referees.length, 0);
     return (
         <>
             <p className="text-body-secondary small mb-3">
@@ -34,20 +35,22 @@ function InvitationContent({ invitation }: { invitation: ReceivedInvitationType 
                     </>
                 )}
             </dl>
-            <h3 className="h6 mb-1">Invited referees ({invitation.referees.length})</h3>
-            <ul className="mb-0" aria-label="Invited referees">
-                {invitation.referees.map((r) => (
-                    <li key={r.name}>
-                        {r.head ? (
-                            <>
-                                <strong>{r.name}</strong> (head referee)
-                            </>
-                        ) : (
-                            r.name
-                        )}
-                    </li>
-                ))}
-            </ul>
+            <p className="mb-3">
+                Your role: <strong>{invitation.role_display}</strong>
+            </p>
+            <h3 className="h6 mb-1">Invited referees ({invited})</h3>
+            {invitation.groups.map((group) => (
+                <div key={group.role} className="small mb-2">
+                    <div id={`invited-${group.role}`} className="fw-semibold">
+                        {group.label}
+                    </div>
+                    <ul className="mb-0" aria-labelledby={`invited-${group.role}`}>
+                        {group.referees.map((name) => (
+                            <li key={name}>{name}</li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
         </>
     );
 }

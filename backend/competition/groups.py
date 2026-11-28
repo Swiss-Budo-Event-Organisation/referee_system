@@ -28,7 +28,7 @@ MANAGED_MODELS = {
 }
 # Models admins and observers may view only.
 VIEW_ONLY_MODELS = {
-    "referee": ["referee", "refereelicense", "examination", "refereerole"],
+    "referee": ["referee", "refereelicense", "examination"],
 }
 # Admins must not edit categories, as that would let them change which group
 # administers a category.

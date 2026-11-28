@@ -28,7 +28,6 @@ TEXT_FIELDS = [
     "competition__category__name",
     "accommodation__name",
     "accommodation_remark",
-    "role__name",
     *LOCATION_FIELDS,
 ]
 
