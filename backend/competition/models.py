@@ -343,6 +343,9 @@ class Invitation(models.Model):
         related_name="+",
         verbose_name=_("Sent by"),
     )
+    # False when the invitor sent the invitation from their own mail program
+    # and only marked it as sent here.
+    emailed = models.BooleanField(default=True, verbose_name=_("Sent by e-mail"))
 
     class Meta:
         ordering = ["created", "sent"]

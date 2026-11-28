@@ -763,6 +763,167 @@ describe("App", () => {
             }
         });
 
+        const email = {
+            subject: "Invitation: Swiss Open (01.12.2030)",
+            body: "Dear referees\n\nSee you there.",
+            recipients: ["john@example.ch", "office@example.ch"],
+            missing_email: ["Jane Roe"],
+        };
+
+        it("keeps sending primary and offers more send options", async () => {
+            const restore = withInvitation();
+            try {
+                logIn();
+                renderApp("/competitions/3/invitation");
+                const user = userEvent.setup();
+                expect(await screen.findByRole("button", { name: "Send invitation" })).toHaveClass("btn-primary");
+                const more = screen.getByRole("button", { name: "More send options" });
+                expect(more).toHaveClass("btn-outline-secondary");
+                await user.click(more);
+                expect(screen.getByRole("button", { name: /Copy e-mail/ })).toBeEnabled();
+                // Like sending, marking as sent needs a referee and the head referee.
+                const markSent = screen.getByRole("button", { name: /Mark as sent without e-mail/ });
+                expect(markSent).toHaveAttribute("aria-disabled", "true");
+                await user.click(markSent);
+                expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+            } finally {
+                restore();
+            }
+        });
+
+        it("shows the e-mail of the current form to copy it", async () => {
+            const restore = withInvitation();
+            (api.post as Mock).mockResolvedValue({ data: email });
+            try {
+                logIn();
+                renderApp("/competitions/3/invitation");
+                const user = userEvent.setup();
+                const writeText = vi.spyOn(navigator.clipboard, "writeText");
+                // No head referee is needed to see the e-mail.
+                await user.click(await screen.findByRole("checkbox", { name: "Invite Jane Roe" }));
+                await user.type(screen.getByLabelText("Message"), "See you there.");
+                await user.click(screen.getByRole("button", { name: "More send options" }));
+                await user.click(screen.getByRole("button", { name: /Copy e-mail/ }));
+
+                const dialog = within(await screen.findByRole("dialog", { name: "E-mail to send yourself" }));
+                expect(await dialog.findByRole("textbox", { name: "Subject" })).toHaveValue(email.subject);
+                expect(api.post).toHaveBeenCalledWith("/api/competition/3/invitation/email/", {
+                    referees: [{ referee: 8, role: "referee" }],
+                    subject: "Invitation: Swiss Open (01.12.2030)",
+                    message: "See you there.",
+                    copy_users: [],
+                    copy_emails: [],
+                });
+                expect(dialog.getByRole("textbox", { name: "Recipients" })).toHaveValue(
+                    "john@example.ch, office@example.ch",
+                );
+                expect(dialog.getByRole("textbox", { name: "Text" })).toHaveValue(email.body);
+                expect(dialog.getByText(/No e-mail address for: Jane Roe/)).toBeInTheDocument();
+                await expectNoAxeViolations();
+
+                await user.click(dialog.getByRole("button", { name: "Copy recipients" }));
+                expect(writeText).toHaveBeenCalledWith("john@example.ch, office@example.ch");
+                expect(dialog.getByRole("button", { name: "Copied recipients" })).toBeInTheDocument();
+                await user.click(dialog.getByRole("button", { name: "Copy text" }));
+                expect(writeText).toHaveBeenLastCalledWith(email.body);
+                // Nothing was saved or sent.
+                expect(api.put).not.toHaveBeenCalled();
+                expect(api.post).toHaveBeenCalledTimes(1);
+            } finally {
+                restore();
+            }
+        });
+
+        it("shows why the e-mail could not be made", async () => {
+            const restore = withInvitation();
+            (api.post as Mock).mockRejectedValue(
+                Object.assign(new Error("Bad request"), {
+                    isAxiosError: true,
+                    response: { status: 400, data: { subject: ["This field may not be blank."] } },
+                }),
+            );
+            try {
+                logIn();
+                renderApp("/competitions/3/invitation");
+                const user = userEvent.setup();
+                await user.click(await screen.findByRole("button", { name: "More send options" }));
+                await user.click(screen.getByRole("button", { name: /Copy e-mail/ }));
+                const dialog = within(await screen.findByRole("dialog", { name: "E-mail to send yourself" }));
+                expect(await dialog.findByText("This field may not be blank.")).toBeInTheDocument();
+            } finally {
+                restore();
+            }
+        });
+
+        it("marks the invitation as sent without e-mail after confirming", async () => {
+            const restore = withInvitation();
+            responses["/api/competition/3/invitation/"] = {
+                ...invitation,
+                invitation: { ...invitation.invitation, referees: [{ referee: 8, role: "head_referee" }] },
+            };
+            const marked = {
+                ...invitation,
+                last_sent: { ...invitation.invitation, sent: "2030-11-01T10:00:00+01:00", emailed: false },
+                email,
+            };
+            (api.post as Mock).mockResolvedValue({ data: marked });
+            try {
+                logIn();
+                renderApp("/competitions/3/invitation");
+                const user = userEvent.setup();
+                await user.click(await screen.findByRole("button", { name: "More send options" }));
+                await user.click(screen.getByRole("button", { name: /Mark as sent without e-mail/ }));
+
+                const confirmation = await screen.findByRole("dialog", { name: "Mark as sent without e-mail?" });
+                expect(confirmation).toHaveTextContent("Nobody gets an e-mail.");
+                expect(api.post).not.toHaveBeenCalled();
+                await user.click(within(confirmation).getByRole("button", { name: "Mark as sent" }));
+                await waitFor(() =>
+                    expect(api.post).toHaveBeenCalledWith(
+                        "/api/competition/3/invitation/mark-sent/",
+                        expect.objectContaining({ referees: [{ referee: 8, role: "head_referee" }] }),
+                    ),
+                );
+                expect(
+                    await screen.findByText("The invitation was marked as sent without e-mail."),
+                ).toBeInTheDocument();
+
+                // The e-mail of the response is shown without another request.
+                const dialog = within(await screen.findByRole("dialog", { name: "E-mail to send yourself" }));
+                expect(dialog.getByRole("textbox", { name: "Text" })).toHaveValue(email.body);
+                expect(api.post).toHaveBeenCalledTimes(1);
+                // The footer button; the header has one too.
+                await user.click(dialog.getAllByRole("button", { name: "Close" })[1]);
+                await waitFor(() =>
+                    expect(screen.queryByRole("dialog", { name: "E-mail to send yourself" })).not.toBeInTheDocument(),
+                );
+                expect(
+                    screen.getByText(/The invitation was marked as sent on .* without e-mail\./),
+                ).toBeInTheDocument();
+            } finally {
+                restore();
+            }
+        });
+
+        it("tells when the invitation was marked as sent without e-mail", async () => {
+            const restore = withInvitation();
+            responses["/api/competition/3/invitation/"] = {
+                ...invitation,
+                last_sent: { ...invitation.invitation, sent: "2030-11-01T10:00:00+01:00", emailed: false },
+            };
+            try {
+                logIn();
+                renderApp("/competitions/3/invitation");
+                expect(
+                    await screen.findByText(/The invitation was marked as sent on .* without e-mail\./),
+                ).toBeInTheDocument();
+                expect(screen.queryByText(/The invitation was sent on/)).not.toBeInTheDocument();
+                expect(screen.getByRole("button", { name: "Send update" })).toBeInTheDocument();
+            } finally {
+                restore();
+            }
+        });
+
         it("adds users and e-mail addresses as further recipients", async () => {
             const restore = withInvitation();
             (api.put as Mock).mockResolvedValue({ data: invitation });

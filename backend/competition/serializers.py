@@ -391,6 +391,7 @@ def _invitation_data(invitation):
         "created": invitation.created,
         "modified": invitation.modified,
         "sent": invitation.sent,
+        "emailed": invitation.emailed,
     }
 
 
@@ -446,7 +447,12 @@ def invitation_overview(competition, user=None):
     if current is not None:
         invitation = _invitation_data(current)
     elif sent is not None:
-        invitation = {**_invitation_data(sent), "id": None, "sent": None}
+        invitation = {
+            **_invitation_data(sent),
+            "id": None,
+            "sent": None,
+            "emailed": True,
+        }
     else:
         invitation = {
             "id": None,
@@ -462,6 +468,7 @@ def invitation_overview(competition, user=None):
             "created": None,
             "modified": None,
             "sent": None,
+            "emailed": True,
         }
     event = competition.event
     return {

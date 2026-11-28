@@ -6,7 +6,10 @@ and gives each a role: exactly one of them is the head referee, the others
 are referees, observers, candidates or exam candidates. Saving the
 invitation marks the applications as selected or not selected; sending it
 marks them as invited or declined and e-mails every invited referee the list
-of everyone invited, grouped by role.
+of everyone invited, grouped by role. An invitor who sends the e-mail from
+their own mail program marks the invitation as sent instead: the statuses
+change the same way, but no e-mails go out. `email_text` renders the e-mail
+to copy for that.
 
 Applications that were cancelled, or belong to a competition that already
 took place (participated, no show), are left alone. Only staff members and
@@ -222,17 +225,20 @@ def save_invitation(
 
 
 @transaction.atomic
-def send_invitation(invitation: Invitation, sender=None) -> Invitation:
+def send_invitation(invitation: Invitation, sender=None, email=True) -> Invitation:
     """
     Send the invitation: the invited applications become invited, all
-    others declined. The e-mails go out once the changes are saved.
+    others declined. The e-mails go out once the changes are saved. Without
+    `email` the invitation is only marked as sent, because the invitor
+    sends it from their own mail program.
     """
     if invitation.is_sent:
         raise ValueError("This invitation was already sent.")
     competition = invitation.competition
     invitation.sent = timezone.now()
     invitation.sender = sender
-    invitation.save(update_fields=["sent", "sender", "modified"])
+    invitation.emailed = email
+    invitation.save(update_fields=["sent", "sender", "emailed", "modified"])
 
     _update_statuses(
         competition,
@@ -242,9 +248,10 @@ def send_invitation(invitation: Invitation, sender=None) -> Invitation:
         others=[Status.APPLIED, Status.SELECTED, Status.NOTSELECTED, Status.INVITED],
     )
 
-    from competition.tasks import send_invitation_mails
+    if email:
+        from competition.tasks import send_invitation_mails
 
-    transaction.on_commit(lambda: send_invitation_mails.delay(invitation.pk))
+        transaction.on_commit(lambda: send_invitation_mails.delay(invitation.pk))
     return invitation
 
 
@@ -266,8 +273,13 @@ def grouped_referees(invitation: Invitation) -> list[dict]:
     The invited referees grouped by role, in the order of ROLE_ORDER and by
     name within each group. Roles nobody has are left out.
     """
+    return _grouped(_invited_with_roles(invitation))
+
+
+def _grouped(referees: Iterable[tuple[Referee, str]]) -> list[dict]:
+    """The referees with their roles grouped as in `grouped_referees`."""
     by_role: dict[str, list[Referee]] = {}
-    for referee, role in _invited_with_roles(invitation):
+    for referee, role in referees:
         by_role.setdefault(role, []).append(referee)
     return [
         {
@@ -282,11 +294,11 @@ def grouped_referees(invitation: Invitation) -> list[dict]:
 
 def invited_referees(invitation: Invitation) -> list[Referee]:
     """The invited referees, the head referee first, then by role and name."""
-    return [
-        referee
-        for group in grouped_referees(invitation)
-        for referee in group["referees"]
-    ]
+    return _in_order(grouped_referees(invitation))
+
+
+def _in_order(groups: list[dict]) -> list[Referee]:
+    return [referee for group in groups for referee in group["referees"]]
 
 
 def _unique_emails(emails: Iterable[str]) -> list[str]:
@@ -303,29 +315,77 @@ def _user_name(user: User) -> str:
     return user.get_full_name() or user.username
 
 
+def _missing(referees: Iterable[Referee], copy_users: Iterable[User]) -> list[str]:
+    names = [r.name for r in referees if not r.user.email]
+    users = [_user_name(u) for u in copy_users if not u.email]
+    return names + [name for name in users if name not in names]
+
+
 def missing_emails(invitation: Invitation) -> list[str]:
     """Invited referees and further recipients who won't get the e-mail."""
-    referees = [r.name for r in invited_referees(invitation) if not r.user.email]
-    users = [_user_name(u) for u in invitation.send_copy.all() if not u.email]
-    return referees + [name for name in users if name not in referees]
+    return _missing(invited_referees(invitation), invitation.send_copy.all())
 
 
-def _context(invitation: Invitation, recipient: str) -> dict:
-    competition = invitation.competition
-    groups = grouped_referees(invitation)
+def _recipients(
+    referees: Iterable[Referee],
+    sender: User | None,
+    copy_users: Iterable[User],
+    copy_emails: Iterable[str],
+) -> list[tuple[str | None, str]]:
+    """
+    The name and address of everyone who gets the e-mail: the invited
+    referees, the sender and the further recipients, users or e-mail
+    addresses. Those without an address are left out, and nobody is listed
+    twice, ignoring case.
+    """
+    candidates: list[tuple[str | None, str]] = [
+        (r.name, r.user.email) for r in referees
+    ]
+    users = list(copy_users)
+    if sender is not None:
+        users.insert(0, sender)
+    candidates += [(_user_name(u), u.email) for u in users]
+    candidates += [(None, email) for email in copy_emails]
+
+    recipients = []
+    seen = set()
+    for name, email in candidates:
+        if email and email.lower() not in seen:
+            seen.add(email.lower())
+            recipients.append((name, email))
+    return recipients
+
+
+def _context(
+    competition: Competition,
+    message: str,
+    groups: list[dict],
+    is_update: bool,
+    recipient: str | None,
+) -> dict:
     return {
         "recipient": recipient,
-        "message": invitation.message,
+        "message": message,
         "event": competition.event,
         "competition": competition,
         "end": competition.start + competition.duration,
         "groups": groups,
-        "is_update": invitation.previous_invitation_id is not None,
+        "is_update": is_update,
     }
 
 
+def _invitation_context(invitation: Invitation, recipient: str | None) -> dict:
+    return _context(
+        invitation.competition,
+        invitation.message,
+        grouped_referees(invitation),
+        invitation.previous_invitation_id is not None,
+        recipient,
+    )
+
+
 def _mail(invitation, recipient, to, reply_to):
-    context = _context(invitation, recipient)
+    context = _invitation_context(invitation, recipient)
     message = mail.EmailMultiAlternatives(
         subject=invitation.subject,
         body=render_to_string("competition/invitation_email.txt", context),
@@ -347,19 +407,59 @@ def invitation_mails(invitation: Invitation) -> list[mail.EmailMessage]:
     """
     sender = invitation.sender
     reply_to = [sender.email] if sender is not None and sender.email else []
-    recipients: list[tuple[str | None, str]] = [
-        (r.name, r.user.email) for r in invited_referees(invitation)
-    ]
-    users = list(invitation.send_copy.all())
-    if sender is not None:
-        users.insert(0, sender)
-    recipients += [(_user_name(u), u.email) for u in users]
-    recipients += [(None, email) for email in invitation.copy_emails]
+    recipients = _recipients(
+        invited_referees(invitation),
+        sender,
+        invitation.send_copy.all(),
+        invitation.copy_emails,
+    )
+    return [_mail(invitation, name, email, reply_to) for name, email in recipients]
 
-    messages = []
-    sent_to = set()
-    for name, email in recipients:
-        if email and email.lower() not in sent_to:
-            sent_to.add(email.lower())
-            messages.append(_mail(invitation, name, email, reply_to))
-    return messages
+
+def email_text(
+    competition: Competition,
+    referees: Iterable[Referee | tuple[Referee, str]],
+    subject: str,
+    message: str = "",
+    copy_users: Iterable[User] = (),
+    copy_emails: Iterable[str] = (),
+    sender: User | None = None,
+    is_update: bool | None = None,
+) -> dict:
+    """
+    The e-mail of an invitation to send from one's own mail program, for
+    the given form data: the subject, the plain text with the salutation
+    for everyone, the addresses of all recipients in the order
+    `invitation_mails` e-mails them and the names of those without an
+    address. Nothing is saved. Unless told, it is an update if an
+    invitation was sent before.
+    """
+    if is_update is None:
+        is_update = latest_sent(competition) is not None
+    copy_users = list(copy_users)
+    groups = _grouped(_with_roles(referees).items())
+    referees_in_order = _in_order(groups)
+    context = _context(competition, message, groups, is_update, None)
+    recipients = _recipients(
+        referees_in_order, sender, copy_users, _unique_emails(copy_emails)
+    )
+    return {
+        "subject": subject,
+        "body": render_to_string("competition/invitation_email.txt", context),
+        "recipients": [email for _, email in recipients],
+        "missing_email": _missing(referees_in_order, copy_users),
+    }
+
+
+def invitation_email_text(invitation: Invitation) -> dict:
+    """The e-mail of a saved invitation as `email_text` renders it."""
+    return email_text(
+        invitation.competition,
+        _invited_with_roles(invitation),
+        invitation.subject,
+        invitation.message,
+        invitation.send_copy.all(),
+        invitation.copy_emails,
+        sender=invitation.sender,
+        is_update=invitation.previous_invitation_id is not None,
+    )

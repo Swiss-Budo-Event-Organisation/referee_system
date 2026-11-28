@@ -22,6 +22,8 @@ from api.serializers import ProfileSerializer
 from api.serializers import UserSerializer
 from competition.application_search import search_applications
 from competition.invitations import current_invitation
+from competition.invitations import email_text
+from competition.invitations import invitation_email_text
 from competition.invitations import missing_emails
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
@@ -574,6 +576,49 @@ class SendCompetitionInvitationView(CompetitionInvitationView):
         data = invitation_overview(competition, request.user)
         data["missing_email"] = missing_emails(invitation)
         return Response(data)
+
+
+class MarkCompetitionInvitationSentView(CompetitionInvitationView):
+    """
+    Save the invitation and mark it as sent without e-mailing it, because
+    the invitor sends it from their own mail program: the invited
+    applications become invited, all others declined, as when sending it.
+    The response includes the e-mail to copy.
+    """
+
+    send = True
+    http_method_names = ["post", "options"]
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        competition = self.get_competition()
+        invitation = send_invitation(
+            self.save(request, competition), request.user, email=False
+        )
+        data = invitation_overview(competition, request.user)
+        data["email"] = invitation_email_text(invitation)
+        return Response(data)
+
+
+class CompetitionInvitationEmailView(CompetitionInvitationView):
+    """
+    The e-mail of the posted invitation form, to send from one's own mail
+    program: subject, plain text, recipients and those without an e-mail
+    address. The form is checked as when saving it, but nothing is saved.
+    """
+
+    http_method_names = ["post", "options"]
+
+    def post(self, request, *args, **kwargs):
+        competition = self.get_competition()
+        serializer = InvitationFormSerializer(
+            data=request.data,
+            context={"competition": competition, "user": request.user},
+        )
+        serializer.is_valid(raise_exception=True)
+        return Response(
+            email_text(competition, **serializer.validated_data, sender=request.user)
+        )
 
 
 def may_manage_addresses(user, action) -> bool:

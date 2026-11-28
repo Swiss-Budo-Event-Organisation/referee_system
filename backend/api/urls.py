@@ -10,6 +10,7 @@ from accounts.views import RegisterView
 from accounts.views import SendConfirmationView
 from api.views import AddressView
 from api.views import CompetitionApplicationsView
+from api.views import CompetitionInvitationEmailView
 from api.views import CompetitionInvitationView
 from api.views import CreateAddressView
 from api.views import CreateCompetitionView
@@ -35,6 +36,7 @@ from api.views import ListLocationsView
 from api.views import ListProfilesView
 from api.views import ListRefereesView
 from api.views import ManageApplicationView
+from api.views import MarkCompetitionInvitationSentView
 from api.views import OwnApplicationInvitationView
 from api.views import SendCompetitionInvitationView
 from api.views import UpdateUserView
@@ -102,6 +104,16 @@ urlpatterns = [
         "competition/<int:pk>/invitation/send/",
         SendCompetitionInvitationView.as_view(),
         name="competition-invitation-send",
+    ),
+    path(
+        "competition/<int:pk>/invitation/mark-sent/",
+        MarkCompetitionInvitationSentView.as_view(),
+        name="competition-invitation-mark-sent",
+    ),
+    path(
+        "competition/<int:pk>/invitation/email/",
+        CompetitionInvitationEmailView.as_view(),
+        name="competition-invitation-email",
     ),
     path(
         "competition/<int:pk>/",

@@ -1,4 +1,6 @@
 import time
+from types import SimpleNamespace
+from unittest import mock
 
 import jwt
 from allauth.mfa.models import Authenticator
@@ -10,6 +12,7 @@ from django.contrib.auth.hashers import get_hasher
 from django.contrib.auth.hashers import identify_hasher
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -21,8 +24,8 @@ from api.tests.helpers import make_user
 APP = "/_allauth/app/v1"
 
 
-def totp_code(secret: str) -> str:
-    counter = int(time.time()) // 30
+def totp_code(secret: str, at: float | None = None) -> str:
+    counter = int(time.time() if at is None else at) // 30
     return totp_auth.format_hotp_value(totp_auth.hotp_value(secret, counter))
 
 
@@ -178,6 +181,10 @@ class TestLogin(AllauthClient):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
 
+# A code is created a moment before the server checks it, and a new 30-second
+# period may start in between. Accept the code of the previous period too, so
+# the tests don't fail at random.
+@override_settings(MFA_TOTP_TOLERANCE=1)
 class TestTOTP(AllauthClient):
     def setUp(self):
         super().setUp()
@@ -253,6 +260,16 @@ class TestTOTP(AllauthClient):
         self.assertEqual(
             self.client.get(reverse("event-list")).status_code, status.HTTP_200_OK
         )
+
+    def test_code_still_works_when_the_period_changes_before_the_check(self):
+        now = time.time()
+        code = totp_code(self.secret, at=now)
+        session_token = self.login().json()["meta"]["session_token"]
+        with mock.patch.object(
+            totp_auth, "time", SimpleNamespace(time=lambda: now + 30)
+        ):
+            response = self.authenticate(session_token, code)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.json())
 
     def test_wrong_code_gets_no_tokens(self):
         session_token = self.login().json()["meta"]["session_token"]
