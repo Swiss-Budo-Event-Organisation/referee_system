@@ -46,13 +46,14 @@ function CompetitionDayFields({
     return (
         <Card className="mb-4" as="section" aria-label={title}>
             <Card.Header className="d-flex align-items-center justify-content-between">
-                <span>
-                    <strong>{title}</strong>
-                    {day.date && <span className="text-body-secondary"> · {extractDay(day.date)}</span>}
-                </span>
+                <h3 className="h6 mb-0">
+                    {title}
+                    {day.date && <span className="text-body-secondary fw-normal"> · {extractDay(day.date)}</span>}
+                </h3>
                 <ButtonGroup size="sm">
                     <Button variant="outline-secondary" onClick={onCopy} disabled={disabled}>
                         <i className="bi bi-copy" aria-hidden="true" /> Copy to next day
+                        <span className="visually-hidden"> ({title})</span>
                     </Button>
                     {canRemove && (
                         <Button variant="outline-danger" onClick={onRemove} disabled={disabled} aria-label={`Remove ${title}`}>

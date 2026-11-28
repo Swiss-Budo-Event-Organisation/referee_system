@@ -1,8 +1,9 @@
-import { FormEvent, Fragment, ReactNode, useState } from "react";
+import { FormEvent, Fragment, ReactNode, useId, useRef, useState } from "react";
 import { Alert, Button, Form, Row } from "react-bootstrap";
 import FormField from "../../Events/components/FormField";
 import CollapsibleCard from "../../../components/CollapsibleCard";
-import LoadingIndicator from "../../../components/LoadingIndicator";
+import SubmitButton from "../../../components/SubmitButton";
+import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
 
 export type SectionValue = string | boolean | null | undefined;
@@ -37,8 +38,10 @@ type ProfileSectionProps = {
     defaultOpen?: boolean;
     /** Whether the section is being edited; the page edits one at a time. */
     editing: boolean;
-    /** Asks to edit the section; false if another one is being edited. */
-    onEdit: () => boolean;
+    /** Asks to edit the section. */
+    onEdit: () => void;
+    /** The title of another section being edited, which has to be saved or cancelled first. */
+    blockedBy?: string | null;
     /** The section was saved or the editing cancelled. */
     onDone: () => void;
 };
@@ -55,14 +58,25 @@ function shown(field: SectionField, value: SectionValue): ReactNode {
  * form to edit that part of the profile.
  */
 function ProfileSection({
-    title, fields, values, onSave, validate, summary, footer, defaultOpen = false, editing, onEdit, onDone,
+    title, fields, values, onSave, validate, summary, footer, defaultOpen = false, editing, onEdit, onDone, blockedBy = null,
 }: ProfileSectionProps) {
     const [open, setOpen] = useState(defaultOpen);
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
+    const formRef = useRef<HTMLFormElement>(null);
+    const hintId = useId();
+    useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
 
     function edit() {
-        if (onEdit()) setOpen(true);
+        if (blockedBy !== null) {
+            // Lead the user to the section that is open instead.
+            const form = [...document.querySelectorAll<HTMLElement>("[data-profile-form]")]
+                .find((element) => element.dataset.profileForm === blockedBy);
+            form?.querySelector<HTMLElement>("input, select, textarea")?.focus();
+            return;
+        }
+        onEdit();
+        setOpen(true);
     }
 
     function stopEditing() {
@@ -98,17 +112,24 @@ function ProfileSection({
     }
 
     const id = (name: string) => `profile-${name}`;
+    const hint = blockedBy !== null ? `Save or cancel "${blockedBy}" first.` : undefined;
     const pen = !editing && (
-        <Button variant="link" size="sm" className="p-0" aria-label={`Edit ${title.toLowerCase()}`}
-            title="Edit" onClick={edit}>
-            <i className="bi bi-pencil" aria-hidden="true" />
-        </Button>
+        <>
+            <Button variant="link" size="sm" className={`p-0${hint ? " opacity-50" : ""}`}
+                aria-label={`Edit ${title.toLowerCase()}`} aria-disabled={hint ? true : undefined}
+                aria-describedby={hint ? hintId : undefined} title={hint ?? "Edit"} onClick={edit}>
+                <i className="bi bi-pencil" aria-hidden="true" />
+            </Button>
+            {hint && <span id={hintId} className="visually-hidden">{hint}</span>}
+        </>
     );
     return (
         <CollapsibleCard title={title} open={open || editing} onToggle={setOpen} actions={pen}>
             {editing ? (
-                <Form onSubmit={handleSubmit} noValidate aria-label={title}>
-                    {errors.general?.map((message) => <Alert key={message} variant="danger">{message}</Alert>)}
+                <Form ref={formRef} onSubmit={handleSubmit} noValidate aria-label={title} data-profile-form={title}>
+                    {errors.general?.map((message) => (
+                        <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>{message}</Alert>
+                    ))}
                     <Row>
                         {fields.map((field) => field.type === "switch" ? (
                             <Form.Group key={field.name} className="mb-2" controlId={id(field.name)}>
@@ -131,12 +152,10 @@ function ProfileSection({
                             </FormField>
                         ))}
                     </Row>
-                    {saving ? <LoadingIndicator center={false} /> : (
-                        <div className="d-flex gap-2">
-                            <Button type="submit">Save</Button>
-                            <Button variant="outline-secondary" onClick={stopEditing}>Cancel</Button>
-                        </div>
-                    )}
+                    <div className="d-flex gap-2">
+                        <SubmitButton busy={saving} busyLabel="Saving…">Save</SubmitButton>
+                        <Button variant="outline-secondary" onClick={stopEditing} disabled={saving}>Cancel</Button>
+                    </div>
                 </Form>
             ) : (
                 <>

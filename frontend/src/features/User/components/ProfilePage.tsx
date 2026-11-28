@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Stack } from "react-bootstrap"
 import { useQueryClient } from "@tanstack/react-query"
-import { toast } from "react-toastify"
 import LoadingIndicator from "../../../components/LoadingIndicator"
 import { useAddressQuery } from "../../../hooks/useQueries"
 import { createPersonalAddress, updateAddress } from "../../../lib/requests"
@@ -62,7 +61,7 @@ function ProfilePage({ pk }: { pk: number }) {
     const addressId: number | undefined = profileQuery.data?.referee?.address ?? undefined;
     const addressQuery = useAddressQuery(addressId as number, addressId != null);
     if (profileQuery.isLoading || profileQuery.data == null || addressQuery.isLoading) {
-        return <LoadingIndicator size="15rem" />
+        return <LoadingIndicator />
     }
     const data = profileQuery.data;
     const referee = data.referee ?? {};
@@ -96,20 +95,13 @@ function ProfilePage({ pk }: { pk: number }) {
         help: "A new address needs to be confirmed again.",
         display: (value) => <EmailStatus email={String(value ?? "")} confirmed={Boolean(data.account?.email_confirmed)} />,
     };
-    /** What every section needs to take part in editing one at a time. */
+    /** What every section needs to take part in editing one at a time: the others wait meanwhile. */
     function editable(title: string) {
         return {
             title,
             editing: editing === title,
-            onEdit: () => {
-                if (editing !== null && editing !== title) {
-                    toast.warning(`Please save or cancel your changes to "${editing}" before editing "${title}".`,
-                        { toastId: "one-section" });
-                    return false;
-                }
-                setEditing(title);
-                return true;
-            },
+            blockedBy: editing !== null && editing !== title ? editing : null,
+            onEdit: () => setEditing(title),
             onDone: () => setEditing(null),
         };
     }

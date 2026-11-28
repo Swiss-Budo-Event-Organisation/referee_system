@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import { Alert, Button, Card, Form, Row } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,6 +7,8 @@ import { toast } from "react-toastify";
 import api from "../../../lib/api";
 import { LocationType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import SubmitButton from "../../../components/SubmitButton";
+import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { useCategoriesQuery, useLocationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import {
@@ -28,6 +30,68 @@ import {
 import CompetitionDayFields from "./CompetitionDayFields";
 import FormField from "./FormField";
 
+/** Ids and labels of the fields, to link the error summary to them. */
+const EVENT_FIELDS: Record<string, [string, string]> = {
+    name: ["event-name", "Name"],
+    info: ["event-info", "Information"],
+};
+const LOCATION_FIELDS: Record<string, [string, string]> = {
+    name: ["location-name", "Venue name"],
+    description: ["location-description", "Description"],
+    street: ["location-street", "Street"],
+    houseNumber: ["location-house-number", "Number"],
+    areaCode: ["location-area-code", "Postal code"],
+    city: ["location-city", "City"],
+    country: ["location-country", "Country"],
+};
+/** The field's id within a day (see CompetitionDayFields) and its label. */
+const DAY_FIELDS: Record<string, [string, string]> = {
+    date: ["date", "Date"],
+    startTime: ["start", "Start"],
+    endTime: ["end", "End"],
+    category: ["category", "Categories"],
+    invitor: ["invitor", "Invited by"],
+    headReferee: ["head-referee", "Head referee"],
+    minimumLevel: ["minimum-level", "Minimum license"],
+    desiredLevel: ["desired-level", "Desired license"],
+    competitionFields: ["mats", "Mats"],
+    referees: ["referees", "Referees needed"],
+    observers: ["observers", "Observers needed"],
+    applicationOpen: ["application-open", "Registration opens"],
+    applicationClose: ["application-close", "Registration closes"],
+    info: ["info", "Information"],
+};
+
+type SummaryItem = { key: string; target: string | null; text: string };
+
+/** One entry per field error, pointing at the field to correct. */
+function summaryItems(errors: EventFormErrors, form: EventFormState, locationMode: string): SummaryItem[] {
+    const items: SummaryItem[] = [];
+    const add = (key: string, target: string | null, label: string, messages: string[]) =>
+        messages.forEach((message) => items.push({ key: `${key}-${message}`, target, text: `${label}: ${message}` }));
+    for (const [field, messages] of Object.entries(errors.event)) {
+        if (field === "location") {
+            add("event-location", locationMode === "existing" ? "event-location" : "location-name", "Location", messages);
+        } else {
+            const [id, label] = EVENT_FIELDS[field] ?? [null, field];
+            add(`event-${field}`, id, label, messages);
+        }
+    }
+    for (const [field, messages] of Object.entries(errors.newLocation)) {
+        const [id, label] = LOCATION_FIELDS[field] ?? [null, field];
+        add(`location-${field}`, id, `New location, ${label.toLowerCase()}`, messages);
+    }
+    for (const [index, dayErrors] of Object.entries(errors.competitions)) {
+        const day = form.competitions[Number(index)];
+        for (const [field, messages] of Object.entries(dayErrors)) {
+            const [suffix, label] = DAY_FIELDS[field] ?? [null, field];
+            const target = day && suffix ? `day-${day.key}-${suffix}` : null;
+            add(`day-${index}-${field}`, target, `Day ${Number(index) + 1}, ${label.toLowerCase()}`, messages);
+        }
+    }
+    return items;
+}
+
 /** Where to go after saving: the event's detail page or its edit page. */
 type NextPage = "detail" | "edit";
 
@@ -44,6 +108,8 @@ function EventForm({ event }: Props) {
     const [errors, setErrors] = useState<EventFormErrors>(emptyErrors);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const formRef = useRef<HTMLFormElement>(null);
+    useFocusOnError(formRef, errors, hasErrors(errors));
 
     const locations = useLocationsQuery();
     const categories = useCategoriesQuery();
@@ -85,12 +151,11 @@ function EventForm({ event }: Props) {
             } else {
                 setErrors({ ...emptyErrors(), general: ["The event could not be saved. Please try again."] });
             }
-            window.scrollTo({ top: 0, behavior: "smooth" });
         },
     });
 
     const queries = [locations, categories, referees, licenses];
-    if (queries.some((q) => q.isLoading)) return <LoadingIndicator size="15rem" />;
+    if (queries.some((q) => q.isLoading)) return <LoadingIndicator />;
     if (queries.some((q) => q.isError)) {
         return <Alert variant="danger">The form could not be loaded. Please reload the page.</Alert>;
     }
@@ -153,10 +218,7 @@ function EventForm({ event }: Props) {
         const current = { ...form, locationMode };
         const found = validateEventForm(current);
         setErrors(found);
-        if (hasErrors(found)) {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-            return;
-        }
+        if (hasErrors(found)) return;
         // Each submit button names the page to show after saving.
         const submitter = (e.nativeEvent as SubmitEvent).submitter;
         const next: NextPage = submitter?.dataset.next === "edit" ? "edit" : "detail";
@@ -164,19 +226,34 @@ function EventForm({ event }: Props) {
     }
 
 
-    const errorCount =
-        Object.keys(errors.event).length +
-        Object.keys(errors.newLocation).length +
-        Object.values(errors.competitions).reduce((sum, day) => sum + Object.keys(day).length, 0);
+    const items = summaryItems(errors, form, locationMode);
 
     return (
-        <Form noValidate onSubmit={handleSubmit} className="mb-5">
-            <h1 className="mb-4">{editing ? `Edit ${event.name}` : "New Event"}</h1>
+        <Form ref={formRef} noValidate onSubmit={handleSubmit} className="mb-5">
+            <h1 className="mb-4">{editing ? `Edit ${event.name}` : "New event"}</h1>
 
-            {(errors.general.length > 0 || errorCount > 0) && (
-                <Alert variant="danger">
+            {(errors.general.length > 0 || items.length > 0) && (
+                <Alert variant="danger" tabIndex={-1} data-error-summary>
                     {errors.general.map((message) => <div key={message}>{message}</div>)}
-                    {errorCount > 0 && <div>Please correct the highlighted fields.</div>}
+                    {items.length > 0 && (
+                        <>
+                            <div className="fw-semibold">
+                                Please correct {items.length === 1 ? "this field" : `these ${items.length} fields`}:
+                            </div>
+                            <ul className="mb-0">
+                                {items.map(({ key, target, text }) => (
+                                    <li key={key}>
+                                        {target ? (
+                                            <Button variant="link" className="alert-link p-0 align-baseline text-start"
+                                                onClick={() => document.getElementById(target)?.focus()}>
+                                                {text}
+                                            </Button>
+                                        ) : text}
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
                 </Alert>
             )}
 
@@ -190,8 +267,10 @@ function EventForm({ event }: Props) {
                         <Form.Control as="textarea" rows={3} {...eventField("info")} />
                     </FormField>
 
-                    <Form.Label as="div">Location<span className="text-danger" aria-hidden="true"> *</span></Form.Label>
-                    <div className="mb-2">
+                    <fieldset className="mb-2">
+                        <legend className="form-label fs-6 mb-2">
+                            Location<span className="text-danger" aria-hidden="true"> *</span>
+                        </legend>
                         <Form.Check
                             inline type="radio" name="location-mode" id="location-existing" label="Existing location"
                             checked={locationMode === "existing"} disabled={disabled || noLocations}
@@ -202,7 +281,7 @@ function EventForm({ event }: Props) {
                             checked={locationMode === "new"} disabled={disabled}
                             onChange={() => update({ locationMode: "new" })}
                         />
-                    </div>
+                    </fieldset>
                     {locationMode === "existing" ? (
                         <FormField id="event-location" label="Venue" errors={errors.event.location}>
                             <Form.Select {...eventField("location")}>
@@ -275,9 +354,7 @@ function EventForm({ event }: Props) {
                 <Button type="submit" variant="outline-primary" disabled={disabled} data-next="edit">
                     {editing ? "Save and continue editing" : "Save and edit"}
                 </Button>
-                <Button type="submit" disabled={disabled} data-next="detail">
-                    {disabled ? "Saving…" : "Save"}
-                </Button>
+                <SubmitButton busy={disabled} busyLabel="Saving…" data-next="detail">Save</SubmitButton>
             </div>
         </Form>
     );

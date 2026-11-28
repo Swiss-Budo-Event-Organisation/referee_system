@@ -93,11 +93,13 @@ describe("ProfilePage", () => {
     const user = userEvent.setup();
     renderPage();
     await user.click(await screen.findByRole("button", { name: "Edit contact" }));
-    await user.click(screen.getByRole("button", { name: "Edit bank details" }));
+    const bankPen = screen.getByRole("button", { name: "Edit bank details" });
+    expect(bankPen).toHaveAttribute("aria-disabled", "true");
+    expect(bankPen).toHaveAccessibleDescription('Save or cancel "Contact" first.');
+    await user.click(bankPen);
 
-    expect(await screen.findByText(
-      'Please save or cancel your changes to "Contact" before editing "Bank details".',
-    )).toBeInTheDocument();
+    // The pen leads back to the section being edited.
+    expect(screen.getByLabelText(/E-mail address/)).toHaveFocus();
     expect(screen.queryByLabelText("IBAN")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Bank details" })).toHaveAttribute("aria-expanded", "false");
 

@@ -1,8 +1,9 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Button, Form, Row } from "react-bootstrap";
+import { Alert, Form, Row } from "react-bootstrap";
 import FormField from "../../Events/components/FormField";
-import LoadingIndicator from "../../../components/LoadingIndicator";
+import SubmitButton from "../../../components/SubmitButton";
+import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors, register, RegistrationData } from "../utils/Accounts";
 
 const FIELDS: { name: keyof RegistrationData; label: string; type: string; autoComplete: string }[] = [
@@ -22,6 +23,8 @@ function RegisterForm() {
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
     const [done, setDone] = useState(false);
+    const formRef = useRef<HTMLFormElement>(null);
+    useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -44,7 +47,7 @@ function RegisterForm() {
 
     if (done) {
         return (
-            <div className="container">
+            <>
                 <h1>Register</h1>
                 <Alert variant="success" className="mt-4">
                     <Alert.Heading as="h2" className="h5">Your registration is awaiting approval</Alert.Heading>
@@ -53,19 +56,21 @@ function RegisterForm() {
                         one with a link once your account is approved. Until then you cannot log in.
                     </p>
                 </Alert>
-                <Link to="/login">Back to the login</Link>
-            </div>
+                <Link to="/login">Back to log in</Link>
+            </>
         );
     }
 
     return (
-        <div className="container">
+        <>
             <h1>Register</h1>
             <p className="text-body-secondary">
                 A staff member approves new accounts before you can log in.
             </p>
-            <Form onSubmit={handleSubmit} noValidate className="mt-3">
-                {errors.general?.map((message) => <Alert key={message} variant="danger">{message}</Alert>)}
+            <Form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-3">
+                {errors.general?.map((message) => (
+                    <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>{message}</Alert>
+                ))}
                 <Row xs={1} md={2}>
                     {FIELDS.map(({ name, label, type, autoComplete }) => (
                         <FormField key={name} id={`register-${name}`} label={label} errors={errors[name]} required>
@@ -80,12 +85,12 @@ function RegisterForm() {
                         </FormField>
                     ))}
                 </Row>
-                <div className="d-flex align-items-center">
-                    {saving ? <LoadingIndicator center={false} /> : <Button type="submit">Register</Button>}
-                    <Link to="/login" className="ms-auto">Login</Link>
-                </div>
+                <SubmitButton busy={saving} busyLabel="Registering…">Register</SubmitButton>
+                <p className="mt-4 mb-0">
+                    Already have an account? <Link to="/login">Log in</Link>
+                </p>
             </Form>
-        </div>
+        </>
     );
 }
 

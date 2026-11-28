@@ -4,6 +4,7 @@ import { Alert, Button, Col, Form, Modal, Row } from "react-bootstrap";
 import { toast } from "react-toastify";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { LicenseType } from "../../../lib/types";
 import { useGroupsQuery } from "../hooks/useAccountQueries";
@@ -88,7 +89,7 @@ function ApproveModal({ account, show, onHide }: Props) {
                                 onChange={(e) => update(row.key, { grade: e.target.value })} />
                         </Col>
                         <Col md={2}>
-                            <Button variant="outline-danger" className="w-100"
+                            <Button variant="outline-danger" className="w-100" aria-label={`Remove examination ${index + 1}`}
                                 onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}>
                                 Remove
                             </Button>
@@ -100,10 +101,17 @@ function ApproveModal({ account, show, onHide }: Props) {
                 </Button>
             </Modal.Body>
             <Modal.Footer>
+                {incomplete && (
+                    <Form.Text id={`approve-hint-${account.id}`} className="me-auto">
+                        Choose a license and a date for every examination, or remove it.
+                    </Form.Text>
+                )}
                 <Button variant="secondary" onClick={onHide}>Cancel</Button>
-                <Button variant="success" disabled={incomplete || mutation.isPending} onClick={() => mutation.mutate()}>
+                <SubmitButton type="button" variant="success" disabled={incomplete} busy={mutation.isPending}
+                    busyLabel="Approving…" onClick={() => mutation.mutate()}
+                    aria-describedby={incomplete ? `approve-hint-${account.id}` : undefined}>
                     <i className="bi bi-check-lg me-1" aria-hidden="true" /> Approve
-                </Button>
+                </SubmitButton>
             </Modal.Footer>
         </Modal>
     );
