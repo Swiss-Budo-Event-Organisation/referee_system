@@ -135,7 +135,7 @@ beforeEach(() => {
 describe("App", () => {
   it("redirects anonymous users to the login page", async () => {
     renderApp("/events/");
-    expect(await screen.findByRole("heading", { name: "Login" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/login");
     expect(screen.queryByRole("link", { name: "Profile" })).not.toBeInTheDocument();
   });
@@ -144,11 +144,11 @@ describe("App", () => {
     (login as Mock).mockImplementation(async () => loggedIn());
     renderApp("/login");
     const user = userEvent.setup();
-    await user.type(await screen.findByPlaceholderText("Username"), "john");
-    await user.type(screen.getByPlaceholderText("Password"), "s3cret");
-    await user.click(screen.getByRole("button", { name: "Login" }));
+    await user.type(await screen.findByLabelText("Username"), "john");
+    await user.type(screen.getByLabelText("Password"), "s3cret");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(await screen.findByRole("heading", { name: "Upcoming Events" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
     expect(login).toHaveBeenCalledWith("john", "s3cret");
     expect(getUser()).toBe(7);
     expect(localStorage.length).toBe(1); // Only the theme, no tokens.
@@ -168,18 +168,18 @@ describe("App", () => {
     expect(screen.getByRole("link", { name: "Security" })).toHaveAttribute("href", "/security");
 
     await user.click(screen.getByRole("link", { name: "My applications" }));
-    expect(await screen.findByRole("heading", { name: "My Applications" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "My applications" })).toBeInTheDocument();
     expect(await screen.findByText("You have not applied for any upcoming competition.")).toBeInTheDocument();
     // The profile no longer lists the applications.
     await user.click(screen.getByRole("button", { name: "John" }));
     await user.click(screen.getByRole("link", { name: "Profile" }));
-    expect(await screen.findByRole("heading", { name: "User Profile" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Profile", level: 1 })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Examinations" })).toBeInTheDocument();
     expect(screen.queryByRole("searchbox", { name: "Search applications" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "John" }));
     await user.click(screen.getByRole("link", { name: "Log out" }));
-    expect(await screen.findByRole("heading", { name: "Login" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
     expect(logout).toHaveBeenCalled();
     expect(getUser()).toBeUndefined();
     expect(screen.queryByRole("button", { name: "John" })).not.toBeInTheDocument();
@@ -197,9 +197,9 @@ describe("App", () => {
       .mockImplementationOnce(async () => loggedIn());
     renderApp("/login");
     const user = userEvent.setup();
-    await user.type(await screen.findByPlaceholderText("Username"), "john");
-    await user.type(screen.getByPlaceholderText("Password"), "s3cret");
-    await user.click(screen.getByRole("button", { name: "Login" }));
+    await user.type(await screen.findByLabelText("Username"), "john");
+    await user.type(screen.getByLabelText("Password"), "s3cret");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(await screen.findByRole("heading", { name: "Two-factor authentication" })).toBeInTheDocument();
     expect(getUser()).toBeUndefined();
@@ -211,7 +211,7 @@ describe("App", () => {
     await user.clear(code);
     await user.type(code, " 123456 ");
     await user.click(screen.getByRole("button", { name: "Verify" }));
-    expect(await screen.findByRole("heading", { name: "Upcoming Events" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
     expect(mfaAuthenticate).toHaveBeenLastCalledWith("123456");
   });
 
@@ -222,9 +222,9 @@ describe("App", () => {
     });
     renderApp("/login");
     const user = userEvent.setup();
-    await user.type(await screen.findByPlaceholderText("Username"), "john");
-    await user.type(screen.getByPlaceholderText("Password"), "wrong");
-    await user.click(screen.getByRole("button", { name: "Login" }));
+    await user.type(await screen.findByLabelText("Username"), "john");
+    await user.type(screen.getByLabelText("Password"), "wrong");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
     expect(await screen.findByText(/are not correct/)).toBeInTheDocument();
     expect(getUser()).toBeUndefined();
   });
@@ -249,10 +249,10 @@ describe("App", () => {
     logIn();
     renderApp("/events/");
     const user = userEvent.setup();
-    const [details] = await screen.findAllByRole("button", { name: "Details" });
+    const [details] = await screen.findAllByRole("link", { name: /^Details/ });
     await user.click(details);
 
-    expect(await screen.findByRole("heading", { name: "Swiss Open" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Swiss Open" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/events/1");
     expect(screen.getByText("Seniors")).toBeInTheDocument();
     expect(screen.getByText("Mats: 4")).toBeInTheDocument();
@@ -261,7 +261,7 @@ describe("App", () => {
     expect(await screen.findByText("License: National B (minimum: Regional)")).toBeInTheDocument();
     expect(await screen.findByText(/Main Street 1/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.click(screen.getByRole("button", { name: /^Apply/ }));
     expect(api.post).toHaveBeenCalledWith("/api/applications/", { competition: 3, user: 7 });
     expect(await screen.findByText("Your application was received and registered.")).toBeInTheDocument();
   });
@@ -288,7 +288,7 @@ describe("App", () => {
       logIn();
       renderApp("/events/1");
       expect(await screen.findByText("Registration is closed.")).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Apply/ })).not.toBeInTheDocument();
     } finally {
       responses["/api/events/1"] = { ...events[0], competitions: [competition] };
     }
@@ -323,7 +323,7 @@ describe("App", () => {
     logIn();
     renderApp("/events/new");
     const user = userEvent.setup();
-    expect(await screen.findByRole("heading", { name: "New Event" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "New event" })).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/^Name/), "Swiss Open");
     await user.selectOptions(screen.getByLabelText("Venue"), "Dojo Bern");
@@ -373,7 +373,7 @@ describe("App", () => {
     renderApp("/events/new");
     const user = userEvent.setup();
     await user.click(await screen.findByRole("link", { name: "Cancel" }));
-    expect(await screen.findByRole("heading", { name: "Upcoming Events" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/events");
   });
 
@@ -538,7 +538,7 @@ describe("App", () => {
         logIn();
         renderApp("/events/1");
         const user = userEvent.setup();
-        await user.click(await screen.findByRole("link", { name: "Invitation" }));
+        await user.click(await screen.findByRole("link", { name: /^Invitation/ }));
         expect(await screen.findByRole("heading", { name: "Invitation" })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/competitions/3/invitation");
       } finally {
@@ -550,7 +550,7 @@ describe("App", () => {
       logIn();
       renderApp("/events/1");
       expect(await screen.findByRole("heading", { name: "Swiss Open" })).toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Invitation" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /^Invitation/ })).not.toBeInTheDocument();
     });
 
     it("selects applicants, adds a referee and saves", async () => {
@@ -604,14 +604,16 @@ describe("App", () => {
       };
       const sent = { ...invitation, last_sent: { ...invitation.invitation, sent: "2030-11-01T10:00:00+01:00" }, missing_email: ["Jane Roe"] };
       (api.post as Mock).mockResolvedValue({ data: sent });
-      const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
       try {
         logIn();
         renderApp("/competitions/3/invitation");
         const user = userEvent.setup();
         await user.click(await screen.findByRole("button", { name: "Send invitation" }));
 
-        expect(confirm).toHaveBeenCalledWith("Send the invitation to 1 referee?");
+        const dialog = await screen.findByRole("dialog", { name: "Send the invitation?" });
+        expect(dialog).toHaveTextContent("The e-mail goes to 1 referee.");
+        expect(api.post).not.toHaveBeenCalled();
+        await user.click(within(dialog).getByRole("button", { name: "Send invitation" }));
         await waitFor(() =>
           expect(api.post).toHaveBeenCalledWith("/api/competition/3/invitation/send/", expect.objectContaining({ referees: [8], head_referee: 8 })),
         );
@@ -619,7 +621,6 @@ describe("App", () => {
         expect(await screen.findByText(/no e-mail for: Jane Roe/)).toBeInTheDocument();
         expect(await screen.findByRole("button", { name: "Send update" })).toBeInTheDocument();
       } finally {
-        confirm.mockRestore();
         restore();
       }
     });
@@ -788,7 +789,6 @@ describe("App", () => {
 
   it("lets staff delete an application after confirming", async () => {
     (api.delete as Mock).mockResolvedValue({ data: null });
-    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     const getStaff = (getRequest as Mock).getMockImplementation()!;
     (getRequest as Mock).mockImplementation(async (url: string, signal: AbortSignal) =>
       url === "/api/user/7" ? { ...(responses[url] as object), is_staff: true } : getStaff(url, signal),
@@ -800,14 +800,17 @@ describe("App", () => {
 
     await user.click(toggle);
     await user.click(await screen.findByRole("button", { name: "Delete from the database" }));
+    let dialog = await screen.findByRole("dialog", { name: "Delete the application?" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(api.delete).not.toHaveBeenCalled();
 
     await user.click(toggle);
     await user.click(await screen.findByRole("button", { name: "Delete from the database" }));
+    dialog = await screen.findByRole("dialog", { name: "Delete the application?" });
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/api/events/1/applications/9/"));
     expect(await screen.findByText("The application of Jane Roe was deleted.")).toBeInTheDocument();
-    expect(confirm).toHaveBeenCalledTimes(2);
-    confirm.mockRestore();
   });
 
   it("refuses the edit page without the permission", async () => {
@@ -834,9 +837,14 @@ describe("App", () => {
 
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("Please correct the highlighted fields.")).toBeInTheDocument();
+    const summary = (await screen.findByText(/^Please correct these \d+ fields/)).closest(".alert") as HTMLElement;
+    // The summary takes the focus and leads to each field.
+    expect(summary).toHaveFocus();
     expect(screen.getByLabelText(/^Name/)).toHaveClass("is-invalid");
+    expect(screen.getByLabelText(/^Name/)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Choose at least one category.")).toBeInTheDocument();
+    await user.click(within(summary).getByRole("button", { name: /^Name:/ }));
+    expect(screen.getByLabelText(/^Name/)).toHaveFocus();
     expect(api.post).not.toHaveBeenCalled();
   });
 
@@ -848,14 +856,14 @@ describe("App", () => {
     logIn();
     renderApp("/events/new");
     expect(await screen.findByText(/don't have the permission to create events/)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "New Event" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "New Event" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "New event" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "New event" })).not.toBeInTheDocument();
   });
 
-  it("shows the New Event link with the permission", async () => {
+  it("shows the New event link with the permission", async () => {
     logIn();
     renderApp("/events/");
-    expect(await screen.findByRole("link", { name: "New Event" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "New event" })).toBeInTheDocument();
   });
 
   it("asks for a new location when none exist yet", async () => {
@@ -908,7 +916,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "John Doe (john)" })).toBeInTheDocument();
     expect(await screen.findByText("Address")).toBeInTheDocument();
     expect(await screen.findByText(/Regional \(2024-05-01\)/)).toBeInTheDocument();
-    expect(screen.getByLabelText("passed")).toBeInTheDocument();
+    expect(screen.getByText(", passed")).toBeInTheDocument();
   });
 
   it("shows the invitation of invited applications in a read-only window", async () => {
@@ -959,7 +967,7 @@ describe("App", () => {
 
   it("toggles the theme", async () => {
     renderApp("/login");
-    const toggle = await screen.findByLabelText("Change Theme Colour");
+    const toggle = await screen.findByRole("button", { name: "Switch to the dark theme" });
     expect(document.documentElement).toHaveAttribute("data-bs-theme", "light");
     await userEvent.click(toggle);
     expect(document.documentElement).toHaveAttribute("data-bs-theme", "dark");
@@ -970,7 +978,7 @@ describe("App", () => {
     logIn();
     (logout as Mock).mockImplementation(async () => clearTokens());
     renderApp("/logout");
-    expect(await screen.findByRole("heading", { name: "Login" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
     expect(logout).toHaveBeenCalled();
     expect(getUser()).toBeUndefined();
   });
@@ -978,6 +986,6 @@ describe("App", () => {
   it("shows a 404 page", async () => {
     logIn();
     renderApp("/does-not-exist");
-    expect(await screen.findByRole("heading", { name: "404 Site not found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 });
