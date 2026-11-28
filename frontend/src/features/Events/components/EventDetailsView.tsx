@@ -88,6 +88,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                     {competition.can_invite && (
                         <Link to={`/competitions/${competition.id}/invitation`} className="btn btn-sm btn-outline-primary ms-2">
                             <i className="bi bi-envelope" aria-hidden="true" /> Invitation
+                            <span className="visually-hidden"> for {title}</span>
                         </Link>
                     )}
                 </span>
@@ -160,7 +161,7 @@ function StatusSummary({ applications }: { applications: EventApplicationType[] 
     });
     if (counts.size === 0) return null;
     return (
-        <div className="d-flex flex-wrap gap-2" aria-label="Applications by status">
+        <div className="d-flex flex-wrap gap-2" role="group" aria-label="Applications by status">
             {[...counts.values()].map(({ label, count, sample }) => (
                 <span key={label} className="d-inline-flex align-items-center gap-1">
                     <ApplicationStatus application={sample} /> <span className="small">{count}</span>
@@ -178,7 +179,7 @@ function EventDetailsContent({ event }: { event: EventType }) {
     const referees = useRefereesQuery();
 
     const queries = [applications, categories, licenses, referees];
-    if (queries.some((q) => q.isLoading)) return <LoadingIndicator size="15rem" />;
+    if (queries.some((q) => q.isLoading)) return <LoadingIndicator />;
     if (queries.some((q) => q.isError)) {
         return <Alert variant="danger">The details could not be loaded. Please reload the page.</Alert>;
     }
@@ -206,7 +207,6 @@ function EventDetailsContent({ event }: { event: EventType }) {
                                     aria-label="Search referee"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    autoFocus
                                 />
                                 {search && (
                                     <Button variant="outline-secondary" onClick={() => setSearch("")}>Clear</Button>
@@ -246,7 +246,7 @@ function EventDetailsContent({ event }: { event: EventType }) {
 function EventDetailsView({ pk }: { pk: number }) {
     const eventQuery = useEventQuery(pk);
 
-    if (eventQuery.isLoading) return <LoadingIndicator size="15rem" />;
+    if (eventQuery.isLoading) return <LoadingIndicator />;
     if (eventQuery.isError || !eventQuery.data) {
         const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
         return (

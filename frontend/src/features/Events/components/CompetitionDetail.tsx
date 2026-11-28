@@ -10,20 +10,16 @@ import ListGroupItemIfLargerNumber from "./ListGroupItem";
 function CompetitionDetail({ competition }: { competition: CompetitionType }) {
     const licenseQuery = useLicenseQuery()
     const closedReason = registrationClosedReason(competition)
+    const day = extractDay(competition.start)
     return (
         <>
             <Col>
                 <Card>
-                    <Card.Header>
-                        {extractDay(competition.start)}
+                    <Card.Header as="h2" className="h6 mb-0 py-2">
+                        {day}
                     </Card.Header>
                     <Card.Body>
-                        <Card.Title>
-
-                        </Card.Title>
-                        <Card.Text>
-                            {competition.info}
-                        </Card.Text>
+                        {competition.info && <Card.Text>{competition.info}</Card.Text>}
                         <ListGroup variant="flush">
                             <ListGroupItemIfLargerNumber variable={competition.competition_fields}>Mats: {competition.competition_fields}</ListGroupItemIfLargerNumber>
                             <ListGroupItemIfLargerNumber variable={competition.referees}>Referees: {competition.referees}</ListGroupItemIfLargerNumber>
@@ -31,7 +27,7 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                                 Observers: {competition.observers}
                             </ListGroupItemIfLargerNumber>
                             {(licenseQuery.isLoading) ?
-                                <LoadingIndicator /> :
+                                <ListGroupItem><LoadingIndicator size="1.5rem" center={false} /></ListGroupItem> :
                                 <ListGroupItem>
                                     License: {license(competition.desired_level, licenseQuery.data)}
                                     {competition.minimum_level === null ?
@@ -40,20 +36,22 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                                 </ListGroupItem>
                             }
                         </ListGroup>
-                        <div className="d-flex flex-wrap align-items-center gap-2">
+                        <div className="d-flex flex-wrap align-items-center gap-2 mt-3">
                             {closedReason ?
                                 <p className="text-body-secondary mb-0 me-auto">{closedReason}</p> :
-                                <Button onClick={handleApply(competition.id)}>Apply</Button>
+                                <Button onClick={handleApply(competition.id)}>
+                                    Apply<span className="visually-hidden"> for {day}</span>
+                                </Button>
                             }
                             {competition.can_invite && (
                                 <Link to={`/competitions/${competition.id}/invitation`} className="btn btn-outline-primary">
-                                    <i className="bi bi-envelope" aria-hidden="true" /> Invitation
+                                    <i className="bi bi-envelope" aria-hidden="true" /> Invitation<span className="visually-hidden"> for {day}</span>
                                 </Link>
                             )}
                         </div>
                     </Card.Body>
                 </Card>
-            </Col >
+            </Col>
         </>
     )
 }

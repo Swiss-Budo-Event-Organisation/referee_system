@@ -1,5 +1,6 @@
 import { ReactNode, } from "react"
-import { Container, Row } from "react-bootstrap";
+import { Alert, Container, Row } from "react-bootstrap";
+import { isAxiosError } from "axios";
 import { Link } from "react-router-dom";
 import { LocationAddress } from "../../../components/Location";
 import CompetitionDetail from "./CompetitionDetail";
@@ -23,7 +24,15 @@ function Structure({ count, children }: { count: number, children: ReactNode }) 
 function EventDetailRender({ pk }: { pk: number }) {
     const eventQuery = useEventQuery(pk)
 
-    if (eventQuery.isLoading) return <LoadingIndicator size="15rem" />;
+    if (eventQuery.isLoading) return <LoadingIndicator />;
+    if (eventQuery.isError || !eventQuery.data) {
+        const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
+        return (
+            <Alert variant="warning" className="mt-4">
+                {status === 404 ? "This event does not exist." : "The event could not be loaded. Please reload the page."}
+            </Alert>
+        );
+    }
     return (
         <>
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
