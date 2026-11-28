@@ -14,14 +14,19 @@ import { RefereeOptionType } from "../../Events/utils/EventForm";
 import { useInvitationQuery } from "../hooks/useInvitationQueries";
 import {
     addCopyEmail,
-    chooseHeadReferee,
     errorMessages,
+    headReferee,
     InvitationApplicationType,
     InvitationForm,
     invitationForm,
     InvitationOverviewType,
     invitationPayload,
-    invitedReferees,
+    invitedGroups,
+    isInvited,
+    Role,
+    RoleOption,
+    roleOf,
+    setRole,
     toggleReferee,
 } from "../utils/Invitation";
 
@@ -41,13 +46,14 @@ type Row = {
 
 type TableProps = {
     rows: Row[];
+    roles: RoleOption[];
     form: InvitationForm;
     setForm: (form: InvitationForm) => void;
     disabled: boolean;
     onRemove: (referee: number) => void;
 };
 
-function RefereeTable({ rows, form, setForm, disabled, onRemove }: TableProps) {
+function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableProps) {
     if (rows.length === 0) {
         return <p className="text-body-secondary">No applications yet. Add referees below.</p>;
     }
@@ -58,14 +64,14 @@ function RefereeTable({ rows, form, setForm, disabled, onRemove }: TableProps) {
                     <th>Invite</th>
                     <th>Referee</th>
                     <th>Status</th>
-                    <th className="text-center">Head referee</th>
+                    <th>Role</th>
                     <th className="text-end">Applied on</th>
                 </tr>
             </thead>
             <tbody>
                 {rows.map(({ referee, name, application }) => {
                     const selectable = application?.selectable ?? true;
-                    const selected = form.referees.includes(referee);
+                    const selected = isInvited(form, referee);
                     return (
                         <tr key={referee} className={selectable ? undefined : "text-body-secondary"}>
                             <td>
@@ -114,15 +120,24 @@ function RefereeTable({ rows, form, setForm, disabled, onRemove }: TableProps) {
                                     </>
                                 )}
                             </td>
-                            <td className="text-center">
-                                <Form.Check
-                                    type="radio"
-                                    name="head-referee"
-                                    aria-label={`${name} as head referee`}
-                                    checked={form.headReferee === referee}
-                                    disabled={disabled || !selectable}
-                                    onChange={() => setForm(chooseHeadReferee(form, referee))}
-                                />
+                            <td>
+                                {selected ? (
+                                    <Form.Select
+                                        size="sm"
+                                        aria-label={`Role of ${name}`}
+                                        value={roleOf(form, referee) ?? "referee"}
+                                        disabled={disabled || !selectable}
+                                        onChange={(e) => setForm(setRole(form, referee, e.target.value as Role))}
+                                    >
+                                        {roles.map((r) => (
+                                            <option key={r.value} value={r.value}>
+                                                {r.label}
+                                            </option>
+                                        ))}
+                                    </Form.Select>
+                                ) : (
+                                    <span className="text-body-secondary">–</span>
+                                )}
                             </td>
                             <td className="text-end text-body-secondary">
                                 {application ? extractDay(application.created) : "–"}
@@ -293,26 +308,26 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
 }
 
 function Preview({ form, names }: { form: InvitationForm; names: Map<number, string> }) {
-    const invited = invitedReferees(form, names);
+    const groups = invitedGroups(form, names);
+    const count = groups.reduce((sum, group) => sum + group.referees.length, 0);
     return (
         <div className="border rounded p-3 bg-body-tertiary small" aria-label="E-mail preview">
-            <strong>Invited referees ({invited.length}):</strong>
-            {invited.length === 0 ? (
+            <strong>Invited referees ({count}):</strong>
+            {groups.length === 0 ? (
                 <div className="text-body-secondary">No referee selected yet.</div>
             ) : (
-                <ul className="mb-0 ps-3">
-                    {invited.map((r) => (
-                        <li key={r.id}>
-                            {r.head ? (
-                                <>
-                                    <strong>{r.name}</strong> (head referee)
-                                </>
-                            ) : (
-                                r.name
-                            )}
-                        </li>
-                    ))}
-                </ul>
+                groups.map((group) => (
+                    <div key={group.role} className="mt-2">
+                        <div id={`preview-${group.role}`} className="fw-semibold">
+                            {group.label}
+                        </div>
+                        <ul className="mb-0 ps-3" aria-labelledby={`preview-${group.role}`}>
+                            {group.referees.map((r) => (
+                                <li key={r.id}>{r.name}</li>
+                            ))}
+                        </ul>
+                    </div>
+                ))
             )}
         </div>
     );
@@ -331,7 +346,9 @@ function InvitationContent({ data, referees }: ContentProps) {
     data.applications.forEach((a) => names.set(a.user, a.name));
 
     // Referees selected without an application come after the applications.
-    const [added, setAdded] = useState<number[]>(() => form.referees.filter((r) => !applied.has(r)));
+    const [added, setAdded] = useState<number[]>(() =>
+        form.referees.map((r) => r.referee).filter((r) => !applied.has(r)),
+    );
     const rows: Row[] = [
         ...data.applications.map((a) => ({ referee: a.user, name: a.name, application: a })),
         ...added.filter((r) => !applied.has(r)).map((r) => ({ referee: r, name: names.get(r) ?? "Unknown referee" })),
@@ -384,7 +401,7 @@ function InvitationContent({ data, referees }: ContentProps) {
     const disabled = mutation.isPending;
     const missing = [
         selected === 0 && "at least one referee",
-        form.headReferee === null && "the head referee",
+        headReferee(form) === null && "the head referee",
         form.subject.trim() === "" && "a subject",
     ].filter(Boolean) as string[];
     const canSend = missing.length === 0;
@@ -421,12 +438,13 @@ function InvitationContent({ data, referees }: ContentProps) {
                         <Card.Body>
                             <RefereeTable
                                 rows={rows}
+                                roles={data.roles}
                                 form={form}
                                 setForm={setForm}
                                 disabled={disabled}
                                 onRemove={(r) => {
                                     setAdded(added.filter((a) => a !== r));
-                                    if (form.referees.includes(r)) setForm(toggleReferee(form, r));
+                                    if (isInvited(form, r)) setForm(toggleReferee(form, r));
                                 }}
                             />
                             <AddReferee
@@ -434,9 +452,13 @@ function InvitationContent({ data, referees }: ContentProps) {
                                 disabled={disabled}
                                 onAdd={(r) => {
                                     setAdded([...added, r]);
-                                    if (!form.referees.includes(r)) setForm(toggleReferee(form, r));
+                                    if (!isInvited(form, r)) setForm(toggleReferee(form, r));
                                 }}
                             />
+                            <Form.Text className="d-block mb-1">
+                                Each invited referee has a role. There is one head referee: choosing another makes the
+                                previous one a referee.
+                            </Form.Text>
                             <Form.Text>
                                 Saving marks the selected applications as selected and the others as not selected.
                                 Sending marks them as invited and declined.
@@ -482,8 +504,8 @@ function InvitationContent({ data, referees }: ContentProps) {
                                     personal greeting (“Dear …”), so start your message without one.
                                 </Form.Text>
                                 <Form.Text>
-                                    The e-mail also contains the date and place, the head referee and the list of all
-                                    invited referees. You get a copy.
+                                    The e-mail also contains the date and place and the invited referees grouped by
+                                    role. You get a copy.
                                 </Form.Text>
                             </Form.Group>
                             <FurtherRecipients form={form} setForm={setForm} referees={referees} disabled={disabled} />

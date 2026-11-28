@@ -475,12 +475,12 @@ class OwnApplicationInvitationView(APIView):
         invitation = current_invitation(application)
         if invitation is None:
             raise NotFound(detail="You were not invited for this competition.")
-        return Response(received_invitation(invitation))
+        return Response(received_invitation(invitation, application))
 
 
 class ManageApplicationView(generics.RetrieveUpdateAPIView):
     """
-    Competition admins may change applications (e.g. status and role) of
+    Competition admins may change applications (e.g. the status) of
     competitions in the categories they administer.
     """
 
@@ -561,7 +561,7 @@ class SendCompetitionInvitationView(CompetitionInvitationView):
     """
     Save and send the invitation: the invited applications become invited,
     all others declined. Every invited referee gets an e-mail with the list
-    of all invited referees and the head referee.
+    of all invited referees, grouped by role.
     """
 
     send = True

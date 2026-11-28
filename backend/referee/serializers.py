@@ -4,7 +4,6 @@ from helper.serializers import public_address
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
-from referee.models import RefereeRole
 
 
 class ExaminationSerializer(serializers.ModelSerializer):
@@ -72,12 +71,6 @@ class RefereeLicenseSerializer(serializers.ModelSerializer):
     class Meta:
         model = RefereeLicense
         fields = ["id", "name", "parent"]
-
-
-class RefereeRoleSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = RefereeRole
-        fields = ["id", "name", "order"]
 
 
 class RefereeOptionSerializer(serializers.ModelSerializer):

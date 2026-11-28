@@ -8,7 +8,7 @@ This is an update of the invitation sent before. Only this invitation is valid.
 Date: {{ competition.start|date:"l, d.m.Y" }}, {{ competition.start|time:"H:i" }}–{{ end|time:"H:i" }}
 Location: {{ event.location.name }}, {{ event.location.address }}{% if competition.info %}
 {{ competition.info }}{% endif %}
-
-Invited referees ({{ referees|length }}):
-{% for referee in referees %}- {{ referee.name }}{% if referee.pk == head_referee.pk %} (head referee){% endif %}
-{% endfor %}{% endautoescape %}
+{% for group in groups %}
+{{ group.label }} ({{ group.referees|length }}):
+{% for referee in group.referees %}- {{ referee.name }}
+{% endfor %}{% endfor %}{% endautoescape %}

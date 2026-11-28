@@ -15,7 +15,7 @@ def send_invitation_mails(invitation_id: int):
     from competition.models import Invitation
 
     invitation = Invitation.objects.select_related(
-        "competition__event__location__address", "head_referee__user", "sender"
+        "competition__event__location__address", "sender"
     ).get(pk=invitation_id)
     messages = invitation_mails(invitation)
     if messages:

@@ -51,7 +51,6 @@ const DAY_FIELDS: Record<string, [string, string]> = {
     endTime: ["end", "End"],
     category: ["category", "Categories"],
     invitor: ["invitor", "Invited by"],
-    headReferee: ["head-referee", "Head referee"],
     minimumLevel: ["minimum-level", "Minimum license"],
     desiredLevel: ["desired-level", "Desired license"],
     competitionFields: ["mats", "Mats"],

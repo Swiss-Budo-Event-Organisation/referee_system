@@ -3,7 +3,6 @@ from django.contrib import admin
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
-from referee.models import RefereeRole
 from referee.permissions import examinable_licenses
 from referee.permissions import sees_all_examinations
 
@@ -27,4 +26,3 @@ class ExaminationAdmin(admin.ModelAdmin):
 
 admin.site.register(Referee)
 admin.site.register(RefereeLicense)
-admin.site.register(RefereeRole)

@@ -42,7 +42,6 @@ export type CompetitionType = {
     application: boolean;
     application_open: string | null;
     application_close: string | null;
-    head_referee: number | null;
     modified: string;
     /** Whether the user may prepare the invitation (its invitor, staff). */
     can_invite?: boolean;
@@ -64,7 +63,6 @@ export type ApplicationType = {
     accommodation_remark?: string;
     competition: number;
     status: number;
-    role?: number;
     /** Whether the invitation sent last invites this application. */
     has_invitation?: boolean;
     /** The competition applied for, in the user's own applications. */

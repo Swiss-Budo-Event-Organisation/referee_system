@@ -7,6 +7,7 @@ from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
 from competition.models import Invitation
+from competition.models import InvitedReferee
 from competition.permissions import can_assign_categories
 from competition.permissions import can_manage_competition
 from competition.permissions import managed_competitions
@@ -28,7 +29,6 @@ class CompetitionAdminForm(forms.ModelForm):
             "competition_fields",
             "category",
             "info",
-            "head_referee",
             "referees",
             "observers",
             "application",
@@ -109,13 +109,34 @@ class CompetitionScopedAdmin(admin.ModelAdmin):
 
 @admin.register(Application)
 class ApplicationAdmin(CompetitionScopedAdmin):
-    list_display = ["__str__", "status", "role"]
+    list_display = ["__str__", "status"]
     list_filter = ["status", "competition__category"]
+
+
+class InvitedRefereeInline(admin.TabularInline):
+    model = InvitedReferee
+    extra = 0
+    raw_id_fields = ["application"]
 
 
 @admin.register(Invitation)
 class InvitationAdmin(CompetitionScopedAdmin):
-    pass
+    inlines = [InvitedRefereeInline]
+
+
+@admin.register(InvitedReferee)
+class InvitedRefereeAdmin(CompetitionScopedAdmin):
+    """The invited referees and their roles, scoped by the invitation's competition."""
+
+    list_display = ["__str__", "invitation", "role"]
+    list_filter = ["role"]
+    raw_id_fields = ["invitation", "application"]
+
+    def get_queryset(self, request):
+        qs = super(CompetitionScopedAdmin, self).get_queryset(request)
+        return qs.filter(
+            invitation__competition__in=observed_competitions(request.user)
+        )
 
 
 admin.site.register(Event)

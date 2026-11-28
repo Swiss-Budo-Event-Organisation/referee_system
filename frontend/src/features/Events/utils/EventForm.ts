@@ -10,7 +10,6 @@ export type CompetitionDayForm = {
     endTime: string;
     category: number[];
     invitor: string;
-    headReferee: string;
     minimumLevel: string;
     desiredLevel: string;
     competitionFields: string;
@@ -65,7 +64,6 @@ export function emptyCompetitionDay(): CompetitionDayForm {
         endTime: "17:00",
         category: [],
         invitor: "",
-        headReferee: "",
         minimumLevel: "",
         desiredLevel: "",
         competitionFields: "",
@@ -150,7 +148,6 @@ export function eventToForm(event: EditableEventType): EventForm {
                 endTime: addMinutes(startTime, durationMinutes(competition.duration)),
                 category: [...competition.category],
                 invitor: String(competition.invitor),
-                headReferee: optionalId(competition.head_referee),
                 minimumLevel: optionalId(competition.minimum_level),
                 desiredLevel: String(competition.desired_level),
                 competitionFields: optionalId(competition.competition_fields),
@@ -307,7 +304,6 @@ export function buildEventPayload(form: EventForm) {
             duration: duration(day.startTime, day.endTime),
             category: day.category,
             invitor: Number(day.invitor),
-            head_referee: optionalNumber(day.headReferee),
             minimum_level: optionalNumber(day.minimumLevel),
             desired_level: Number(day.desiredLevel),
             competition_fields: optionalNumber(day.competitionFields),
@@ -326,7 +322,6 @@ const competitionFieldNames: Record<string, string> = {
     duration: "endTime",
     category: "category",
     invitor: "invitor",
-    head_referee: "headReferee",
     minimum_level: "minimumLevel",
     desired_level: "desiredLevel",
     competition_fields: "competitionFields",

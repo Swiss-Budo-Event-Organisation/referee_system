@@ -111,7 +111,6 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                         <h3 className="h6 text-uppercase text-body-secondary">Details</h3>
                         <dl className="row mb-0 small">
                             <Detail label="Invited by">{referee(competition.invitor)}</Detail>
-                            <Detail label="Head referee">{referee(competition.head_referee)}</Detail>
                             <Detail label="Desired license">
                                 {license(competition.desired_level, lookups.licenses)}
                             </Detail>

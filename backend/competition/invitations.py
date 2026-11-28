@@ -2,9 +2,11 @@
 Invitations of referees to a competition.
 
 The invitor of a competition selects referees, whether they applied or not,
-and the head referee. Saving the invitation marks the applications as
-selected or not selected; sending it marks them as invited or declined and
-e-mails every invited referee the list of everyone invited.
+and gives each a role: exactly one of them is the head referee, the others
+are referees, observers, candidates or exam candidates. Saving the
+invitation marks the applications as selected or not selected; sending it
+marks them as invited or declined and e-mails every invited referee the list
+of everyone invited, grouped by role.
 
 Applications that were cancelled, or belong to a competition that already
 took place (participated, no show), are left alone. Only staff members and
@@ -19,13 +21,32 @@ from django.core import mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from competition.models import Application
 from competition.models import Competition
 from competition.models import Invitation
+from competition.models import InvitedReferee
 from referee.models import Referee
 
 Status = Application.Status
+Role = InvitedReferee.Role
+
+# The order in which the roles are listed, with the heading of each group.
+ROLE_ORDER = [
+    Role.HEAD_REFEREE,
+    Role.OBSERVER,
+    Role.REFEREE,
+    Role.EXAM_CANDIDATE,
+    Role.CANDIDATE,
+]
+ROLE_GROUP_LABELS = {
+    Role.HEAD_REFEREE: _("Head referee"),
+    Role.OBSERVER: _("Observers"),
+    Role.REFEREE: _("Referees"),
+    Role.EXAM_CANDIDATE: _("Exam candidates"),
+    Role.CANDIDATE: _("Candidates"),
+}
 
 # Statuses of the applications an invitor may invite. The invitation leaves
 # applications with any other status alone.
@@ -64,6 +85,12 @@ def current_invitation(application: Application) -> Invitation | None:
     if invitation is None or not invitation.invited.filter(pk=application.pk).exists():
         return None
     return invitation
+
+
+def head_referee(competition: Competition) -> Referee | None:
+    """The head referee of the invitation sent last, if one was sent."""
+    invitation = latest_sent(competition)
+    return invitation.head_referee if invitation is not None else None
 
 
 def draft(competition: Competition) -> Invitation | None:
@@ -134,40 +161,54 @@ def _update_statuses(competition, invited, selected_status, other_status, others
         application.save(update_fields=["status", "modified"])
 
 
+def _with_roles(
+    referees: Iterable[Referee | tuple[Referee, str]],
+) -> dict[Referee, str]:
+    """The role of every referee, `referee` for those given without one."""
+    roles: dict[Referee, str] = {}
+    for item in referees:
+        referee, role = item if isinstance(item, tuple) else (item, Role.REFEREE)
+        roles.setdefault(referee, role)
+    return roles
+
+
 @transaction.atomic
 def save_invitation(
     competition: Competition,
-    referees: Iterable[Referee],
-    head_referee: Referee | None,
+    referees: Iterable[Referee | tuple[Referee, str]],
     subject: str,
     message: str = "",
     copy_users: Iterable[User] = (),
     copy_emails: Iterable[str] = (),
 ) -> Invitation:
     """
-    Save the draft of the invitation. Selected applications become selected,
-    the others not selected. Referees who were already invited stay invited
-    until the changed invitation is sent. The further recipients get a copy
-    of the e-mail.
+    Save the draft of the invitation. The referees are given on their own or
+    together with their role (`referee` if left out). Selected applications
+    become selected, the others not selected. Referees who were already
+    invited stay invited until the changed invitation is sent. The further
+    recipients get a copy of the e-mail.
     """
-    referees = list(dict.fromkeys(referees))
-    if head_referee is not None and head_referee not in referees:
-        referees.insert(0, head_referee)
+    roles = _with_roles(referees)
 
     invitation = draft(competition)
     if invitation is None:
         invitation = Invitation(
             competition=competition, previous_invitation=latest_sent(competition)
         )
-    invitation.head_referee = head_referee
     invitation.subject = subject
     invitation.message = message
     invitation.copy_emails = _unique_emails(copy_emails)
     invitation.save()
     invitation.send_copy.set(copy_users)
 
-    invited = _applications(competition, referees)
-    invitation.invited.set(invited)
+    invited = _applications(competition, roles)
+    invitation.invited_referees.all().delete()
+    InvitedReferee.objects.bulk_create(
+        InvitedReferee(
+            invitation=invitation, application=application, role=roles[referee]
+        )
+        for referee, application in zip(roles, invited, strict=True)
+    )
     _update_statuses(
         competition,
         invited,
@@ -183,9 +224,8 @@ def save_invitation(
 @transaction.atomic
 def send_invitation(invitation: Invitation, sender=None) -> Invitation:
     """
-    Send the invitation: the invited applications become invited, all others
-    declined, and the head referee is set on the competition. The e-mails
-    go out once the changes are saved.
+    Send the invitation: the invited applications become invited, all
+    others declined. The e-mails go out once the changes are saved.
     """
     if invitation.is_sent:
         raise ValueError("This invitation was already sent.")
@@ -201,8 +241,6 @@ def send_invitation(invitation: Invitation, sender=None) -> Invitation:
         other_status=Status.DECLINED,
         others=[Status.APPLIED, Status.SELECTED, Status.NOTSELECTED, Status.INVITED],
     )
-    competition.head_referee = invitation.head_referee
-    competition.save(update_fields=["head_referee", "modified"])
 
     from competition.tasks import send_invitation_mails
 
@@ -210,20 +248,45 @@ def send_invitation(invitation: Invitation, sender=None) -> Invitation:
     return invitation
 
 
-def invited_referees(invitation: Invitation) -> list[Referee]:
-    """The invited referees, the head referee first, then by name."""
-    referees = [
-        a.user for a in invitation.invited.select_related("user__user").order_by()
-    ]
-    referees.sort(
-        key=lambda r: (
-            r.pk != invitation.head_referee_id,
-            r.user.last_name.lower(),
-            r.user.first_name.lower(),
-            r.name.lower(),
-        )
+def _name_key(referee: Referee):
+    return (
+        referee.user.last_name.lower(),
+        referee.user.first_name.lower(),
+        referee.name.lower(),
     )
-    return referees
+
+
+def _invited_with_roles(invitation: Invitation) -> list[tuple[Referee, str]]:
+    rows = invitation.invited_referees.select_related("application__user__user")
+    return [(row.application.user, row.role) for row in rows.order_by()]
+
+
+def grouped_referees(invitation: Invitation) -> list[dict]:
+    """
+    The invited referees grouped by role, in the order of ROLE_ORDER and by
+    name within each group. Roles nobody has are left out.
+    """
+    by_role: dict[str, list[Referee]] = {}
+    for referee, role in _invited_with_roles(invitation):
+        by_role.setdefault(role, []).append(referee)
+    return [
+        {
+            "role": role.value,
+            "label": ROLE_GROUP_LABELS[role],
+            "referees": sorted(by_role[role], key=_name_key),
+        }
+        for role in ROLE_ORDER
+        if by_role.get(role)
+    ]
+
+
+def invited_referees(invitation: Invitation) -> list[Referee]:
+    """The invited referees, the head referee first, then by role and name."""
+    return [
+        referee
+        for group in grouped_referees(invitation)
+        for referee in group["referees"]
+    ]
 
 
 def _unique_emails(emails: Iterable[str]) -> list[str]:
@@ -249,15 +312,14 @@ def missing_emails(invitation: Invitation) -> list[str]:
 
 def _context(invitation: Invitation, recipient: str) -> dict:
     competition = invitation.competition
-    referees = invited_referees(invitation)
+    groups = grouped_referees(invitation)
     return {
         "recipient": recipient,
         "message": invitation.message,
         "event": competition.event,
         "competition": competition,
         "end": competition.start + competition.duration,
-        "head_referee": invitation.head_referee,
-        "referees": referees,
+        "groups": groups,
         "is_update": invitation.previous_invitation_id is not None,
     }
 

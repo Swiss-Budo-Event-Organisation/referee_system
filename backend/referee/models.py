@@ -1,7 +1,5 @@
 from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
-from django.core.validators import MaxValueValidator
-from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext as _
 
@@ -227,21 +225,3 @@ class Examination(models.Model):
         if isinstance(candidate, User):
             candidate = candidate.referee
         return Examination.objects.create(candidate=candidate, **kwargs)
-
-
-class RefereeRole(models.Model):
-    name = models.CharField(unique=True, max_length=50)
-    order = models.IntegerField(
-        validators=[MinValueValidator(-100), MaxValueValidator(100)]
-    )
-
-    class Meta:
-        ordering = ["order", "name"]
-        verbose_name = _("Role")
-        verbose_name_plural = _("Roles")
-
-    def __str__(self) -> str:
-        """
-        Return the name as the string representation.
-        """
-        return self.name

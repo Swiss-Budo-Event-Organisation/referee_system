@@ -70,6 +70,9 @@ export async function getExaminations(signal: AbortSignal) {
     return getRequest("/api/examinations/user/", signal);
 }
 
+/** The invited referees with one role, such as all observers. */
+export type InvitedGroupType = { role: string; label: string; referees: string[] };
+
 /** A sent invitation as its invited referees read it. */
 export type ReceivedInvitationType = {
     subject: string;
@@ -84,8 +87,11 @@ export type ReceivedInvitationType = {
     start: string;
     end: string;
     info: string;
-    /** The head referee first, then by name. */
-    referees: { name: string; head: boolean }[];
+    /** The invited referees by role, in the order of the e-mail; each group by name. */
+    groups: InvitedGroupType[];
+    /** The reader's own role. */
+    role: string;
+    role_display: string;
 };
 
 /** The invitation sent last for one of the user's own applications. */

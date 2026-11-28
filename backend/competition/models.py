@@ -15,7 +15,6 @@ from helper.models import Category
 from helper.models import Location
 from referee.models import Referee
 from referee.models import RefereeLicense
-from referee.models import RefereeRole
 
 
 class CompetitionCategory(Category):
@@ -137,13 +136,6 @@ class Competition(models.Model):
     )
     category = models.ManyToManyField(CompetitionCategory, verbose_name=_("Category"))
     info = models.TextField(verbose_name=_("Information"), blank=True)
-    head_referee = models.ForeignKey(
-        Referee,
-        on_delete=models.SET_NULL,
-        blank=True,
-        null=True,
-        related_name="+",
-    )
     referees = models.IntegerField(
         verbose_name=_("Number of Referees"),
         validators=[MinValueValidator(1), MaxValueValidator(100)],
@@ -285,13 +277,6 @@ class Application(models.Model):
         related_name="applications",
     )
     status = models.IntegerField(choices=Status, default=Status.APPLIED)
-    role = models.ForeignKey(
-        RefereeRole,
-        on_delete=models.PROTECT,
-        blank=True,
-        null=True,
-        related_name="+",
-    )
 
     class Meta:
         order_with_respect_to = "user"
@@ -334,15 +319,8 @@ class Invitation(models.Model):
         verbose_name=_("Invited"),
         related_name="invitation",
         related_query_name="invitation",
+        through="InvitedReferee",
         blank=True,
-    )
-    head_referee = models.ForeignKey(
-        Referee,
-        on_delete=models.SET_NULL,
-        blank=True,
-        null=True,
-        related_name="+",
-        verbose_name=_("Head referee"),
     )
     send_copy = models.ManyToManyField(
         User, blank=True, verbose_name=_("Further recipients (users)")
@@ -375,3 +353,69 @@ class Invitation(models.Model):
     @property
     def is_sent(self) -> bool:
         return self.sent is not None
+
+    @property
+    def head_referee(self) -> Referee | None:
+        """The referee invited as head referee, if there is one."""
+        invited = (
+            self.invited_referees.filter(role=InvitedReferee.Role.HEAD_REFEREE)
+            .select_related("application__user__user")
+            .first()
+        )
+        return invited.application.user if invited is not None else None
+
+
+class InvitedReferee(models.Model):
+    """
+    An application invited with an invitation, and the role the referee
+    has in it. Every invitation has at most one head referee.
+    """
+
+    class Role(models.TextChoices):
+        REFEREE = "referee", _("Referee")
+        HEAD_REFEREE = "head_referee", _("Head referee")
+        OBSERVER = "observer", _("Observer")
+        CANDIDATE = "candidate", _("Candidate")
+        EXAM_CANDIDATE = "exam_candidate", _("Exam candidate")
+
+    invitation = models.ForeignKey(
+        Invitation,
+        on_delete=models.CASCADE,
+        related_name="invited_referees",
+        verbose_name=_("Invitation"),
+    )
+    application = models.ForeignKey(
+        Application,
+        on_delete=models.CASCADE,
+        related_name="invited_as",
+        verbose_name=_("Application"),
+    )
+    role = models.CharField(
+        max_length=20,
+        choices=Role,
+        default=Role.REFEREE,
+        verbose_name=_("Role"),
+    )
+
+    class Meta:
+        verbose_name = _("Invited referee")
+        verbose_name_plural = _("Invited referees")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["invitation", "application"],
+                name="unique_invited_application",
+            ),
+            models.UniqueConstraint(
+                fields=["invitation"],
+                condition=models.Q(role="head_referee"),
+                name="one_head_referee_per_invitation",
+                violation_error_message=_("Only one head referee can be selected."),
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.application.user.name} ({self.get_role_display()})"
+
+    @property
+    def competition(self):
+        return self.invitation.competition

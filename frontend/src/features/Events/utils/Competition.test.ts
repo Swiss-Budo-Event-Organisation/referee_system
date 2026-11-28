@@ -18,7 +18,6 @@ const competition: CompetitionType = {
     application: true,
     application_open: null,
     application_close: null,
-    head_referee: null,
     modified: "2024-01-01T00:00",
 };
 const now = new Date("2030-06-01T12:00");
