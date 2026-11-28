@@ -80,7 +80,7 @@ export function Header() {
                         {loggedIn && (
                             <>
                                 <NavItem to="/events" active={within(pathname, "/events") && !creating}>Events</NavItem>
-                                {canCreateEvents && <NavItem to="/events/new" active={creating}>New Event</NavItem>}
+                                {canCreateEvents && <NavItem to="/events/new" active={creating}>New event</NavItem>}
                                 {canViewPending && (
                                     <NavItem to="/accounts/pending" active={within(pathname, "/accounts/pending")}>
                                         Pending accounts

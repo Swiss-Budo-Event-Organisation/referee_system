@@ -1,8 +1,9 @@
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { ThemeLiteral, UserType } from "../lib/types";
 import { UserContext } from "./UserContext";
+import { usePageTitle } from "./usePageTitle";
 import { getUser } from "../lib/auth";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
@@ -19,6 +20,8 @@ function MainLayout() {
     const id = getUser();
     const [user, setUser] = useState<UserType>({ id, "isAuthenticated": id !== undefined });
     const [theme, setTheme] = useState<string>(selectedTheme || defaultTheme);
+    const main = useRef<HTMLElement>(null);
+    usePageTitle(main);
     function toggleTheme(): void {
         setTheme((prev) => {
             const next: ThemeLiteral = (prev === "light") ? "dark" : "light"
@@ -29,11 +32,14 @@ function MainLayout() {
     }
     return (
         <UserContext.Provider value={{ user, setUser, theme, toggleTheme }} >
+            <a href="#main" className="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-body border rounded shadow"
+                style={{ zIndex: 1100 }}>Skip to main content</a>
             <header>
                 <Header />
             </header>
             <Suspense>
-                <main className="container">
+                {/* Focused after moving to another page, so it is announced; not a tab stop. */}
+                <main id="main" ref={main} tabIndex={-1} className="container">
                     <Outlet />
                 </main>
             </Suspense>

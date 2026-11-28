@@ -46,8 +46,13 @@ function Logout() {
   return <LoadingIndicator />
 }
 
+/** Registering is for new users, so whoever is logged in is logged out. */
 function RegisterandLogout() {
+  const { user, setUser } = useContext(UserContext);
   clearTokens()
+  useEffect(() => {
+    if (user.isAuthenticated) setUser({ "id": undefined, "isAuthenticated": false });
+  }, [user.isAuthenticated, setUser]);
   return <Register />
 }
 
@@ -58,102 +63,104 @@ function App() {
       <Route path="/" element={<MainLayout />}>
         <Route index element={<Navigate to="/events/" />} />
         <Route path="events/" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <EventOverview />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="events/new" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <EventCreate />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="events/:pk/details" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <EventDetails />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="events/:pk/edit" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <EventEdit />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="events/:pk" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <EventDetail />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="competitions/:pk/invitation" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <CompetitionInvitation />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="profile" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <UserProfile />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="applications" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <UserApplications />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="security" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <Security />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="onboarding" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <Onboarding />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="accounts/pending" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ProtectedRoute>
               <PendingAccounts />
             </ProtectedRoute>
           </Suspense>
         } />
         <Route path="confirm-email" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <ConfirmEmail />
           </Suspense>
         } />
         <Route path="login" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <Login />
           </Suspense>
         } />
         <Route path="logout" element={<Logout />} />
+        <Route path="register" element={
+          <Suspense fallback={<LoadingIndicator />}>
+            <RegisterandLogout />
+          </Suspense>
+        } />
         <Route path="*" element={
-          <Suspense fallback={<LoadingIndicator size="15rem" />}>
+          <Suspense fallback={<LoadingIndicator />}>
             <NotFound />
           </Suspense>
         } />
       </Route>
-      <Route path="register" element={
-        <RegisterandLogout />
-      } />
     </>
   ))
 

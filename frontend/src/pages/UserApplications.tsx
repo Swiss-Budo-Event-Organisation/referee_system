@@ -8,7 +8,7 @@ function UserApplications() {
     if (user.id === undefined) return <NotFound />
     return (
         <>
-            <h1 className="mb-4">My Applications</h1>
+            <h1 className="mb-4">My applications</h1>
             <ApplicationsList user={user.id} />
         </>
     );
