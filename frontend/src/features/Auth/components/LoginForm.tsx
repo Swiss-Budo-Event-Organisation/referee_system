@@ -102,7 +102,10 @@ function LoginForm({ next }: { next: string | null }) {
                                     : "Recovery code"}
                             </Form.Label>
                             <Form.Control name="code" id="code" autoComplete="one-time-code"
-                                inputMode="numeric" autoFocus disabled={isLoading} />
+                                inputMode="numeric" disabled={isLoading}
+                                // The only field of this step, which the user just asked for.
+                                // eslint-disable-next-line jsx-a11y-x/no-autofocus
+                                autoFocus />
                         </Form.Group>
                         <SubmitButton busy={isLoading} busyLabel="Verifying…">Verify</SubmitButton>
                     </Form>

@@ -7,6 +7,7 @@ import api, { getRequest } from "./lib/api";
 import { login, logout, mfaAuthenticate } from "./lib/allauth";
 import { clearTokens, getUser, setTokens } from "./lib/auth";
 import { logInAs, makeToken } from "./test/utils";
+import { expectNoAxeViolations } from "./test/axe";
 
 vi.mock("./lib/api", () => {
   const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
@@ -987,5 +988,26 @@ describe("App", () => {
     logIn();
     renderApp("/does-not-exist");
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+  });
+});
+
+describe("accessibility", () => {
+  const pages: [string, boolean, { name: string; level?: number }][] = [
+    ["/login", false, { name: "Log in", level: 1 }],
+    ["/register", false, { name: "Register", level: 1 }],
+    ["/events/", true, { name: "Upcoming events" }],
+    ["/events/1", true, { name: "Swiss Open", level: 1 }],
+    ["/profile", true, { name: "Profile", level: 1 }],
+    ["/applications", true, { name: "My applications", level: 1 }],
+    ["/does-not-exist", true, { name: "Page not found" }],
+  ];
+
+  it.each(pages)("finds no axe violations on %s", async (path, loggedIn, heading) => {
+    if (loggedIn) logIn();
+    renderApp(path);
+    expect(await screen.findByRole("heading", heading)).toBeInTheDocument();
+    // Let the queries that fill the page settle before checking it.
+    await waitFor(() => expect(screen.queryByRole("status", { name: /Loading/ })).not.toBeInTheDocument());
+    await expectNoAxeViolations();
   });
 });

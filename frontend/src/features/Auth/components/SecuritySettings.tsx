@@ -218,6 +218,8 @@ function SecurityKey({ authenticator, reload, withReauth, confirm }: { authentic
             {editing ? (
                 <Form onSubmit={rename}>
                     <InputGroup>
+                        {/* Replaces the Rename button that had the focus. */}
+                        {/* eslint-disable-next-line jsx-a11y-x/no-autofocus */}
                         <Form.Control name="name" aria-label={`New name of ${authenticator.name}`} defaultValue={authenticator.name} maxLength={100} required autoFocus />
                         <Button type="submit">Save</Button>
                         <Button variant="outline-secondary" onClick={() => setEditing(false)}>Cancel</Button>

@@ -67,6 +67,8 @@ function MultiSelectDropdown({
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={handleSearchKey}
+                        // The user opened the menu to search in it.
+                        // eslint-disable-next-line jsx-a11y-x/no-autofocus
                         autoFocus
                     />
                 </div>

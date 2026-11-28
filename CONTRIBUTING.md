@@ -40,6 +40,11 @@ uv run manage.py test       # tests, no other services needed
   ```sh
   cd backend && uv run pre-commit run --all-files
   ```
+  The frontend is formatted with [Prettier](https://prettier.io) and linted with ESLint, including accessibility rules ([jsx-a11y-x](https://github.com/es-tooling/eslint-plugin-jsx-a11y-x)):
+  ```sh
+  cd frontend && npm run format && npm run lint
+  ```
+- **Accessibility:** the frontend tests run [axe](https://github.com/dequelabs/axe-core) on the main pages with `expectNoAxeViolations()` from `src/test/axe.ts`. Use it in tests of new pages. jsdom can't check colour contrast, so check new colours in both themes by hand.
 - **Database changes:** commit the migrations together with the model changes.
 - **Settings:** values that differ between deployments are read from the environment. Add new ones to the matching example file (`.env.prod.example`, `backend/.env.example`).
 - **Dependencies:** add them with the package manager (`uv add` or `npm install`) and commit the updated lock files. Don't edit lock files by hand. Keep upgrades separate from feature work.

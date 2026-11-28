@@ -58,7 +58,10 @@ function ReauthModal({ flows, onDone }: Props) {
                         <Form.Group className="mb-3">
                             <Form.Label htmlFor="reauth-password">Password</Form.Label>
                             <Form.Control id="reauth-password" name="password" type="password"
-                                autoComplete="current-password" autoFocus disabled={busy} />
+                                autoComplete="current-password" disabled={busy}
+                                // The first field of a dialog the user's action opened.
+                                // eslint-disable-next-line jsx-a11y-x/no-autofocus
+                                autoFocus />
                         </Form.Group>
                         <Button type="submit" disabled={busy}>Confirm</Button>
                     </Form>
