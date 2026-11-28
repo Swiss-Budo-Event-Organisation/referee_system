@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import api from "../../../lib/api";
 import { extractDay, extractTime } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { useConfirm } from "../../../hooks/useConfirm";
 import StatusBadge from "../../Events/components/StatusBadge";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
 import { RefereeOptionType } from "../../Events/utils/EventForm";
@@ -289,6 +290,7 @@ function InvitationContent({ data, referees }: ContentProps) {
     const queryClient = useQueryClient();
     const [form, setForm] = useState<InvitationForm>(() => invitationForm(data));
     const [errors, setErrors] = useState<string[]>([]);
+    const { confirm, dialog } = useConfirm();
     const competition = data.competition;
     const applied = new Set(data.applications.map((a) => a.user));
     const names = new Map(referees.map((r) => [r.id, r.name]));
@@ -328,19 +330,29 @@ function InvitationContent({ data, referees }: ContentProps) {
         mutation.mutate(false);
     }
 
-    function send() {
+    async function send() {
         const count = invitationPayload(form).referees.length;
         const copies = form.copyUsers.length + form.copyEmails.length;
         const further = copies ? ` and ${copies} further recipient${copies === 1 ? "" : "s"}` : "";
-        if (window.confirm(`Send the invitation to ${count} referee${count === 1 ? "" : "s"}${further}?`)) {
-            mutation.mutate(true);
-        }
+        const confirmed = await confirm({
+            title: data.last_sent ? "Send the update?" : "Send the invitation?",
+            body: `The e-mail goes to ${count} referee${count === 1 ? "" : "s"}${further}. `
+                + "Sent e-mails cannot be called back.",
+            confirmLabel: data.last_sent ? "Send update" : "Send invitation",
+            variant: "primary",
+        });
+        if (confirmed) mutation.mutate(true);
     }
 
     const selected = invitationPayload(form).referees.length;
     const needed = competition.referees;
     const disabled = mutation.isPending;
-    const canSend = selected > 0 && form.headReferee !== null && form.subject.trim() !== "";
+    const missing = [
+        selected === 0 && "at least one referee",
+        form.headReferee === null && "the head referee",
+        form.subject.trim() === "" && "a subject",
+    ].filter(Boolean) as string[];
+    const canSend = missing.length === 0;
 
     return (
         <Form onSubmit={save}>
@@ -364,7 +376,7 @@ function InvitationContent({ data, referees }: ContentProps) {
                 <Col lg={7}>
                     <Card className="shadow-sm">
                         <Card.Header className="d-flex justify-content-between align-items-center">
-                            <strong>Referees</strong>
+                            <h2 className="h6 mb-0 fw-bold">Referees</h2>
                             <span className="small">
                                 {selected} selected{needed ? ` of ${needed} needed` : ""}
                             </span>
@@ -403,7 +415,7 @@ function InvitationContent({ data, referees }: ContentProps) {
                 </Col>
                 <Col lg={5}>
                     <Card className="shadow-sm">
-                        <Card.Header><strong>E-mail</strong></Card.Header>
+                        <Card.Header><h2 className="h6 mb-0 fw-bold">E-mail</h2></Card.Header>
                         <Card.Body>
                             <Form.Group className="mb-3" controlId="invitation-subject">
                                 <Form.Label>Subject</Form.Label>
@@ -438,7 +450,12 @@ function InvitationContent({ data, referees }: ContentProps) {
                             <FurtherRecipients form={form} setForm={setForm} referees={referees} disabled={disabled} />
                             <Preview form={form} names={names} />
                         </Card.Body>
-                        <Card.Footer className="d-flex justify-content-end gap-2">
+                        <Card.Footer className="d-flex flex-wrap justify-content-end align-items-center gap-2">
+                            {!canSend && (
+                                <span id="invitation-send-missing" className="small text-body-secondary me-auto">
+                                    To send, choose {missing.join(", ")}.
+                                </span>
+                            )}
                             <Button type="submit" variant="outline-primary" disabled={disabled}>
                                 <i className="bi bi-save" aria-hidden="true" /> Save
                             </Button>
@@ -446,7 +463,7 @@ function InvitationContent({ data, referees }: ContentProps) {
                                 variant="primary"
                                 onClick={send}
                                 disabled={disabled || !canSend}
-                                title={canSend ? undefined : "Select referees, the head referee and a subject first."}
+                                aria-describedby={canSend ? undefined : "invitation-send-missing"}
                             >
                                 <i className="bi bi-send" aria-hidden="true" /> {data.last_sent ? "Send update" : "Send invitation"}
                             </Button>
@@ -454,6 +471,7 @@ function InvitationContent({ data, referees }: ContentProps) {
                     </Card>
                 </Col>
             </Row>
+            {dialog}
         </Form>
     );
 }
@@ -463,7 +481,7 @@ function InvitationView({ pk }: { pk: number }) {
     const query = useInvitationQuery(pk);
     const referees = useRefereesQuery();
 
-    if (query.isLoading || referees.isLoading) return <LoadingIndicator size="15rem" />;
+    if (query.isLoading || referees.isLoading) return <LoadingIndicator />;
     if (query.isError || !query.data) {
         const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
         return (

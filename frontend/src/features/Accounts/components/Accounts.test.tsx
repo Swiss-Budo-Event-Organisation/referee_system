@@ -216,8 +216,8 @@ describe("PendingAccounts", () => {
     responses["/api/user/9"] = { ...newcomer, permissions: ["accounts.view_account"] };
     renderWith(<PendingAccounts />);
     const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
-    expect(within(row).queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
-    expect(within(row).queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: /^Approve/ })).not.toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: /^Delete/ })).not.toBeInTheDocument();
   });
 
   it("approves an account with a group and an examination", async () => {
@@ -227,7 +227,7 @@ describe("PendingAccounts", () => {
 
     const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
     expect(within(row).getByText("paul@example.com")).toBeInTheDocument();
-    await user.click(within(row).getByRole("button", { name: "Approve" }));
+    await user.click(within(row).getByRole("button", { name: "Approve Paul Pending" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Approve Paul Pending" });
     await user.click(await within(dialog).findByRole("button", { name: "Groups" }));
@@ -251,7 +251,7 @@ describe("PendingAccounts", () => {
     renderWith(<PendingAccounts />);
 
     const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
-    await user.click(within(row).getByRole("button", { name: "Delete" }));
+    await user.click(within(row).getByRole("button", { name: "Delete the registration of Paul Pending" }));
     const dialog = await screen.findByRole("dialog", { name: "Delete the registration?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
 

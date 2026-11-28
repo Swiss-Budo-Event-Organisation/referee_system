@@ -3,6 +3,8 @@ import { Alert, Badge, Button, Card, Form, InputGroup, ListGroup } from "react-b
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { ConfirmOptions } from "../../../components/ConfirmModal";
+import { useConfirm } from "../../../hooks/useConfirm";
 import {
     activateTOTP,
     addWebAuthn,
@@ -26,6 +28,7 @@ function date(timestamp: number | null): string {
 }
 
 type Reauth = ReturnType<typeof useReauth>["withReauth"];
+type Confirm = (options: ConfirmOptions) => Promise<boolean>;
 
 type PasswordErrors = { current?: string; new?: string; repeat?: string; other?: string };
 
@@ -95,14 +98,14 @@ function Password() {
                     <p className="small text-body-secondary">
                         Changing the password logs you out on all other devices.
                     </p>
-                    <Button type="submit" disabled={busy}>Change password</Button>
+                    <Button type="submit" disabled={busy}>{busy ? "Changing…" : "Change password"}</Button>
                 </Form>
             </Card.Body>
         </Card>
     );
 }
 
-function AuthenticatorApp({ active, reload, withReauth }: { active?: Authenticator; reload: () => void; withReauth: Reauth }) {
+function AuthenticatorApp({ active, reload, withReauth, confirm }: { active?: Authenticator; reload: () => void; withReauth: Reauth; confirm: Confirm }) {
     const [setup, setSetup] = useState<{ secret: string; url: string } | null>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -131,7 +134,11 @@ function AuthenticatorApp({ active, reload, withReauth }: { active?: Authenticat
     }
 
     async function deactivate() {
-        if (!window.confirm("Remove the authenticator app? Its codes will stop working.")) return;
+        if (!await confirm({
+            title: "Remove the authenticator app?",
+            body: "Its codes stop working. You can set it up again later.",
+            confirmLabel: "Remove",
+        })) return;
         const res = await withReauth(() => deactivateTOTP());
         if (res.status === 200) {
             toast.success("The authenticator app was removed.");
@@ -176,7 +183,7 @@ function AuthenticatorApp({ active, reload, withReauth }: { active?: Authenticat
     );
 }
 
-function SecurityKey({ authenticator, reload, withReauth }: { authenticator: Authenticator; reload: () => void; withReauth: Reauth }) {
+function SecurityKey({ authenticator, reload, withReauth, confirm }: { authenticator: Authenticator; reload: () => void; withReauth: Reauth; confirm: Confirm }) {
     const [editing, setEditing] = useState(false);
 
     async function rename(event: FormEvent<HTMLFormElement>) {
@@ -192,7 +199,11 @@ function SecurityKey({ authenticator, reload, withReauth }: { authenticator: Aut
     }
 
     async function remove() {
-        if (!window.confirm(`Remove "${authenticator.name}"? You can no longer log in with it.`)) return;
+        if (!await confirm({
+            title: `Remove “${authenticator.name}”?`,
+            body: "You can no longer log in with it.",
+            confirmLabel: "Remove",
+        })) return;
         const res = await withReauth(() => deleteWebAuthn([authenticator.id!]));
         if (res.status === 200) {
             toast.success(`"${authenticator.name}" was removed.`);
@@ -207,7 +218,7 @@ function SecurityKey({ authenticator, reload, withReauth }: { authenticator: Aut
             {editing ? (
                 <Form onSubmit={rename}>
                     <InputGroup>
-                        <Form.Control name="name" aria-label="Name" defaultValue={authenticator.name} maxLength={100} required autoFocus />
+                        <Form.Control name="name" aria-label={`New name of ${authenticator.name}`} defaultValue={authenticator.name} maxLength={100} required autoFocus />
                         <Button type="submit">Save</Button>
                         <Button variant="outline-secondary" onClick={() => setEditing(false)}>Cancel</Button>
                     </InputGroup>
@@ -221,15 +232,17 @@ function SecurityKey({ authenticator, reload, withReauth }: { authenticator: Aut
                             Added {date(authenticator.created_at)}, last used {date(authenticator.last_used_at)}
                         </div>
                     </div>
-                    <Button size="sm" variant="outline-secondary" onClick={() => setEditing(true)}>Rename</Button>
-                    <Button size="sm" variant="outline-danger" onClick={remove}>Remove</Button>
+                    <Button size="sm" variant="outline-secondary" onClick={() => setEditing(true)}
+                        aria-label={`Rename ${authenticator.name}`}>Rename</Button>
+                    <Button size="sm" variant="outline-danger" onClick={remove}
+                        aria-label={`Remove ${authenticator.name}`}>Remove</Button>
                 </div>
             )}
         </ListGroup.Item>
     );
 }
 
-function SecurityKeys({ keys, reload, withReauth }: { keys: Authenticator[]; reload: () => void; withReauth: Reauth }) {
+function SecurityKeys({ keys, reload, withReauth, confirm }: { keys: Authenticator[]; reload: () => void; withReauth: Reauth; confirm: Confirm }) {
     const [busy, setBusy] = useState(false);
     const supported = webauthnSupported();
 
@@ -274,14 +287,15 @@ function SecurityKeys({ keys, reload, withReauth }: { keys: Authenticator[]; rel
                 </p>
                 {keys.length > 0 && (
                     <ListGroup className="mb-3">
-                        {keys.map((key) => <SecurityKey key={key.id} authenticator={key} reload={reload} withReauth={withReauth} />)}
+                        {keys.map((key) => <SecurityKey key={key.id} authenticator={key} reload={reload} withReauth={withReauth} confirm={confirm} />)}
                     </ListGroup>
                 )}
                 {supported ? (
                     <Form onSubmit={add}>
+                        <Form.Label htmlFor="new-key-name">Name of the new key</Form.Label>
                         <InputGroup className="mb-2">
-                            <Form.Control name="name" aria-label="Name of the new key" placeholder="Name, e.g. Laptop" maxLength={100} disabled={busy} />
-                            <Button type="submit" disabled={busy}>Add</Button>
+                            <Form.Control id="new-key-name" name="name" placeholder="e.g. Laptop" maxLength={100} disabled={busy} />
+                            <Button type="submit" disabled={busy}>Add key</Button>
                         </InputGroup>
                         <Form.Check id="passwordless" name="passwordless" defaultChecked disabled={busy}
                             label="Use it as a passkey, to log in without a password" />
@@ -294,7 +308,7 @@ function SecurityKeys({ keys, reload, withReauth }: { keys: Authenticator[]; rel
     );
 }
 
-function RecoveryCodes({ summary, withReauth }: { summary?: Authenticator; withReauth: Reauth }) {
+function RecoveryCodes({ summary, withReauth, confirm }: { summary?: Authenticator; withReauth: Reauth; confirm: Confirm }) {
     const [codes, setCodes] = useState<string[] | null>(null);
 
     async function show() {
@@ -304,7 +318,11 @@ function RecoveryCodes({ summary, withReauth }: { summary?: Authenticator; withR
     }
 
     async function regenerate() {
-        if (!window.confirm("Create new recovery codes? The old ones stop working.")) return;
+        if (!await confirm({
+            title: "Create new recovery codes?",
+            body: "The old codes stop working.",
+            confirmLabel: "Create new codes",
+        })) return;
         const res = await withReauth(() => regenerateRecoveryCodes());
         if (res.status === 200) {
             setCodes(res.data?.unused_codes ?? []);
@@ -345,6 +363,7 @@ function SecuritySettings() {
     const [authenticators, setAuthenticators] = useState<Authenticator[] | null>(null);
     const [failed, setFailed] = useState(false);
     const { withReauth, dialog } = useReauth();
+    const { confirm, dialog: confirmDialog } = useConfirm();
 
     const reload = useCallback(() => {
         getAuthenticators()
@@ -374,9 +393,10 @@ function SecuritySettings() {
                 </Alert>
             )}
             <Password />
-            <SecurityKeys keys={keys} reload={reload} withReauth={withReauth} />
-            <AuthenticatorApp active={totp} reload={reload} withReauth={withReauth} />
-            <RecoveryCodes summary={recovery} withReauth={withReauth} />
+            <SecurityKeys keys={keys} reload={reload} withReauth={withReauth} confirm={confirm} />
+            <AuthenticatorApp active={totp} reload={reload} withReauth={withReauth} confirm={confirm} />
+            <RecoveryCodes summary={recovery} withReauth={withReauth} confirm={confirm} />
+            {confirmDialog}
             {dialog}
         </>
     );

@@ -38,7 +38,6 @@ const reauthRequired = {
 
 beforeEach(() => {
     (getAuthenticators as Mock).mockResolvedValue({ status: 200, data: [key, recovery] });
-    vi.spyOn(window, "confirm").mockReturnValue(true);
 });
 
 describe("SecuritySettings", () => {
@@ -96,15 +95,19 @@ describe("SecuritySettings", () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.click(await screen.findByRole("button", { name: "Rename" }));
-        const name = screen.getByLabelText("Name");
+        await user.click(await screen.findByRole("button", { name: "Rename Laptop" }));
+        const name = screen.getByLabelText("New name of Laptop");
         await user.clear(name);
         await user.type(name, "Phone");
         await user.click(screen.getByRole("button", { name: "Save" }));
         expect(renameWebAuthn).toHaveBeenCalledWith(3, "Phone");
 
-        await user.click(await screen.findByRole("button", { name: "Remove" }));
-        expect(deleteWebAuthn).toHaveBeenCalledWith([3]);
+        await user.click(await screen.findByRole("button", { name: "Remove Laptop" }));
+        // Nothing is removed before it is confirmed in the dialog.
+        expect(deleteWebAuthn).not.toHaveBeenCalled();
+        const dialog = await screen.findByRole("dialog", { name: "Remove “Laptop”?" });
+        await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+        await waitFor(() => expect(deleteWebAuthn).toHaveBeenCalledWith([3]));
     });
 
     it("changes the password", async () => {

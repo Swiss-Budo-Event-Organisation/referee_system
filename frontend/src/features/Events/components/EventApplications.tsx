@@ -7,9 +7,11 @@ import api from "../../../lib/api";
 import { extractDay } from "../../../lib/helper";
 import { CompetitionType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { ConfirmModal } from "../../../components/ConfirmModal";
 import { useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import { EventApplicationType, RefereeOptionType } from "../utils/EventForm";
 import { useIsStaff } from "../../User/hooks/useUserQueries";
+import StatusBadge from "./StatusBadge";
 
 function errorMessages(error: unknown, fallback = "The application could not be added."): string[] {
     if (isAxiosError(error) && error.response?.data && typeof error.response.data === "object") {
@@ -32,6 +34,7 @@ type RemoveProps = { eventId: number; application: EventApplicationType };
  */
 function RemoveApplication({ eventId, application }: RemoveProps) {
     const isStaff = useIsStaff();
+    const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
     const url = `/api/events/${eventId}/applications/${application.id}/`;
 
@@ -46,38 +49,47 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
     });
 
     function remove() {
-        if (window.confirm(`Delete the application of ${application.name}? This cannot be undone.`)) {
-            mutation.mutate(null);
-        }
+        setDeleting(true);
     }
 
     return (
-        <Dropdown align="end">
-            <Dropdown.Toggle
-                variant="outline-secondary"
-                size="sm"
-                disabled={mutation.isPending}
-                aria-label={`Remove the application of ${application.name}`}
-            >
-                <i className="bi bi-person-dash" aria-hidden="true" /> Remove
-            </Dropdown.Toggle>
-            <Dropdown.Menu className="shadow">
-                <Dropdown.Item as="button" disabled={application.status === CANCELLED} onClick={() => mutation.mutate(CANCELLED)}>
-                    Set to cancelled
-                </Dropdown.Item>
-                <Dropdown.Item as="button" disabled={application.status === DECLINED} onClick={() => mutation.mutate(DECLINED)}>
-                    Set to declined
-                </Dropdown.Item>
-                {isStaff && (
-                    <>
-                        <Dropdown.Divider />
-                        <Dropdown.Item as="button" className="text-danger" onClick={remove}>
-                            Delete from the database
-                        </Dropdown.Item>
-                    </>
-                )}
-            </Dropdown.Menu>
-        </Dropdown>
+        <>
+            <Dropdown align="end">
+                <Dropdown.Toggle
+                    variant="outline-secondary"
+                    size="sm"
+                    disabled={mutation.isPending}
+                    aria-label={`Remove the application of ${application.name}`}
+                >
+                    <i className="bi bi-person-dash" aria-hidden="true" /> Remove
+                </Dropdown.Toggle>
+                <Dropdown.Menu className="shadow">
+                    <Dropdown.Item as="button" disabled={application.status === CANCELLED} onClick={() => mutation.mutate(CANCELLED)}>
+                        Set to cancelled
+                    </Dropdown.Item>
+                    <Dropdown.Item as="button" disabled={application.status === DECLINED} onClick={() => mutation.mutate(DECLINED)}>
+                        Set to declined
+                    </Dropdown.Item>
+                    {isStaff && (
+                        <>
+                            <Dropdown.Divider />
+                            <Dropdown.Item as="button" className="text-danger" onClick={remove}>
+                                Delete from the database
+                            </Dropdown.Item>
+                        </>
+                    )}
+                </Dropdown.Menu>
+            </Dropdown>
+            <ConfirmModal
+                show={deleting}
+                title="Delete the application?"
+                body={`The application of ${application.name} will be deleted from the database. This cannot be undone.`}
+                confirmLabel="Delete"
+                busy={mutation.isPending}
+                onCancel={() => setDeleting(false)}
+                onConfirm={() => mutation.mutate(null, { onSettled: () => setDeleting(false) })}
+            />
+        </>
     );
 }
 
@@ -137,7 +149,7 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                             {applications.map((a) => (
                                 <tr key={a.id} className={REMOVED.includes(a.status) ? "text-body-secondary" : undefined}>
                                     <td>{a.name}</td>
-                                    <td>{a.status_display}</td>
+                                    <td><StatusBadge status={a.status} label={a.status_display} /></td>
                                     <td>{extractDay(a.created)}</td>
                                     <td className="text-end">
                                         <RemoveApplication eventId={eventId} application={a} />

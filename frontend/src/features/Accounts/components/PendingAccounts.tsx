@@ -36,10 +36,12 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
             <td>{formatDate(new Date(account.date_joined))}</td>
             <td>{formatDate(new Date(account.expires))}</td>
             {canApprove && <td className="text-end text-nowrap">
-                <Button size="sm" variant="success" className="me-2" onClick={() => setApproving(true)}>
+                <Button size="sm" variant="success" className="me-2" onClick={() => setApproving(true)}
+                    aria-label={`Approve ${name}`}>
                     <i className="bi bi-check-lg me-1" aria-hidden="true" /> Approve
                 </Button>
-                <Button size="sm" variant="outline-danger" onClick={() => setDeleting(true)}>
+                <Button size="sm" variant="outline-danger" onClick={() => setDeleting(true)}
+                    aria-label={`Delete the registration of ${name}`}>
                     <i className="bi bi-trash me-1" aria-hidden="true" /> Delete
                 </Button>
                 <ApproveModal account={account} show={approving} onHide={() => setApproving(false)} />
@@ -48,7 +50,7 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
                         <Modal.Title id={`delete-title-${account.id}`}>Delete the registration?</Modal.Title>
                     </Modal.Header>
                     <Modal.Body className="text-start">
-                        The registration of {name} ({account.email}) is deleted. This cannot be undone.
+                        The registration of {name} ({account.email}) will be deleted. This cannot be undone.
                     </Modal.Body>
                     <Modal.Footer>
                         <Button variant="secondary" onClick={() => setDeleting(false)}>Cancel</Button>
@@ -66,7 +68,7 @@ function PendingAccounts() {
     const canApprove = useCanApproveAccounts() === true;
     const accounts = usePendingAccountsQuery(canView === true);
 
-    if (canView === undefined) return <LoadingIndicator size="15rem" />;
+    if (canView === undefined) return <LoadingIndicator />;
     if (!canView) return <Alert variant="warning">You may not see the accounts awaiting approval.</Alert>;
     return (
         <>
@@ -80,13 +82,14 @@ function PendingAccounts() {
             {accounts.data?.length === 0 && <p>No accounts are awaiting approval.</p>}
             {accounts.data && accounts.data.length > 0 && (
                 <Table responsive hover className="align-middle">
+                    <caption className="visually-hidden">Accounts awaiting approval</caption>
                     <thead>
                         <tr>
                             <th>Name</th>
                             <th>Username</th>
                             <th>E-mail</th>
                             <th>Registered</th>
-                            <th>Deleted on</th>
+                            <th>Expires on</th>
                             {canApprove && <th><span className="visually-hidden">Actions</span></th>}
                         </tr>
                     </thead>

@@ -47,9 +47,9 @@ function ReauthModal({ flows, onDone }: Props) {
     }
 
     return (
-        <Modal show onHide={() => onDone(false)} centered>
+        <Modal show onHide={() => onDone(false)} centered aria-labelledby="reauth-title">
             <Modal.Header closeButton>
-                <Modal.Title>Confirm it is you</Modal.Title>
+                <Modal.Title id="reauth-title">Confirm it is you</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {error && <Alert variant="danger">{error}</Alert>}
