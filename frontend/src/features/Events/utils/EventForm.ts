@@ -285,18 +285,18 @@ export function buildEventPayload(form: EventForm) {
         form.locationMode === "existing"
             ? { location: Number(form.location) }
             : {
-                new_location: {
-                    name: form.newLocation.name.trim(),
-                    description: form.newLocation.description,
-                    address: {
-                        street: form.newLocation.street.trim(),
-                        house_number: form.newLocation.houseNumber.trim(),
-                        area_code: form.newLocation.areaCode.trim(),
-                        city: form.newLocation.city.trim(),
-                        country: form.newLocation.country.trim(),
-                    },
-                },
-            };
+                  new_location: {
+                      name: form.newLocation.name.trim(),
+                      description: form.newLocation.description,
+                      address: {
+                          street: form.newLocation.street.trim(),
+                          house_number: form.newLocation.houseNumber.trim(),
+                          area_code: form.newLocation.areaCode.trim(),
+                          city: form.newLocation.city.trim(),
+                          country: form.newLocation.country.trim(),
+                      },
+                  },
+              };
     return {
         name: form.name.trim(),
         info: form.info,
@@ -397,7 +397,11 @@ export function parseServerErrors(data: unknown): EventFormErrors {
             }
             for (const [index, dayErrors] of entries) {
                 if (dayErrors && typeof dayErrors === "object" && !Array.isArray(dayErrors)) {
-                    const mapped = mapFields(dayErrors as Record<string, unknown>, competitionFieldNames, errors.general);
+                    const mapped = mapFields(
+                        dayErrors as Record<string, unknown>,
+                        competitionFieldNames,
+                        errors.general,
+                    );
                     if (Object.keys(mapped).length > 0) errors.competitions[Number(index)] = mapped;
                 }
             }

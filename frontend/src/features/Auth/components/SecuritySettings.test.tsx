@@ -18,17 +18,29 @@ vi.mock("../../../lib/allauth", async (importOriginal) => {
     const mocked = Object.fromEntries(
         Object.entries(actual).map(([name, value]) =>
             // Keep the helpers that read responses, mock every call.
-            [name, ["pendingFlow", "needsReauthentication", "isLoggedIn", "errorMessage"].includes(name) ? value : vi.fn()],
+            [
+                name,
+                ["pendingFlow", "needsReauthentication", "isLoggedIn", "errorMessage"].includes(name) ? value : vi.fn(),
+            ],
         ),
     );
     return mocked;
 });
 
 const key = {
-    id: 3, type: "webauthn", name: "Laptop", is_passwordless: true, created_at: 1735689600, last_used_at: null,
+    id: 3,
+    type: "webauthn",
+    name: "Laptop",
+    is_passwordless: true,
+    created_at: 1735689600,
+    last_used_at: null,
 };
 const recovery = {
-    type: "recovery_codes", created_at: 1735689600, last_used_at: null, total_code_count: 10, unused_code_count: 9,
+    type: "recovery_codes",
+    created_at: 1735689600,
+    last_used_at: null,
+    total_code_count: 10,
+    unused_code_count: 9,
 };
 const reauthRequired = {
     status: 401,
@@ -38,7 +50,6 @@ const reauthRequired = {
 
 beforeEach(() => {
     (getAuthenticators as Mock).mockResolvedValue({ status: 200, data: [key, recovery] });
-    vi.spyOn(window, "confirm").mockReturnValue(true);
 });
 
 describe("SecuritySettings", () => {
@@ -52,7 +63,11 @@ describe("SecuritySettings", () => {
 
     it("sets up the authenticator app after confirming the password", async () => {
         (getTOTP as Mock).mockResolvedValue({
-            status: 404, meta: { secret: "JBSWY3DPEHPK3PXP", totp_url: "otpauth://totp/Referee%20System:john?secret=JBSWY3DPEHPK3PXP" },
+            status: 404,
+            meta: {
+                secret: "JBSWY3DPEHPK3PXP",
+                totp_url: "otpauth://totp/Referee%20System:john?secret=JBSWY3DPEHPK3PXP",
+            },
         });
         (activateTOTP as Mock)
             .mockResolvedValueOnce(reauthRequired)
@@ -96,15 +111,19 @@ describe("SecuritySettings", () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.click(await screen.findByRole("button", { name: "Rename" }));
-        const name = screen.getByLabelText("Name");
+        await user.click(await screen.findByRole("button", { name: "Rename Laptop" }));
+        const name = screen.getByLabelText("New name of Laptop");
         await user.clear(name);
         await user.type(name, "Phone");
         await user.click(screen.getByRole("button", { name: "Save" }));
         expect(renameWebAuthn).toHaveBeenCalledWith(3, "Phone");
 
-        await user.click(await screen.findByRole("button", { name: "Remove" }));
-        expect(deleteWebAuthn).toHaveBeenCalledWith([3]);
+        await user.click(await screen.findByRole("button", { name: "Remove Laptop" }));
+        // Nothing is removed before it is confirmed in the dialog.
+        expect(deleteWebAuthn).not.toHaveBeenCalled();
+        const dialog = await screen.findByRole("dialog", { name: "Remove “Laptop”?" });
+        await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+        await waitFor(() => expect(deleteWebAuthn).toHaveBeenCalledWith([3]));
     });
 
     it("changes the password", async () => {
@@ -139,7 +158,11 @@ describe("SecuritySettings", () => {
         (changePassword as Mock).mockResolvedValue({
             status: 400,
             errors: [
-                { code: "enter_current_password", param: "current_password", message: "Please type your current password." },
+                {
+                    code: "enter_current_password",
+                    param: "current_password",
+                    message: "Please type your current password.",
+                },
             ],
         });
         const user = userEvent.setup();

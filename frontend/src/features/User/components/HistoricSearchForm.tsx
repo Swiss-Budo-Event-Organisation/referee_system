@@ -41,39 +41,61 @@ function HistoricSearchForm({ onSearch, active }: HistoricSearchFormProps) {
                     <Row className="g-2">
                         <Form.Group as={Col} sm={6} lg={3} controlId="historic-start-after">
                             <Form.Label className="small mb-1">Starting from</Form.Label>
-                            <Form.Control type="date" value={criteria.start_after}
+                            <Form.Control
+                                type="date"
+                                value={criteria.start_after}
                                 max={criteria.start_before || undefined}
-                                onChange={(e) => set({ start_after: e.target.value })} />
+                                onChange={(e) => set({ start_after: e.target.value })}
+                            />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3} controlId="historic-start-before">
                             <Form.Label className="small mb-1">Starting until</Form.Label>
-                            <Form.Control type="date" value={criteria.start_before}
+                            <Form.Control
+                                type="date"
+                                value={criteria.start_before}
                                 min={criteria.start_after || undefined}
-                                onChange={(e) => set({ start_before: e.target.value })} />
+                                onChange={(e) => set({ start_before: e.target.value })}
+                            />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3} controlId="historic-location">
                             <Form.Label className="small mb-1">Location</Form.Label>
-                            <Form.Control type="search" value={criteria.location} placeholder="Name, address, city…"
-                                onChange={(e) => set({ location: e.target.value })} />
+                            <Form.Control
+                                type="search"
+                                value={criteria.location}
+                                placeholder="Name, address, city…"
+                                onChange={(e) => set({ location: e.target.value })}
+                            />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3}>
-                            <Form.Label className="small mb-1" htmlFor="historic-status">Status</Form.Label>
-                            <MultiSelectDropdown id="historic-status" options={APPLICATION_STATUSES}
-                                selected={criteria.status} onChange={(status) => set({ status })}
-                                placeholder="Any status" searchPlaceholder="Search status…" />
+                            <Form.Label className="small mb-1" htmlFor="historic-status">
+                                Status
+                            </Form.Label>
+                            <MultiSelectDropdown
+                                id="historic-status"
+                                options={APPLICATION_STATUSES}
+                                selected={criteria.status}
+                                onChange={(status) => set({ status })}
+                                placeholder="Any status"
+                                searchPlaceholder="Search status…"
+                            />
                         </Form.Group>
                         <Form.Group as={Col} lg={9} controlId="historic-text">
                             <Form.Label className="small mb-1">Text</Form.Label>
-                            <Form.Control type="search" value={criteria.search}
+                            <Form.Control
+                                type="search"
+                                value={criteria.search}
                                 placeholder="Anywhere in the application, competition or event"
-                                onChange={(e) => set({ search: e.target.value })} />
+                                onChange={(e) => set({ search: e.target.value })}
+                            />
                         </Form.Group>
                         <Col lg={3} className="d-flex align-items-end gap-2">
                             <Button type="submit" className="flex-grow-1">
                                 <i className="bi bi-search me-1" aria-hidden="true" /> Search
                             </Button>
                             {(active !== null || !isEmptySearch(criteria)) && (
-                                <Button variant="outline-secondary" onClick={reset}>Reset</Button>
+                                <Button variant="outline-secondary" onClick={reset}>
+                                    Reset
+                                </Button>
                             )}
                         </Col>
                     </Row>

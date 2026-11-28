@@ -7,9 +7,11 @@ import api from "../../../lib/api";
 import { extractDay } from "../../../lib/helper";
 import { CompetitionType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { ConfirmModal } from "../../../components/ConfirmModal";
 import { useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import { EventApplicationType, RefereeOptionType } from "../utils/EventForm";
 import { useIsStaff } from "../../User/hooks/useUserQueries";
+import StatusBadge from "./StatusBadge";
 
 function errorMessages(error: unknown, fallback = "The application could not be added."): string[] {
     if (isAxiosError(error) && error.response?.data && typeof error.response.data === "object") {
@@ -32,6 +34,7 @@ type RemoveProps = { eventId: number; application: EventApplicationType };
  */
 function RemoveApplication({ eventId, application }: RemoveProps) {
     const isStaff = useIsStaff();
+    const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
     const url = `/api/events/${eventId}/applications/${application.id}/`;
 
@@ -42,42 +45,60 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
             const done = status === null ? "deleted" : status === CANCELLED ? "cancelled" : "declined";
             toast.success(`The application of ${application.name} was ${done}.`);
         },
-        onError: (error) => errorMessages(error, "The application could not be changed.").forEach((m) => toast.error(m)),
+        onError: (error) =>
+            errorMessages(error, "The application could not be changed.").forEach((m) => toast.error(m)),
     });
 
     function remove() {
-        if (window.confirm(`Delete the application of ${application.name}? This cannot be undone.`)) {
-            mutation.mutate(null);
-        }
+        setDeleting(true);
     }
 
     return (
-        <Dropdown align="end">
-            <Dropdown.Toggle
-                variant="outline-secondary"
-                size="sm"
-                disabled={mutation.isPending}
-                aria-label={`Remove the application of ${application.name}`}
-            >
-                <i className="bi bi-person-dash" aria-hidden="true" /> Remove
-            </Dropdown.Toggle>
-            <Dropdown.Menu className="shadow">
-                <Dropdown.Item as="button" disabled={application.status === CANCELLED} onClick={() => mutation.mutate(CANCELLED)}>
-                    Set to cancelled
-                </Dropdown.Item>
-                <Dropdown.Item as="button" disabled={application.status === DECLINED} onClick={() => mutation.mutate(DECLINED)}>
-                    Set to declined
-                </Dropdown.Item>
-                {isStaff && (
-                    <>
-                        <Dropdown.Divider />
-                        <Dropdown.Item as="button" className="text-danger" onClick={remove}>
-                            Delete from the database
-                        </Dropdown.Item>
-                    </>
-                )}
-            </Dropdown.Menu>
-        </Dropdown>
+        <>
+            <Dropdown align="end">
+                <Dropdown.Toggle
+                    variant="outline-secondary"
+                    size="sm"
+                    disabled={mutation.isPending}
+                    aria-label={`Remove the application of ${application.name}`}
+                >
+                    <i className="bi bi-person-dash" aria-hidden="true" /> Remove
+                </Dropdown.Toggle>
+                <Dropdown.Menu className="shadow">
+                    <Dropdown.Item
+                        as="button"
+                        disabled={application.status === CANCELLED}
+                        onClick={() => mutation.mutate(CANCELLED)}
+                    >
+                        Set to cancelled
+                    </Dropdown.Item>
+                    <Dropdown.Item
+                        as="button"
+                        disabled={application.status === DECLINED}
+                        onClick={() => mutation.mutate(DECLINED)}
+                    >
+                        Set to declined
+                    </Dropdown.Item>
+                    {isStaff && (
+                        <>
+                            <Dropdown.Divider />
+                            <Dropdown.Item as="button" className="text-danger" onClick={remove}>
+                                Delete from the database
+                            </Dropdown.Item>
+                        </>
+                    )}
+                </Dropdown.Menu>
+            </Dropdown>
+            <ConfirmModal
+                show={deleting}
+                title="Delete the application?"
+                body={`The application of ${application.name} will be deleted from the database. This cannot be undone.`}
+                confirmLabel="Delete"
+                busy={mutation.isPending}
+                onCancel={() => setDeleting(false)}
+                onConfirm={() => mutation.mutate(null, { onSettled: () => setDeleting(false) })}
+            />
+        </>
     );
 }
 
@@ -117,7 +138,9 @@ function CompetitionApplications({ eventId, competition, applications, referees 
         <Card className="mb-3" as="section" aria-label={`Applications ${title}`}>
             <Card.Header className="d-flex justify-content-between align-items-center">
                 <strong>{title}</strong>
-                <Badge bg="secondary" pill>{applications.length}</Badge>
+                <Badge bg="secondary" pill>
+                    {applications.length}
+                </Badge>
             </Card.Header>
             <Card.Body>
                 {applications.length === 0 ? (
@@ -130,14 +153,21 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                                 <th>Referee</th>
                                 <th>Status</th>
                                 <th>Applied on</th>
-                                <th><span className="visually-hidden">Actions</span></th>
+                                <th>
+                                    <span className="visually-hidden">Actions</span>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
                             {applications.map((a) => (
-                                <tr key={a.id} className={REMOVED.includes(a.status) ? "text-body-secondary" : undefined}>
+                                <tr
+                                    key={a.id}
+                                    className={REMOVED.includes(a.status) ? "text-body-secondary" : undefined}
+                                >
                                     <td>{a.name}</td>
-                                    <td>{a.status_display}</td>
+                                    <td>
+                                        <StatusBadge status={a.status} label={a.status_display} />
+                                    </td>
                                     <td>{extractDay(a.created)}</td>
                                     <td className="text-end">
                                         <RemoveApplication eventId={eventId} application={a} />
@@ -157,15 +187,19 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                             disabled={mutation.isPending}
                         >
                             <option value="">Choose a referee…</option>
-                            {available.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                            {available.map((r) => (
+                                <option key={r.id} value={r.id}>
+                                    {r.name}
+                                </option>
+                            ))}
                         </Form.Select>
                         <Button type="submit" variant="outline-primary" disabled={!referee || mutation.isPending}>
                             <i className="bi bi-person-plus" aria-hidden="true" /> Add
                         </Button>
                     </InputGroup>
                     <Form.Text>
-                        Admins may add any referee, also outside the registration period and without the
-                        required license or membership.
+                        Admins may add any referee, also outside the registration period and without the required
+                        license or membership.
                     </Form.Text>
                 </Form>
             </Card.Body>

@@ -1,13 +1,21 @@
-import { ReactNode } from "react"
-import { ListGroupItem } from "react-bootstrap"
+import { ReactNode } from "react";
+import { ListGroupItem } from "react-bootstrap";
 
-function ListGroupItemIfLargerNumber({ children, variable, value = 0 }: { children: ReactNode, variable: number | null, value?: number | null }) {
+function ListGroupItemIfLargerNumber({
+    children,
+    variable,
+    value = 0,
+}: {
+    children: ReactNode;
+    variable: number | null;
+    value?: number | null;
+}) {
     if (variable === null) {
-        return
+        return;
     }
     if (value === null || variable > value) {
-        return <ListGroupItem>{children}</ListGroupItem>
+        return <ListGroupItem>{children}</ListGroupItem>;
     }
 }
 
-export default ListGroupItemIfLargerNumber
+export default ListGroupItemIfLargerNumber;

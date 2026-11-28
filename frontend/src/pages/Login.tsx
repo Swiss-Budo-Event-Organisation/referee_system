@@ -1,4 +1,4 @@
-import { Navigate, useSearchParams } from "react-router-dom"
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useContext, useEffect } from "react";
 import { UserContext } from "../layouts/UserContext";
 import { getUser } from "../lib/auth";
@@ -11,10 +11,10 @@ function Login() {
     const loggedIn = userID !== undefined && user?.id === userID;
     // Marked as logged in once only: setting it on every render would loop.
     useEffect(() => {
-        if (loggedIn && !user.isAuthenticated) setUser({ "id": userID, "isAuthenticated": true });
+        if (loggedIn && !user.isAuthenticated) setUser({ id: userID, isAuthenticated: true });
     }, [loggedIn, user.isAuthenticated, userID, setUser]);
-    if (loggedIn) return <Navigate to={next ? next : "/events"} />
-    return <LoginForm next={next} />
+    if (loggedIn) return <Navigate to={next ? next : "/events"} />;
+    return <LoginForm next={next} />;
 }
 
-export default Login
+export default Login;

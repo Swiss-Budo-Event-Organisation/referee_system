@@ -25,16 +25,18 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
     useEffect(() => {
         // Logged out once the refresh token has expired or was revoked.
         validToken()
-            .then((token) => { if (!token) setUser({ "id": undefined, "isAuthenticated": false }) })
-            .catch(() => setUser({ "id": undefined, "isAuthenticated": false }))
-    }, [setUser])
+            .then((token) => {
+                if (!token) setUser({ id: undefined, isAuthenticated: false });
+            })
+            .catch(() => setUser({ id: undefined, isAuthenticated: false }));
+    }, [setUser]);
 
     if (user.isAuthenticated === undefined) {
-        return <LoadingIndicator />
+        return <LoadingIndicator />;
     }
     if (!user.isAuthenticated) return <Navigate to="/login" />;
     if (user.id === undefined) return children;
     return <OnboardingGate pk={user.id}>{children}</OnboardingGate>;
 }
 
-export default ProtectedRoute
+export default ProtectedRoute;

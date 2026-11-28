@@ -12,9 +12,15 @@ describe("applicationQuery", () => {
     });
 
     it("repeats the statuses and adds the page last", () => {
-        expect(applicationQuery(2, {
-            start_after: "2010-01-01", start_before: "2012-01-01", location: "", status: [2, -4], search: "kata cup",
-        })).toBe("?start_after=2010-01-01&start_before=2012-01-01&status=2&status=-4&search=kata+cup&page=2");
+        expect(
+            applicationQuery(2, {
+                start_after: "2010-01-01",
+                start_before: "2012-01-01",
+                location: "",
+                status: [2, -4],
+                search: "kata cup",
+            }),
+        ).toBe("?start_after=2010-01-01&start_before=2012-01-01&status=2&status=-4&search=kata+cup&page=2");
     });
 });
 
