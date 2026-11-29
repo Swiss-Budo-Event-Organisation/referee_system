@@ -9,8 +9,9 @@ from referee.models import RefereeLicense
 class ExamGradeMixin:
     """
     The grade of an examination, none by default: `grade` links an
-    existing grade of the candidate. `grade_value` shows its number, read
-    only.
+    existing grade of the candidate. `grade_value` shows its number and
+    `feedback_note` and `admin_note` the grade's notes, read only and only
+    for those who may read them (see competition.grades).
     """
 
     def validate(self, attrs):
@@ -25,15 +26,23 @@ class ExamGradeMixin:
         return attrs
 
     def to_representation(self, instance):
+        from competition import grades
+
         data = super().to_representation(instance)
         grade = instance.grade
         data["grade_value"] = (
             serializers.DecimalField(max_digits=4, decimal_places=2).to_representation(
                 grade.grade
             )
-            if grade is not None
+            if grade is not None and grade.grade is not None
             else None
         )
+        request = self.context.get("request")
+        user = request.user if request is not None else None
+        if grade is not None and grades.can_see_feedback_note(user, grade):
+            data["feedback_note"] = grade.feedback_note
+        if grade is not None and grades.can_see_admin_note(user, grade):
+            data["admin_note"] = grade.admin_note
         return data
 
 
@@ -52,15 +61,13 @@ class ExaminationSerializer(ExamGradeMixin, serializers.ModelSerializer):
             "address",
             "grade",
             "passed",
-            "note_internal",
-            "note_external",
         ]
 
 
 class OwnExaminationSerializer(ExamGradeMixin, serializers.ModelSerializer):
     """
-    An examination as its candidate sees it, without the internal note
-    meant for the examination committee.
+    An examination as its candidate sees it, with the grade's note to them
+    but not its administrative note.
     """
 
     class Meta:
@@ -74,7 +81,6 @@ class OwnExaminationSerializer(ExamGradeMixin, serializers.ModelSerializer):
             "address",
             "grade",
             "passed",
-            "note_external",
         ]
         read_only_fields = fields
 

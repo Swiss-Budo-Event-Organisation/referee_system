@@ -98,8 +98,6 @@ export type GradeFormRow = {
     exam: {
         result: ExamResult;
         license: number;
-        noteExternal: string;
-        noteInternal: string;
     };
 };
 
@@ -109,7 +107,7 @@ export type GradesPayload = {
         grade?: string | null;
         feedback_note?: string;
         admin_note?: string;
-        exam?: { license: number; passed: boolean; note_external: string; note_internal: string } | null;
+        exam?: { license: number; passed: boolean } | null;
     }[];
 };
 
@@ -133,14 +131,12 @@ export function attendedRows(data: AttendanceOverviewType): AttendanceRowType[] 
 export function gradesForm(data: AttendanceOverviewType): GradeFormRow[] {
     return attendedRows(data).map((row) => ({
         application: row.application,
-        grade: row.grade ? row.grade.grade : "",
+        grade: row.grade?.grade ?? "",
         feedbackNote: row.grade?.feedback_note ?? "",
         adminNote: row.grade?.admin_note ?? "",
         exam: {
             result: row.exam ? (row.exam.passed ? "passed" : "failed") : "",
             license: row.exam?.license ?? row.next_license ?? data.competition.desired_level,
-            noteExternal: row.exam?.note_external ?? "",
-            noteInternal: row.exam?.note_internal ?? "",
         },
     }));
 }
@@ -148,7 +144,7 @@ export function gradesForm(data: AttendanceOverviewType): GradeFormRow[] {
 /**
  * The payload of step 2. Grades and exams are only sent for the referees
  * the user may grade, the administrative note only if the user may write
- * it and there is a grade to write it on.
+ * it.
  */
 export function gradesPayload(data: AttendanceOverviewType, form: GradeFormRow[]): GradesPayload {
     const rows = new Map(data.referees.map((row) => [row.application, row]));
@@ -157,23 +153,20 @@ export function gradesPayload(data: AttendanceOverviewType, form: GradeFormRow[]
             const row = rows.get(entry.application)!;
             const payload: GradesPayload["referees"][number] = { application: entry.application };
             if (row.can_grade) {
+                // Without a value the grade still holds the notes; without both it goes.
                 payload.grade = normalizeGrade(entry.grade);
-                // A referee without a grade has no notes either.
-                if (payload.grade !== null) payload.feedback_note = entry.feedbackNote;
+                payload.feedback_note = entry.feedbackNote;
                 // Exams are sent only by their examiners; the server keeps them otherwise.
                 if (mayExamine(data, row, entry.exam.license)) {
                     payload.exam = entry.exam.result
                         ? {
                               license: entry.exam.license,
                               passed: entry.exam.result === "passed",
-                              note_external: entry.exam.noteExternal,
-                              note_internal: entry.exam.noteInternal,
                           }
                         : null;
                 }
             }
-            const hasGrade = row.can_grade ? payload.grade !== null : row.grade !== null;
-            if (data.can_edit_admin_note && hasGrade) payload.admin_note = entry.adminNote;
+            if (data.can_edit_admin_note) payload.admin_note = entry.adminNote;
             return payload;
         }),
     };
@@ -196,8 +189,6 @@ export function gradesErrors(data: AttendanceOverviewType, form: GradeFormRow[])
 }
 
 /** How many notes of a row are filled in, for the button opening them. */
-export function noteCount(row: AttendanceRowType, entry: GradeFormRow): number {
-    const notes = [entry.feedbackNote, entry.adminNote];
-    if (isExamCandidate(row)) notes.push(entry.exam.noteExternal, entry.exam.noteInternal);
-    return notes.filter((note) => note.trim() !== "").length;
+export function noteCount(entry: GradeFormRow): number {
+    return [entry.feedbackNote, entry.adminNote].filter((note) => note.trim() !== "").length;
 }

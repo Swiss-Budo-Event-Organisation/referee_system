@@ -21,8 +21,9 @@ const exams = [
         grade: 4,
         grade_value: "5.50",
         passed: true,
-        note_internal: "Committee only",
-        note_external: "Well done",
+        // Never sent to the candidate, but not shown either.
+        admin_note: "Committee only",
+        feedback_note: "Well done",
     },
     {
         id: 2,
@@ -30,8 +31,7 @@ const exams = [
         license: 11,
         date: "2025-03-02",
         passed: false,
-        note_internal: "Hidden remark",
-        note_external: "",
+        admin_note: "Hidden remark",
     },
 ];
 

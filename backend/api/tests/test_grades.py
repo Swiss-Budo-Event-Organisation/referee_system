@@ -635,7 +635,7 @@ class TestExamResults(GradeTestCase):
         }
 
     def test_records_the_exam_with_the_grade(self):
-        response = self.save_grades(self.exam_entry(note_external="Well done"))
+        response = self.save_grades(self.exam_entry())
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         exam = Examination.objects.get()
         self.assertEqual(exam.candidate, self.eva)
@@ -645,7 +645,6 @@ class TestExamResults(GradeTestCase):
         self.assertEqual(exam.date, timezone.localdate(self.day1.start))
         self.assertEqual(exam.grade, Grade.objects.get(referee=self.eva))
         self.assertEqual(exam.chief_examiner, self.hanna)
-        self.assertEqual(exam.note_external, "Well done")
         row = next(r for r in response.data["referees"] if r["name"] == "Eva Exam")
         self.assertEqual(row["exam"]["license_name"], "Regional")
 
@@ -727,6 +726,16 @@ class TestExamResults(GradeTestCase):
         response = self.client.get(self.url())
         self.assertEqual(response.data["examinable_licenses"], [self.regional.pk])
 
+    def test_exam_notes_are_those_of_the_grade(self):
+        entry = self.exam_entry()
+        entry["grade"] = None
+        entry["feedback_note"] = "Well done"
+        response = self.save_grades(entry)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        grade = Examination.objects.get().grade
+        self.assertIsNone(grade.grade)
+        self.assertEqual(grade.feedback_note, "Well done")
+
 
 class TestNextLicense(GradeTestCase):
     """Exam candidates take the next higher license by default."""
@@ -768,3 +777,55 @@ class TestNextLicense(GradeTestCase):
         self.assertIsNone(
             next(r for r in rows if r["name"] == "Anna Arm")["next_license"]
         )
+
+
+class TestGradeWithoutValue(GradeTestCase):
+    """A grade may hold only notes, without a value."""
+
+    def setUp(self):
+        super().setUp()
+        self.attend((self.anna, "attended"))
+
+    def entry(self, **data):
+        return {"application": self.application(self.anna).pk, **data}
+
+    def test_notes_without_a_value(self):
+        response = self.save_grades(self.entry(grade=None, feedback_note="Keep going"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        grade = Grade.objects.get()
+        self.assertIsNone(grade.grade)
+        self.assertEqual(grade.feedback_note, "Keep going")
+        self.assertEqual(grade.entered_by, self.hanna.user)
+        row = next(r for r in response.data["referees"] if r["name"] == "Anna Arm")
+        self.assertIsNone(row["grade"]["grade"])
+
+    def test_no_value_and_no_notes_removes_the_grade(self):
+        self.save_grades(self.entry(grade="8", feedback_note="Good"))
+        self.save_grades(self.entry(grade=None, feedback_note=""))
+        self.assertFalse(Grade.objects.exists())
+
+    def test_removing_the_value_keeps_the_notes(self):
+        self.save_grades(self.entry(grade="8", feedback_note="Good"))
+        self.save_grades(self.entry(grade=None))
+        grade = Grade.objects.get()
+        self.assertIsNone(grade.grade)
+        self.assertEqual(grade.feedback_note, "Good")
+
+    def test_personal_note_keeps_the_grade(self):
+        self.save_grades(self.entry(grade="8"))
+        Grade.objects.update(personal_note="Mine")
+        self.save_grades(self.entry(grade=None))
+        self.assertEqual(Grade.objects.get().personal_note, "Mine")
+
+    def test_patch_the_value_to_null(self):
+        grade = self.grade(self.anna)
+        response = self.client.patch(
+            reverse("grade-detail", args=[grade.pk]), {"grade": None}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        grade.refresh_from_db()
+        self.assertIsNone(grade.grade)
+
+    def test_value_still_in_range(self):
+        response = self.save_grades(self.entry(grade="0.5"))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

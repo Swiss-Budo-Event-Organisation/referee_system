@@ -26,7 +26,7 @@ function OwnGrade({ grade }: { grade: GradeType }) {
                 )}
             </div>
             <div>
-                Grade: <strong>{grade.grade}</strong>
+                Grade: <strong>{grade.grade ?? "none"}</strong>
                 {grade.entered_by_name && (
                     <span className="text-body-secondary small"> (entered by {grade.entered_by_name})</span>
                 )}

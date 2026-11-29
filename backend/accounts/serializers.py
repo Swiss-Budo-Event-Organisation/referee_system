@@ -117,10 +117,9 @@ class HeldExaminationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Examination
-        fields = ["license", "date", "chief_examiner", "note_external"]
+        fields = ["license", "date", "chief_examiner"]
         extra_kwargs = {
             "chief_examiner": {"required": False},
-            "note_external": {"required": False},
         }
 
 

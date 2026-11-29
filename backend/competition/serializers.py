@@ -710,6 +710,7 @@ class GradeSerializer(serializers.ModelSerializer):
         decimal_places=2,
         min_value=grades.MIN_GRADE,
         max_value=grades.MAX_GRADE,
+        allow_null=True,
     )
     can_edit_grade = serializers.SerializerMethodField()
     can_edit_admin_note = serializers.SerializerMethodField()
@@ -823,19 +824,21 @@ class AttendanceFormSerializer(serializers.Serializer):
 
 
 class ExamResultSerializer(serializers.Serializer):
-    """The result of an exam candidate, recorded with the grades."""
+    """
+    The result of an exam candidate, recorded with the grades. The notes
+    are those of the grade the exam links to.
+    """
 
     license = serializers.PrimaryKeyRelatedField(queryset=RefereeLicense.objects.all())
     passed = serializers.BooleanField()
-    note_external = serializers.CharField(allow_blank=True, required=False)
-    note_internal = serializers.CharField(allow_blank=True, required=False)
 
 
 class GradeEntrySerializer(serializers.Serializer):
     """
-    Step 2: the grade of a referee who attended, a number or null to remove
-    it, the notes and, for exam candidates, the exam result (null removes
-    it). Keys left out stay as they are.
+    Step 2: the grade of a referee who attended, a number or null for none,
+    the notes and, for exam candidates, the exam result (null removes it).
+    A grade without a value keeps its notes; without notes either it goes.
+    Keys left out stay as they are.
     """
 
     application = serializers.IntegerField()
@@ -867,8 +870,6 @@ def _exam_data(exam):
         "license": exam.license_id,
         "license_name": exam.license.name,
         "passed": exam.passed,
-        "note_external": exam.note_external,
-        "note_internal": exam.note_internal,
     }
 
 

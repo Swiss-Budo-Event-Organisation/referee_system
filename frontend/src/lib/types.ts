@@ -105,7 +105,10 @@ export type ExamType = {
     /** The number of the linked grade, e.g. "8.50". */
     grade_value?: string | null;
     passed: boolean;
-    note_external: string;
+    /** The linked grade's note to the candidate, if any. */
+    feedback_note?: string;
+    /** The linked grade's administrative note, only for those who may read it. */
+    admin_note?: string;
 };
 
 export type ThemeLiteral = "light" | "dark";

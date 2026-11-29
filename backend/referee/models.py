@@ -166,10 +166,10 @@ class Examination(models.Model):
         address (Address): Address of where the exam was held (optional)
         grade (Grade): Grade achieved in the exam, none by default; for an
             exam taken at an event it should be the referee's grade for that
-            event, so that only one grade is recorded
+            event, so that only one grade is recorded. The notes on the exam
+            are the grade's: the note to the examinee and the administrative
+            note.
         passed (bool): Indication whether the exam was passed or not
-        note_internal (text): note for the examination committee
-        note_public (text): note to the examinee
     """
 
     candidate = models.ForeignKey(
@@ -221,8 +221,6 @@ class Examination(models.Model):
         verbose_name=_("Grade"),
     )
     passed = models.BooleanField(verbose_name=_("Passed"), default=True)
-    note_internal = models.TextField(verbose_name=_("Note (internal)"), blank=True)
-    note_external = models.TextField(verbose_name=_("Note (external)"), blank=True)
 
     class Meta:
         verbose_name = _("Examination")

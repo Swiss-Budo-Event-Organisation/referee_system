@@ -9,7 +9,7 @@ function EventGrade({ grade }: { grade: GradeType }) {
         <li className="border-bottom py-2">
             <div className="d-flex flex-wrap align-items-baseline column-gap-2">
                 <span className="me-auto text-break">{grade.referee_name}</span>
-                <strong>{grade.grade}</strong>
+                <strong>{grade.grade ?? "No grade"}</strong>
             </div>
             {grade.entered_by_name && (
                 <div className="small text-body-secondary">Entered by {grade.entered_by_name}</div>

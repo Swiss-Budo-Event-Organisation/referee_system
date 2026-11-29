@@ -59,7 +59,7 @@ function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
             <td className="text-body-secondary">
                 {row.grade ? (
                     <>
-                        <strong className="text-body">{row.grade.grade}</strong> (you can't grade yourself)
+                        <strong className="text-body">{row.grade.grade ?? "–"}</strong> (you can't grade yourself)
                     </>
                 ) : (
                     "You can't grade yourself."
@@ -90,7 +90,7 @@ function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
 }
 
 function NotesCell({ row, entry, onNotes }: RowProps) {
-    const count = noteCount(row, entry);
+    const count = noteCount(entry);
     return (
         <td className="text-end">
             {/* Out of the tab order so Tab moves from grade to grade; Alt+N opens it. */}

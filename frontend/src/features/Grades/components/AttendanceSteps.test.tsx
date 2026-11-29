@@ -169,9 +169,9 @@ describe("grades step", () => {
                 grade: "7",
                 feedback_note: "",
                 admin_note: "",
-                exam: { license: 2, passed: true, note_external: "", note_internal: "" },
+                exam: { license: 2, passed: true },
             },
-            { application: 10 },
+            { application: 10, admin_note: "" },
         ]);
     });
 
@@ -250,5 +250,20 @@ describe("exam results for non-examiners", () => {
         const candidates = within(await screen.findByRole("region", { name: "Exam candidates" }));
         expect(candidates.queryByLabelText("Exam result of Eva Exam")).not.toBeInTheDocument();
         expect(candidates.getByText(/Only examiners of Regional can/)).toBeInTheDocument();
+    });
+});
+
+describe("notes of exam candidates", () => {
+    it("are those of the grade, besides the license", async () => {
+        const user = userEvent.setup();
+        data = sample("attended");
+        renderAt("/competitions/3/attendance/grades");
+        await user.click(await screen.findByRole("button", { name: "Notes for Eva Exam" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Notes for Eva Exam" }));
+        expect(dialog.getByLabelText("Note to Eva Exam")).toBeInTheDocument();
+        expect(dialog.getByLabelText("Administrative note")).toBeInTheDocument();
+        expect(dialog.getByLabelText("License")).toBeInTheDocument();
+        expect(dialog.queryByLabelText("Note to the candidate")).not.toBeInTheDocument();
+        expect(dialog.queryByLabelText("Internal note")).not.toBeInTheDocument();
     });
 });

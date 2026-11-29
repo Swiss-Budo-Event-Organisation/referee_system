@@ -86,10 +86,10 @@ describe("grades step", () => {
                 grade: "7",
                 feedback_note: "",
                 admin_note: "",
-                exam: { license: 2, passed: true, note_external: "", note_internal: "" },
+                exam: { license: 2, passed: true },
             },
             // The head referee can't grade themselves.
-            { application: 10 },
+            { application: 10, admin_note: "" },
         ]);
     });
 
@@ -117,5 +117,24 @@ describe("exams for examiners only", () => {
             feedback_note: "",
             admin_note: "",
         });
+    });
+});
+
+describe("grades without a value", () => {
+    it("send the notes anyway", () => {
+        const data = sample("attended");
+        const form = gradesForm(data).map((entry) => ({ ...entry, feedbackNote: "Keep going" }));
+        expect(gradesPayload(data, form).referees[0]).toEqual({
+            application: 11,
+            grade: null,
+            feedback_note: "Keep going",
+            admin_note: "",
+        });
+    });
+
+    it("start empty", () => {
+        const data = sample("attended");
+        data.referees[0].grade = { grade: null, feedback_note: "Noted", admin_note: "" } as GradeType;
+        expect(gradesForm(data)[0]).toMatchObject({ grade: "", feedbackNote: "Noted" });
     });
 });

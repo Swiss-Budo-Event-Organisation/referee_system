@@ -22,8 +22,8 @@ export type GradeType = {
     event_start: string | null;
     referee: number;
     referee_name: string;
-    /** A decimal number from 1 to 10, e.g. "8.50". */
-    grade: string;
+    /** A decimal number from 1 to 10, e.g. "8.50"; null for a grade with notes only. */
+    grade: string | null;
     entered_by: number | null;
     entered_by_name: string | null;
     /** The exams this grade counts for: an exam at an event shares its grade. */
@@ -49,8 +49,6 @@ export type ExamResultType = {
     license: number;
     license_name: string;
     passed: boolean;
-    note_external: string;
-    note_internal: string;
 };
 
 export type AttendanceRowType = {

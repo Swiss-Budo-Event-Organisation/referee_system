@@ -429,9 +429,11 @@ class Grade(models.Model):
     The grade a referee got for their work at an event, entered by a head
     referee of the event or a staff member once the referee's attendance
     is confirmed. A referee gets at most one grade per event, however many
-    days it lasts, and not every referee gets one. An exam taken at the
-    event links to this grade (Examination.grade) instead of getting a
-    grade of its own. Grades of exams held outside an event have no event.
+    days it lasts, and not every referee gets one. The value may be empty,
+    for a grade that holds only notes. An exam links to a grade
+    (Examination.grade) and its notes are the grade's; an exam taken at
+    the event links to this one. Grades of exams held outside an event
+    have no event.
 
     The notes are read by different people (see competition.grades): the
     administrative note by the admins of the event's categories, its head
@@ -460,6 +462,9 @@ class Grade(models.Model):
         max_digits=4,
         decimal_places=2,
         validators=[MinValueValidator(1), MaxValueValidator(10)],
+        null=True,
+        blank=True,
+        help_text=_("Empty for a grade that holds only notes."),
     )
     entered_by = models.ForeignKey(
         User,
@@ -488,7 +493,8 @@ class Grade(models.Model):
                 violation_error_message=_("A referee gets only one grade per event."),
             ),
             models.CheckConstraint(
-                condition=models.Q(grade__gte=1) & models.Q(grade__lte=10),
+                condition=models.Q(grade__isnull=True)
+                | models.Q(grade__gte=1) & models.Q(grade__lte=10),
                 name="grade_between_1_and_10",
             ),
         ]

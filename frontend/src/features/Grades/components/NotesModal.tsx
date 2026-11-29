@@ -16,9 +16,9 @@ type Props = {
 };
 
 /**
- * The optional notes of one referee: the note from the head referee, the
- * administrative note and, for exam candidates, the exam's license and
- * notes. They are saved with the grades.
+ * The optional notes of one referee: the note from the head referee and
+ * the administrative note, which also serve the exam of exam candidates,
+ * and for those the exam's license. They are saved with the grades.
  */
 function NotesModal({ row, entry, canEditAdminNote, licenses, examinable, onApply, onHide }: Props) {
     const [draft, setDraft] = useState(entry);
@@ -28,7 +28,6 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, examinable, onAppl
     const exam = isExamCandidate(row) && row.can_grade && examinable.length > 0;
     const examiner = examinable.includes(draft.exam.license);
     const choices = licenses.filter((l) => examinable.includes(l.id) || l.id === draft.exam.license);
-    const noGrade = draft.grade.trim() === "";
     const setExam = (patch: Partial<GradeFormRow["exam"]>) => setDraft({ ...draft, exam: { ...draft.exam, ...patch } });
 
     return (
@@ -58,7 +57,6 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, examinable, onAppl
                             />
                             <Form.Text id={id("feedback-help")}>
                                 The referee, the head referees, the admins and staff members can read it.
-                                {noGrade && " It is saved only with a grade."}
                             </Form.Text>
                         </Form.Group>
                     )}
@@ -74,7 +72,6 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, examinable, onAppl
                             />
                             <Form.Text id={id("admin-help")}>
                                 Only admins, head referees and staff members can read it.
-                                {noGrade && " It is saved only with a grade."}
                             </Form.Text>
                         </Form.Group>
                     )}
@@ -98,30 +95,6 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, examinable, onAppl
                                     {examiner
                                         ? "The next higher license by default. You can choose among those you examine."
                                         : "Only examiners of this license can record the exam."}
-                                </Form.Text>
-                            </Form.Group>
-                            <Form.Group controlId={id("exam-external")} className="mb-3">
-                                <Form.Label>Note to the candidate</Form.Label>
-                                <Form.Control
-                                    as="textarea"
-                                    rows={2}
-                                    value={draft.exam.noteExternal}
-                                    disabled={!examiner}
-                                    onChange={(e) => setExam({ noteExternal: e.target.value })}
-                                />
-                            </Form.Group>
-                            <Form.Group controlId={id("exam-internal")}>
-                                <Form.Label>Internal note</Form.Label>
-                                <Form.Control
-                                    as="textarea"
-                                    rows={2}
-                                    value={draft.exam.noteInternal}
-                                    disabled={!examiner}
-                                    aria-describedby={id("exam-internal-help")}
-                                    onChange={(e) => setExam({ noteInternal: e.target.value })}
-                                />
-                                <Form.Text id={id("exam-internal-help")}>
-                                    For the examination committee; the candidate can't read it.
                                 </Form.Text>
                             </Form.Group>
                         </fieldset>

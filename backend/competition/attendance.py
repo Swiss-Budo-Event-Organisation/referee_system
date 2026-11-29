@@ -260,13 +260,7 @@ def _link_exam_grade(competition, referee) -> None:
 def _unchanged(exam, data) -> bool:
     if exam is None or exam.license_id != data["license"].pk:
         return False
-    if exam.passed != data["passed"]:
-        return False
-    return all(
-        getattr(exam, note) == data[note]
-        for note in ("note_external", "note_internal")
-        if note in data
-    )
+    return exam.passed == data["passed"]
 
 
 def _save_exam(competition, row, data, user) -> str | None:
@@ -300,49 +294,46 @@ def _save_exam(competition, row, data, user) -> str | None:
     exam.passed = data["passed"]
     exam.date = timezone.localdate(competition.start)
     exam.grade = Grade.objects.filter(event=competition.event, referee=referee).first()
-    for note in ("note_external", "note_internal"):
-        if note in data:
-            setattr(exam, note, data[note])
     exam.save()
     return None
 
 
 def save_grade(event, referee, entry, user, may_admin) -> str | None:
-    """Save the grade of one entry. Returns what's wrong, if anything."""
+    """
+    Save the grade of one entry. Returns what's wrong, if anything. A grade
+    without a value holds only notes; one without notes either is removed,
+    unless the referee wrote a personal note on it.
+    """
     if not {"grade", "feedback_note", "admin_note"} & entry.keys():
         return None
     grade = Grade.objects.filter(event=event, referee=referee).first()
     old_value = grade.grade if grade is not None else None
+    old_feedback = grade.feedback_note if grade is not None else ""
+    old_admin_note = grade.admin_note if grade is not None else ""
     value = entry.get("grade", old_value)
-    may_grade = can_grade(user, event, referee)
+    feedback = entry.get("feedback_note", old_feedback)
+    admin_note = entry.get("admin_note", old_admin_note)
 
-    if value is None:
-        if grade is None:
-            if entry.get("feedback_note") or entry.get("admin_note"):
-                return "Enter a grade to add notes."
-            return None
-        if not may_grade:
-            return "You may not grade this referee."
-        grade.delete()
-        return None
-
-    new_value = grade is None or value != old_value
-    feedback = entry.get("feedback_note")
-    new_feedback = feedback is not None and feedback != (
-        grade.feedback_note if grade is not None else ""
-    )
-    if (new_value or new_feedback) and not may_grade:
-        return "You may not grade this referee."
-    admin_note = entry.get("admin_note")
-    new_admin_note = admin_note is not None and admin_note != (
-        grade.admin_note if grade is not None else ""
-    )
-    if new_admin_note and not may_admin:
-        return "You may not write the administrative note."
+    new_value = value != old_value
+    new_feedback = feedback != old_feedback
+    new_admin_note = admin_note != old_admin_note
     if not (new_value or new_feedback or new_admin_note):
         return None
+    if (new_value or new_feedback) and not can_grade(user, event, referee):
+        return "You may not grade this referee."
+    if new_admin_note and not may_admin:
+        return "You may not write the administrative note."
 
-    if new_value:
+    if value is None and not feedback.strip() and not admin_note.strip():
+        if grade is not None:
+            if grade.personal_note:
+                grade.grade, grade.feedback_note, grade.admin_note = None, "", ""
+                grade.save()
+            else:
+                grade.delete()
+        return None
+
+    if grade is None or (new_value and value is not None):
         problem = grade_problem(event, referee)
         if problem is not None:
             return problem
@@ -351,9 +342,9 @@ def save_grade(event, referee, entry, user, may_admin) -> str | None:
     if new_value:
         grade.grade = value
         grade.entered_by = user
-    if new_feedback:
-        grade.feedback_note = feedback
-    if new_admin_note:
-        grade.admin_note = admin_note
+    elif grade.pk is None:
+        grade.entered_by = user
+    grade.feedback_note = feedback
+    grade.admin_note = admin_note
     grade.save()
     return None
