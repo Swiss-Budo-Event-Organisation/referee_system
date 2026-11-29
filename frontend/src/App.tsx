@@ -33,6 +33,9 @@ const Register = lazy(() => import("./pages/Register"));
 const Security = lazy(() => import("./pages/Security"));
 const UserApplications = lazy(() => import("./pages/UserApplications"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
+const Users = lazy(() => import("./pages/Users"));
+const UserCreate = lazy(() => import("./pages/UserCreate"));
+const SetPassword = lazy(() => import("./pages/SetPassword"));
 
 /**
  * Ends the session on the server, which also revokes the tokens, then
@@ -164,6 +167,26 @@ function App() {
                         }
                     />
                     <Route
+                        path="users"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <ProtectedRoute>
+                                    <Users />
+                                </ProtectedRoute>
+                            </Suspense>
+                        }
+                    />
+                    <Route
+                        path="users/new"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <ProtectedRoute>
+                                    <UserCreate />
+                                </ProtectedRoute>
+                            </Suspense>
+                        }
+                    />
+                    <Route
                         path="profile"
                         element={
                             <Suspense fallback={<LoadingIndicator />}>
@@ -204,7 +227,7 @@ function App() {
                         }
                     />
                     <Route
-                        path="accounts/pending"
+                        path="users/pending"
                         element={
                             <Suspense fallback={<LoadingIndicator />}>
                                 <ProtectedRoute>
@@ -218,6 +241,14 @@ function App() {
                         element={
                             <Suspense fallback={<LoadingIndicator />}>
                                 <ConfirmEmail />
+                            </Suspense>
+                        }
+                    />
+                    <Route
+                        path="set-password"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <SetPassword />
                             </Suspense>
                         }
                     />

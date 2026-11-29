@@ -143,7 +143,7 @@ class TestRegister(APITestCase):
         self.assertEqual([m.to for m in to_staff], [["now@example.com"]])
         body = to_staff[0].body
         self.assertIn("2 accounts are awaiting approval", body)
-        self.assertIn("http://frontend.test/accounts/pending", body)
+        self.assertIn("http://frontend.test/users/pending", body)
         for private in ("Nina", "Newbie", "newbie", "earlier", "@example.com"):
             self.assertNotIn(private, body)
 

@@ -33,6 +33,26 @@ class RefereeLicense(Category):
         verbose_name_plural = _("Referee licenses")
 
 
+def linked_licenses() -> dict[int, RefereeLicense]:
+    """
+    All licenses by id, each linked to its parent in memory, so that
+    comparing them takes no further queries.
+    """
+    licenses = {license.pk: license for license in RefereeLicense.objects.all()}
+    for license in licenses.values():
+        license.parent = licenses.get(license.parent_id)
+    return licenses
+
+
+def highest_license(licenses) -> RefereeLicense | None:
+    """The highest of the given licenses, None if there are none."""
+    highest = None
+    for license in licenses:
+        if highest is None or license > highest:
+            highest = license
+    return highest
+
+
 def delete_unused_address(pk) -> None:
     """Delete a former personal address that nothing uses any more."""
     address = Address.objects.filter(pk=pk).first()
@@ -47,7 +67,6 @@ class Referee(models.Model):
 
     Fields:
         user (User): User this profile belongs to
-        license (RefereeLicense): Highest license this person currently holds
         address (Address): Living address of the person, personal to them
             (see Address); it is deleted once the referee no longer uses it
         dob (Date): Date of Birth of the person
@@ -138,6 +157,12 @@ class Referee(models.Model):
         if self.user.first_name or self.user.last_name:
             return " ".join([self.user.first_name, self.user.last_name]).strip()
         return self.user.username
+
+    def highest_license(self) -> RefereeLicense | None:
+        """The highest license among the passed exams, None without one."""
+        return highest_license(
+            exam.license for exam in self.passed_exams.select_related("license__parent")
+        )
 
     def licenses_below(self, child_of: RefereeLicense) -> list[RefereeLicense]:
         if not isinstance(child_of, RefereeLicense):

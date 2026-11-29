@@ -232,17 +232,10 @@ def next_license(referee: Referee) -> RefereeLicense | None:
     than the highest license they passed, the lowest license if they have
     none, and their own if there is none higher.
     """
-    held = [
-        exam.license
-        for exam in referee.exams.filter(passed=True).select_related("license__parent")
-    ]
-    if not held:
+    highest = referee.highest_license()
+    if highest is None:
         # The lowest license is no other license's next higher one.
         return RefereeLicense.objects.filter(child__isnull=True).order_by("pk").first()
-    highest = held[0]
-    for license in held[1:]:
-        if license > highest:
-            highest = license
     return highest.parent or highest
 
 

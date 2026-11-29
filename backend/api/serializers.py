@@ -4,9 +4,15 @@ from rest_framework import serializers
 
 from accounts.models import Account
 from accounts.permissions import can_approve
+from accounts.permissions import can_change_user
+from accounts.permissions import can_delete_user
+from accounts.permissions import can_reset_security
+from accounts.security import second_factors
 from accounts.serializers import AccountSerializer
 from accounts.serializers import email_taken
 from helper.serializers import AddressSerializer
+from referee.models import highest_license
+from referee.models import linked_licenses
 from referee.serializers import RefereeSerializer
 
 
@@ -131,7 +137,14 @@ class ProfileSerializer(serializers.ModelSerializer):
     A user as other users see them. Each piece of personal information (the
     e-mail address, phone number, mobile phone number, date of birth and
     personal address) is null unless the user shares it; the IBAN and
-    permissions are never shown.
+    permissions are never shown. The highest license the user passed an
+    exam for is always shown, null without one. `can_change` and
+    `can_delete` tell whether the requester may edit or delete the user
+    (see ManagedUserSerializer).
+
+    A list of profiles passes the licenses (see linked_licenses) in the
+    context and prefetches the passed exams as `passed_exam_list`, so that
+    each profile takes no further queries.
     """
 
     name = serializers.SerializerMethodField()
@@ -140,6 +153,9 @@ class ProfileSerializer(serializers.ModelSerializer):
     mobile = serializers.SerializerMethodField()
     dob = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
+    highest_license = serializers.SerializerMethodField()
+    can_change = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -149,13 +165,26 @@ class ProfileSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "name",
+            "highest_license",
             "email",
             "phone",
             "mobile",
             "dob",
             "address",
+            "can_change",
+            "can_delete",
         ]
         read_only_fields = fields
+
+    def _requester(self):
+        request = self.context.get("request")
+        return request.user if request is not None else None
+
+    def get_can_change(self, user) -> bool:
+        return can_change_user(self._requester(), user)
+
+    def get_can_delete(self, user) -> bool:
+        return can_delete_user(self._requester(), user)
 
     @staticmethod
     def _referee(user):
@@ -194,3 +223,75 @@ class ProfileSerializer(serializers.ModelSerializer):
         if referee is None or referee.address is None:
             return None
         return AddressSerializer(referee.address).data
+
+    def get_highest_license(self, user) -> dict | None:
+        referee = self._referee(user)
+        if referee is None:
+            return None
+        exams = getattr(referee, "passed_exam_list", None)
+        if exams is None:
+            exams = referee.passed_exams
+        licenses = self.context.get("licenses")
+        if licenses is None:
+            licenses = linked_licenses()
+        highest = highest_license(licenses[exam.license_id] for exam in exams)
+        if highest is None:
+            return None
+        return {"id": highest.pk, "name": highest.name}
+
+
+class ManagedUserSerializer(serializers.ModelSerializer):
+    """
+    What those who may change other users edit from the user list: the
+    name, username, e-mail address, phone numbers and date of birth, shared
+    or not. The address, IBAN, sharing choices, password and permissions
+    stay with the user and the admin.
+
+    Staff members also see which second factors the user set up (security),
+    to reset them; for others it is null.
+    """
+
+    phone = serializers.CharField(
+        source="referee.phone", max_length=25, allow_blank=True, required=False
+    )
+    mobile = serializers.CharField(
+        source="referee.mobile", max_length=25, allow_blank=True, required=False
+    )
+    dob = serializers.DateField(source="referee.dob", allow_null=True, required=False)
+    security = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "mobile",
+            "dob",
+            "security",
+        ]
+        read_only_fields = ["id"]
+
+    def get_security(self, obj):
+        request = self.context.get("request")
+        if request is None or not can_reset_security(request.user, obj):
+            return None
+        return second_factors(obj)
+
+    def validate_email(self, email):
+        if email and email_taken(email, exclude=self.instance):
+            raise serializers.ValidationError("This e-mail address is already in use.")
+        return email
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        referee_data = validated_data.pop("referee", {})
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        instance.save()
+        if referee_data:
+            UserSerializer._update_referee(instance, referee_data)
+        return instance

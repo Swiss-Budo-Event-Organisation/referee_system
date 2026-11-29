@@ -2,10 +2,13 @@ from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Prefetch
+from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics
 from rest_framework import status
+from rest_framework.exceptions import APIException
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import PermissionDenied
@@ -18,6 +21,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import CHANGE_USERS
+from accounts.permissions import DELETE_USERS
+from accounts.permissions import can_change_user
+from accounts.permissions import can_delete_user
+from api.serializers import ManagedUserSerializer
 from api.serializers import ProfileSerializer
 from api.serializers import UserSerializer
 from competition import attendance
@@ -72,6 +80,8 @@ from helper.serializers import NewAddressSerializer
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
+from referee.models import delete_unused_address
+from referee.models import linked_licenses
 from referee.permissions import can_examine
 from referee.serializers import ExaminationSerializer
 from referee.serializers import OwnExaminationSerializer
@@ -157,10 +167,20 @@ class ProfileQuerysetMixin:
     queryset = (
         User.objects.filter(is_active=True)
         .select_related("referee", "referee__address")
+        .prefetch_related(
+            Prefetch(
+                "referee__exams",
+                queryset=Examination.objects.filter(passed=True),
+                to_attr="passed_exam_list",
+            )
+        )
         .order_by("last_name", "first_name", "username")
     )
     serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), "licenses": linked_licenses()}
 
 
 class ListProfilesView(ProfileQuerysetMixin, generics.ListAPIView):
@@ -173,6 +193,60 @@ class DetailProfileView(ProfileQuerysetMixin, generics.RetrieveAPIView):
     """
     The redacted profile of one user (by user id), for any logged-in user.
     """
+
+
+class MayManageUser(BasePermission):
+    """Editing needs the change_user permission, deleting delete_user."""
+
+    message = "You may not manage this user."
+
+    def has_permission(self, request, view):
+        perm = DELETE_USERS if request.method == "DELETE" else CHANGE_USERS
+        return request.user.has_perm(perm)
+
+    def has_object_permission(self, request, view, obj):
+        if request.method == "DELETE":
+            if obj.pk == request.user.pk:
+                self.message = "You cannot delete your own account here."
+            return can_delete_user(request.user, obj)
+        return can_change_user(request.user, obj)
+
+
+class ManageUserView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Edit or delete another active user from the user list (see
+    accounts.permissions). Registrations awaiting approval are handled at
+    the API's accounts/pending/. A user who invites competitions cannot be deleted
+    until someone else invites them.
+    """
+
+    queryset = User.objects.filter(is_active=True).select_related("referee")
+    serializer_class = ManagedUserSerializer
+    permission_classes = [IsAuthenticated, MayManageUser]
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        referee = getattr(instance, "referee", None)
+        address = referee.address_id if referee is not None else None
+        try:
+            with transaction.atomic():
+                instance.delete()
+        except ProtectedError as error:
+            raise UserInUse(instance, error) from error
+        if address is not None:
+            delete_unused_address(address)
+
+
+class UserInUse(APIException):
+    status_code = status.HTTP_409_CONFLICT
+
+    def __init__(self, user, error):
+        competitions = sorted({str(obj) for obj in error.protected_objects})
+        name = " ".join([user.first_name, user.last_name]).strip() or user.username
+        super().__init__(
+            f"{name} cannot be deleted while inviting these competitions: "
+            f"{', '.join(competitions)}. Choose another invitor first."
+        )
 
 
 class CreateEventView(generics.CreateAPIView):

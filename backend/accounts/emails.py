@@ -12,6 +12,7 @@ from accounts.models import Account
 from accounts.models import notified_approvers
 from accounts.models import pending_users
 from accounts.tokens import confirmation_url
+from accounts.tokens import set_password_url
 
 
 def _queue(template: str, subject: str, to: str, **context) -> None:
@@ -46,6 +47,32 @@ def account_approved(user: User) -> None:
         )
 
 
+def invitation(user: User, inviter: User) -> None:
+    """Invite a user someone created: they set a password, then log in."""
+    _queue(
+        "invitation",
+        "You have been invited to the Referee Admin",
+        user.email,
+        name=_name(user),
+        inviter=_name(inviter),
+        username=user.username,
+        url=set_password_url(user),
+    )
+
+
+def password_link(user: User, sender: User) -> None:
+    """A staff member sent a user a link to set a new password."""
+    _queue(
+        "password_link",
+        "Set a new password for the Referee Admin",
+        user.email,
+        name=_name(user),
+        sender=_name(sender),
+        username=user.username,
+        url=set_password_url(user),
+    )
+
+
 def confirm_email(user: User) -> None:
     if user.email:
         _queue(
@@ -73,7 +100,7 @@ def notify_staff(frequency: str) -> int:
             "Accounts awaiting approval",
             member.email,
             count=count,
-            url=f"{settings.FRONTEND_URL}/accounts/pending",
+            url=f"{settings.FRONTEND_URL}/users/pending",
         )
     return len(staff)
 

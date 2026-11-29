@@ -93,6 +93,16 @@ export async function deleteAccount(pk: number) {
     return api.delete(`/api/accounts/pending/${pk}/`);
 }
 
+export type SetPasswordData = { token: string; password: string; password_repeat: string };
+
+/**
+ * Sets a password with the token from an invitation or a password link; the
+ * response names the username and whether the profile is complete.
+ */
+export async function setPassword(data: SetPasswordData): Promise<{ data: { username: string; onboarded: boolean } }> {
+    return api.post("/api/accounts/set-password/", data);
+}
+
 export async function confirmEmail(token: string) {
     return api.post("/api/accounts/confirm-email/", { token });
 }

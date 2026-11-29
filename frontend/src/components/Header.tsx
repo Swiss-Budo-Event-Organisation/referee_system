@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import { UserContext } from "../layouts/UserContext";
 import { useCanViewPendingAccounts, useHasPermission, useProfileQuery } from "../features/User/hooks/useUserQueries";
+import { ADD_USERS } from "../features/Users/utils/Users";
 import { usePendingAccountsQuery } from "../features/Accounts/hooks/useAccountQueries";
 
 /** Whether the path lies at or below the given one, ignoring a trailing slash. */
@@ -74,20 +75,64 @@ function AccountMenu({ pk }: { pk: number }) {
     );
 }
 
-/** The link to the accounts awaiting approval, with how many are waiting. */
-function PendingAccountsItem({ active }: { active: boolean }) {
-    const count = usePendingAccountsQuery(true).data?.length ?? 0;
+/** A count shown as a badge, with what it counts for screen readers. */
+function CountBadge({ count, label }: { count: number; label: string }) {
+    if (count === 0) return null;
     return (
-        <NavItem to="/accounts/pending" active={active}>
-            Pending accounts
-            {count > 0 && (
-                <>
-                    {" "}
-                    <span className="badge rounded-pill text-bg-danger ms-1">{count}</span>{" "}
-                    <span className="visually-hidden">waiting</span>
-                </>
-            )}
-        </NavItem>
+        <>
+            {" "}
+            <span className="badge rounded-pill text-bg-danger ms-1">{count}</span>{" "}
+            <span className="visually-hidden">{label}</span>
+        </>
+    );
+}
+
+/**
+ * The menu of the user pages: the list of all users for every logged-in
+ * user, adding a user for those who may, and the accounts awaiting
+ * approval, with how many are waiting, for those who may see them. It is
+ * left out if it would have no page.
+ */
+function UsersMenu() {
+    const { pathname } = useLocation();
+    const canViewPending = useCanViewPendingAccounts() === true;
+    const canAdd = useHasPermission(ADD_USERS) === true;
+    const count = usePendingAccountsQuery(canViewPending).data?.length ?? 0;
+    const pages = [
+        { to: "/users", icon: "bi-people", title: "All users", show: true },
+        { to: "/users/new", icon: "bi-person-plus", title: "Add user", show: canAdd },
+        { to: "/users/pending", icon: "bi-person-check", title: "Pending accounts", show: canViewPending },
+    ].filter((page) => page.show);
+    if (pages.length === 0) return null;
+    const title = (
+        <>
+            Users
+            <CountBadge count={count} label="accounts waiting" />
+        </>
+    );
+    return (
+        <NavDropdown title={title} id="users-menu" active={pages.some((page) => within(pathname, page.to))}>
+            {pages.map((page) => {
+                // The most specific page only: "All users" is not marked on /users/new.
+                const active =
+                    within(pathname, page.to) &&
+                    !pages.some((other) => other.to.startsWith(page.to + "/") && within(pathname, other.to));
+                return (
+                    <NavDropdown.Item
+                        key={page.to}
+                        as={Link}
+                        to={page.to}
+                        eventKey={page.to}
+                        active={active}
+                        aria-current={active ? "page" : undefined}
+                    >
+                        <i className={`bi ${page.icon} me-2`} aria-hidden="true" />
+                        {page.title}
+                        {page.to === "/users/pending" && <CountBadge count={count} label="waiting" />}
+                    </NavDropdown.Item>
+                );
+            })}
+        </NavDropdown>
     );
 }
 
@@ -95,7 +140,6 @@ export function Header() {
     const { user } = useContext(UserContext);
     const { pathname } = useLocation();
     const canCreateEvents = useHasPermission("competition.add_event");
-    const canViewPending = useCanViewPendingAccounts();
     const loggedIn = Boolean(user.isAuthenticated);
     const creating = within(pathname, "/events/new");
     const past = within(pathname, "/events/past");
@@ -122,9 +166,7 @@ export function Header() {
                                         New event
                                     </NavItem>
                                 )}
-                                {canViewPending && (
-                                    <PendingAccountsItem active={within(pathname, "/accounts/pending")} />
-                                )}
+                                <UsersMenu />
                             </>
                         )}
                     </Nav>

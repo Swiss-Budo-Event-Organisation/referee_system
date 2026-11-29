@@ -1,0 +1,10 @@
+{% autoescape off %}Dear {{ name }}
+
+{{ inviter }} has created an account for you in the Referee Admin. Please open this link to set your password:
+
+{{ url }}
+
+Your username is {{ username }}. After setting your password you will be asked to complete your profile.
+
+The link is valid for 14 days and can be used once.
+{% endautoescape %}

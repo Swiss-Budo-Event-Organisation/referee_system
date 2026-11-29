@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { Header } from "./Header";
@@ -12,7 +13,7 @@ vi.mock("../lib/api", () => {
     return { default: api, api, getRequest: vi.fn() };
 });
 
-function renderHeader(permissions: string[], pending: unknown[]) {
+function renderHeader(permissions: string[], pending: unknown[], path = "/") {
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (url === "/api/user/7") return { id: 7, username: "john", first_name: "John", permissions };
         if (url === "/api/accounts/pending/") return pending;
@@ -29,7 +30,7 @@ function renderHeader(permissions: string[], pending: unknown[]) {
                     toggleTheme: () => {},
                 }}
             >
-                <MemoryRouter>
+                <MemoryRouter initialEntries={[path]}>
                     <Header />
                 </MemoryRouter>
             </UserContext.Provider>
@@ -40,22 +41,61 @@ function renderHeader(permissions: string[], pending: unknown[]) {
 describe("Header", () => {
     beforeEach(() => logInAs(7));
 
-    it("shows how many accounts are awaiting approval", async () => {
-        renderHeader(["accounts.view_account"], [{ id: 1 }, { id: 2 }]);
-        const count = await screen.findByText("2");
-        expect(count.closest("a")).toHaveAttribute("href", "/accounts/pending");
-        expect(count.closest("a")).toHaveAccessibleName("Pending accounts 2 waiting");
+    /** Opens the users menu and returns it. */
+    async function openUsersMenu(name: string | RegExp = "Users") {
+        await userEvent.setup().click(await screen.findByRole("button", { name }));
+        return within(document.getElementById("users-menu")!.nextElementSibling as HTMLElement);
+    }
+
+    it("combines the user list and the pending accounts in one menu", async () => {
+        renderHeader(["accounts.view_account"], []);
+        const menu = await openUsersMenu();
+        expect(menu.getByRole("link", { name: "All users" })).toHaveAttribute("href", "/users");
+        expect(menu.getByRole("link", { name: "Pending accounts" })).toHaveAttribute("href", "/users/pending");
+        // The pages are no longer links of their own in the navigation bar.
+        expect(screen.getAllByRole("link", { name: /Pending accounts/ })).toHaveLength(1);
     });
 
-    it("shows no count when no account is waiting", async () => {
-        renderHeader(["accounts.view_account"], []);
-        expect(await screen.findByRole("link", { name: "Pending accounts" })).toBeInTheDocument();
+    it("shows how many accounts are awaiting approval", async () => {
+        renderHeader(["accounts.view_account"], [{ id: 1 }, { id: 2 }]);
+        // The count shows on the closed menu too.
+        const menu = await openUsersMenu("Users 2 accounts waiting");
+        const link = menu.getByRole("link", { name: "Pending accounts 2 waiting" });
+        expect(link).toHaveAttribute("href", "/users/pending");
+    });
+
+    it("marks only the pending accounts as the current page", async () => {
+        renderHeader(["accounts.view_account"], [], "/users/pending");
+        const menu = await openUsersMenu();
+        expect(menu.getByRole("link", { name: "Pending accounts" })).toHaveAttribute("aria-current", "page");
+        expect(menu.getByRole("link", { name: "All users" })).not.toHaveAttribute("aria-current");
+    });
+
+    it("offers adding users to those with the permission", async () => {
+        renderHeader(["auth.add_user"], []);
+        const menu = await openUsersMenu();
+        expect(menu.getByRole("link", { name: "Add user" })).toHaveAttribute("href", "/users/new");
+        expect(menu.queryByRole("link", { name: /Pending accounts/ })).not.toBeInTheDocument();
+    });
+
+    it("hides adding users from those without the permission", async () => {
+        renderHeader([], []);
+        const menu = await openUsersMenu();
+        expect(menu.queryByRole("link", { name: "Add user" })).not.toBeInTheDocument();
+    });
+
+    it("shows the pending accounts to those who may approve accounts", async () => {
+        renderHeader(["accounts.approve_account"], []);
+        const menu = await openUsersMenu();
+        expect(menu.getByRole("link", { name: "Pending accounts" })).toBeInTheDocument();
     });
 
     it("hides the pending accounts from users without the permission", async () => {
         renderHeader([], []);
         expect(await screen.findByRole("button", { name: "John" })).toBeInTheDocument();
-        expect(screen.queryByRole("link", { name: /Pending accounts/ })).not.toBeInTheDocument();
+        const menu = await openUsersMenu();
+        expect(menu.getByRole("link", { name: "All users" })).toBeInTheDocument();
+        expect(menu.queryByRole("link", { name: /Pending accounts/ })).not.toBeInTheDocument();
         expect(getRequest).not.toHaveBeenCalledWith("/api/accounts/pending/", expect.anything());
     });
 });

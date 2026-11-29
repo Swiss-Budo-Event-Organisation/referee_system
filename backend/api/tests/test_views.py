@@ -464,6 +464,41 @@ class TestProfiles(AuthenticatedTestCase):
         for profile in response.data:
             self.assert_never_private(profile)
 
+    def pass_exams(self, user, *names, passed=True):
+        for name in names:
+            Examination.create(
+                user,
+                license=RefereeLicense.objects.get(name=name),
+                date=date(2020, 1, 1),
+                passed=passed,
+            )
+
+    def test_highest_license(self):
+        other = self.make_other()
+        self.assertIsNone(self.profile(other)["highest_license"])
+        # Failed exams do not count, and the order of the exams does not matter.
+        self.pass_exams(other, "IJF Continental", passed=False)
+        self.pass_exams(other, "National A", "Regional", "National B")
+        expected = RefereeLicense.objects.get(name="National A")
+        self.assertEqual(
+            self.profile(other)["highest_license"],
+            {"id": expected.pk, "name": "National A"},
+        )
+
+    def test_list_profiles_highest_license_in_fixed_queries(self):
+        self.pass_exams(self.make_other(), "Regional", "IJF Continental")
+        self.client.get(reverse("profile-list"))  # warms up the session
+        with self.assertNumQueries(5):
+            response = self.client.get(reverse("profile-list"))
+        by_name = {p["username"]: p for p in response.data}
+        self.assertEqual(by_name["jane"]["highest_license"]["name"], "IJF Continental")
+        self.assertIsNone(by_name["john"]["highest_license"])
+        for username in ("jim", "joe"):
+            self.pass_exams(make_user(username), "National B", "National A")
+        with self.assertNumQueries(5):
+            response = self.client.get(reverse("profile-list"))
+        self.assertEqual(len(response.data), 4)
+
     def test_full_profile_only_for_owner_and_staff(self):
         other = self.make_other()
         url = reverse("user", args=[other.pk])

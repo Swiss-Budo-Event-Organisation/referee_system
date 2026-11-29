@@ -1,19 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Col, Form, Modal, Row } from "react-bootstrap";
+import { Alert, Button, Form, Modal } from "react-bootstrap";
 import { toast } from "react-toastify";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { LicenseType } from "../../../lib/types";
 import { useGroupsQuery } from "../hooks/useAccountQueries";
-import { approveAccount, fieldErrors, HeldExamination, PendingAccountType } from "../utils/Accounts";
-
-type ExamRow = HeldExamination & { key: number };
-
-let nextKey = 1;
-const emptyRow = (): ExamRow => ({ key: nextKey++, license: 0, date: "" });
+import { approveAccount, fieldErrors, PendingAccountType } from "../utils/Accounts";
+import { ExamRow, examsIncomplete, heldExaminations } from "../utils/HeldExams";
+import HeldExamsFields from "./HeldExamsFields";
 
 type Props = { account: PendingAccountType; show: boolean; onHide: () => void };
 
@@ -34,7 +30,7 @@ function ApproveModal({ account, show, onHide }: Props) {
         mutationFn: () =>
             approveAccount(account.id, {
                 groups: selectedGroups,
-                examinations: rows.map(({ license, date }) => ({ license, date })),
+                examinations: heldExaminations(rows),
             }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["accounts", "pending"] });
@@ -44,9 +40,7 @@ function ApproveModal({ account, show, onHide }: Props) {
         onError: (error) => setErrors(Object.values(fieldErrors(error)).flat()),
     });
 
-    const update = (key: number, change: Partial<HeldExamination>) =>
-        setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
-    const incomplete = rows.some((row) => !row.license || !row.date);
+    const incomplete = examsIncomplete(rows);
 
     /** The next approval starts afresh. */
     function reset() {
@@ -86,66 +80,7 @@ function ApproveModal({ account, show, onHide }: Props) {
                     )}
                 </Form.Group>
                 <h3 className="h6">Examinations already passed</h3>
-                {licenses.isError && (
-                    <Alert variant="warning">
-                        The licenses could not be loaded, so no examination can be recorded now.
-                    </Alert>
-                )}
-                {rows.length === 0 && <p className="text-body-secondary small">None recorded.</p>}
-                {rows.map((row, index) => (
-                    <Row
-                        key={row.key}
-                        className="g-2 mb-2 align-items-end"
-                        aria-label={`Examination ${index + 1}`}
-                        role="group"
-                    >
-                        <Col md={5}>
-                            <Form.Label htmlFor={`exam-license-${row.key}`} className="small">
-                                License
-                            </Form.Label>
-                            <Form.Select
-                                id={`exam-license-${row.key}`}
-                                value={row.license}
-                                onChange={(e) => update(row.key, { license: Number(e.target.value) })}
-                            >
-                                <option value={0}>Choose…</option>
-                                {(licenses.data ?? []).map((l: LicenseType) => (
-                                    <option key={l.id} value={l.id}>
-                                        {l.name}
-                                    </option>
-                                ))}
-                            </Form.Select>
-                        </Col>
-                        <Col md={4}>
-                            <Form.Label htmlFor={`exam-date-${row.key}`} className="small">
-                                Date
-                            </Form.Label>
-                            <Form.Control
-                                id={`exam-date-${row.key}`}
-                                type="date"
-                                value={row.date}
-                                onChange={(e) => update(row.key, { date: e.target.value })}
-                            />
-                        </Col>
-                        <Col md={2}>
-                            <Button
-                                variant="outline-danger"
-                                className="w-100"
-                                aria-label={`Remove examination ${index + 1}`}
-                                onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
-                            >
-                                Remove
-                            </Button>
-                        </Col>
-                    </Row>
-                ))}
-                <Button
-                    variant="outline-secondary"
-                    size="sm"
-                    onClick={() => setRows((current) => [...current, emptyRow()])}
-                >
-                    <i className="bi bi-plus me-1" aria-hidden="true" /> Add examination
-                </Button>
+                <HeldExamsFields rows={rows} onChange={setRows} licenses={licenses.data} failed={licenses.isError} />
             </Modal.Body>
             <Modal.Footer>
                 {incomplete && (

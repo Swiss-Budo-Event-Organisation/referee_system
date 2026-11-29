@@ -6,6 +6,14 @@ registrations, approve them with groups and examinations, delete them and
 subscribe to the e-mail about them. The view permission
 (accounts.view_account) only lets them see the registrations. Neither lets
 them edit other users' profiles.
+
+Who may manage other users from the user list: Django's add_user,
+change_user and delete_user permissions (auth.add_user, auth.change_user,
+auth.delete_user), granted to a user directly or by a group. Only
+superusers may manage superusers.
+
+Only staff members may reset another user's login security: remove their
+second factors or send them a link to set a new password.
 """
 
 from django.contrib.auth.models import Permission
@@ -41,3 +49,53 @@ def approvers():
         )
         .distinct()
     )
+
+
+ADD_USERS = "auth.add_user"
+CHANGE_USERS = "auth.change_user"
+DELETE_USERS = "auth.delete_user"
+
+
+def _may_touch(user, other) -> bool:
+    """Only superusers may manage superusers."""
+    if not (user and user.is_authenticated and user.is_active):
+        return False
+    return user.is_superuser or not other.is_superuser
+
+
+def can_change_user(user, other) -> bool:
+    """
+    Whether the user may edit another user's name, username and contact
+    details from the user list (the change_user permission).
+    """
+    return _may_touch(user, other) and user.has_perm(CHANGE_USERS)
+
+
+def can_delete_user(user, other) -> bool:
+    """
+    Whether the user may delete another user (the delete_user permission).
+    Nobody deletes their own account this way.
+    """
+    return (
+        _may_touch(user, other) and user.pk != other.pk and user.has_perm(DELETE_USERS)
+    )
+
+
+def can_add_users(user) -> bool:
+    """
+    Whether the user may create users (the add_user permission). They are
+    approved at once and invited to set a password.
+    """
+    return bool(
+        user and user.is_authenticated and user.is_active and user.has_perm(ADD_USERS)
+    )
+
+
+def can_reset_security(user, other) -> bool:
+    """
+    Whether the user may remove another user's second factors (authenticator
+    app, recovery codes and passkeys) and send them a link to set a new
+    password: staff members, for others than themselves, who change their
+    own in their account settings.
+    """
+    return _may_touch(user, other) and user.is_staff and user.pk != other.pk
