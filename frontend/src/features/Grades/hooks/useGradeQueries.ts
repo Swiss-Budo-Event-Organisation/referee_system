@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../../../lib/api";
+import { AttendancePayload, GradesPayload } from "../utils/Attendance";
 import {
+    attendanceUrl,
     AttendanceOverviewType,
-    AttendancePayload,
     getAttendance,
     getEventGrades,
     getOwnGrades,
@@ -33,11 +34,11 @@ export function useOwnGradesQuery() {
     });
 }
 
-export function useSaveAttendanceMutation(competition: number, event: number) {
+function useSaveMutation<Payload>(competition: number, event: number, url: string) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (payload: AttendancePayload) => {
-            const response = await api.put(`/api/competition/${competition}/attendance/`, payload);
+        mutationFn: async (payload: Payload) => {
+            const response = await api.put(url, payload);
             return response.data as AttendanceOverviewType;
         },
         onSuccess: (result) => {
@@ -46,6 +47,16 @@ export function useSaveAttendanceMutation(competition: number, event: number) {
             queryClient.invalidateQueries({ queryKey: ["grades"] });
         },
     });
+}
+
+/** Step 1: who attended, and referees added as attended. */
+export function useSaveAttendanceMutation(competition: number, event: number) {
+    return useSaveMutation<AttendancePayload>(competition, event, attendanceUrl(competition));
+}
+
+/** Step 2: the grades, notes and exam results. */
+export function useSaveGradesMutation(competition: number, event: number) {
+    return useSaveMutation<GradesPayload>(competition, event, `${attendanceUrl(competition)}grades/`);
 }
 
 /** Change the parts of a grade the user may change, such as a note. */

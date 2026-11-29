@@ -3,6 +3,7 @@ from django.db import transaction
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
+from competition import attendance
 from competition import grades
 from competition.invitations import ROLE_ORDER
 from competition.invitations import current_invitation
@@ -26,6 +27,7 @@ from helper.serializers import AddressSerializer
 from helper.serializers import LocationSerializer
 from helper.serializers import public_address
 from referee.models import Referee
+from referee.models import RefereeLicense
 
 
 class AccommodationSerializer(serializers.ModelSerializer):
@@ -791,14 +793,51 @@ class GradeSerializer(serializers.ModelSerializer):
 
 
 class AttendanceEntrySerializer(serializers.Serializer):
+    """Step 1: whether a listed referee attended, didn't show up or cancelled."""
+
+    application = serializers.IntegerField()
+    attendance = serializers.ChoiceField(choices=attendance.CHOICES)
+
+
+def _unique_applications(entries):
+    ids = [entry["application"] for entry in entries]
+    if len(set(ids)) != len(ids):
+        raise serializers.ValidationError("Each referee can be listed only once.")
+    return entries
+
+
+class AttendanceFormSerializer(serializers.Serializer):
+    """Step 1: the attendance of the listed referees and those to add."""
+
+    referees = AttendanceEntrySerializer(many=True)
+    add = serializers.PrimaryKeyRelatedField(
+        queryset=Referee.objects.select_related("user"),
+        many=True,
+        required=False,
+        default=list,
+    )
+
+    def validate_referees(self, entries):
+        return _unique_applications(entries)
+
+
+class ExamResultSerializer(serializers.Serializer):
+    """The result of an exam candidate, recorded with the grades."""
+
+    license = serializers.PrimaryKeyRelatedField(queryset=RefereeLicense.objects.all())
+    passed = serializers.BooleanField()
+    note_external = serializers.CharField(allow_blank=True, required=False)
+    note_internal = serializers.CharField(allow_blank=True, required=False)
+
+
+class GradeEntrySerializer(serializers.Serializer):
     """
-    The attendance of one invited referee and, if the key is given, their
-    grade for the event: a number, or null to remove it. Notes left out
-    stay as they are.
+    Step 2: the grade of a referee who attended, a number or null to remove
+    it, the notes and, for exam candidates, the exam result (null removes
+    it). Keys left out stay as they are.
     """
 
     application = serializers.IntegerField()
-    attended = serializers.BooleanField(allow_null=True)
     grade = serializers.DecimalField(
         max_digits=4,
         decimal_places=2,
@@ -809,32 +848,48 @@ class AttendanceEntrySerializer(serializers.Serializer):
     )
     feedback_note = serializers.CharField(allow_blank=True, required=False)
     admin_note = serializers.CharField(allow_blank=True, required=False)
+    exam = ExamResultSerializer(allow_null=True, required=False)
 
 
-class AttendanceFormSerializer(serializers.Serializer):
-    referees = AttendanceEntrySerializer(many=True)
+class GradesFormSerializer(serializers.Serializer):
+    referees = GradeEntrySerializer(many=True)
 
     def validate_referees(self, entries):
-        ids = [entry["application"] for entry in entries]
-        if len(set(ids)) != len(ids):
-            raise serializers.ValidationError("Each referee can be listed only once.")
-        return entries
+        return _unique_applications(entries)
+
+
+def _exam_data(exam):
+    if exam is None:
+        return None
+    return {
+        "id": exam.pk,
+        "license": exam.license_id,
+        "license_name": exam.license.name,
+        "passed": exam.passed,
+        "note_external": exam.note_external,
+        "note_internal": exam.note_internal,
+    }
 
 
 def attendance_overview(competition, user):
     """
-    What the attendance page shows: the competition and every referee
-    invited in the invitation sent last, with their attendance, their grade
-    for the event and what the user may do.
+    What both steps of the attendance show: the competition and the
+    referees on the attendance list by surname (see
+    competition.attendance), with their attendance, their grade for the
+    event, the exam recorded for the competition and what the user may do.
     """
     event = competition.event
-    rows = grades.attendance_rows(competition)
-    referee_ids = [row.application.user_id for row in rows]
+    rows = attendance.attendance_rows(competition)
+    referee_ids = [row.referee.pk for row in rows]
     event_grades = {
         g.referee_id: g
         for g in Grade.objects.filter(event=event, referee__in=referee_ids)
         .select_related("event", "referee__user", "entered_by")
         .prefetch_related("examinations__license")
+    }
+    exams = {
+        exam.candidate_id: exam
+        for exam in competition.examinations.select_related("license")
     }
     other_days = set(
         Application.objects.filter(
@@ -849,25 +904,19 @@ def attendance_overview(competition, user):
     referees = []
     for row in rows:
         application = row.application
-        referee = application.user
+        referee = row.referee
         grade = event_grades.get(referee.pk)
-        status = application.status
         referees.append(
             {
                 "application": application.pk,
                 "referee": referee.pk,
                 "name": referee.name,
                 "role": row.role,
-                "role_display": str(row.get_role_display()),
-                "status": status,
+                "role_display": row.role_display,
+                "invited": row.invited,
+                "status": application.status,
                 "status_display": str(application.get_status_display()),
-                "attended": (
-                    True
-                    if status == Application.Status.PARTICIPATED
-                    else False
-                    if status == Application.Status.NOSHOW
-                    else None
-                ),
+                "attendance": row.attendance,
                 "attended_other_day": referee.pk in other_days,
                 "can_grade": grades.can_grade(user, event, referee),
                 "grade": (
@@ -875,6 +924,7 @@ def attendance_overview(competition, user):
                     if grade is not None
                     else None
                 ),
+                "exam": _exam_data(exams.get(referee.pk)),
             }
         )
     return {
@@ -885,6 +935,7 @@ def attendance_overview(competition, user):
             "start": competition.start,
             "end": competition.start + competition.duration,
             "days": event.competitions.count(),
+            "desired_level": competition.desired_level_id,
         },
         "can_edit_admin_note": grades.can_edit_admin_note(user, event),
         "referees": referees,

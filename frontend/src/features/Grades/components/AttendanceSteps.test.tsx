@@ -1,0 +1,243 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import api, { getRequest } from "../../../lib/api";
+import { expectNoAxeViolations } from "../../../test/axe";
+import { sample } from "../test/fixtures";
+import { AttendanceOverviewType } from "../utils/Grades";
+import AttendanceStep from "./AttendanceStep";
+import GradesStep from "./GradesStep";
+
+vi.mock("../../../lib/api", () => {
+    const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
+    return { default: api, api, getRequest: vi.fn() };
+});
+
+let data: AttendanceOverviewType;
+
+beforeEach(() => {
+    data = sample();
+    (getRequest as Mock).mockImplementation(async (url: string) => {
+        if (url === "/api/competition/3/attendance/") return data;
+        if (url === "/api/referees/") return [{ id: 20, user: 30, name: "Dora Dan" }];
+        if (url === "api/licenses/") return [{ id: 2, name: "Regional" }];
+        throw new Error(`Unexpected request ${url}`);
+    });
+    (api.put as Mock).mockReset();
+});
+
+function renderAt(path: string) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const router = createMemoryRouter(
+        [
+            {
+                path: "/competitions/3/attendance",
+                element: (
+                    <main>
+                        <AttendanceStep pk={3} />
+                    </main>
+                ),
+            },
+            {
+                path: "/competitions/3/attendance/grades",
+                element: (
+                    <main>
+                        <GradesStep pk={3} />
+                    </main>
+                ),
+            },
+        ],
+        { initialEntries: [path] },
+    );
+    const view = render(
+        <QueryClientProvider client={client}>
+            <RouterProvider router={router} />
+        </QueryClientProvider>,
+    );
+    return { ...view, router };
+}
+
+describe("attendance step", () => {
+    it("has no accessibility violations", async () => {
+        const { container } = renderAt("/competitions/3/attendance");
+        await screen.findByRole("combobox", { name: "Attendance of Anna Arm" });
+        await expectNoAxeViolations(container);
+    });
+
+    it("marks all as attended, adds a referee and continues to the grades", async () => {
+        const user = userEvent.setup();
+        (api.put as Mock).mockResolvedValue({ data: sample("attended") });
+        const { router } = renderAt("/competitions/3/attendance");
+        await user.click(await screen.findByRole("button", { name: /Mark all as attended/ }));
+        expect(screen.getByRole("combobox", { name: "Attendance of Eva Exam" })).toHaveValue("attended");
+        await user.selectOptions(screen.getByRole("combobox", { name: "Attendance of Hanna Head" }), "Cancelled");
+
+        await user.selectOptions(await screen.findByLabelText("Add a referee who was not invited"), "Dora Dan");
+        await user.click(screen.getByRole("button", { name: "Add as attended" }));
+        expect(screen.getByRole("row", { name: /Dora Dan/ })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Save and continue to grades" }));
+        await waitFor(() => expect(api.put).toHaveBeenCalled());
+        expect((api.put as Mock).mock.calls[0]).toEqual([
+            "/api/competition/3/attendance/",
+            {
+                referees: [
+                    { application: 11, attendance: "attended" },
+                    { application: 12, attendance: "attended" },
+                    { application: 10, attendance: "cancelled" },
+                ],
+                add: [20],
+            },
+        ]);
+        await waitFor(() => expect(router.state.location.pathname).toBe("/competitions/3/attendance/grades"));
+    });
+
+    it("offers only attended, no show and cancelled", async () => {
+        const user = userEvent.setup();
+        renderAt("/competitions/3/attendance");
+        const select = await screen.findByRole("combobox", { name: "Attendance of Anna Arm" });
+        const choices = within(select)
+            .getAllByRole("option")
+            .filter((o) => !(o as HTMLOptionElement).disabled)
+            .map((o) => o.textContent);
+        expect(choices).toEqual(["Attended", "No show", "Cancelled"]);
+        await user.selectOptions(select, "No show");
+        expect(select).toHaveValue("no_show");
+    });
+
+    it("needs a choice for everyone before saving", async () => {
+        const user = userEvent.setup();
+        renderAt("/competitions/3/attendance");
+        await user.selectOptions(await screen.findByRole("combobox", { name: "Attendance of Anna Arm" }), "Attended");
+        await user.click(screen.getByRole("button", { name: "Save and continue to grades" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Choose the attendance of Eva Exam, Hanna Head.");
+        expect(api.put).not.toHaveBeenCalled();
+    });
+});
+
+describe("grades step", () => {
+    beforeEach(() => {
+        data = sample("attended");
+    });
+
+    it("has no accessibility violations", async () => {
+        const { container } = renderAt("/competitions/3/attendance/grades");
+        await screen.findByRole("heading", { name: "Exam candidates" });
+        await expectNoAxeViolations(container);
+    });
+
+    it("lists exam candidates apart and tabs from field to field", async () => {
+        const user = userEvent.setup();
+        renderAt("/competitions/3/attendance/grades");
+        const referees = within(await screen.findByRole("region", { name: "Referees" }));
+        const candidates = within(screen.getByRole("region", { name: "Exam candidates" }));
+        expect(referees.getByText("Anna Arm")).toBeInTheDocument();
+        expect(referees.getByText(/You can't grade yourself/)).toBeInTheDocument();
+        expect(candidates.getByText("Eva Exam")).toBeInTheDocument();
+
+        await user.click(screen.getByLabelText("Grade of Anna Arm"));
+        await user.tab();
+        expect(screen.getByLabelText("Grade of Eva Exam")).toHaveFocus();
+        await user.tab();
+        expect(screen.getByLabelText("Exam result of Eva Exam")).toHaveFocus();
+    });
+
+    it("saves grades, the exam result and notes from the modal", async () => {
+        const user = userEvent.setup();
+        (api.put as Mock).mockResolvedValue({ data });
+        renderAt("/competitions/3/attendance/grades");
+        await user.type(await screen.findByLabelText("Grade of Anna Arm"), "8.75");
+        await user.keyboard("{Alt>}n{/Alt}");
+        const dialog = await screen.findByRole("dialog", { name: "Notes for Anna Arm" });
+        await user.type(within(dialog).getByLabelText("Note to Anna Arm"), "Well done");
+        await user.click(within(dialog).getByRole("button", { name: "Apply" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+        await user.type(screen.getByLabelText("Grade of Eva Exam"), "7");
+        await user.selectOptions(screen.getByLabelText("Exam result of Eva Exam"), "Passed");
+        await user.click(screen.getByRole("button", { name: "Save grades" }));
+
+        await waitFor(() => expect(api.put).toHaveBeenCalled());
+        const [url, payload] = (api.put as Mock).mock.calls[0];
+        expect(url).toBe("/api/competition/3/attendance/grades/");
+        expect(payload.referees).toEqual([
+            { application: 11, grade: "8.75", feedback_note: "Well done", admin_note: "" },
+            {
+                application: 12,
+                grade: "7",
+                feedback_note: "",
+                admin_note: "",
+                exam: { license: 2, passed: true, note_external: "", note_internal: "" },
+            },
+            { application: 10 },
+        ]);
+    });
+
+    it("asks for the exam result and valid grades before saving", async () => {
+        const user = userEvent.setup();
+        renderAt("/competitions/3/attendance/grades");
+        await user.type(await screen.findByLabelText("Grade of Anna Arm"), "11");
+        expect(screen.getByText("Enter a grade from 1 to 10.")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Save grades" }));
+        const alert = await screen.findByRole("alert");
+        expect(alert).toHaveTextContent("Correct the grades");
+        expect(alert).toHaveTextContent("Enter the exam result of Eva Exam.");
+        expect(api.put).not.toHaveBeenCalled();
+    });
+
+    it("sends back to the attendance while nobody attended", async () => {
+        data = sample();
+        renderAt("/competitions/3/attendance/grades");
+        expect(await screen.findByRole("link", { name: "Confirm the attendance first." })).toBeInTheDocument();
+    });
+});
+
+describe("leaving a step with changes", () => {
+    it("offers to save and open the grades", async () => {
+        const user = userEvent.setup();
+        (api.put as Mock).mockResolvedValue({ data: sample("attended") });
+        const { router } = renderAt("/competitions/3/attendance");
+        await user.click(await screen.findByRole("button", { name: /Mark all as attended/ }));
+        await user.click(screen.getByRole("link", { name: "2. Grades" }));
+
+        const dialog = await screen.findByRole("dialog", { name: "Leave without saving?" });
+        await user.click(within(dialog).getByRole("button", { name: "Save and open grades" }));
+        await waitFor(() => expect(router.state.location.pathname).toBe("/competitions/3/attendance/grades"));
+        expect(api.put).toHaveBeenCalledWith("/api/competition/3/attendance/", expect.anything());
+    });
+
+    it("stays when saving fails", async () => {
+        const user = userEvent.setup();
+        (api.put as Mock).mockRejectedValue(new Error("offline"));
+        const { router } = renderAt("/competitions/3/attendance");
+        await user.click(await screen.findByRole("button", { name: /Mark all as attended/ }));
+        await user.click(screen.getByRole("link", { name: "2. Grades" }));
+        const dialog = await screen.findByRole("dialog", { name: "Leave without saving?" });
+        await user.click(within(dialog).getByRole("button", { name: "Save and open grades" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("The attendance could not be saved.");
+        expect(router.state.location.pathname).toBe("/competitions/3/attendance");
+    });
+
+    it("still discards on request", async () => {
+        const user = userEvent.setup();
+        const { router } = renderAt("/competitions/3/attendance");
+        await user.click(await screen.findByRole("button", { name: /Mark all as attended/ }));
+        await user.click(screen.getByRole("link", { name: "2. Grades" }));
+        const dialog = await screen.findByRole("dialog", { name: "Leave without saving?" });
+        await user.click(within(dialog).getByRole("button", { name: "Discard changes" }));
+        await waitFor(() => expect(router.state.location.pathname).toBe("/competitions/3/attendance/grades"));
+        expect(api.put).not.toHaveBeenCalled();
+    });
+
+    it("offers to save the grades before going back", async () => {
+        const user = userEvent.setup();
+        data = sample("attended");
+        renderAt("/competitions/3/attendance/grades");
+        await user.type(await screen.findByLabelText("Grade of Anna Arm"), "8");
+        await user.click(screen.getByRole("link", { name: "1. Attendance" }));
+        const dialog = await screen.findByRole("dialog", { name: "Leave without saving?" });
+        expect(within(dialog).getByRole("button", { name: "Save and open attendance" })).toBeInTheDocument();
+    });
+});

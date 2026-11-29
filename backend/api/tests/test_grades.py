@@ -70,21 +70,64 @@ class GradeTestCase(APITestCase):
             user=referee, competition=competition or self.day1
         )
 
-    def url(self, competition=None):
+    def url(self, competition=None, step="competition-attendance"):
         competition = competition or self.day1
-        return reverse("competition-attendance", args=[competition.pk])
+        return reverse(step, args=[competition.pk])
 
     def entry(self, referee, attended=True, competition=None, **kwargs):
+        """
+        An entry for `put`: whether the referee attended (True, False or
+        None) and what to save in the grades step.
+        """
         return {
             "application": self.application(referee, competition).pk,
             "attended": attended,
             **kwargs,
         }
 
-    def put(self, *entries, competition=None):
+    def attend(self, *pairs, add=(), competition=None):
+        """Step 1: the attendance of (referee, choice) pairs."""
+        data = {
+            "referees": [
+                {
+                    "application": self.application(referee, competition).pk,
+                    "attendance": choice,
+                }
+                for referee, choice in pairs
+            ],
+            "add": [referee.pk for referee in add],
+        }
+        return self.client.put(self.url(competition), data, format="json")
+
+    def save_grades(self, *entries, competition=None):
+        """Step 2: the grades, notes and exams of the entries."""
         return self.client.put(
-            self.url(competition), {"referees": list(entries)}, format="json"
+            self.url(competition, "competition-grades"),
+            {"referees": list(entries)},
+            format="json",
         )
+
+    def put(self, *entries, competition=None):
+        """
+        Both steps in a row: the attendance of the entries, then the grades
+        of those with a grade or notes. Returns the last response.
+        """
+        choices = {True: "attended", False: "no_show", None: None}
+        attendance = [
+            {"application": e["application"], "attendance": choices[e["attended"]]}
+            for e in entries
+        ]
+        response = self.client.put(
+            self.url(competition), {"referees": attendance}, format="json"
+        )
+        graded = [
+            {k: v for k, v in e.items() if k != "attended"}
+            for e in entries
+            if {"grade", "feedback_note", "admin_note", "exam"} & e.keys()
+        ]
+        if response.status_code != status.HTTP_200_OK or not graded:
+            return response
+        return self.save_grades(*graded, competition=competition)
 
     def grade(self, referee, value="8.50", **kwargs):
         return Grade.objects.create(
@@ -101,9 +144,9 @@ class TestAttendanceAccess(GradeTestCase):
         response = self.client.get(self.url())
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         names = [row["name"] for row in response.data["referees"]]
-        self.assertEqual(names[0], "Hanna Head")
-        self.assertCountEqual(
-            names, ["Hanna Head", "Anna Arm", "Ben Bein", "Cleo Clinch", "Eva Exam"]
+        # In alphabetical order by surname, the head referee among them.
+        self.assertEqual(
+            names, ["Anna Arm", "Ben Bein", "Cleo Clinch", "Eva Exam", "Hanna Head"]
         )
         self.assertEqual(response.data["competition"]["days"], 2)
 
@@ -148,9 +191,10 @@ class TestConfirmAttendance(GradeTestCase):
         self.assertEqual(self.application(self.cleo).status, Status.NOSHOW)
         self.assertEqual(self.application(self.ben).status, Status.INVITED)
 
-    def test_unknown_attendance_resets_to_invited(self):
-        self.put(self.entry(self.anna))
-        self.put(self.entry(self.anna, attended=None))
+    def test_only_three_choices(self):
+        for choice in (None, "invited", "maybe"):
+            response = self.attend((self.anna, choice))
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, choice)
         self.assertEqual(self.application(self.anna).status, Status.INVITED)
 
     def test_only_invited_referees(self):
@@ -190,8 +234,15 @@ class TestEnterGrades(GradeTestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Cleo Clinch", str(response.data))
         self.assertFalse(Grade.objects.exists())
-        # Nothing is saved when one entry fails.
-        self.assertEqual(self.application(self.cleo).status, Status.INVITED)
+
+    def test_nothing_is_saved_when_one_grade_fails(self):
+        self.attend((self.anna, "attended"), (self.cleo, "no_show"))
+        response = self.save_grades(
+            {"application": self.application(self.anna).pk, "grade": "8"},
+            {"application": self.application(self.cleo).pk, "grade": "7"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Grade.objects.exists())
 
     def test_one_grade_for_a_multi_day_event(self):
         self.put(self.entry(self.anna, grade="8"))
@@ -214,16 +265,15 @@ class TestEnterGrades(GradeTestCase):
             competition=self.day2,
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-        row = response.data["referees"][1]
+        row = next(r for r in response.data["referees"] if r["name"] == "Anna Arm")
         self.assertTrue(row["attended_other_day"])
         self.assertEqual(Grade.objects.get(referee=self.anna).grade, 8)
 
-    def test_no_show_keeps_no_grade(self):
+    def test_no_show_loses_the_grade(self):
         self.put(self.entry(self.anna, grade="8"))
-        response = self.put(self.entry(self.anna, attended=False))
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        response = self.put(self.entry(self.anna, attended=False, grade=None))
+        response = self.attend((self.anna, "no_show"))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["removed_grades"], ["Anna Arm"])
         self.assertFalse(Grade.objects.exists())
 
     def test_exam_candidates_are_graded_like_everyone(self):
@@ -499,3 +549,125 @@ class TestExamGrade(GradeTestCase):
         self.client.force_authenticate(self.eva.user)
         (exam,) = self.client.get(reverse("examinations-user")).data
         self.assertEqual(exam["grade_value"], "7.50")
+
+
+class TestAttendanceStep(GradeTestCase):
+    """Step 1: attended, no show, cancelled and referees added on the day."""
+
+    def test_mark_all_as_attended(self):
+        everyone = (self.anna, self.ben, self.cleo, self.eva, self.hanna)
+        response = self.attend(*[(r, "attended") for r in everyone])
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        for r in everyone:
+            self.assertEqual(self.application(r).status, Status.PARTICIPATED)
+
+    def test_cancel_an_invitation(self):
+        response = self.attend((self.cleo, "cancelled"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.application(self.cleo).status, Status.CANCELLED)
+        row = next(r for r in response.data["referees"] if r["name"] == "Cleo Clinch")
+        self.assertEqual(row["attendance"], "cancelled")
+
+    def test_add_a_referee_who_was_not_invited(self):
+        dora = referee("dora", "Dora", "Dan")
+        response = self.attend(add=[dora])
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(self.application(dora).status, Status.PARTICIPATED)
+        row = next(r for r in response.data["referees"] if r["name"] == "Dora Dan")
+        self.assertFalse(row["invited"])
+        self.assertEqual(row["role"], "referee")
+        # Listed by surname between Bein and Clinch.
+        names = [r["name"] for r in response.data["referees"]]
+        self.assertEqual(names.index("Dora Dan"), names.index("Cleo Clinch") + 1)
+
+    def test_add_a_referee_who_applied(self):
+        dora = referee("dora", "Dora", "Dan")
+        Application.objects.create(
+            user=dora, competition=self.day1, status=Status.DECLINED
+        )
+        self.attend(add=[dora])
+        self.assertEqual(self.application(dora).status, Status.PARTICIPATED)
+
+    def test_added_referee_leaves_the_list_once_cancelled(self):
+        dora = referee("dora", "Dora", "Dan")
+        self.attend(add=[dora])
+        response = self.attend((dora, "cancelled"))
+        names = [r["name"] for r in response.data["referees"]]
+        self.assertNotIn("Dora Dan", names)
+
+    def test_listed_referee_is_not_added_twice(self):
+        response = self.attend(add=[self.anna])
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_unknown_choice(self):
+        response = self.client.put(
+            self.url(),
+            {"referees": [{"application": 0, "attendance": "maybe"}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_others_may_not_add_referees(self):
+        self.client.force_authenticate(self.anna.user)
+        response = self.attend(add=[referee("dora", "Dora", "Dan")])
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class TestExamResults(GradeTestCase):
+    """Step 2: exam candidates get an exam result linked to their grade."""
+
+    def setUp(self):
+        super().setUp()
+        self.regional = RefereeLicense.objects.get(name="Regional")
+        self.attend((self.eva, "attended"), (self.anna, "attended"))
+
+    def exam_entry(self, referee=None, **exam):
+        referee = referee or self.eva
+        return {
+            "application": self.application(referee).pk,
+            "grade": "7.5",
+            "exam": {"license": self.regional.pk, "passed": True, **exam},
+        }
+
+    def test_records_the_exam_with_the_grade(self):
+        response = self.save_grades(self.exam_entry(note_external="Well done"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        exam = Examination.objects.get()
+        self.assertEqual(exam.candidate, self.eva)
+        self.assertEqual(exam.competition, self.day1)
+        self.assertEqual(exam.license, self.regional)
+        self.assertTrue(exam.passed)
+        self.assertEqual(exam.date, timezone.localdate(self.day1.start))
+        self.assertEqual(exam.grade, Grade.objects.get(referee=self.eva))
+        self.assertEqual(exam.chief_examiner, self.hanna)
+        self.assertEqual(exam.note_external, "Well done")
+        row = next(r for r in response.data["referees"] if r["name"] == "Eva Exam")
+        self.assertEqual(row["exam"]["license_name"], "Regional")
+
+    def test_changes_and_removes_the_exam(self):
+        self.save_grades(self.exam_entry())
+        self.save_grades(self.exam_entry(passed=False))
+        self.assertFalse(Examination.objects.get().passed)
+        entry = self.exam_entry()
+        entry["exam"] = None
+        self.save_grades(entry)
+        self.assertFalse(Examination.objects.exists())
+
+    def test_exam_without_grade(self):
+        entry = self.exam_entry()
+        entry["grade"] = None
+        response = self.save_grades(entry)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertIsNone(Examination.objects.get().grade)
+
+    def test_only_for_exam_candidates(self):
+        response = self.save_grades(self.exam_entry(self.anna))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Examination.objects.exists())
+
+    def test_no_show_loses_the_exam(self):
+        self.save_grades(self.exam_entry())
+        response = self.attend((self.eva, "no_show"))
+        self.assertEqual(response.data["removed_grades"], ["Eva Exam"])
+        self.assertFalse(Examination.objects.exists())
+        self.assertFalse(Grade.objects.filter(referee=self.eva).exists())

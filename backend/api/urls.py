@@ -11,6 +11,7 @@ from accounts.views import SendConfirmationView
 from api.views import AddressView
 from api.views import CompetitionApplicationsView
 from api.views import CompetitionAttendanceView
+from api.views import CompetitionGradesView
 from api.views import CompetitionInvitationEmailView
 from api.views import CompetitionInvitationView
 from api.views import CreateAddressView
@@ -99,6 +100,11 @@ urlpatterns = [
         "competition/<int:pk>/attendance/",
         CompetitionAttendanceView.as_view(),
         name="competition-attendance",
+    ),
+    path(
+        "competition/<int:pk>/attendance/grades/",
+        CompetitionGradesView.as_view(),
+        name="competition-grades",
     ),
     path(
         "competition/<int:pk>/applications/",

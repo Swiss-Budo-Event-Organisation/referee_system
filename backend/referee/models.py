@@ -161,6 +161,8 @@ class Examination(models.Model):
         license (RefereeLicense): License the examinee was testing for
         chief_examiner (Referee): Examiner responsible for the examination (optional)
         date (date): Date when the exam was carried out
+        competition (Competition): Competition the exam was taken at, if
+            recorded with the attendance (optional)
         address (Address): Address of where the exam was held (optional)
         grade (Grade): Grade achieved in the exam, none by default; for an
             exam taken at an event it should be the referee's grade for that
@@ -191,6 +193,15 @@ class Examination(models.Model):
         verbose_name=_("Chief Examiner"),
     )
     date = models.DateField(verbose_name=_("Examination Date"))
+    competition = models.ForeignKey(
+        "competition.Competition",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="examinations",
+        verbose_name=_("Competition"),
+        help_text=_("The competition the exam was taken at, if any."),
+    )
     address = models.ForeignKey(
         Address,
         on_delete=models.PROTECT,

@@ -20,6 +20,7 @@ from rest_framework.views import APIView
 
 from api.serializers import ProfileSerializer
 from api.serializers import UserSerializer
+from competition import attendance
 from competition import grades
 from competition.application_search import search_applications
 from competition.invitations import current_invitation
@@ -54,6 +55,7 @@ from competition.serializers import EventApplicationStatusSerializer
 from competition.serializers import EventFormSerializer
 from competition.serializers import EventSerializer
 from competition.serializers import GradeSerializer
+from competition.serializers import GradesFormSerializer
 from competition.serializers import InvitationFormSerializer
 from competition.serializers import OwnApplicationSerializer
 from competition.serializers import attendance_overview
@@ -777,10 +779,12 @@ class CanConfirmAttendance(BasePermission):
 
 class CompetitionAttendanceView(APIView):
     """
-    The attendance of the referees invited to a competition and their grades
-    for the event. GET lists the referees of the invitation sent last; PUT
-    saves whether each attended and, for those who did, their grade and the
-    notes (see competition.grades), all or nothing.
+    Step 1 of confirming the attendance at a competition (see
+    competition.attendance). GET lists the referees invited in the
+    invitation sent last and those added, by surname, with their grades
+    and exams; both steps use it. PUT saves who attended, who didn't show
+    up and whose invitation is cancelled, and adds referees as attended.
+    The response names the referees whose grade or exam was removed.
     """
 
     permission_classes = [IsAuthenticated, CanConfirmAttendance]
@@ -801,10 +805,35 @@ class CompetitionAttendanceView(APIView):
         serializer = AttendanceFormSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            grades.save_attendance(
+            removed = attendance.save_attendance(
+                competition,
+                serializer.validated_data["referees"],
+                serializer.validated_data["add"],
+            )
+        except attendance.AttendanceError as error:
+            raise ValidationError({"referees": error.errors}) from error
+        data = attendance_overview(competition, request.user)
+        data["removed_grades"] = removed
+        return Response(data)
+
+
+class CompetitionGradesView(CompetitionAttendanceView):
+    """
+    Step 2: save the grades of the referees who attended the competition,
+    the notes and the exam results of the exam candidates, all or nothing.
+    """
+
+    http_method_names = ["put", "options"]
+
+    def put(self, request, *args, **kwargs):
+        competition = self.get_competition()
+        serializer = GradesFormSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            attendance.save_grades(
                 competition, serializer.validated_data["referees"], request.user
             )
-        except grades.AttendanceError as error:
+        except attendance.AttendanceError as error:
             raise ValidationError({"referees": error.errors}) from error
         return Response(attendance_overview(competition, request.user))
 
