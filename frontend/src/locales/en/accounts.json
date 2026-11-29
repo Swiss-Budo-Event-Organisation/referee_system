@@ -24,9 +24,9 @@
     "send": "Send confirmation link"
   },
   "register": {
-    "doneTitle": "Your registration is awaiting approval",
-    "doneText": "A member of the commission will review your account. We sent you an e-mail, and you will get another one with a link once your account is approved. Until then you cannot log in.",
-    "intro": "A member of the commission approves new accounts before you can log in.",
+    "doneTitle": "Please confirm your e-mail address",
+    "doneText": "Check your inbox and confirm your e-mail address within 48 hours. A member of the commission then reviews your registration, and we will send you another e-mail once your account is approved. Until then you cannot log in.",
+    "intro": "You confirm your e-mail address, then a member of the commission approves your account before you can log in.",
     "fields": {
       "first_name": "First name",
       "last_name": "Last name",

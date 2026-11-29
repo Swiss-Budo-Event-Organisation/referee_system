@@ -173,7 +173,7 @@ describe("App", () => {
         await user.click(screen.getByRole("button", { name: "Log in" }));
 
         expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
-        expect(login).toHaveBeenCalledWith("john", "s3cret");
+        expect(login).toHaveBeenCalledWith("john", "s3cret", expect.objectContaining({ website: "" }));
         expect(getUser()).toBe(7);
         expect(localStorage.length).toBe(1); // Only the theme, no tokens.
         expect(screen.queryByRole("link", { name: /Log in/ })).not.toBeInTheDocument();

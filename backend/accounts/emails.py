@@ -8,10 +8,13 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.template.loader import render_to_string
 
+from accounts.models import PENDING_DAYS
+from accounts.models import UNCONFIRMED_HOURS
 from accounts.models import Account
 from accounts.models import notified_approvers
 from accounts.models import pending_users
 from accounts.tokens import confirmation_url
+from accounts.tokens import registration_confirmation_url
 from accounts.tokens import set_password_url
 
 
@@ -26,14 +29,17 @@ def _name(user: User) -> str:
     return user.get_full_name() or user.username
 
 
-def registration_received(user: User) -> None:
-    if user.email:
-        _queue(
-            "registration_received",
-            "Your registration is awaiting approval",
-            user.email,
-            name=_name(user),
-        )
+def confirm_registration(user: User) -> None:
+    """The link a new registration confirms its address with."""
+    _queue(
+        "confirm_registration",
+        "Please confirm your registration",
+        user.email,
+        name=_name(user),
+        url=registration_confirmation_url(user),
+        hours=UNCONFIRMED_HOURS,
+        days=PENDING_DAYS,
+    )
 
 
 def account_approved(user: User) -> None:
@@ -43,7 +49,9 @@ def account_approved(user: User) -> None:
             "Your account has been approved",
             user.email,
             name=_name(user),
-            url=confirmation_url(user),
+            # Registrations confirmed their address already.
+            url=None if user.account.email_confirmed else confirmation_url(user),
+            login_url=f"{settings.FRONTEND_URL}/login",
         )
 
 

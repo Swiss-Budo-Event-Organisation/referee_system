@@ -18,3 +18,13 @@ export function makeToken(userId: number, expiresInSeconds = 300, use = "access"
 export function logInAs(userId: number) {
     setTokens(makeToken(userId), makeToken(userId, 86400, "refresh"));
 }
+
+/**
+ * Plays the ALTCHA widget's part: jsdom lacks the Web Workers it solves
+ * challenges in, so in tests (see setup.ts) <altcha-widget> stays inert.
+ */
+export function solveBotCheck(payload = "solved-challenge") {
+    for (const widget of Array.from(document.querySelectorAll("altcha-widget"))) {
+        widget.dispatchEvent(new CustomEvent("statechange", { detail: { state: "verified", payload } }));
+    }
+}

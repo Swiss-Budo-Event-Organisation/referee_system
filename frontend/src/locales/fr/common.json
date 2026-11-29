@@ -127,5 +127,12 @@
     "title": "Quitter sans enregistrer ?",
     "body": "Vos modifications ne sont pas encore enregistrées et seront perdues.",
     "discard": "Abandonner les modifications"
+  },
+  "botCheck": {
+    "verifying": "Vérification automatique que vous n'êtes pas un robot en cours…",
+    "verified": "Vérification automatique terminée.",
+    "error": "La vérification automatique a échoué. Veuillez recharger la page.",
+    "running": "La vérification automatique est encore en cours. Patientez un instant et envoyez à nouveau le formulaire.",
+    "runningLogin": "La vérification automatique est encore en cours. Patientez un instant et reconnectez-vous."
   }
 }

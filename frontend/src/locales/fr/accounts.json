@@ -24,9 +24,9 @@
     "send": "Envoyer le lien de confirmation"
   },
   "register": {
-    "doneTitle": "Votre inscription est en attente d'approbation",
-    "doneText": "Un membre de la commission va examiner votre compte. Nous vous avons envoyé un e-mail, et vous en recevrez un autre avec un lien dès que votre compte sera approuvé. D'ici là, vous ne pouvez pas vous connecter.",
-    "intro": "Un membre de la commission approuve les nouveaux comptes avant que vous puissiez vous connecter.",
+    "doneTitle": "Veuillez confirmer votre adresse e-mail",
+    "doneText": "Consultez votre boîte de réception et confirmez votre adresse e-mail dans les 48 heures. Un membre de la commission examinera ensuite votre inscription, et nous vous enverrons un autre e-mail dès que votre compte sera approuvé. D'ici là, vous ne pouvez pas vous connecter.",
+    "intro": "Vous confirmez votre adresse e-mail, puis un membre de la commission approuve votre compte avant que vous puissiez vous connecter.",
     "fields": {
       "first_name": "Prénom",
       "last_name": "Nom",

@@ -2,10 +2,13 @@ from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models import F
 from django.utils.translation import gettext as _
 
 # Registrations not approved within this time are deleted.
 PENDING_DAYS = 30
+# Registrations whose address is not confirmed within this time are deleted.
+UNCONFIRMED_HOURS = 48
 
 
 class Account(models.Model):
@@ -13,10 +16,11 @@ class Account(models.Model):
     The state of a user's account.
 
     Users who register are inactive until a staff member approves them;
-    approved is then set. On their first login they complete their profile
-    (onboarded). Their e-mail address counts as confirmed while it is the
-    one they confirmed with a link (confirmed_email), so a changed address
-    starts unconfirmed.
+    approved is then set. They wait for approval only once they confirmed
+    their address with the link sent on registration. On their first login
+    they complete their profile (onboarded). Their e-mail address counts as
+    confirmed while it is the one they confirmed with a link
+    (confirmed_email), so a changed address starts unconfirmed.
 
     A link to set a password (an invitation, or one a staff member sends)
     works only while it is the last one sent (password_link_sent).
@@ -89,11 +93,27 @@ class Account(models.Model):
         return self.user.date_joined + timedelta(days=PENDING_DAYS)
 
 
+def registrations():
+    """Users who registered and are not approved yet, confirmed or not."""
+    return User.objects.filter(is_active=False, account__approved=None)
+
+
 def pending_users():
-    """Users who registered and are waiting for approval, oldest first."""
-    return User.objects.filter(is_active=False, account__approved=None).order_by(
-        "date_joined"
+    """
+    Users who registered, confirmed their address and are waiting for
+    approval, oldest first.
+    """
+    return (
+        registrations()
+        .exclude(email="")
+        .filter(account__confirmed_email__iexact=F("email"))
+        .order_by("date_joined")
     )
+
+
+def unconfirmed_registrations():
+    """Registrations whose address is not confirmed yet."""
+    return registrations().exclude(pk__in=pending_users().values("pk"))
 
 
 def notified_approvers(frequency):

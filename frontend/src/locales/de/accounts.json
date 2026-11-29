@@ -24,9 +24,9 @@
     "send": "Bestätigungslink senden"
   },
   "register": {
-    "doneTitle": "Deine Registrierung wartet auf Freigabe",
-    "doneText": "Ein Mitglied der Kommission prüft dein Konto. Wir haben dir eine E-Mail geschickt; sobald dein Konto freigegeben ist, bekommst du eine weitere mit einem Link. Bis dahin kannst du dich nicht anmelden.",
-    "intro": "Neue Konten werden von einem Mitglied der Kommission freigegeben, bevor du dich anmelden kannst.",
+    "doneTitle": "Bitte bestätige deine E-Mail-Adresse",
+    "doneText": "Schau in dein Postfach und bestätige deine E-Mail-Adresse innert 48 Stunden. Danach prüft ein Mitglied der Kommission deine Registrierung, und wir schicken dir eine weitere E-Mail, sobald dein Konto freigegeben ist. Bis dahin kannst du dich nicht anmelden.",
+    "intro": "Du bestätigst deine E-Mail-Adresse, dann gibt ein Mitglied der Kommission dein Konto frei, bevor du dich anmelden kannst.",
     "fields": {
       "first_name": "Vorname",
       "last_name": "Nachname",

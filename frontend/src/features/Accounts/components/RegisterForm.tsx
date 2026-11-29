@@ -3,8 +3,12 @@ import { Link } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import FormField from "../../Events/components/FormField";
+import BotCheck from "../../../components/BotCheck";
+import Honeypot from "../../../components/Honeypot";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
+import { useFormGuard } from "../../../hooks/useFormGuard";
+import { guardFields } from "../../../lib/guard";
 import { FieldErrors, fieldErrors, passwordHelp, register, RegistrationData } from "../utils/Accounts";
 
 const FIELDS: { name: keyof RegistrationData; type: string; autoComplete: string }[] = [
@@ -17,15 +21,19 @@ const FIELDS: { name: keyof RegistrationData; type: string; autoComplete: string
 ];
 
 /**
- * Registration of a new account. The account waits for a staff member's
- * approval; the user is told so here and by e-mail.
+ * Registration of a new account. The user confirms their address with the
+ * link we e-mail them; then the account waits for a staff member's
+ * approval. The form is guarded against bots (see lib/guard).
  */
 function RegisterForm() {
     const { t } = useTranslation(["accounts", "auth", "common"]);
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
     const [done, setDone] = useState(false);
+    const [solution, setSolution] = useState<string | null>(null);
+    const [check, setCheck] = useState(0);
     const formRef = useRef<HTMLFormElement>(null);
+    const { token, reload } = useFormGuard("register");
     useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,12 +46,21 @@ function RegisterForm() {
             setErrors({ password_repeat: [t("passwordMismatch")] });
             return;
         }
+        if (!solution) {
+            setErrors({ general: [t("common:botCheck.running")] });
+            return;
+        }
         setSaving(true);
         try {
-            await register(data);
+            await register(data, guardFields(form, token, solution));
             setDone(true);
         } catch (error) {
-            setErrors(fieldErrors(error));
+            const found = fieldErrors(error);
+            const general = found.general?.join(" ") ?? "";
+            // A form that expired, or a check that was not accepted, gets a fresh one.
+            if (general.includes("expired")) reload();
+            if (general.includes("automatic check")) setCheck((n) => n + 1);
+            setErrors(found);
         } finally {
             setSaving(false);
         }
@@ -95,6 +112,8 @@ function RegisterForm() {
                         </FormField>
                     ))}
                 </Row>
+                <Honeypot id="register-website" />
+                <BotCheck key={check} onSolved={setSolution} />
                 <SubmitButton busy={saving} busyLabel={t("register.registering")}>
                     {t("register.submit")}
                 </SubmitButton>

@@ -20,18 +20,21 @@ from django.contrib import admin
 from django.urls import include
 from django.urls import path
 
+from accounts.login_guard import login
 from accounts.password_change import change_password
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("api.urls")),
     # Login, second factors and tokens (django-allauth, headless). The
-    # password change comes first: it also hands out new tokens.
+    # password change comes first: it also hands out new tokens. So does the
+    # login, which is guarded against bots.
     path(
         "_allauth/app/v1/account/password/change",
         change_password,
         name="change-password",
     ),
+    path("_allauth/app/v1/auth/login", login, name="login"),
     path("_allauth/", include("allauth.headless.urls")),
 ]
 

@@ -12,6 +12,7 @@ from rest_framework.test import APITestCase
 from accounts.serializers import free_username
 from accounts.tokens import make_password_token
 from api.tests.helpers import grant
+from api.tests.helpers import login_data
 from api.tests.helpers import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
@@ -66,7 +67,7 @@ class InvitationTestCase(APITestCase):
     def log_in(self, username, password=NEW_PASSWORD):
         return self.client.post(
             "/_allauth/app/v1/auth/login",
-            {"username": username, "password": password},
+            login_data(username, password),
             format="json",
         )
 

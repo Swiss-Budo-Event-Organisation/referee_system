@@ -189,7 +189,7 @@ describe("SetPasswordForm", () => {
             password: "an0ther-Pa55word",
             password_repeat: "an0ther-Pa55word",
         });
-        expect(login).toHaveBeenCalledWith("nina.newbie", "an0ther-Pa55word");
+        expect(login).toHaveBeenCalledWith("nina.newbie", "an0ther-Pa55word", expect.objectContaining({ website: "" }));
         expect(setUser).toHaveBeenCalledWith({ id: 12, isAuthenticated: true });
     });
 

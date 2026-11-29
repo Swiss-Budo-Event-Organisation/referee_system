@@ -127,5 +127,12 @@
     "title": "Leave without saving?",
     "body": "Your changes are not saved yet and will be lost.",
     "discard": "Discard changes"
+  },
+  "botCheck": {
+    "verifying": "Running an automatic check that you are not a bot…",
+    "verified": "Automatic check complete.",
+    "error": "The automatic check failed. Please reload the page.",
+    "running": "The automatic check is still running. Wait a moment and submit again.",
+    "runningLogin": "The automatic check is still running. Wait a moment and log in again."
   }
 }

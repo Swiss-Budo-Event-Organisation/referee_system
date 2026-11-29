@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import i18n from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
+import type { GuardFields } from "../../../lib/guard";
 
 /** A registration waiting for a staff member's approval. */
 export type PendingAccountType = {
@@ -74,8 +75,8 @@ function errorsByField(data: Record<string, unknown>): FieldErrors {
     return errors;
 }
 
-export async function register(data: RegistrationData) {
-    return api.post("/api/user/register/", data);
+export async function register(data: RegistrationData, guard: GuardFields) {
+    return api.post("/api/user/register/", { ...data, ...guard });
 }
 
 export async function getPendingAccounts(signal: AbortSignal): Promise<PendingAccountType[]> {

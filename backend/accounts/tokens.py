@@ -1,6 +1,7 @@
 """
-Signed links that confirm a user's e-mail address, and the links that let
-an invited user set their first password.
+Signed links that confirm a user's e-mail address (of an active user, or of
+a new registration), and the links that let an invited user set their
+first password.
 
 The token holds the user and the address it was sent to, so it no longer
 works once the address changes. A password link also holds a fingerprint
@@ -35,6 +36,34 @@ def check_token(token: str) -> User | None:
     except signing.BadSignature:
         return None
     user = User.objects.filter(pk=data.get("user"), is_active=True).first()
+    if user is None or user.email.lower() != data.get("email"):
+        return None
+    return user
+
+
+REGISTRATION_SALT = "accounts.confirm-registration"
+
+
+def registration_confirmation_url(user: User) -> str:
+    """The link that confirms the address of a new registration."""
+    token = signing.dumps(
+        {"user": user.pk, "email": user.email.lower()}, salt=REGISTRATION_SALT
+    )
+    return f"{settings.FRONTEND_URL}/confirm-email?token={token}"
+
+
+def check_registration_token(token: str) -> User | None:
+    """The registration, not approved yet, whose address the token confirms."""
+    from accounts.models import UNCONFIRMED_HOURS
+    from accounts.models import registrations
+
+    try:
+        data = signing.loads(
+            token, salt=REGISTRATION_SALT, max_age=timedelta(hours=UNCONFIRMED_HOURS)
+        )
+    except signing.BadSignature:
+        return None
+    user = registrations().filter(pk=data.get("user")).first()
     if user is None or user.email.lower() != data.get("email"):
         return None
     return user

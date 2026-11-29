@@ -6,9 +6,11 @@ import { Trans, useTranslation } from "react-i18next";
 import FormField from "../../Events/components/FormField";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
+import { useFormGuard } from "../../../hooks/useFormGuard";
 import { UserContext } from "../../../layouts/UserContext";
 import { isLoggedIn, login } from "../../../lib/allauth";
 import { getUser } from "../../../lib/auth";
+import { guardFields } from "../../../lib/guard";
 import { FieldErrors, fieldErrors, passwordHelp, setPassword } from "../utils/Accounts";
 
 type State = { name: "form" } | { name: "login"; username: string; onboarded: boolean };
@@ -28,6 +30,8 @@ function SetPasswordForm({ token }: { token: string | null }) {
     const { setUser } = useContext(UserContext);
     const queryClient = useQueryClient();
     const navigate = useNavigate();
+    // The login right after the password is set is guarded like the login form.
+    const { token: formToken } = useFormGuard("login");
 
     if (!token) {
         return (
@@ -62,7 +66,7 @@ function SetPasswordForm({ token }: { token: string | null }) {
             return;
         }
         try {
-            const res = await login(username, password);
+            const res = await login(username, password, guardFields(form, formToken));
             if (isLoggedIn(res)) {
                 // Whoever was logged in before is forgotten.
                 queryClient.clear();

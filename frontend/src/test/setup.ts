@@ -4,6 +4,10 @@ import { afterEach, vi } from "vitest";
 import { clearTokens } from "../lib/auth";
 import i18n from "../i18n";
 
+// The ALTCHA widget solves its challenges in Web Workers, which jsdom lacks;
+// <altcha-widget> stays an inert element (see solveBotCheck in utils.ts).
+vi.mock("altcha", () => ({}));
+
 // jsdom does not implement matchMedia, MainLayout uses it for the theme.
 Object.defineProperty(window, "matchMedia", {
     writable: true,

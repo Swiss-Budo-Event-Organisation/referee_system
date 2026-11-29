@@ -10,6 +10,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
 from .base import MIDDLEWARE
+from .base import REST_FRAMEWORK
 from .base import database_config
 from .base import env
 
@@ -45,6 +46,17 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
     "SECURE_HSTS_INCLUDE_SUBDOMAINS", default=True
 )
 SECURE_HSTS_PRELOAD = env.bool("SECURE_HSTS_PRELOAD", default=False)
+
+# Caddy is the only proxy in front of Django and replaces X-Forwarded-For
+# with the client's address. Without this, allauth and DRF would take
+# Caddy's address for every client, so all of them would share one limit
+# for failed logins, registrations and challenges.
+ALLAUTH_TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=1)
+REST_FRAMEWORK = {**REST_FRAMEWORK, "NUM_PROXIES": ALLAUTH_TRUSTED_PROXY_COUNT}
+
+# Bot protection
+# ------------------------------------------------------------------------------
+ALTCHA_HMAC_KEY = required("ALTCHA_HMAC_KEY")
 
 # Database
 # ------------------------------------------------------------------------------

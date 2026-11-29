@@ -23,6 +23,7 @@ RUN DJANGO_SETTINGS_MODULE=ref_sys.settings.production \
     SECRET_KEY=collectstatic-only \
     JWT_PRIVATE_KEY=collectstatic-only \
     MFA_ENCRYPTION_KEYS=collectstatic-only \
+    ALTCHA_HMAC_KEY=collectstatic-only \
     DOMAIN=localhost \
     EMAIL=consolemail:// \
     DEFAULT_FROM_EMAIL=noreply@localhost \

@@ -214,7 +214,24 @@ REST_FRAMEWORK = {
 }
 
 # How often one address may register (see accounts.views.RegisterView).
-REGISTRATION_THROTTLE_RATE = "20/hour"
+REGISTRATION_THROTTLE_RATE = "5/hour"
+# How often one address may fetch form tokens and challenges.
+FORM_GUARD_THROTTLE_RATE = "60/hour"
+
+# Bot protection of registration and login (see accounts.guard)
+# ------------------------------------------------------------------------------
+# A form sent sooner than this after it opened was not filled in by a person;
+# one older than the maximum age has to be reloaded.
+FORM_GUARD_MIN_SECONDS = 2
+FORM_GUARD_MAX_AGE = 2 * 60 * 60
+# Signs the ALTCHA challenges. Without one, a key derived from SECRET_KEY,
+# which is fine for development and tests; production requires it.
+ALTCHA_HMAC_KEY = env.str("ALTCHA_HMAC_KEY", default="")
+# PBKDF2 iterations per attempt: about 256 attempts take well under a second.
+ALTCHA_COST = 2000
+# Failed logins from one address or for one username, within 15 minutes,
+# after which the login also needs a solved challenge.
+LOGIN_CHALLENGE_AFTER = 3
 
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOWS_CREDENTIALS = True
