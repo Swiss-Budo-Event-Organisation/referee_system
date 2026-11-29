@@ -241,3 +241,14 @@ describe("leaving a step with changes", () => {
         expect(within(dialog).getByRole("button", { name: "Save and open attendance" })).toBeInTheDocument();
     });
 });
+
+describe("exam results for non-examiners", () => {
+    it("shows the result read only", async () => {
+        data = sample("attended");
+        data.examinable_licenses = [];
+        renderAt("/competitions/3/attendance/grades");
+        const candidates = within(await screen.findByRole("region", { name: "Exam candidates" }));
+        expect(candidates.queryByLabelText("Exam result of Eva Exam")).not.toBeInTheDocument();
+        expect(candidates.getByText(/Only examiners of Regional can/)).toBeInTheDocument();
+    });
+});

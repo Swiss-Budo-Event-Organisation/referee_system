@@ -17,6 +17,7 @@ import {
     gradesForm,
     gradesPayload,
     isExamCandidate,
+    mayExamine,
     noteCount,
     stepPath,
 } from "../utils/Attendance";
@@ -33,6 +34,8 @@ import NotesModal from "./NotesModal";
 
 type RowProps = {
     row: AttendanceRowType;
+    /** Whether the user may record the exam for the license chosen. */
+    examiner: boolean;
     entry: GradeFormRow;
     licenses: LicenseType[];
     disabled: boolean;
@@ -131,13 +134,13 @@ function RefereeRow(props: RowProps) {
 }
 
 function CandidateRow(props: RowProps) {
-    const { row, entry, disabled, onChange, onNotes } = props;
+    const { row, entry, examiner, disabled, onChange, onNotes } = props;
     return (
         <tr>
             <NameCell row={row} licenses={props.licenses} entry={entry} />
             <GradeCell {...props} />
             <td>
-                {row.can_grade ? (
+                {examiner ? (
                     <Form.Select
                         size="sm"
                         style={{ minWidth: "7rem" }}
@@ -155,6 +158,12 @@ function CandidateRow(props: RowProps) {
                 ) : (
                     <span className="text-body-secondary">
                         {row.exam ? (row.exam.passed ? "Passed" : "Failed") : "–"}
+                        {row.can_grade && (
+                            <span className="d-block small">
+                                Only examiners of {license(entry.exam.license, props.licenses) ?? "the license"} can
+                                enter it.
+                            </span>
+                        )}
                     </span>
                 )}
             </td>
@@ -195,6 +204,7 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
         return {
             row,
             entry: entryOf(row.application),
+            examiner: mayExamine(data, row, entryOf(row.application).exam.license),
             licenses,
             disabled: busy,
             onChange: (patch) => change(row.application, patch),
@@ -321,6 +331,7 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
                     entry={entryOf(notesRow.application)}
                     canEditAdminNote={data.can_edit_admin_note}
                     licenses={licenses}
+                    examinable={data.examinable_licenses}
                     onHide={() => setNotesFor(null)}
                     onApply={(entry) => {
                         change(notesRow.application, entry);

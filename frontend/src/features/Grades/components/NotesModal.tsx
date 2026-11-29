@@ -9,6 +9,8 @@ type Props = {
     entry: GradeFormRow;
     canEditAdminNote: boolean;
     licenses: LicenseType[];
+    /** The licenses whose exams the user may record. */
+    examinable: number[];
     onApply: (entry: GradeFormRow) => void;
     onHide: () => void;
 };
@@ -18,11 +20,14 @@ type Props = {
  * administrative note and, for exam candidates, the exam's license and
  * notes. They are saved with the grades.
  */
-function NotesModal({ row, entry, canEditAdminNote, licenses, onApply, onHide }: Props) {
+function NotesModal({ row, entry, canEditAdminNote, licenses, examinable, onApply, onHide }: Props) {
     const [draft, setDraft] = useState(entry);
     const id = (field: string) => `notes-${row.application}-${field}`;
     const titleId = id("title");
-    const exam = isExamCandidate(row) && row.can_grade;
+    // Examiners of any license may choose among the licenses they examine.
+    const exam = isExamCandidate(row) && row.can_grade && examinable.length > 0;
+    const examiner = examinable.includes(draft.exam.license);
+    const choices = licenses.filter((l) => examinable.includes(l.id) || l.id === draft.exam.license);
     const noGrade = draft.grade.trim() === "";
     const setExam = (patch: Partial<GradeFormRow["exam"]>) => setDraft({ ...draft, exam: { ...draft.exam, ...patch } });
 
@@ -80,14 +85,20 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, onApply, onHide }:
                                 <Form.Label>License</Form.Label>
                                 <Form.Select
                                     value={draft.exam.license}
+                                    aria-describedby={id("license-help")}
                                     onChange={(e) => setExam({ license: Number(e.target.value) })}
                                 >
-                                    {licenses.map((l) => (
-                                        <option key={l.id} value={l.id}>
+                                    {choices.map((l) => (
+                                        <option key={l.id} value={l.id} disabled={!examinable.includes(l.id)}>
                                             {l.name}
                                         </option>
                                     ))}
                                 </Form.Select>
+                                <Form.Text id={id("license-help")}>
+                                    {examiner
+                                        ? "The next higher license by default. You can choose among those you examine."
+                                        : "Only examiners of this license can record the exam."}
+                                </Form.Text>
                             </Form.Group>
                             <Form.Group controlId={id("exam-external")} className="mb-3">
                                 <Form.Label>Note to the candidate</Form.Label>
@@ -95,6 +106,7 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, onApply, onHide }:
                                     as="textarea"
                                     rows={2}
                                     value={draft.exam.noteExternal}
+                                    disabled={!examiner}
                                     onChange={(e) => setExam({ noteExternal: e.target.value })}
                                 />
                             </Form.Group>
@@ -104,6 +116,7 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, onApply, onHide }:
                                     as="textarea"
                                     rows={2}
                                     value={draft.exam.noteInternal}
+                                    disabled={!examiner}
                                     aria-describedby={id("exam-internal-help")}
                                     onChange={(e) => setExam({ noteInternal: e.target.value })}
                                 />

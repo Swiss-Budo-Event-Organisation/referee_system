@@ -117,6 +117,14 @@ export function isExamCandidate(row: AttendanceRowType): boolean {
     return row.role === EXAM_CANDIDATE;
 }
 
+/**
+ * May the user record the row's exam for the license? Only examiners of
+ * the license may, and nobody their own exam (whom they can't grade).
+ */
+export function mayExamine(data: AttendanceOverviewType, row: AttendanceRowType, license: number): boolean {
+    return isExamCandidate(row) && row.can_grade && data.examinable_licenses.includes(license);
+}
+
 /** The referees of step 2: those who attended, by surname. */
 export function attendedRows(data: AttendanceOverviewType): AttendanceRowType[] {
     return data.referees.filter((row) => row.attendance === "attended");
@@ -130,7 +138,7 @@ export function gradesForm(data: AttendanceOverviewType): GradeFormRow[] {
         adminNote: row.grade?.admin_note ?? "",
         exam: {
             result: row.exam ? (row.exam.passed ? "passed" : "failed") : "",
-            license: row.exam?.license ?? data.competition.desired_level,
+            license: row.exam?.license ?? row.next_license ?? data.competition.desired_level,
             noteExternal: row.exam?.note_external ?? "",
             noteInternal: row.exam?.note_internal ?? "",
         },
@@ -152,7 +160,8 @@ export function gradesPayload(data: AttendanceOverviewType, form: GradeFormRow[]
                 payload.grade = normalizeGrade(entry.grade);
                 // A referee without a grade has no notes either.
                 if (payload.grade !== null) payload.feedback_note = entry.feedbackNote;
-                if (isExamCandidate(row)) {
+                // Exams are sent only by their examiners; the server keeps them otherwise.
+                if (mayExamine(data, row, entry.exam.license)) {
                     payload.exam = entry.exam.result
                         ? {
                               license: entry.exam.license,
@@ -179,7 +188,7 @@ export function gradesErrors(data: AttendanceOverviewType, form: GradeFormRow[])
     }
     for (const entry of form) {
         const row = rows.get(entry.application)!;
-        if (row.can_grade && isExamCandidate(row) && !entry.exam.result) {
+        if (mayExamine(data, row, entry.exam.license) && !entry.exam.result) {
             errors.push(`Enter the exam result of ${row.name}.`);
         }
     }

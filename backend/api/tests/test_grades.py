@@ -619,6 +619,11 @@ class TestExamResults(GradeTestCase):
     def setUp(self):
         super().setUp()
         self.regional = RefereeLicense.objects.get(name="Regional")
+        self.national_b = RefereeLicense.objects.get(name="National B")
+        # Hanna examines Regional only.
+        self.regional.examiners = Group.objects.create(name="Regional examiners")
+        self.regional.save()
+        self.hanna.user.groups.add(self.regional.examiners)
         self.attend((self.eva, "attended"), (self.anna, "attended"))
 
     def exam_entry(self, referee=None, **exam):
@@ -671,3 +676,95 @@ class TestExamResults(GradeTestCase):
         self.assertEqual(response.data["removed_grades"], ["Eva Exam"])
         self.assertFalse(Examination.objects.exists())
         self.assertFalse(Grade.objects.filter(referee=self.eva).exists())
+
+    def test_only_examiners_of_the_license(self):
+        response = self.save_grades(self.exam_entry(license=self.national_b.pk))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("National B", str(response.data))
+        self.assertFalse(Examination.objects.exists())
+        # Staff members aren't examiners by being staff.
+        self.client.force_authenticate(self.staff)
+        response = self.save_grades(self.exam_entry())
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Grade.objects.filter(referee=self.eva).exists())
+
+    def test_others_may_not_change_or_remove_the_exam(self):
+        self.save_grades(self.exam_entry())
+        self.client.force_authenticate(self.staff)
+        for change in ({"passed": False}, {"license": self.national_b.pk}):
+            response = self.save_grades(self.exam_entry(**change))
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, change)
+        entry = self.exam_entry()
+        entry["exam"] = None
+        self.assertEqual(
+            self.save_grades(entry).status_code, status.HTTP_400_BAD_REQUEST
+        )
+        self.assertTrue(Examination.objects.get().passed)
+
+    def test_others_may_grade_and_resend_the_exam_unchanged(self):
+        self.save_grades(self.exam_entry())
+        self.client.force_authenticate(self.staff)
+        response = self.save_grades(self.exam_entry())
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        # A grade without the exam keeps the exam linked to it.
+        entry = self.exam_entry()
+        del entry["exam"]
+        entry["grade"] = None
+        self.save_grades(entry)
+        self.assertIsNone(Examination.objects.get().grade)
+        entry["grade"] = "9"
+        self.save_grades(entry)
+        self.assertEqual(Examination.objects.get().grade.grade, 9)
+
+    def test_nobody_records_their_own_exam(self):
+        self.eva.user.groups.add(self.regional.examiners)
+        self.client.force_authenticate(self.eva.user)
+        response = self.save_grades(self.exam_entry())
+        self.assertIn(response.status_code, (400, 403))
+        self.assertFalse(Examination.objects.exists())
+
+    def test_lists_the_licenses_the_user_examines(self):
+        response = self.client.get(self.url())
+        self.assertEqual(response.data["examinable_licenses"], [self.regional.pk])
+
+
+class TestNextLicense(GradeTestCase):
+    """Exam candidates take the next higher license by default."""
+
+    def next_license(self):
+        rows = self.client.get(self.url()).data["referees"]
+        return next(r for r in rows if r["name"] == "Eva Exam")["next_license"]
+
+    def passed(self, name, passed=True):
+        Examination.objects.create(
+            candidate=self.eva,
+            license=RefereeLicense.objects.get(name=name),
+            date=date(2020, 1, 1),
+            passed=passed,
+        )
+
+    def test_lowest_license_without_one(self):
+        self.assertEqual(
+            self.next_license(), RefereeLicense.objects.get(name="Regional").pk
+        )
+
+    def test_next_higher_license(self):
+        self.passed("Regional")
+        self.passed("National B")
+        self.passed("National A", passed=False)
+        self.assertEqual(
+            self.next_license(), RefereeLicense.objects.get(name="National A").pk
+        )
+
+    def test_highest_license_stays(self):
+        self.passed("IJF Intercontinental")
+        self.assertEqual(
+            self.next_license(),
+            RefereeLicense.objects.get(name="IJF Intercontinental").pk,
+        )
+
+    def test_only_for_exam_candidates(self):
+        rows = self.client.get(self.url()).data["referees"]
+        self.assertIsNone(
+            next(r for r in rows if r["name"] == "Anna Arm")["next_license"]
+        )

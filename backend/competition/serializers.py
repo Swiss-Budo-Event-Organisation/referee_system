@@ -28,6 +28,7 @@ from helper.serializers import LocationSerializer
 from helper.serializers import public_address
 from referee.models import Referee
 from referee.models import RefereeLicense
+from referee.permissions import examinable_licenses
 
 
 class AccommodationSerializer(serializers.ModelSerializer):
@@ -925,6 +926,12 @@ def attendance_overview(competition, user):
                     else None
                 ),
                 "exam": _exam_data(exams.get(referee.pk)),
+                "next_license": (
+                    license.pk
+                    if row.role == InvitedReferee.Role.EXAM_CANDIDATE
+                    and (license := attendance.next_license(referee)) is not None
+                    else None
+                ),
             }
         )
     return {
@@ -938,5 +945,9 @@ def attendance_overview(competition, user):
             "desired_level": competition.desired_level_id,
         },
         "can_edit_admin_note": grades.can_edit_admin_note(user, event),
+        # The licenses whose exams the user may record.
+        "examinable_licenses": list(
+            examinable_licenses(user).values_list("pk", flat=True)
+        ),
         "referees": referees,
     }

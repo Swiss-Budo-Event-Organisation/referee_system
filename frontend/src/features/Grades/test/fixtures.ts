@@ -15,6 +15,7 @@ export function row(overrides: Partial<AttendanceRowType> = {}): AttendanceRowTy
         can_grade: true,
         grade: null,
         exam: null,
+        next_license: null,
         ...overrides,
     };
 }
@@ -31,6 +32,7 @@ export function overview(referees: AttendanceRowType[], overrides: Partial<Atten
             desired_level: 2,
         },
         can_edit_admin_note: true,
+        examinable_licenses: [2],
         referees,
         ...overrides,
     } as AttendanceOverviewType;
@@ -47,6 +49,7 @@ export function sample(attendance: AttendanceRowType["attendance"] = null) {
             role: "exam_candidate",
             role_display: "Exam candidate",
             attendance,
+            next_license: 2,
         }),
         row({
             application: 10,

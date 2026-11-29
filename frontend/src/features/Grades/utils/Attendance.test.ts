@@ -98,3 +98,24 @@ describe("grades step", () => {
         expect(gradesErrors(data, gradesForm(data))).toEqual(["Enter the exam result of Eva Exam."]);
     });
 });
+
+describe("exams for examiners only", () => {
+    it("takes the next higher license by default", () => {
+        const data = sample("attended");
+        data.referees[1].next_license = 4;
+        expect(gradesForm(data)[1].exam.license).toBe(4);
+    });
+
+    it("sends and asks for the exam only for licenses the user examines", () => {
+        const data = sample("attended");
+        data.examinable_licenses = [];
+        const form = gradesForm(data).map((entry) => ({ ...entry, grade: "7" }));
+        expect(gradesErrors(data, form)).toEqual([]);
+        expect(gradesPayload(data, form).referees[1]).toEqual({
+            application: 12,
+            grade: "7",
+            feedback_note: "",
+            admin_note: "",
+        });
+    });
+});

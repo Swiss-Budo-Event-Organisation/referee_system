@@ -70,6 +70,8 @@ export type AttendanceRowType = {
     can_grade: boolean;
     grade: GradeType | null;
     exam: ExamResultType | null;
+    /** For exam candidates: the license they take by default, the next higher one. */
+    next_license: number | null;
 };
 
 export type AttendanceOverviewType = {
@@ -84,6 +86,8 @@ export type AttendanceOverviewType = {
         desired_level: number;
     };
     can_edit_admin_note: boolean;
+    /** The licenses whose exams the user may record: those of their examiner groups. */
+    examinable_licenses: number[];
     /** In alphabetical order by surname. */
     referees: AttendanceRowType[];
     /** After saving the attendance: whose grade or exam was removed. */

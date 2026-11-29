@@ -11,7 +11,9 @@ in two steps.
    the exam recorded for it.
 2. Grades: everyone who attended may get a grade for the event and, from
    the head referee, a note; exam candidates also get an exam result,
-   which links to their grade (see referee.models.Examination).
+   which links to their grade (see referee.models.Examination). Only
+   examiners of the license may record exams (see _save_exam); the
+   license is the next higher one by default (see next_license).
 
 Both steps list the referees in alphabetical order by surname. Who may do
 what with grades and notes is in competition.grades.
@@ -34,6 +36,8 @@ from competition.models import Grade
 from competition.models import InvitedReferee
 from referee.models import Examination
 from referee.models import Referee
+from referee.models import RefereeLicense
+from referee.permissions import can_examine
 
 Status = Application.Status
 Role = InvitedReferee.Role
@@ -212,6 +216,9 @@ def save_grades(competition: Competition, entries: list[dict], user) -> None:
         error = save_grade(event, referee, entry, user, may_admin)
         if error is None and "exam" in entry:
             error = _save_exam(competition, row, entry["exam"], user)
+        if error is None:
+            # A new or removed grade changes the grade the exam links to.
+            _link_exam_grade(competition, referee)
         if error is not None:
             errors.append(f"{referee.name}: {error}")
     if errors:
@@ -219,16 +226,68 @@ def save_grades(competition: Competition, entries: list[dict], user) -> None:
         raise AttendanceError(errors)
 
 
+def next_license(referee: Referee) -> RefereeLicense | None:
+    """
+    The license an exam candidate takes by default: the next higher one
+    than the highest license they passed, the lowest license if they have
+    none, and their own if there is none higher.
+    """
+    held = [
+        exam.license
+        for exam in referee.exams.filter(passed=True).select_related("license__parent")
+    ]
+    if not held:
+        # The lowest license is no other license's next higher one.
+        return RefereeLicense.objects.filter(child__isnull=True).order_by("pk").first()
+    highest = held[0]
+    for license in held[1:]:
+        if license > highest:
+            highest = license
+    return highest.parent or highest
+
+
+def _link_exam_grade(competition, referee) -> None:
+    """Link the exam recorded for the competition to the current grade."""
+    exam = competition_exam(competition, referee)
+    if exam is None:
+        return
+    grade = Grade.objects.filter(event=competition.event, referee=referee).first()
+    if exam.grade_id != (grade.pk if grade is not None else None):
+        exam.grade = grade
+        exam.save(update_fields=["grade"])
+
+
+def _unchanged(exam, data) -> bool:
+    if exam is None or exam.license_id != data["license"].pk:
+        return False
+    if exam.passed != data["passed"]:
+        return False
+    return all(
+        getattr(exam, note) == data[note]
+        for note in ("note_external", "note_internal")
+        if note in data
+    )
+
+
 def _save_exam(competition, row, data, user) -> str | None:
+    """
+    Save the exam result of an exam candidate. Only examiners of the
+    license may record, change or remove it, and nobody their own exam.
+    Sending the exam unchanged is always fine.
+    """
     referee = row.referee
     exam = competition_exam(competition, referee)
     if row.role != Role.EXAM_CANDIDATE:
         return "Only exam candidates get an exam result." if data else None
-    if not can_grade(user, competition.event, referee):
-        return "You may not record the exam of this referee."
+    if (data is None and exam is None) or (data is not None and _unchanged(exam, data)):
+        return None
+    if referee.user_id == user.pk:
+        return "You can't record your own exam."
+    for license in {exam.license if exam else None, data["license"] if data else None}:
+        if license is not None and not can_examine(user, license):
+            return f"Only examiners of the {license} license may record this exam."
     if data is None:
-        if exam is not None:
-            exam.delete()
+        exam.delete()
         return None
     if exam is None:
         head = head_referee(competition)
