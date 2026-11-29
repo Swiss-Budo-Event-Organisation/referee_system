@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics
@@ -72,6 +73,7 @@ from helper.serializers import NewAddressSerializer
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
+from referee.models import linked_licenses
 from referee.permissions import can_examine
 from referee.serializers import ExaminationSerializer
 from referee.serializers import OwnExaminationSerializer
@@ -157,10 +159,20 @@ class ProfileQuerysetMixin:
     queryset = (
         User.objects.filter(is_active=True)
         .select_related("referee", "referee__address")
+        .prefetch_related(
+            Prefetch(
+                "referee__exams",
+                queryset=Examination.objects.filter(passed=True),
+                to_attr="passed_exam_list",
+            )
+        )
         .order_by("last_name", "first_name", "username")
     )
     serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), "licenses": linked_licenses()}
 
 
 class ListProfilesView(ProfileQuerysetMixin, generics.ListAPIView):

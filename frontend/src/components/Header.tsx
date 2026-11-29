@@ -74,20 +74,58 @@ function AccountMenu({ pk }: { pk: number }) {
     );
 }
 
-/** The link to the accounts awaiting approval, with how many are waiting. */
-function PendingAccountsItem({ active }: { active: boolean }) {
-    const count = usePendingAccountsQuery(true).data?.length ?? 0;
+/** A count shown as a badge, with what it counts for screen readers. */
+function CountBadge({ count, label }: { count: number; label: string }) {
+    if (count === 0) return null;
     return (
-        <NavItem to="/accounts/pending" active={active}>
-            Pending accounts
-            {count > 0 && (
-                <>
-                    {" "}
-                    <span className="badge rounded-pill text-bg-danger ms-1">{count}</span>{" "}
-                    <span className="visually-hidden">waiting</span>
-                </>
-            )}
-        </NavItem>
+        <>
+            {" "}
+            <span className="badge rounded-pill text-bg-danger ms-1">{count}</span>{" "}
+            <span className="visually-hidden">{label}</span>
+        </>
+    );
+}
+
+/**
+ * The menu of the user pages: the list of all users for every logged-in
+ * user, and the accounts awaiting approval, with how many are waiting, for
+ * those who may see them. It is left out if it would have no page.
+ */
+function UsersMenu() {
+    const { pathname } = useLocation();
+    const canViewPending = useCanViewPendingAccounts() === true;
+    const count = usePendingAccountsQuery(canViewPending).data?.length ?? 0;
+    const pages = [
+        { to: "/users", icon: "bi-people", title: "All users", show: true },
+        { to: "/accounts/pending", icon: "bi-person-check", title: "Pending accounts", show: canViewPending },
+    ].filter((page) => page.show);
+    if (pages.length === 0) return null;
+    const title = (
+        <>
+            Users
+            <CountBadge count={count} label="accounts waiting" />
+        </>
+    );
+    return (
+        <NavDropdown title={title} id="users-menu" active={pages.some((page) => within(pathname, page.to))}>
+            {pages.map((page) => {
+                const active = within(pathname, page.to);
+                return (
+                    <NavDropdown.Item
+                        key={page.to}
+                        as={Link}
+                        to={page.to}
+                        eventKey={page.to}
+                        active={active}
+                        aria-current={active ? "page" : undefined}
+                    >
+                        <i className={`bi ${page.icon} me-2`} aria-hidden="true" />
+                        {page.title}
+                        {page.to === "/accounts/pending" && <CountBadge count={count} label="waiting" />}
+                    </NavDropdown.Item>
+                );
+            })}
+        </NavDropdown>
     );
 }
 
@@ -95,7 +133,6 @@ export function Header() {
     const { user } = useContext(UserContext);
     const { pathname } = useLocation();
     const canCreateEvents = useHasPermission("competition.add_event");
-    const canViewPending = useCanViewPendingAccounts();
     const loggedIn = Boolean(user.isAuthenticated);
     const creating = within(pathname, "/events/new");
     const past = within(pathname, "/events/past");
@@ -122,9 +159,7 @@ export function Header() {
                                         New event
                                     </NavItem>
                                 )}
-                                {canViewPending && (
-                                    <PendingAccountsItem active={within(pathname, "/accounts/pending")} />
-                                )}
+                                <UsersMenu />
                             </>
                         )}
                     </Nav>

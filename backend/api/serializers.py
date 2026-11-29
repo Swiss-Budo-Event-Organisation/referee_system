@@ -7,6 +7,8 @@ from accounts.permissions import can_approve
 from accounts.serializers import AccountSerializer
 from accounts.serializers import email_taken
 from helper.serializers import AddressSerializer
+from referee.models import highest_license
+from referee.models import linked_licenses
 from referee.serializers import RefereeSerializer
 
 
@@ -131,7 +133,12 @@ class ProfileSerializer(serializers.ModelSerializer):
     A user as other users see them. Each piece of personal information (the
     e-mail address, phone number, mobile phone number, date of birth and
     personal address) is null unless the user shares it; the IBAN and
-    permissions are never shown.
+    permissions are never shown. The highest license the user passed an
+    exam for is always shown, null without one.
+
+    A list of profiles passes the licenses (see linked_licenses) in the
+    context and prefetches the passed exams as `passed_exam_list`, so that
+    each profile takes no further queries.
     """
 
     name = serializers.SerializerMethodField()
@@ -140,6 +147,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     mobile = serializers.SerializerMethodField()
     dob = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
+    highest_license = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -149,6 +157,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "name",
+            "highest_license",
             "email",
             "phone",
             "mobile",
@@ -194,3 +203,18 @@ class ProfileSerializer(serializers.ModelSerializer):
         if referee is None or referee.address is None:
             return None
         return AddressSerializer(referee.address).data
+
+    def get_highest_license(self, user) -> dict | None:
+        referee = self._referee(user)
+        if referee is None:
+            return None
+        exams = getattr(referee, "passed_exam_list", None)
+        if exams is None:
+            exams = referee.passed_exams
+        licenses = self.context.get("licenses")
+        if licenses is None:
+            licenses = linked_licenses()
+        highest = highest_license(licenses[exam.license_id] for exam in exams)
+        if highest is None:
+            return None
+        return {"id": highest.pk, "name": highest.name}

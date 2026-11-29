@@ -33,6 +33,7 @@ const Register = lazy(() => import("./pages/Register"));
 const Security = lazy(() => import("./pages/Security"));
 const UserApplications = lazy(() => import("./pages/UserApplications"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
+const Users = lazy(() => import("./pages/Users"));
 
 /**
  * Ends the session on the server, which also revokes the tokens, then
@@ -159,6 +160,16 @@ function App() {
                             <Suspense fallback={<LoadingIndicator />}>
                                 <ProtectedRoute>
                                     <CompetitionInvitation />
+                                </ProtectedRoute>
+                            </Suspense>
+                        }
+                    />
+                    <Route
+                        path="users"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <ProtectedRoute>
+                                    <Users />
                                 </ProtectedRoute>
                             </Suspense>
                         }
