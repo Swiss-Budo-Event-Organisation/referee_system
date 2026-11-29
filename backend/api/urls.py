@@ -2,8 +2,10 @@ from django.urls import include
 from django.urls import path
 
 from accounts.views import ApproveAccountView
+from accounts.views import ChallengeView
 from accounts.views import ConfirmEmailView
 from accounts.views import CreateUserView
+from accounts.views import FormGuardView
 from accounts.views import GroupListView
 from accounts.views import PendingAccountDetailView
 from accounts.views import PendingAccountsView
@@ -54,6 +56,8 @@ from api.views import UpdateUserView
 
 urlpatterns = [
     path("user/register/", RegisterView.as_view(), name="user-register"),
+    path("user/form-guard/", FormGuardView.as_view(), name="form-guard"),
+    path("user/challenge/", ChallengeView.as_view(), name="challenge"),
     path("accounts/pending/", PendingAccountsView.as_view(), name="pending-list"),
     path(
         "accounts/pending/<int:pk>/",

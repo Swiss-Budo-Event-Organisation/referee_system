@@ -6,6 +6,7 @@ factors that are only acceptable in development and tests.
 from django.conf import settings
 from django.core.checks import Error
 from django.core.checks import Tags
+from django.core.checks import Warning
 from django.core.checks import register
 
 
@@ -43,6 +44,24 @@ def check_authentication_settings(app_configs, **kwargs):
                 "MFA_ENCRYPTION_KEYS is not set, so second factor secrets are "
                 "encrypted with a key derived from SECRET_KEY.",
                 id="accounts.E004",
+            )
+        )
+    if not getattr(settings, "ALTCHA_HMAC_KEY", ""):
+        errors.append(
+            Error(
+                "ALTCHA_HMAC_KEY is not set, so the bot-check challenges are "
+                "signed with a key derived from SECRET_KEY.",
+                id="accounts.E006",
+            )
+        )
+    if not getattr(settings, "ALLAUTH_TRUSTED_PROXY_COUNT", 0):
+        errors.append(
+            Warning(
+                "ALLAUTH_TRUSTED_PROXY_COUNT is 0, so behind a proxy every "
+                "client gets the proxy's address and all of them share one "
+                "limit for failed logins and registrations.",
+                hint="Set it to the number of proxies in front of Django.",
+                id="accounts.W001",
             )
         )
     if getattr(settings, "HEADLESS_JWT_ALGORITHM", "") != "RS256":

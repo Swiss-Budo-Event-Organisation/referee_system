@@ -5,10 +5,12 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import serializers
 
 from accounts.models import Account
+from accounts.models import unconfirmed_registrations
 from accounts.permissions import can_approve
 from accounts.tokens import check_password_token
 from referee.models import Examination
@@ -46,6 +48,10 @@ class RegistrationSerializer(serializers.ModelSerializer):
     """
     A new user: inactive until a staff member approves them. The password is
     entered twice.
+
+    Registrations whose address is not confirmed do not hold on to their
+    username or address: registering again replaces them. So someone who
+    lost the link, or whose address a bot registered, can register at once.
     """
 
     email = serializers.EmailField()
@@ -66,9 +72,25 @@ class RegistrationSerializer(serializers.ModelSerializer):
             "password",
             "password_repeat",
         ]
+        # Checked below, leaving out unconfirmed registrations.
+        extra_kwargs = {"username": {"validators": []}}
+
+    @staticmethod
+    def others():
+        return User.objects.exclude(pk__in=unconfirmed_registrations().values("pk"))
+
+    def validate_username(self, username):
+        for validator in User._meta.get_field("username").validators:
+            try:
+                validator(username)
+            except DjangoValidationError as error:
+                raise serializers.ValidationError(list(error.messages)) from error
+        if self.others().filter(username__iexact=username).exists():
+            raise serializers.ValidationError("This username is already in use.")
+        return username
 
     def validate_email(self, email):
-        if email_taken(email):
+        if self.others().filter(email__iexact=email).exists():
             raise serializers.ValidationError("This e-mail address is already in use.")
         return email
 
@@ -92,6 +114,10 @@ class RegistrationSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
+        unconfirmed_registrations().filter(
+            Q(username__iexact=validated_data["username"])
+            | Q(email__iexact=validated_data["email"])
+        ).delete()
         return User.objects.create_user(is_active=False, **validated_data)
 
 

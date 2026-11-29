@@ -1,3 +1,4 @@
+import time
 from datetime import date
 from datetime import timedelta
 from unittest import mock
@@ -13,12 +14,16 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from accounts.models import PENDING_DAYS
+from accounts.models import UNCONFIRMED_HOURS
 from accounts.models import Account
 from accounts.models import pending_users
+from accounts.models import unconfirmed_registrations
 from accounts.tasks import delete_expired_registrations
 from accounts.tasks import send_pending_digest
 from accounts.tokens import make_token
 from api.tests.helpers import grant
+from api.tests.helpers import guard_fields
+from api.tests.helpers import login_data
 from api.tests.helpers import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
@@ -34,6 +39,7 @@ def registration(**data):
         "last_name": "Newbie",
         "password": PASSWORD,
         "password_repeat": PASSWORD,
+        **guard_fields("register"),
         **data,
     }
 
@@ -46,7 +52,8 @@ def make_staff(username="staff", notifications=Account.Notifications.NEVER):
     return grant(user, "approve_account")
 
 
-def make_pending(username="newbie", days_ago=0):
+def make_pending(username="newbie", days_ago=0, hours_ago=0, confirmed=True):
+    """A registration; once confirmed, it waits for approval."""
     user = User.objects.create_user(
         username,
         email=f"{username}@example.com",
@@ -55,9 +62,12 @@ def make_pending(username="newbie", days_ago=0):
         last_name="Newbie",
         is_active=False,
     )
-    if days_ago:
+    if confirmed:
+        user.account.confirmed_email = user.email
+        user.account.save()
+    if days_ago or hours_ago:
         User.objects.filter(pk=user.pk).update(
-            date_joined=timezone.now() - timedelta(days=days_ago)
+            date_joined=timezone.now() - timedelta(days=days_ago, hours=hours_ago)
         )
         user.refresh_from_db()
     return user
@@ -70,7 +80,21 @@ class TestRegister(APITestCase):
                 reverse("user-register"), registration(**data), format="json"
             )
 
-    def test_account_is_held_for_approval(self):
+    def confirm(self, token):
+        self.client.force_authenticate(None)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(
+                reverse("confirm-email"), {"token": token}, format="json"
+            )
+
+    def link_token(self, message):
+        link = next(
+            line for line in message.body.splitlines() if "confirm-email" in line
+        )
+        self.assertTrue(link.startswith("http://frontend.test/confirm-email?token="))
+        return link.split("token=", 1)[1]
+
+    def test_account_waits_for_confirmation(self):
         response = self.register()
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
@@ -81,21 +105,89 @@ class TestRegister(APITestCase):
         self.assertTrue(user.account.is_pending)
         self.assertFalse(user.account.onboarded)
         self.assertFalse(user.account.email_confirmed)
-        self.assertEqual(list(pending_users()), [user])
+        self.assertEqual(list(pending_users()), [])
+        self.assertEqual(list(unconfirmed_registrations()), [user])
 
-    def test_user_gets_an_email(self):
+    def test_user_gets_a_confirmation_link(self):
         self.register()
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
         self.assertEqual(message.to, ["newbie@example.com"])
-        self.assertIn("awaiting approval", message.subject)
+        self.assertIn("confirm your registration", message.subject)
         self.assertIn("Nina Newbie", message.body)
+        self.assertIn(f"valid for {UNCONFIRMED_HOURS} hours", message.body)
+        self.link_token(message)
+
+    def test_confirmed_registration_waits_for_approval(self):
+        make_staff("now", Account.Notifications.IMMEDIATE)
+        self.register()
+        token = self.link_token(mail.outbox[0])
+        mail.outbox.clear()
+
+        response = self.confirm(token)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertTrue(response.data["registration"])
+        user = User.objects.get(username="newbie")
+        self.assertTrue(user.account.email_confirmed)
+        self.assertFalse(user.is_active)
+        self.assertEqual(list(pending_users()), [user])
+        self.assertEqual([m.to for m in mail.outbox], [["now@example.com"]])
+
+    def test_confirming_twice_tells_staff_once(self):
+        make_staff("now", Account.Notifications.IMMEDIATE)
+        self.register()
+        token = self.link_token(mail.outbox[0])
+        self.confirm(token)
+        mail.outbox.clear()
+
+        response = self.confirm(token)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(mail.outbox, [])
+
+    def test_confirmation_link_expires(self):
+        self.register()
+        token = self.link_token(mail.outbox[0])
+        later = time.time() + (UNCONFIRMED_HOURS + 1) * 3600
+        with mock.patch("django.core.signing.time.time", return_value=later):
+            response = self.confirm(token)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(list(pending_users()), [])
+
+    def test_confirmation_link_is_not_an_email_confirmation(self):
+        """The link of a registration does not confirm an active user."""
+        self.register()
+        token = self.link_token(mail.outbox[0])
+        User.objects.filter(username="newbie").update(is_active=True)
+        Account.objects.filter(user__username="newbie").update(approved=timezone.now())
+        response = self.confirm(token)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registering_again_replaces_an_unconfirmed_registration(self):
+        make_pending("newbie", confirmed=False)
+        response = self.register()
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(User.objects.filter(username="newbie").count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_confirmed_registration_keeps_its_username(self):
+        make_pending("newbie")
+        response = self.register(email="other@example.com")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("username", response.data)
+
+    def test_username_is_case_insensitive(self):
+        make_user("NewBie")
+        response = self.register()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("username", response.data)
 
     def test_cannot_log_in_before_approval(self):
         self.register()
         response = self.client.post(
             "/_allauth/app/v1/auth/login",
-            {"username": "newbie", "password": PASSWORD},
+            login_data("newbie", PASSWORD),
             format="json",
         )
         self.assertNotEqual(response.status_code, status.HTTP_200_OK)
@@ -131,13 +223,20 @@ class TestRegister(APITestCase):
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_active)
 
+    def test_staff_hear_nothing_before_confirmation(self):
+        make_staff("now", Account.Notifications.IMMEDIATE)
+        self.register()
+        self.assertEqual([m.to for m in mail.outbox], [["newbie@example.com"]])
+
     def test_subscribed_staff_get_only_the_count(self):
         make_staff("now", Account.Notifications.IMMEDIATE)
         make_staff("daily", Account.Notifications.DAILY)
         make_staff("never")
         make_pending("earlier")
+        make_pending("unconfirmed", confirmed=False)
 
         self.register()
+        self.confirm(self.link_token(mail.outbox[0]))
 
         to_staff = [m for m in mail.outbox if m.to != ["newbie@example.com"]]
         self.assertEqual([m.to for m in to_staff], [["now@example.com"]])
@@ -272,29 +371,20 @@ class TestApproval(APITestCase):
         self.assertTrue(exam.passed)
         self.assertIsNone(exam.grade)
 
-    def test_approval_email_confirms_address(self):
+    def test_approval_email_links_to_the_login(self):
+        """The address was confirmed before the registration was approved."""
         self.approve()
 
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
         self.assertEqual(message.to, ["newbie@example.com"])
-        link = next(
-            line for line in message.body.splitlines() if "confirm-email" in line
-        )
-        self.assertTrue(link.startswith("http://frontend.test/confirm-email?token="))
-        token = link.split("token=", 1)[1]
+        self.assertIn("http://frontend.test/login", message.body)
+        self.assertNotIn("confirm-email", message.body)
 
         self.client.force_authenticate(None)
         response = self.client.post(
-            reverse("confirm-email"), {"token": token}, format="json"
-        )
-        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-        self.pending.refresh_from_db()
-        self.assertTrue(self.pending.account.email_confirmed)
-
-        response = self.client.post(
             "/_allauth/app/v1/auth/login",
-            {"username": "newbie", "password": PASSWORD},
+            login_data("newbie", PASSWORD),
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -526,16 +616,24 @@ class TestScheduledTasks(TestCase):
     def test_delete_expired_registrations(self):
         old = make_pending("old", days_ago=PENDING_DAYS + 1)
         recent = make_pending("recent", days_ago=PENDING_DAYS - 1)
+        unconfirmed = make_pending(
+            "unconfirmed", hours_ago=UNCONFIRMED_HOURS + 1, confirmed=False
+        )
+        just_registered = make_pending(
+            "just", hours_ago=UNCONFIRMED_HOURS - 1, confirmed=False
+        )
         approved_long_ago = make_user("member")
         User.objects.filter(pk=approved_long_ago.pk).update(
             date_joined=timezone.now() - timedelta(days=400)
         )
 
-        self.assertEqual(delete_expired_registrations(), 1)
+        self.assertEqual(delete_expired_registrations(), 2)
 
         remaining = set(User.objects.values_list("pk", flat=True))
         self.assertNotIn(old.pk, remaining)
+        self.assertNotIn(unconfirmed.pk, remaining)
         self.assertIn(recent.pk, remaining)
+        self.assertIn(just_registered.pk, remaining)
         self.assertIn(approved_long_ago.pk, remaining)
 
     def test_schedule(self):

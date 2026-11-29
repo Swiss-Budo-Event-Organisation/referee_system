@@ -5,6 +5,7 @@ from django.core import mail
 from django.utils import timezone
 
 from accounts.models import PENDING_DAYS
+from accounts.models import UNCONFIRMED_HOURS
 
 
 @shared_task
@@ -24,12 +25,21 @@ def send_pending_digest(frequency: str) -> int:
 
 @shared_task
 def delete_expired_registrations() -> int:
-    """Delete registrations not approved within PENDING_DAYS days."""
-    from accounts.models import pending_users
+    """
+    Delete registrations not approved within PENDING_DAYS days, and those
+    whose address was not confirmed within UNCONFIRMED_HOURS hours.
+    """
+    from accounts.models import registrations
+    from accounts.models import unconfirmed_registrations
 
-    cutoff = timezone.now() - timedelta(days=PENDING_DAYS)
-    expired = pending_users().filter(date_joined__lt=cutoff)
-    count = expired.count()
+    now = timezone.now()
+    not_approved = registrations().filter(
+        date_joined__lt=now - timedelta(days=PENDING_DAYS)
+    )
+    not_confirmed = unconfirmed_registrations().filter(
+        date_joined__lt=now - timedelta(hours=UNCONFIRMED_HOURS)
+    )
+    expired = {*not_approved, *not_confirmed}
     for user in expired:
         user.delete()
-    return count
+    return len(expired)

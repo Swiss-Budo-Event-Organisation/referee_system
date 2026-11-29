@@ -38,6 +38,12 @@ MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = True
 # REST API
 # ------------------------------------------------------------------------------
 REGISTRATION_THROTTLE_RATE = None
+FORM_GUARD_THROTTLE_RATE = None
+
+# Bot protection
+# ------------------------------------------------------------------------------
+# Cheap challenges, so the tests can solve them quickly.
+ALTCHA_COST = 1
 
 # E-mail
 # ------------------------------------------------------------------------------

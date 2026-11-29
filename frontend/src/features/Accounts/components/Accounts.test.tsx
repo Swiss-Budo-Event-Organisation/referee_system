@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
-import { logInAs } from "../../../test/utils";
+import { logInAs, solveBotCheck } from "../../../test/utils";
 import ConfirmEmail from "./ConfirmEmail";
 import OnboardingForm from "./OnboardingForm";
 import PendingAccounts from "./PendingAccounts";
@@ -110,14 +110,24 @@ async function fillRegistration(user: ReturnType<typeof userEvent.setup>, repeat
 }
 
 describe("RegisterForm", () => {
-    it("registers and says the account awaits approval", async () => {
+    beforeEach(() => {
+        (api.get as Mock).mockImplementation(async (url: string) =>
+            url === "/api/user/form-guard/" ? { data: { token: "form-token" } } : { data: {} },
+        );
+    });
+
+    it("registers and asks to confirm the address", async () => {
         (api.post as Mock).mockResolvedValue({ data: {} });
         const user = userEvent.setup();
         renderWith(<RegisterForm />);
         await fillRegistration(user);
+        solveBotCheck("solution");
+        expect(await screen.findByText("Automatic check complete.")).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Register" }));
 
-        expect(await screen.findByText("Your registration is awaiting approval")).toBeInTheDocument();
+        expect(await screen.findByText("Please confirm your e-mail address")).toBeInTheDocument();
+        expect(screen.getByText(/within 48 hours/)).toBeInTheDocument();
+        expect(api.get).toHaveBeenCalledWith("/api/user/form-guard/", { params: { purpose: "register" } });
         expect(api.post).toHaveBeenCalledWith("/api/user/register/", {
             first_name: "Nina",
             last_name: "Newbie",
@@ -125,7 +135,44 @@ describe("RegisterForm", () => {
             email: "nina@example.com",
             password: "s3cret-Pa55word",
             password_repeat: "s3cret-Pa55word",
+            form_token: "form-token",
+            website: "",
+            altcha: "solution",
         });
+    });
+
+    it("waits for the automatic check", async () => {
+        const user = userEvent.setup();
+        renderWith(<RegisterForm />);
+        expect(screen.getByRole("status")).toHaveTextContent("Running an automatic check");
+        await fillRegistration(user);
+        await user.click(screen.getByRole("button", { name: "Register" }));
+
+        expect(await screen.findByText(/The automatic check is still running/)).toBeInTheDocument();
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it("hides the honeypot from people", () => {
+        renderWith(<RegisterForm />);
+        const honeypot = document.querySelector<HTMLInputElement>('input[name="website"]');
+        expect(honeypot).not.toBeNull();
+        expect(honeypot).toHaveAttribute("tabindex", "-1");
+        expect(screen.queryByRole("textbox", { name: "Website" })).not.toBeInTheDocument();
+    });
+
+    it("fetches a new form token when the form expired", async () => {
+        (api.post as Mock).mockRejectedValue(
+            axiosError({ detail: "This form has expired. Reload the page and try again." }),
+        );
+        const user = userEvent.setup();
+        renderWith(<RegisterForm />);
+        await fillRegistration(user);
+        solveBotCheck();
+        await user.click(screen.getByRole("button", { name: "Register" }));
+
+        expect(await screen.findByText(/This form has expired/)).toBeInTheDocument();
+        const guardCalls = (api.get as Mock).mock.calls.filter(([url]) => url === "/api/user/form-guard/");
+        expect(guardCalls).toHaveLength(2);
     });
 
     it("checks that the passwords match", async () => {
@@ -143,6 +190,7 @@ describe("RegisterForm", () => {
         const user = userEvent.setup();
         renderWith(<RegisterForm />);
         await fillRegistration(user);
+        solveBotCheck();
         await user.click(screen.getByRole("button", { name: "Register" }));
 
         expect(await screen.findByText("This e-mail address is already in use.")).toBeInTheDocument();
@@ -380,6 +428,19 @@ describe("ConfirmEmail", () => {
         expect(await screen.findByText("Your e-mail address is confirmed.")).toBeInTheDocument();
         expect(api.post).toHaveBeenCalledWith("/api/accounts/confirm-email/", { token: "abc" });
         expect(screen.getByRole("link", { name: "Log in to complete your profile" })).toHaveAttribute("href", "/login");
+    });
+
+    it("says a confirmed registration waits for approval", async () => {
+        (api.post as Mock).mockResolvedValue({
+            data: {
+                detail: "Your e-mail address is confirmed. A staff member will now review it.",
+                registration: true,
+            },
+        });
+        renderWith(<ConfirmEmail token="abc" loggedIn={false} />);
+
+        expect(await screen.findByText(/A staff member will now review it/)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Back to log in" })).toHaveAttribute("href", "/login");
     });
 
     it("explains an expired link", async () => {

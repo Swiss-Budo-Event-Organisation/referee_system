@@ -1,0 +1,10 @@
+{% autoescape off %}Dear {{ name }}
+
+Thank you for registering. Please open this link to confirm your e-mail address:
+
+{{ url }}
+
+The link is valid for {{ hours }} hours; registrations that are not confirmed by then are deleted. Once you have confirmed your address, a staff member reviews your account. We will send you an e-mail as soon as it is approved; until then you cannot log in. Registrations that are not approved are deleted after {{ days }} days.
+
+If you did not register, you can ignore this e-mail.
+{% endautoescape %}

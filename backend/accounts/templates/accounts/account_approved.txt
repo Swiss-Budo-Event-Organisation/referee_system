@@ -1,8 +1,10 @@
 {% autoescape off %}Dear {{ name }}
 
-Your account has been approved. Please open this link to confirm your e-mail address and complete your profile:
+{% if url %}Your account has been approved. Please open this link to confirm your e-mail address and complete your profile:
 
 {{ url }}
 
-The link is valid for 14 days.
+The link is valid for 14 days.{% else %}Your account has been approved. You can now log in and complete your profile:
+
+{{ login_url }}{% endif %}
 {% endautoescape %}
