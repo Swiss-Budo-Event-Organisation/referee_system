@@ -1,5 +1,6 @@
 import { ReactNode, useId, useRef } from "react";
 import { Button, Modal } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 
 export type ConfirmOptions = {
     title: string;
@@ -36,6 +37,7 @@ export function ConfirmModal({
     onCancel,
     onExtra,
 }: ConfirmModalProps) {
+    const { t } = useTranslation();
     const titleId = useId();
     const cancel = useRef<HTMLButtonElement>(null);
     return (
@@ -46,7 +48,7 @@ export function ConfirmModal({
             {body && <Modal.Body className="text-start">{body}</Modal.Body>}
             <Modal.Footer>
                 <Button ref={cancel} variant="secondary" onClick={onCancel} disabled={busy}>
-                    Cancel
+                    {t("actions.cancel")}
                 </Button>
                 <Button variant={extraLabel ? `outline-${variant}` : variant} onClick={onConfirm} disabled={busy}>
                     {confirmLabel}

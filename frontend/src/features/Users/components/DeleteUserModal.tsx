@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Modal } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { fieldErrors } from "../../Accounts/utils/Accounts";
@@ -7,12 +8,13 @@ import { deleteUser, UserProfileType } from "../utils/Users";
 
 /** Asks before deleting another user, for those who may delete users. */
 function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: boolean; onHide: () => void }) {
+    const { t } = useTranslation(["users", "common"]);
     const queryClient = useQueryClient();
     const mutation = useMutation({
         mutationFn: () => deleteUser(user.id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["profiles"] });
-            toast.success(`${user.name} was deleted.`);
+            toast.success(t("delete.done", { name: user.name }));
             onHide();
         },
     });
@@ -27,13 +29,10 @@ function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: 
     return (
         <Modal show={show} onHide={hide} aria-labelledby={titleId}>
             <Modal.Header closeButton>
-                <Modal.Title id={titleId}>Delete {user.name}?</Modal.Title>
+                <Modal.Title id={titleId}>{t("delete.title", { name: user.name })}</Modal.Title>
             </Modal.Header>
             <Modal.Body className="text-break">
-                <p>
-                    The account of {user.name} ({user.username}) will be deleted, with their profile, applications,
-                    grades and exams. This cannot be undone.
-                </p>
+                <p>{t("delete.body", { name: user.name, username: user.username })}</p>
                 {errors.length > 0 && (
                     <Alert variant="danger" className="mb-0" role="alert">
                         {errors.join(" ")}
@@ -42,16 +41,16 @@ function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: 
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={hide}>
-                    Cancel
+                    {t("common:actions.cancel")}
                 </Button>
                 <SubmitButton
                     type="button"
                     variant="danger"
                     busy={mutation.isPending}
-                    busyLabel="Deleting…"
+                    busyLabel={t("delete.deleting")}
                     onClick={() => mutation.mutate()}
                 >
-                    Delete
+                    {t("common:actions.delete")}
                 </SubmitButton>
             </Modal.Footer>
         </Modal>

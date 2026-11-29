@@ -1,4 +1,5 @@
 import { isAxiosError } from "axios";
+import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
 
 /**
@@ -107,11 +108,11 @@ export function gradeError(value: string): string | null {
     const grade = normalizeGrade(value);
     if (grade === null) return null;
     if (!/^\d{1,2}(\.\d{1,2})?$/.test(grade)) {
-        return "Enter a number with up to two decimal places.";
+        return i18n.t("grades:grades.decimals");
     }
     const number = Number(grade);
     if (number < MIN_GRADE || number > MAX_GRADE) {
-        return `Enter a grade from ${MIN_GRADE} to ${MAX_GRADE}.`;
+        return i18n.t("grades:grades.range", { min: MIN_GRADE, max: MAX_GRADE });
     }
     return null;
 }

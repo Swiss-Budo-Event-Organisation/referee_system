@@ -1,0 +1,105 @@
+{
+  "attendance": {
+    "attended": "Anwesend",
+    "no_show": "Nicht erschienen",
+    "cancelled": "Abgemeldet",
+    "missing": "Wähle die Anwesenheit von {{names}}."
+  },
+  "grades": {
+    "correct": "Korrigiere die rot markierten Bewertungen.",
+    "examResult": "Gib das Prüfungsresultat von {{name}} ein.",
+    "decimals": "Gib eine Zahl mit höchstens zwei Nachkommastellen ein.",
+    "range": "Gib eine Bewertung von {{min}} bis {{max}} ein."
+  },
+  "page": {
+    "steps": "Schritte",
+    "forbidden": "Nur der Hauptkampfrichter und Mitglieder der Kommission können die Anwesenheit bestätigen, sobald der Wettkampf begonnen hat.",
+    "loadFailed": "Die Anwesenheit konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "back": "Zurück zum Anlass",
+    "title": "Anwesenheit und Bewertungen"
+  },
+  "grade": {
+    "noGrade": "Keine Bewertung",
+    "none": "keine",
+    "enteredBy": "Erfasst von {{name}}",
+    "enteredByShort": "(erfasst von {{name}})",
+    "feedbackNote": "Notiz des Hauptkampfrichters:",
+    "yourPersonalNote": "Deine persönliche Notiz:",
+    "adminNote": "Administrative Notiz",
+    "adminNoteLabel": "Administrative Notiz:",
+    "adminNoteHelp": "Nur Admins, Hauptkampfrichter und Mitglieder der Kommission können sie lesen.",
+    "countsFor_one": "Zählt für die Prüfung: {{exams}}",
+    "countsFor_other": "Zählt für die Prüfungen: {{exams}}",
+    "title": "Bewertung für {{title}}",
+    "value": "Bewertung: <strong>{{grade}}</strong>",
+    "personalNote": "Persönliche Notiz",
+    "personalNoteHelp": "Nur du kannst sie sehen.",
+    "show": "Bewertung anzeigen"
+  },
+  "note": {
+    "saved": "{{label}} gespeichert.",
+    "saveFailed": "{{label}} konnte nicht gespeichert werden."
+  },
+  "own": {
+    "loadFailed": "Deine Bewertungen konnten nicht geladen werden.",
+    "none": "Noch keine Bewertungen."
+  },
+  "attendanceStep": {
+    "add": "Einen nicht aufgebotenen Kampfrichter hinzufügen",
+    "refereesFailed": "Die Kampfrichter konnten nicht geladen werden",
+    "addAsAttended": "Als anwesend hinzufügen",
+    "addHelp": "Sie werden als Kampfrichter erfasst.",
+    "saveAndOpen": "Speichern und Bewertungen öffnen",
+    "removeTitle": "Bewertungen entfernen?",
+    "removeBody": "Beim Speichern werden die Bewertung oder Prüfung derjenigen entfernt, die nicht mehr anwesend waren: {{names}}.",
+    "removeConfirm": "Speichern und entfernen",
+    "saved": "Die Anwesenheit wurde gespeichert.",
+    "removed": "Bewertungen oder Prüfungen entfernt: {{names}}.",
+    "saveFailed": "Die Anwesenheit konnte nicht gespeichert werden.",
+    "intro": "Markiere alle als anwesend, nicht erschienen oder abgemeldet (das Aufgebot wird storniert). Die Bewertungen folgen im nächsten Schritt.",
+    "markAll": "Alle als anwesend markieren",
+    "none": "Für diesen Wettkampf wurden keine Kampfrichter aufgeboten.",
+    "referee": "Kampfrichter",
+    "role": "Rolle",
+    "notInvited": "nicht aufgeboten",
+    "attendanceOf": "Anwesenheit von {{name}}",
+    "added": "hinzugefügt",
+    "refereeRole": "Kampfrichter",
+    "remove": "{{name}} entfernen",
+    "submit": "Speichern und weiter zu den Bewertungen"
+  },
+  "step": {
+    "notSelfShort": "(du kannst dich nicht selbst bewerten)",
+    "notSelf": "Du kannst dich nicht selbst bewerten.",
+    "gradeOf": "Bewertung von {{name}}",
+    "notesFor": "Notizen zu {{name}}",
+    "notes": "Notizen",
+    "examResultOf": "Prüfungsresultat von {{name}}",
+    "onlyExaminers": "Nur Prüfende von {{license}} können es eingeben.",
+    "theLicense": "der Lizenz",
+    "saveAndOpen": "Speichern und Anwesenheit öffnen",
+    "saved": "Die Bewertungen wurden gespeichert.",
+    "saveFailed": "Die Bewertungen konnten nicht gespeichert werden.",
+    "nobody": "Noch niemand ist als anwesend markiert.",
+    "confirmFirst": "Bestätige zuerst die Anwesenheit.",
+    "help": "Bewerte die Anwesenden von {{min}} bis {{max}} mit höchstens zwei Nachkommastellen. Nicht jeder Kampfrichter braucht eine Bewertung.",
+    "helpDays_one": "Der Anlass dauert {{count}} Tag, aber jeder Kampfrichter bekommt nur eine Bewertung für alles.",
+    "helpDays_other": "Der Anlass dauert {{count}} Tage, aber jeder Kampfrichter bekommt nur eine Bewertung für alles.",
+    "helpKeys": "Mit Tab springst du von Feld zu Feld; die Notizen sind freiwillig, öffne sie mit dem Button oder Alt+N.",
+    "referees": "Kampfrichter",
+    "candidates": "Prüfungskandidaten",
+    "candidate": "Kandidat",
+    "examResult": "Prüfungsresultat",
+    "submit": "Bewertungen speichern",
+    "back": "Zurück zur Anwesenheit"
+  },
+  "notes": {
+    "enteredBy": "Bewertung erfasst von {{name}}",
+    "noteTo": "Notiz an {{name}}",
+    "feedbackHelp": "Der Kampfrichter, die Hauptkampfrichter, die Admins und Mitglieder der Kommission können sie lesen.",
+    "exam": "Prüfung",
+    "licenseHelp": "Standardmässig die nächsthöhere Lizenz. Du kannst unter denen wählen, die du prüfst.",
+    "licenseOnlyExaminers": "Nur Prüfende dieser Lizenz können die Prüfung erfassen.",
+    "apply": "Übernehmen"
+  }
+}

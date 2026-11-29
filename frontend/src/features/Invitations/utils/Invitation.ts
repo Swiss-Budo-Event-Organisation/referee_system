@@ -1,4 +1,5 @@
 import { isAxiosError } from "axios";
+import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
 
 /** An application as shown on the invitation page. */
@@ -104,8 +105,9 @@ export function isEmail(value: string): boolean {
  */
 export function addCopyEmail(form: InvitationForm, value: string): InvitationForm | string {
     const email = value.trim();
-    if (!isEmail(email)) return "Enter a valid e-mail address.";
-    if (form.copyEmails.some((e) => e.toLowerCase() === email.toLowerCase())) return "This address was already added.";
+    if (!isEmail(email)) return i18n.t("invitations:copy.invalid");
+    if (form.copyEmails.some((e) => e.toLowerCase() === email.toLowerCase()))
+        return i18n.t("invitations:copy.duplicate");
     return { ...form, copyEmails: [...form.copyEmails, email] };
 }
 
@@ -183,11 +185,36 @@ export function setRole(form: InvitationForm, referee: number, role: Role): Invi
 
 /** The groups of the invited referees, in the order of the e-mail. */
 export const ROLE_GROUPS: { role: Role; label: string }[] = [
-    { role: "head_referee", label: "Head referee" },
-    { role: "observer", label: "Observers" },
-    { role: "referee", label: "Referees" },
-    { role: "exam_candidate", label: "Exam candidates" },
-    { role: "candidate", label: "Candidates" },
+    {
+        role: "head_referee",
+        get label() {
+            return i18n.t("invitations:groups.head_referee");
+        },
+    },
+    {
+        role: "observer",
+        get label() {
+            return i18n.t("invitations:groups.observer");
+        },
+    },
+    {
+        role: "referee",
+        get label() {
+            return i18n.t("invitations:groups.referee");
+        },
+    },
+    {
+        role: "exam_candidate",
+        get label() {
+            return i18n.t("invitations:groups.exam_candidate");
+        },
+    },
+    {
+        role: "candidate",
+        get label() {
+            return i18n.t("invitations:groups.candidate");
+        },
+    },
 ];
 
 export type InvitedGroup = { role: Role; label: string; referees: { id: number; name: string }[] };
@@ -200,7 +227,7 @@ export function invitedGroups(form: InvitationForm, names: Map<number, string>):
         label,
         referees: invited
             .filter((r) => r.role === role)
-            .map((r) => ({ id: r.referee, name: names.get(r.referee) ?? "Unknown referee" }))
+            .map((r) => ({ id: r.referee, name: names.get(r.referee) ?? i18n.t("invitations:unknownReferee") }))
             .sort((a, b) => a.name.localeCompare(b.name)),
     })).filter((group) => group.referees.length > 0);
 }

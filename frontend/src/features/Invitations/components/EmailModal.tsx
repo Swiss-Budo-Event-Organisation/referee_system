@@ -1,5 +1,6 @@
 import { FocusEvent, useId, useRef } from "react";
 import { Alert, Button, Form, Modal } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import CopyButton from "../../../components/CopyButton";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { InvitationEmailType } from "../utils/Invitation";
@@ -46,12 +47,13 @@ type Props = { state: EmailState | null; onHide: () => void };
 
 /** The e-mail of an invitation with buttons to copy it into your own mail program. */
 function EmailModal({ state, onHide }: Props) {
+    const { t } = useTranslation(["invitations", "common"]);
     const titleId = useId();
     const id = useId();
     return (
         <Modal show={state !== null} onHide={onHide} aria-labelledby={titleId} size="lg">
             <Modal.Header closeButton>
-                <Modal.Title id={titleId}>E-mail to send yourself</Modal.Title>
+                <Modal.Title id={titleId}>{t("email.title")}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {state && "loading" in state && <LoadingIndicator delay={0} />}
@@ -64,28 +66,39 @@ function EmailModal({ state, onHide }: Props) {
                 )}
                 {state && "email" in state && (
                     <>
-                        <CopyField id={`${id}-subject`} label="Subject" what="subject" value={state.email.subject} />
+                        <CopyField
+                            id={`${id}-subject`}
+                            label={t("email.subject")}
+                            what={t("email.subjectWhat")}
+                            value={state.email.subject}
+                        />
                         <CopyField
                             id={`${id}-recipients`}
-                            label="Recipients"
-                            what="recipients"
+                            label={t("email.recipients")}
+                            what={t("email.recipientsWhat")}
                             rows={2}
                             value={state.email.recipients.join(", ")}
-                            hint="Paste them into BCC, or To, of your e-mail."
+                            hint={t("email.recipientsHint")}
                         />
                         {state.email.missing_email.length > 0 && (
                             <Alert variant="warning" className="small py-2">
-                                <i className="bi bi-exclamation-triangle" aria-hidden="true" /> No e-mail address for:{" "}
-                                {state.email.missing_email.join(", ")}.
+                                <i className="bi bi-exclamation-triangle" aria-hidden="true" />{" "}
+                                {t("email.missing", { names: state.email.missing_email.join(", ") })}
                             </Alert>
                         )}
-                        <CopyField id={`${id}-body`} label="Text" what="text" rows={14} value={state.email.body} />
+                        <CopyField
+                            id={`${id}-body`}
+                            label={t("email.text")}
+                            what={t("email.textWhat")}
+                            rows={14}
+                            value={state.email.body}
+                        />
                     </>
                 )}
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onHide}>
-                    Close
+                    {t("common:actions.close")}
                 </Button>
             </Modal.Footer>
         </Modal>

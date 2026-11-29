@@ -1,5 +1,6 @@
 import { ChangeEvent } from "react";
 import { Button, ButtonGroup, Card, Form, InputGroup, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { LicenseType } from "../../../lib/types";
 import { extractDay } from "../../../lib/helper";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
@@ -44,6 +45,7 @@ function CompetitionDayFields({
     onCopy,
     onRemove,
 }: CompetitionDayFieldsProps) {
+    const { t } = useTranslation(["events", "common"]);
     const { confirm, dialog } = useConfirm();
     const id = (field: string) => `day-${day.key}-${field}`;
     const text = (field: keyof CompetitionDayForm) => ({
@@ -60,17 +62,15 @@ function CompetitionDayFields({
         onChange(day.desiredLevel || !value ? { minimumLevel: value } : { minimumLevel: value, desiredLevel: value });
     }
 
-    const title = `Day ${index + 1}`;
+    const title = t("day.title", { number: index + 1 });
 
     /** An empty new day goes right away; otherwise its details would be lost. */
     async function remove() {
         if (dayHasContent(day)) {
             const confirmed = await confirm({
-                title: `Remove ${title}?`,
-                body: day.id
-                    ? "This day and its details are removed from the event when you save it."
-                    : "The details entered for this day will be lost.",
-                confirmLabel: "Remove day",
+                title: t("day.removeTitle", { title }),
+                body: day.id ? t("day.removeSaved") : t("day.removeNew"),
+                confirmLabel: t("day.remove"),
             });
             if (!confirmed) return;
         }
@@ -89,53 +89,53 @@ function CompetitionDayFields({
                         variant="outline-secondary"
                         onClick={onCopy}
                         disabled={disabled}
-                        aria-label={`Copy to next day (${title})`}
+                        aria-label={t("day.copyLabel", { title })}
                     >
                         {/* Short on phones; the accessible name stays complete. */}
-                        <i className="bi bi-copy" aria-hidden="true" /> Copy
-                        <span className="d-none d-sm-inline"> to next day</span>
+                        <i className="bi bi-copy" aria-hidden="true" /> {t("common:copy.copy")}
+                        <span className="d-none d-sm-inline"> {t("day.toNextDay")}</span>
                     </Button>
                     {canRemove && (
                         <Button
                             variant="outline-danger"
                             onClick={remove}
                             disabled={disabled}
-                            aria-label={`Remove ${title}`}
+                            aria-label={t("day.removeName", { title })}
                         >
-                            <i className="bi bi-trash" aria-hidden="true" /> Remove
+                            <i className="bi bi-trash" aria-hidden="true" /> {t("common:actions.remove")}
                         </Button>
                     )}
                 </ButtonGroup>
             </Card.Header>
             <Card.Body>
                 <Row>
-                    <FormField id={id("date")} label="Date" required md={4} errors={errors.date}>
+                    <FormField id={id("date")} label={t("day.date")} required md={4} errors={errors.date}>
                         <Form.Control type="date" {...text("date")} />
                     </FormField>
-                    <FormField id={id("start")} label="Start" required md={4} errors={errors.startTime}>
+                    <FormField id={id("start")} label={t("day.start")} required md={4} errors={errors.startTime}>
                         <Form.Control type="time" {...text("startTime")} />
                     </FormField>
-                    <FormField id={id("end")} label="End" required md={4} errors={errors.endTime}>
+                    <FormField id={id("end")} label={t("day.end")} required md={4} errors={errors.endTime}>
                         <Form.Control type="time" {...text("endTime")} />
                     </FormField>
                 </Row>
 
-                <FormField id={id("category")} label="Categories" required errors={errors.category}>
+                <FormField id={id("category")} label={t("day.categories")} required errors={errors.category}>
                     <MultiSelectDropdown
                         id={id("category")}
                         options={categoryOptions(options.categories)}
                         selected={day.category}
                         onChange={(category) => onChange({ category })}
-                        searchPlaceholder="Search categories"
+                        searchPlaceholder={t("day.searchCategories")}
                         isInvalid={Boolean(errors.category)}
                         disabled={disabled}
                     />
                 </FormField>
 
                 <Row>
-                    <FormField id={id("invitor")} label="Invited by" required md={6} errors={errors.invitor}>
+                    <FormField id={id("invitor")} label={t("day.invitor")} required md={6} errors={errors.invitor}>
                         <Form.Select {...text("invitor")}>
-                            <option value="">Choose…</option>
+                            <option value="">{t("common:select.choose")}</option>
                             {options.referees.map((r) => (
                                 <option key={r.id} value={r.id}>
                                     {r.name}
@@ -146,9 +146,14 @@ function CompetitionDayFields({
                 </Row>
 
                 <Row>
-                    <FormField id={id("minimum-level")} label="Minimum license" md={6} errors={errors.minimumLevel}>
+                    <FormField
+                        id={id("minimum-level")}
+                        label={t("day.minimumLevel")}
+                        md={6}
+                        errors={errors.minimumLevel}
+                    >
                         <Form.Select {...text("minimumLevel")} onChange={changeMinimumLevel}>
-                            <option value="">No license required</option>
+                            <option value="">{t("day.noLicense")}</option>
                             {options.licenses.map((l) => (
                                 <option key={l.id} value={l.id}>
                                     {l.name}
@@ -158,13 +163,13 @@ function CompetitionDayFields({
                     </FormField>
                     <FormField
                         id={id("desired-level")}
-                        label="Desired license"
+                        label={t("day.desiredLevel")}
                         required
                         md={6}
                         errors={errors.desiredLevel}
                     >
                         <Form.Select {...text("desiredLevel")}>
-                            <option value="">Choose…</option>
+                            <option value="">{t("common:select.choose")}</option>
                             {options.licenses.map((l) => (
                                 <option key={l.id} value={l.id}>
                                     {l.name}
@@ -175,13 +180,13 @@ function CompetitionDayFields({
                 </Row>
 
                 <Row>
-                    <FormField id={id("mats")} label="Mats" md={4} errors={errors.competitionFields}>
+                    <FormField id={id("mats")} label={t("day.mats")} md={4} errors={errors.competitionFields}>
                         <Form.Control type="number" min={1} max={25} {...text("competitionFields")} />
                     </FormField>
-                    <FormField id={id("referees")} label="Referees needed" md={4} errors={errors.referees}>
+                    <FormField id={id("referees")} label={t("day.referees")} md={4} errors={errors.referees}>
                         <Form.Control type="number" min={1} max={100} {...text("referees")} />
                     </FormField>
-                    <FormField id={id("observers")} label="Observers needed" md={4} errors={errors.observers}>
+                    <FormField id={id("observers")} label={t("day.observers")} md={4} errors={errors.observers}>
                         <Form.Control type="number" min={1} max={25} {...text("observers")} />
                     </FormField>
                 </Row>
@@ -190,7 +195,7 @@ function CompetitionDayFields({
                     type="switch"
                     className="mb-3"
                     id={id("application")}
-                    label="Referees can apply"
+                    label={t("day.application")}
                     checked={day.application}
                     onChange={(e) => onChange({ application: e.target.checked })}
                     disabled={disabled}
@@ -199,10 +204,10 @@ function CompetitionDayFields({
                     <Row>
                         <FormField
                             id={id("application-open")}
-                            label="Registration opens"
+                            label={t("day.applicationOpen")}
                             md={6}
                             errors={errors.applicationOpen}
-                            help="Leave empty to open registration right away."
+                            help={t("day.applicationOpenHelp")}
                         >
                             <InputGroup hasValidation>
                                 <Form.Control type="datetime-local" {...text("applicationOpen")} />
@@ -210,31 +215,26 @@ function CompetitionDayFields({
                                     variant="outline-secondary"
                                     onClick={() => onChange({ applicationOpen: nowLocal() })}
                                     disabled={disabled}
-                                    title="Open registration immediately"
+                                    title={t("day.nowTitle")}
                                 >
-                                    Now
+                                    {t("day.now")}
                                 </Button>
                             </InputGroup>
                         </FormField>
                         <FormField
                             id={id("application-close")}
-                            label="Registration closes"
+                            label={t("day.applicationClose")}
                             md={6}
                             errors={errors.applicationClose}
-                            help="Leave empty to keep it open until the competition starts."
+                            help={t("day.applicationCloseHelp")}
                         >
                             <Form.Control type="datetime-local" {...text("applicationClose")} />
                         </FormField>
                     </Row>
                 )}
 
-                <FormField id={id("info")} label="Information" errors={errors.info}>
-                    <Form.Control
-                        as="textarea"
-                        rows={2}
-                        placeholder="e.g. age groups, weigh-in, schedule"
-                        {...text("info")}
-                    />
+                <FormField id={id("info")} label={t("day.info")} errors={errors.info}>
+                    <Form.Control as="textarea" rows={2} placeholder={t("day.infoPlaceholder")} {...text("info")} />
                 </FormField>
             </Card.Body>
             {dialog}

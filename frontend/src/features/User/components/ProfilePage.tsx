@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Alert, Button, Stack } from "react-bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import i18n from "../../../i18n";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useAddressQuery } from "../../../hooks/useQueries";
 import { createPersonalAddress, updateAddress } from "../../../lib/requests";
@@ -10,48 +12,51 @@ import ExaminationCard from "./ExaminationCard";
 import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
-import { FieldErrors, NOTIFICATION_CHOICES, updateUser } from "../../Accounts/utils/Accounts";
+import { FieldErrors, notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
 
-const PERSONAL: SectionField[] = [
-    { name: "first_name", label: "First name", required: true, autoComplete: "given-name", md: 6 },
-    { name: "last_name", label: "Last name", required: true, autoComplete: "family-name", md: 6 },
-    { name: "dob", label: "Date of birth", type: "date", autoComplete: "bday", md: 6 },
+/** The label of a profile field, e.g. "First name". */
+const label = (name: string) => i18n.t(`common:fields.${name}` as "common:fields.first_name");
+
+// The sections' fields, as functions so the labels follow the language.
+const PERSONAL = (): SectionField[] => [
+    { name: "first_name", label: label("first_name"), required: true, autoComplete: "given-name", md: 6 },
+    { name: "last_name", label: label("last_name"), required: true, autoComplete: "family-name", md: 6 },
+    { name: "dob", label: label("dob"), type: "date", autoComplete: "bday", md: 6 },
 ];
 
-const ADDRESS: SectionField[] = [
-    { name: "street", label: "Street", autoComplete: "address-line1", md: 8 },
-    { name: "house_number", label: "House number", autoComplete: "off", md: 4 },
-    { name: "area_code", label: "Postal code", autoComplete: "postal-code", md: 4 },
-    { name: "city", label: "City", autoComplete: "address-level2", md: 8 },
-    { name: "country", label: "Country", autoComplete: "country-name" },
+const ADDRESS = (): SectionField[] => [
+    { name: "street", label: label("street"), autoComplete: "address-line1", md: 8 },
+    { name: "house_number", label: label("house_number"), autoComplete: "off", md: 4 },
+    { name: "area_code", label: label("area_code"), autoComplete: "postal-code", md: 4 },
+    { name: "city", label: label("city"), autoComplete: "address-level2", md: 8 },
+    { name: "country", label: label("country"), autoComplete: "country-name" },
 ];
 
-const BANK: SectionField[] = [
+const BANK = (): SectionField[] => [
     {
         name: "iban",
-        label: "IBAN",
-        help: "Only staff members and the invitors of your competitions see it.",
+        label: label("iban"),
+        help: label("ibanHelp"),
         autoComplete: "off",
         spellCheck: false,
         autoCapitalize: "characters",
     },
 ];
 
-const SHARING: SectionField[] = [
-    { name: "share_email", label: "My e-mail address", type: "switch" },
-    { name: "share_phone", label: "My phone number", type: "switch" },
-    { name: "share_mobile", label: "My mobile phone number", type: "switch" },
-    { name: "share_dob", label: "My date of birth", type: "switch" },
-    { name: "share_address", label: "My address", type: "switch" },
-];
+const SHARING = (): SectionField[] =>
+    ["share_email", "share_phone", "share_mobile", "share_dob", "share_address"].map((name) => ({
+        name,
+        label: label(name),
+        type: "switch",
+    }));
 
-const NOTIFICATIONS: SectionField[] = [
+const NOTIFICATIONS = (): SectionField[] => [
     {
         name: "approval_notifications",
-        label: "E-mail me when accounts await approval",
+        label: i18n.t("user:profile.notifications"),
         type: "select",
-        options: NOTIFICATION_CHOICES,
-        help: "The e-mail only says how many accounts are waiting, without names.",
+        options: notificationChoices(),
+        help: i18n.t("user:profile.notificationsHelp"),
     },
 ];
 
@@ -59,11 +64,12 @@ const NOTIFICATIONS: SectionField[] = [
 function validateAddress(values: SectionValues): FieldErrors {
     if (!Object.values(values).some(Boolean)) return {};
     return Object.fromEntries(
-        ["street", "city"].filter((name) => !values[name]).map((name) => [name, ["This field is required."]]),
+        ["street", "city"].filter((name) => !values[name]).map((name) => [name, [i18n.t("form.fieldRequired")]]),
     );
 }
 
 function ProfilePage({ pk }: { pk: number }) {
+    const { t } = useTranslation(["user", "accounts", "common"]);
     const queryClient = useQueryClient();
     const profileQuery = useProfileQuery(pk);
     // The section being edited: one at a time.
@@ -73,13 +79,13 @@ function ProfilePage({ pk }: { pk: number }) {
     if (profileQuery.isError || addressQuery.isError) {
         return (
             <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
-                <span className="me-auto">Your profile could not be loaded.</span>
+                <span className="me-auto">{t("accounts:onboarding.loadFailed")}</span>
                 <Button
                     variant="outline-danger"
                     size="sm"
                     onClick={() => (profileQuery.isError ? profileQuery.refetch() : addressQuery.refetch())}
                 >
-                    Try again
+                    {t("common:actions.tryAgain")}
                 </Button>
             </Alert>
         );
@@ -116,29 +122,37 @@ function ProfilePage({ pk }: { pk: number }) {
 
     const email: SectionField = {
         name: "email",
-        label: "E-mail address",
+        label: label("email"),
         type: "email",
         autoComplete: "email",
-        help: "A new address needs to be confirmed again.",
+        help: t("profile.emailHelp"),
         display: (value) => (
             <EmailStatus email={String(value ?? "")} confirmed={Boolean(data.account?.email_confirmed)} />
         ),
     };
     /** What every section needs to take part in editing one at a time: the others wait meanwhile. */
-    function editable(title: string) {
+    const titles = {
+        personal: t("profile.personal"),
+        contact: t("profile.contact"),
+        address: t("common:fields.address"),
+        bank: t("profile.bank"),
+        sharing: t("profile.sharing"),
+        notifications: t("profile.notificationsTitle"),
+    };
+    function editable(section: keyof typeof titles) {
         return {
-            title,
-            editing: editing === title,
-            blockedBy: editing !== null && editing !== title ? editing : null,
-            onEdit: () => setEditing(title),
+            title: titles[section],
+            editing: editing === section,
+            blockedBy: editing !== null && editing !== section ? titles[editing as keyof typeof titles] : null,
+            onEdit: () => setEditing(section),
             onDone: () => setEditing(null),
         };
     }
 
     const contact: SectionField[] = [
         email,
-        { name: "phone", label: "Phone number", type: "tel", autoComplete: "home tel", md: 6 },
-        { name: "mobile", label: "Mobile phone number", type: "tel", autoComplete: "mobile tel", md: 6 },
+        { name: "phone", label: label("phone"), type: "tel", autoComplete: "home tel", md: 6 },
+        { name: "mobile", label: label("mobile"), type: "tel", autoComplete: "mobile tel", md: 6 },
     ];
 
     return (
@@ -148,21 +162,21 @@ function ProfilePage({ pk }: { pk: number }) {
             </h2>
             <Stack gap={2}>
                 <ProfileSection
-                    {...editable("Personal details")}
-                    fields={PERSONAL}
+                    {...editable("personal")}
+                    fields={PERSONAL()}
                     defaultOpen
                     values={{ first_name: data.first_name, last_name: data.last_name, dob: referee.dob }}
                     onSave={({ first_name, last_name, dob }) => save({ first_name, last_name }, { dob: dob || null })}
                 />
                 <ProfileSection
-                    {...editable("Contact")}
+                    {...editable("contact")}
                     fields={contact}
                     values={{ email: data.email, phone: referee.phone, mobile: referee.mobile }}
                     onSave={({ email, phone, mobile }) => save({ email }, { phone, mobile })}
                 />
                 <ProfileSection
-                    {...editable("Address")}
-                    fields={ADDRESS}
+                    {...editable("address")}
+                    fields={ADDRESS()}
                     values={address}
                     validate={validateAddress}
                     onSave={saveAddress}
@@ -176,31 +190,27 @@ function ProfilePage({ pk }: { pk: number }) {
                                 {address.country}
                             </address>
                         ) : (
-                            <span className="text-body-secondary">Not given</span>
+                            <span className="text-body-secondary">{t("common:notGiven")}</span>
                         )
                     }
                 />
                 <ProfileSection
-                    {...editable("Bank details")}
-                    fields={BANK}
+                    {...editable("bank")}
+                    fields={BANK()}
                     values={{ iban: referee.iban }}
                     onSave={(values) => save({}, values)}
                 />
                 <ProfileSection
-                    {...editable("Visible to other users")}
-                    fields={SHARING}
-                    values={Object.fromEntries(SHARING.map(({ name }) => [name, Boolean(referee[name])]))}
+                    {...editable("sharing")}
+                    fields={SHARING()}
+                    values={Object.fromEntries(SHARING().map(({ name }) => [name, Boolean(referee[name])]))}
                     onSave={(values) => save({}, values)}
-                    footer={
-                        <p className="text-body-secondary small mt-2 mb-0">
-                            Your name is always visible to other users; nothing else is unless you allow it.
-                        </p>
-                    }
+                    footer={<p className="text-body-secondary small mt-2 mb-0">{t("common:fields.sharingHelp")}</p>}
                 />
                 {canApproveAccounts(data) && (
                     <ProfileSection
-                        {...editable("Notifications")}
-                        fields={NOTIFICATIONS}
+                        {...editable("notifications")}
+                        fields={NOTIFICATIONS()}
                         values={{ approval_notifications: data.account?.approval_notifications ?? "never" }}
                         onSave={(values) => save({ account: values })}
                     />

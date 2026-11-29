@@ -1,0 +1,83 @@
+{
+  "profile": {
+    "notifications": "M'envoyer un e-mail lorsque des comptes attendent une approbation",
+    "notificationsHelp": "L'e-mail indique seulement combien de comptes sont en attente, sans noms.",
+    "emailHelp": "Une nouvelle adresse doit être confirmée à nouveau.",
+    "personal": "Données personnelles",
+    "contact": "Contact",
+    "bank": "Coordonnées bancaires",
+    "sharing": "Visible par les autres utilisateurs",
+    "notificationsTitle": "Notifications",
+    "blocked": "Enregistrez ou annulez d'abord « {{section}} »."
+  },
+  "applications": {
+    "tabs": {
+      "upcoming": "À venir",
+      "invited": "Convoqué",
+      "past": "Convocations passées",
+      "all": "Toutes"
+    },
+    "browse": "Parcourir les événements à venir",
+    "empty": {
+      "upcoming": "Vous n'avez posé votre candidature pour aucune compétition à venir.",
+      "invited": "Vous n'avez été convoqué·e à aucune compétition à venir.",
+      "past": "Vous n'avez été convoqué·e à aucune compétition passée.",
+      "all": "Vous n'avez encore posé votre candidature pour aucune compétition."
+    },
+    "searchFailed": "La recherche a échoué. Veuillez réessayer.",
+    "loadFailed": "Vos candidatures n'ont pas pu être chargées.",
+    "searchPlaceholder": "Rechercher par événement, lieu ou date…",
+    "searchLabel": "Rechercher des candidatures",
+    "tabsLabel": "Afficher les candidatures",
+    "historicNone": "Aucune candidature ne correspond à la recherche historique.",
+    "historicFound_one": "{{count}} candidature trouvée par la recherche historique.",
+    "historicFound_other": "{{count}} candidatures trouvées par la recherche historique.",
+    "historicFound_many": "{{count}} candidatures trouvées par la recherche historique.",
+    "noMatch": "Aucune candidature correspondant à « {{term}} ».",
+    "loaded_one": "{{loaded}} candidature sur {{count}} chargée, la plus récente d'abord.",
+    "loaded_other": "{{loaded}} candidatures sur {{count}} chargées, les plus récentes d'abord.",
+    "loaded_many": "{{loaded}} candidatures sur {{count}} chargées, les plus récentes d'abord.",
+    "loadOlder": "Charger des candidatures plus anciennes",
+    "showInvitation": "Afficher la convocation"
+  },
+  "exams": {
+    "title": "Examens",
+    "loadFailed": "Vos examens n'ont pas pu être chargés.",
+    "none": "Aucun examen pour l'instant.",
+    "passedSuffix": ", réussi",
+    "failedSuffix": ", échoué",
+    "examination": "examen",
+    "examinationTitle": "Examen",
+    "detailsOf": "Détails de {{name}}",
+    "details": "Détails",
+    "chiefExaminer": "Examinateur principal",
+    "grade": "Évaluation",
+    "result": "Résultat",
+    "passed": "Réussi",
+    "failed": "Échoué",
+    "note": "Note"
+  },
+  "historic": {
+    "title": "Recherche historique",
+    "intro": "Recherche dans toutes vos candidatures, même celles pas encore chargées. Tous les champs sont facultatifs.",
+    "startAfter": "Début à partir du",
+    "startBefore": "Début jusqu'au",
+    "location": "Lieu",
+    "locationPlaceholder": "Nom, adresse, localité…",
+    "status": "Statut",
+    "anyStatus": "Tous les statuts",
+    "searchStatus": "Rechercher un statut…",
+    "text": "Texte",
+    "textPlaceholder": "N'importe où dans la candidature, la compétition ou l'événement",
+    "search": "Rechercher",
+    "reset": "Réinitialiser"
+  },
+  "invitation": {
+    "sent": "Envoyée le {{day}} à {{time}}",
+    "sentBy": "Envoyée le {{day}} à {{time}} par {{sender}}",
+    "update": "Ceci est une mise à jour de la convocation envoyée précédemment. Seule cette convocation est valable.",
+    "role": "Votre rôle : <strong>{{role}}</strong>",
+    "invited": "Arbitres convoqués ({{count}})",
+    "loadFailed": "La convocation n'a pas pu être chargée."
+  }
+}

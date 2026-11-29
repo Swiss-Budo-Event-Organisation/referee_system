@@ -2,6 +2,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import FormField from "../../Events/components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -17,23 +18,11 @@ import { ADD_USERS, createUser, getCreateUserOptions, NewUserData } from "../uti
 
 type TextField = Exclude<keyof NewUserData, "examinations">;
 
-const FIELDS: { name: TextField; label: string; type: string; required: boolean; help?: string }[] = [
-    { name: "first_name", label: "First name", type: "text", required: true },
-    { name: "last_name", label: "Last name", type: "text", required: true },
-    {
-        name: "email",
-        label: "E-mail address",
-        type: "email",
-        required: true,
-        help: "The invitation to set a password is sent here.",
-    },
-    {
-        name: "username",
-        label: "Username",
-        type: "text",
-        required: false,
-        help: "Taken from the e-mail address if left empty.",
-    },
+const FIELDS: { name: TextField; type: string; required: boolean; help?: "emailHelp" | "usernameHelp" }[] = [
+    { name: "first_name", type: "text", required: true },
+    { name: "last_name", type: "text", required: true },
+    { name: "email", type: "email", required: true, help: "emailHelp" },
+    { name: "username", type: "text", required: false, help: "usernameHelp" },
 ];
 
 /**
@@ -44,6 +33,7 @@ const FIELDS: { name: TextField; label: string; type: string; required: boolean;
  * licenses the creator may record (see the API).
  */
 function CreateUserForm() {
+    const { t } = useTranslation(["users", "accounts", "common"]);
     const allowed = useHasPermission(ADD_USERS);
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
@@ -64,7 +54,7 @@ function CreateUserForm() {
     }, [options.data, licenses.data]);
 
     if (allowed === undefined) return <LoadingIndicator />;
-    if (!allowed) return <Alert variant="warning">You may not create users.</Alert>;
+    if (!allowed) return <Alert variant="warning">{t("create.forbidden")}</Alert>;
 
     const incomplete = examsIncomplete(exams);
     // The section is left out for those who may record no examination.
@@ -84,7 +74,7 @@ function CreateUserForm() {
             const created = (await createUser(data)).data;
             queryClient.invalidateQueries({ queryKey: ["profiles"] });
             toast.success(
-                `${data.first_name} ${data.last_name} was created as ${created.username} and invited by e-mail.`,
+                t("create.done", { name: `${data.first_name} ${data.last_name}`, username: created.username }),
             );
             navigate("/users");
         } catch (error) {
@@ -98,25 +88,28 @@ function CreateUserForm() {
 
     return (
         <>
-            <p className="text-body-secondary">
-                The new user is approved at once. They get an e-mail with a link to set their password and then complete
-                their profile themselves.
-            </p>
-            <Form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-3" aria-label="Add user">
+            <p className="text-body-secondary">{t("create.intro")}</p>
+            <Form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                noValidate
+                className="mt-3"
+                aria-label={t("common:titles.addUser")}
+            >
                 {errors.general?.map((message) => (
                     <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
                         {message}
                     </Alert>
                 ))}
                 <Row xs={1} md={2}>
-                    {FIELDS.map(({ name, label, type, required, help }) => (
+                    {FIELDS.map(({ name, type, required, help }) => (
                         <FormField
                             key={name}
                             id={`new-user-${name}`}
-                            label={label}
+                            label={t(`common:fields.${name}`)}
                             errors={errors[name]}
                             required={required}
-                            help={help}
+                            help={help && t(`create.${help}`)}
                         >
                             <Form.Control
                                 name={name}
@@ -131,10 +124,8 @@ function CreateUserForm() {
                 </Row>
                 {showExams && (
                     <fieldset className="mb-4">
-                        <legend className="h6">Examinations already passed</legend>
-                        <p className="small text-body-secondary">
-                            Optional. They are recorded as passed, without a grade.
-                        </p>
+                        <legend className="h6">{t("accounts:approve.exams")}</legend>
+                        <p className="small text-body-secondary">{t("create.examsHelp")}</p>
                         <HeldExamsFields
                             rows={exams}
                             onChange={setExams}
@@ -146,19 +137,17 @@ function CreateUserForm() {
                 <div className="d-flex flex-wrap align-items-center gap-2">
                     <SubmitButton
                         busy={saving}
-                        busyLabel="Creating…"
+                        busyLabel={t("create.creating")}
                         disabled={incomplete}
                         aria-describedby={incomplete ? "new-user-exams-hint" : undefined}
                     >
-                        Create and invite
+                        {t("create.submit")}
                     </SubmitButton>
                     <Link to="/users" className="btn btn-secondary">
-                        Cancel
+                        {t("common:actions.cancel")}
                     </Link>
                     {incomplete && (
-                        <Form.Text id="new-user-exams-hint">
-                            Choose a license and a date for every examination, or remove it.
-                        </Form.Text>
+                        <Form.Text id="new-user-exams-hint">{t("accounts:approve.examsIncomplete")}</Form.Text>
                     )}
                 </div>
             </Form>

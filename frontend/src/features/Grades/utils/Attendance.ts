@@ -1,3 +1,4 @@
+import i18n from "../../../i18n";
 import {
     Attendance,
     AttendanceOverviewType,
@@ -10,8 +11,20 @@ import {
 export type Step = "attendance" | "grades";
 
 export const STEPS: { step: Step; label: string; path: string }[] = [
-    { step: "attendance", label: "Attendance", path: "attendance" },
-    { step: "grades", label: "Grades", path: "attendance/grades" },
+    {
+        step: "attendance",
+        get label() {
+            return i18n.t("common:titles.attendance");
+        },
+        path: "attendance",
+    },
+    {
+        step: "grades",
+        get label() {
+            return i18n.t("common:titles.grades");
+        },
+        path: "attendance/grades",
+    },
 ];
 
 export function stepPath(competition: number, step: Step): string {
@@ -36,9 +49,24 @@ export type AttendancePayload = {
 
 /** The only choices: every referee on the list gets one of them. */
 export const ATTENDANCE_OPTIONS: { value: Attendance; label: string }[] = [
-    { value: "attended", label: "Attended" },
-    { value: "no_show", label: "No show" },
-    { value: "cancelled", label: "Cancelled" },
+    {
+        value: "attended",
+        get label() {
+            return i18n.t("grades:attendance.attended");
+        },
+    },
+    {
+        value: "no_show",
+        get label() {
+            return i18n.t("grades:attendance.no_show");
+        },
+    },
+    {
+        value: "cancelled",
+        get label() {
+            return i18n.t("grades:attendance.cancelled");
+        },
+    },
 ];
 
 export function attendanceForm(data: AttendanceOverviewType): AttendanceForm {
@@ -58,7 +86,7 @@ export function markAllAttended(data: AttendanceOverviewType, form: AttendanceFo
 /** Problems to fix before saving the attendance: everyone needs a choice. */
 export function attendanceErrors(data: AttendanceOverviewType, form: AttendanceForm): string[] {
     const missing = data.referees.filter((row) => !form.choices[row.application]).map((row) => row.name);
-    return missing.length ? [`Choose the attendance of ${missing.join(", ")}.`] : [];
+    return missing.length ? [i18n.t("grades:attendance.missing", { names: missing.join(", ") })] : [];
 }
 
 /** The payload, once attendanceErrors finds nothing missing. */
@@ -177,12 +205,12 @@ export function gradesErrors(data: AttendanceOverviewType, form: GradeFormRow[])
     const rows = new Map(data.referees.map((row) => [row.application, row]));
     const errors: string[] = [];
     if (form.some((entry) => gradeError(entry.grade) !== null)) {
-        errors.push("Correct the grades marked in red.");
+        errors.push(i18n.t("grades:grades.correct"));
     }
     for (const entry of form) {
         const row = rows.get(entry.application)!;
         if (mayExamine(data, row, entry.exam.license) && !entry.exam.result) {
-            errors.push(`Enter the exam result of ${row.name}.`);
+            errors.push(i18n.t("grades:grades.examResult", { name: row.name }));
         }
     }
     return errors;

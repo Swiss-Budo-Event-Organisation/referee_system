@@ -1,6 +1,7 @@
 import { Card, Col, ListGroup, ListGroupItem } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { type CompetitionType } from "../../../lib/types";
 import { extractDay, license } from "../../../lib/helper";
@@ -11,6 +12,7 @@ import { applyErrorMessages, applyForCompetition, registrationClosedReason } fro
 import ListGroupItemIfLargerNumber from "./ListGroupItem";
 
 function LicenseItem({ competition }: { competition: CompetitionType }) {
+    const { t } = useTranslation(["events", "common", "grades"]);
     const licenseQuery = useLicenseQuery();
     if (licenseQuery.isLoading) {
         return (
@@ -20,20 +22,21 @@ function LicenseItem({ competition }: { competition: CompetitionType }) {
         );
     }
     if (licenseQuery.isError) {
-        return <ListGroupItem className="text-body-secondary">License could not be loaded</ListGroupItem>;
+        return <ListGroupItem className="text-body-secondary">{t("competition.licenseFailed")}</ListGroupItem>;
     }
     return (
         <ListGroupItem>
-            License: {license(competition.desired_level, licenseQuery.data)}
+            {t("competition.license", { license: license(competition.desired_level, licenseQuery.data) })}
             {competition.minimum_level === null
-                ? " (no license required)"
+                ? ` ${t("competition.noLicense")}`
                 : competition.desired_level != competition.minimum_level &&
-                  ` (minimum: ${license(competition.minimum_level, licenseQuery.data)})`}
+                  ` ${t("competition.minimum", { license: license(competition.minimum_level, licenseQuery.data) })}`}
         </ListGroupItem>
     );
 }
 
 function CompetitionDetail({ competition }: { competition: CompetitionType }) {
+    const { t } = useTranslation(["events", "common", "grades"]);
     const queryClient = useQueryClient();
     const closedReason = registrationClosedReason(competition);
     const day = extractDay(competition.start);
@@ -43,7 +46,7 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["registrations"] });
             queryClient.invalidateQueries({ queryKey: ["event", competition.event, "applications"] });
-            toast.success("Your application was received and registered.");
+            toast.success(t("competition.applied"));
         },
         onError: (error) => applyErrorMessages(error).forEach((message) => toast.error(message)),
     });
@@ -59,13 +62,13 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                         {competition.info && <Card.Text>{competition.info}</Card.Text>}
                         <ListGroup variant="flush">
                             <ListGroupItemIfLargerNumber variable={competition.competition_fields}>
-                                Mats: {competition.competition_fields}
+                                {t("competition.mats", { count: competition.competition_fields ?? 0 })}
                             </ListGroupItemIfLargerNumber>
                             <ListGroupItemIfLargerNumber variable={competition.referees}>
-                                Referees: {competition.referees}
+                                {t("competition.referees", { count: competition.referees ?? 0 })}
                             </ListGroupItemIfLargerNumber>
                             <ListGroupItemIfLargerNumber variable={competition.observers}>
-                                Observers: {competition.observers}
+                                {t("competition.observers", { count: competition.observers ?? 0 })}
                             </ListGroupItemIfLargerNumber>
                             <LicenseItem competition={competition} />
                         </ListGroup>
@@ -78,12 +81,14 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                                     busy={apply.isPending}
                                     busyLabel={
                                         <>
-                                            Applying…<span className="visually-hidden"> for {day}</span>
+                                            {t("competition.applying")}
+                                            <span className="visually-hidden"> {t("competition.forDay", { day })}</span>
                                         </>
                                     }
                                     onClick={() => apply.mutate()}
                                 >
-                                    Apply<span className="visually-hidden"> for {day}</span>
+                                    {t("competition.apply")}
+                                    <span className="visually-hidden"> {t("competition.forDay", { day })}</span>
                                 </SubmitButton>
                             )}
                             {competition.can_invite && (
@@ -91,8 +96,8 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                                     to={`/competitions/${competition.id}/invitation`}
                                     className="btn btn-outline-primary"
                                 >
-                                    <i className="bi bi-envelope" aria-hidden="true" /> Invitation
-                                    <span className="visually-hidden"> for {day}</span>
+                                    <i className="bi bi-envelope" aria-hidden="true" /> {t("common:titles.invitation")}
+                                    <span className="visually-hidden"> {t("competition.forDay", { day })}</span>
                                 </Link>
                             )}
                             {competition.can_confirm_attendance && (
@@ -100,8 +105,8 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                                     to={`/competitions/${competition.id}/attendance`}
                                     className="btn btn-outline-primary"
                                 >
-                                    <i className="bi bi-clipboard-check" aria-hidden="true" /> Attendance and grades
-                                    <span className="visually-hidden"> for {day}</span>
+                                    <i className="bi bi-clipboard-check" aria-hidden="true" /> {t("grades:page.title")}
+                                    <span className="visually-hidden"> {t("competition.forDay", { day })}</span>
                                 </Link>
                             )}
                         </div>

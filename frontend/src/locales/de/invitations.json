@@ -1,0 +1,109 @@
+{
+  "groups": {
+    "head_referee": "Hauptkampfrichter",
+    "observer": "Beobachter",
+    "referee": "Kampfrichter",
+    "exam_candidate": "Prüfungskandidaten",
+    "candidate": "Kandidaten"
+  },
+  "copy": {
+    "invalid": "Gib eine gültige E-Mail-Adresse ein.",
+    "duplicate": "Diese Adresse wurde bereits hinzugefügt."
+  },
+  "unknownReferee": "Unbekannter Kampfrichter",
+  "email": {
+    "title": "E-Mail zum selbst Versenden",
+    "subject": "Betreff",
+    "subjectWhat": "Betreff",
+    "recipients": "Empfänger",
+    "recipientsWhat": "Empfänger",
+    "recipientsHint": "Füge sie in BCC oder An deiner E-Mail ein.",
+    "missing": "Keine E-Mail-Adresse für: {{names}}.",
+    "text": "Text",
+    "textWhat": "Text"
+  },
+  "table": {
+    "none": "Noch keine Anmeldungen. Füge unten Kampfrichter hinzu.",
+    "invite": "Aufbieten",
+    "referee": "Kampfrichter",
+    "status": "Status",
+    "role": "Rolle",
+    "applied": "Angemeldet am",
+    "inviteName": "{{name}} aufbieten",
+    "noEmailTitle": "Dieser Kampfrichter bekommt die E-Mail nicht.",
+    "noEmail": "keine E-Mail-Adresse",
+    "notApplied": "Nicht angemeldet",
+    "remove": "{{name}} entfernen",
+    "roleOf": "Rolle von {{name}}"
+  },
+  "add": {
+    "label": "Einen nicht angemeldeten Kampfrichter hinzufügen",
+    "choose": "Kampfrichter wählen…",
+    "add": "Hinzufügen"
+  },
+  "recipients": {
+    "unknownUser": "Unbekannter Benutzer",
+    "title": "Weitere Empfänger",
+    "addUserLabel": "Einen Benutzer als Empfänger hinzufügen",
+    "chooseUser": "Benutzer wählen…",
+    "addUser": "Benutzer hinzufügen",
+    "addEmailLabel": "Eine E-Mail-Adresse als Empfänger hinzufügen",
+    "addEmail": "Adresse hinzufügen",
+    "help": "Sie bekommen wie du eine Kopie der E-Mail."
+  },
+  "preview": {
+    "label": "E-Mail-Vorschau",
+    "invited": "Aufgebotene Kampfrichter ({{count}}):",
+    "none": "Noch kein Kampfrichter ausgewählt."
+  },
+  "view": {
+    "sent": "Das Aufgebot wurde verschickt.",
+    "saved": "Das Aufgebot wurde gespeichert.",
+    "missingEmail": "Keine E-Mail-Adresse, daher keine E-Mail für: {{names}}.",
+    "saveFailed": "Das Aufgebot konnte nicht gespeichert werden.",
+    "markedSent": "Das Aufgebot wurde ohne E-Mail als verschickt markiert.",
+    "markFailed": "Das Aufgebot konnte nicht als verschickt markiert werden.",
+    "referees_one": "{{count}} Kampfrichter",
+    "referees_other": "{{count}} Kampfrichter",
+    "sendTo": "Die E-Mail geht an {{referees}}.",
+    "sendToWithCopies_one": "Die E-Mail geht an {{referees}} und {{count}} weiteren Empfänger.",
+    "sendToWithCopies_other": "Die E-Mail geht an {{referees}} und {{count}} weitere Empfänger.",
+    "noCallBack": "Verschickte E-Mails können nicht zurückgeholt werden.",
+    "sendUpdateTitle": "Aktualisierung verschicken?",
+    "sendTitle": "Aufgebot verschicken?",
+    "sendUpdate": "Aktualisierung verschicken",
+    "send": "Aufgebot verschicken",
+    "markTitle": "Ohne E-Mail als verschickt markieren?",
+    "markBody": "Niemand bekommt eine E-Mail. Die Kampfrichter werden genau wie beim Versand als aufgeboten und abgelehnt markiert. Verschicke die E-Mail selbst: Ihr Text wird als Nächstes angezeigt, und «E-Mail kopieren» zeigt ihn wieder an.",
+    "mark": "Als verschickt markieren",
+    "missing": {
+      "referee": "mindestens einen Kampfrichter",
+      "head": "den Hauptkampfrichter",
+      "subject": "einen Betreff"
+    },
+    "lastMarked": "Das Aufgebot wurde am {{date}} ohne E-Mail als verschickt markiert.",
+    "lastSent": "Das Aufgebot wurde am {{date}} verschickt.",
+    "goesAsUpdate": "Änderungen, die du jetzt verschickst, gehen als Aktualisierung an alle aufgebotenen Kampfrichter.",
+    "notSentYet": "Die seither gespeicherten Änderungen sind noch nicht verschickt.",
+    "draft": "Entwurf gespeichert am {{date}}. Noch nicht verschickt.",
+    "selected": "{{selected}} ausgewählt",
+    "selectedOf": "{{selected}} von {{needed}} benötigten ausgewählt",
+    "rolesHelp": "Jeder aufgebotene Kampfrichter hat eine Rolle. Es gibt einen Hauptkampfrichter: Wählst du einen anderen, wird der bisherige zum Kampfrichter.",
+    "statusHelp": "Beim Speichern werden die ausgewählten Anmeldungen als ausgewählt und die anderen als nicht ausgewählt markiert. Beim Versand werden sie als aufgeboten und abgelehnt markiert.",
+    "staffHelp": "Als Mitglied der Kommission darfst du auch abgemeldete Anmeldungen aufbieten; sie werden ausgewählt und nach dem Versand aufgeboten.",
+    "email": "E-Mail",
+    "message": "Nachricht",
+    "messagePlaceholder": "Informationen für die aufgebotenen Kampfrichter…",
+    "greetingHelp": "Jede E-Mail beginnt mit einer persönlichen Anrede («Liebe/r …»), beginne deine Nachricht also ohne.",
+    "contentHelp": "Die E-Mail enthält auch Datum und Ort sowie die aufgebotenen Kampfrichter nach Rolle. Du bekommst eine Kopie.",
+    "toSend": "Zum Verschicken wähle {{missing}}.",
+    "more": "Weitere Versandoptionen",
+    "copyEmail": "E-Mail kopieren…",
+    "markMenu": "Ohne E-Mail als verschickt markieren…",
+    "emailFailed": "Die E-Mail konnte nicht erstellt werden.",
+    "notFound": "Diesen Wettkampf gibt es nicht.",
+    "forbidden": "Nur die einladende Person dieses Wettkampfs darf Kampfrichter aufbieten.",
+    "loadFailed": "Das Aufgebot konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "refereesFailed": "Die Kampfrichter konnten nicht geladen werden. Bitte lade die Seite neu."
+  }
+}

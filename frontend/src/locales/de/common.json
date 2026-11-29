@@ -1,0 +1,138 @@
+{
+  "actions": {
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "tryAgain": "Nochmals versuchen",
+    "delete": "Löschen",
+    "actions": "Aktionen",
+    "edit": "Bearbeiten",
+    "clear": "Leeren",
+    "close": "Schliessen"
+  },
+  "copy": {
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyWhat": "{{what}} kopieren",
+    "copiedWhat": "{{what}} kopiert",
+    "useMenu": "Text markiert – kopiere ihn über das Menü",
+    "pressCtrlC": "Drücke Ctrl+C zum Kopieren"
+  },
+  "loading": "Wird geladen…",
+  "select": {
+    "choose": "Auswählen…",
+    "search": "Suchen…",
+    "selected": " ausgewählt: ",
+    "noMatches": "Keine Treffer"
+  },
+  "form": {
+    "required": "Pflichtfeld",
+    "fieldRequired": "Dieses Feld ist erforderlich."
+  },
+  "app": "Kampfrichter-Verwaltung",
+  "skipToMain": "Zum Hauptinhalt springen",
+  "footer": {
+    "copyright": "Copyright © {{year}} von <author>{{name}}</author>"
+  },
+  "language": {
+    "menu": "Sprache: {{language}}"
+  },
+  "theme": {
+    "switchToDark": "Zum dunklen Design wechseln",
+    "switchToLight": "Zum hellen Design wechseln",
+    "dark": "Dunkles Design",
+    "light": "Helles Design"
+  },
+  "nav": {
+    "account": "Konto",
+    "profile": "Profil",
+    "applications": "Meine Anmeldungen",
+    "security": "Sicherheit",
+    "logout": "Abmelden",
+    "login": "Anmelden",
+    "allUsers": "Alle Benutzer",
+    "addUser": "Benutzer hinzufügen",
+    "pendingAccounts": "Offene Konten",
+    "users": "Benutzer",
+    "accountsWaiting": "Konten warten",
+    "waiting": "wartend",
+    "events": "Anlässe",
+    "pastEvents": "Vergangene Anlässe",
+    "newEvent": "Neuer Anlass"
+  },
+  "titles": {
+    "newEvent": "Neuer Anlass",
+    "pastEvents": "Vergangene Anlässe",
+    "applicationsOverview": "Übersicht der Anmeldungen",
+    "editEvent": "Anlass bearbeiten",
+    "event": "Anlass",
+    "upcomingEvents": "Kommende Anlässe",
+    "invitation": "Aufgebot",
+    "grades": "Bewertungen",
+    "attendance": "Anwesenheit",
+    "addUser": "Benutzer hinzufügen",
+    "users": "Benutzer",
+    "profile": "Profil",
+    "applications": "Meine Anmeldungen",
+    "security": "Sicherheit",
+    "welcome": "Willkommen",
+    "pendingAccounts": "Konten zur Freigabe",
+    "confirmEmail": "Bestätige deine E-Mail-Adresse",
+    "setPassword": "Lege dein Passwort fest",
+    "login": "Anmelden",
+    "logout": "Abmelden",
+    "register": "Registrieren"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Die gesuchte Seite gibt es nicht oder sie wurde verschoben.",
+    "toEvents": "Zu den Anlässen"
+  },
+  "errors": {
+    "generic": "Das hat nicht geklappt.",
+    "tryAgain": "Etwas ist schiefgelaufen. Bitte versuche es nochmals."
+  },
+  "notGiven": "Nicht angegeben",
+  "saving": "Wird gespeichert…",
+  "fields": {
+    "first_name": "Vorname",
+    "last_name": "Nachname",
+    "username": "Benutzername",
+    "email": "E-Mail-Adresse",
+    "phone": "Telefonnummer",
+    "mobile": "Handynummer",
+    "dob": "Geburtsdatum",
+    "iban": "IBAN",
+    "ibanHelp": "Nur Mitglieder der Kommission und die Einladenden deiner Wettkämpfe sehen sie.",
+    "address": "Adresse",
+    "addressHelp": "Optional. Wenn du eine Adresse angibst, braucht es Strasse und Ort.",
+    "street": "Strasse",
+    "house_number": "Hausnummer",
+    "area_code": "PLZ",
+    "city": "Ort",
+    "country": "Land",
+    "sharing": "Andere Benutzer dürfen sehen",
+    "sharingHelp": "Dein Name ist für andere Benutzer immer sichtbar; alles andere nur, wenn du es erlaubst.",
+    "share_email": "Meine E-Mail-Adresse",
+    "share_phone": "Meine Telefonnummer",
+    "share_mobile": "Meine Handynummer",
+    "share_dob": "Mein Geburtsdatum",
+    "share_address": "Meine Adresse"
+  },
+  "yes": "Ja",
+  "no": "Nein",
+  "unknown": "Unbekannt",
+  "unsaved": {
+    "saveAndLeave": "Speichern und verlassen",
+    "title": "Ohne Speichern verlassen?",
+    "body": "Deine Änderungen sind noch nicht gespeichert und gehen verloren.",
+    "discard": "Änderungen verwerfen"
+  },
+  "botCheck": {
+    "verifying": "Automatische Prüfung, dass du kein Bot bist, läuft…",
+    "verified": "Automatische Prüfung abgeschlossen.",
+    "error": "Die automatische Prüfung ist fehlgeschlagen. Bitte lade die Seite neu.",
+    "running": "Die automatische Prüfung läuft noch. Warte einen Moment und sende das Formular nochmals ab.",
+    "runningLogin": "Die automatische Prüfung läuft noch. Warte einen Moment und melde dich nochmals an."
+  }
+}

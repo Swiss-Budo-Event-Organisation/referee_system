@@ -1,15 +1,16 @@
+import i18n from "../../../i18n";
 import { formattedDateRange } from "../../../lib/helper";
 import { ApplicationType } from "../../../lib/types";
 
 /** The tabs of the user's applications. */
 export type ApplicationTab = "upcoming" | "invited" | "past" | "all";
 
-export const APPLICATION_TABS: { key: ApplicationTab; title: string }[] = [
-    { key: "upcoming", title: "Upcoming" },
-    { key: "invited", title: "Invited" },
-    { key: "past", title: "Past invitations" },
-    { key: "all", title: "All" },
-];
+export const APPLICATION_TABS: ApplicationTab[] = ["upcoming", "invited", "past", "all"];
+
+/** The title of a tab, e.g. "Past invitations". */
+export function tabTitle(tab: ApplicationTab): string {
+    return i18n.t(`user:applications.tabs.${tab}`);
+}
 
 /** Competitions on the day of `now` still count as upcoming. */
 function isUpcoming(app: ApplicationType, now: Date): boolean {

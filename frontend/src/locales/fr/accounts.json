@@ -1,0 +1,90 @@
+{
+  "notifications": {
+    "never": "Jamais",
+    "immediate": "Immédiatement",
+    "daily": "Résumé quotidien",
+    "weekly": "Résumé hebdomadaire"
+  },
+  "passwordHelp": "Au moins 8 caractères, pas uniquement des chiffres, pas un mot de passe courant et pas trop proche de votre nom, nom d'utilisateur ou adresse e-mail.",
+  "passwordMismatch": "Les mots de passe ne correspondent pas.",
+  "link": {
+    "incomplete": "Ce lien est incomplet.",
+    "invalid": "Ce lien est invalide ou a expiré."
+  },
+  "confirmEmail": {
+    "continue": "Continuer",
+    "logIn": "Connectez-vous pour compléter votre profil",
+    "done": "Votre adresse e-mail est confirmée.",
+    "newLink": "Une fois connecté·e, vous pouvez demander un nouveau lien dans votre profil."
+  },
+  "emailStatus": {
+    "sent": "Nous vous avons envoyé un lien.",
+    "confirmed": "Confirmée",
+    "notConfirmed": "Non confirmée",
+    "send": "Envoyer le lien de confirmation"
+  },
+  "register": {
+    "doneTitle": "Veuillez confirmer votre adresse e-mail",
+    "doneText": "Consultez votre boîte de réception et confirmez votre adresse e-mail dans les 48 heures. Un membre de la commission examinera ensuite votre inscription, et nous vous enverrons un autre e-mail dès que votre compte sera approuvé. D'ici là, vous ne pouvez pas vous connecter.",
+    "intro": "Vous confirmez votre adresse e-mail, puis un membre de la commission approuve votre compte avant que vous puissiez vous connecter.",
+    "fields": {
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "username": "Nom d'utilisateur",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "password_repeat": "Répétez le mot de passe"
+    },
+    "submit": "S'inscrire",
+    "registering": "Inscription…",
+    "haveAccount": "Vous avez déjà un compte ?"
+  },
+  "exams": {
+    "licensesFailed": "Les licences n'ont pas pu être chargées ; aucun examen ne peut donc être saisi maintenant.",
+    "none": "Aucun enregistré.",
+    "number": "Examen {{number}}",
+    "license": "Licence",
+    "date": "Date",
+    "remove": "Retirer l'examen {{number}}",
+    "add": "Ajouter un examen"
+  },
+  "setPassword": {
+    "incomplete": "Ce lien est incomplet. Veuillez rouvrir le lien de l'e-mail.",
+    "done": "Votre mot de passe est défini. Connectez-vous avec votre nom d'utilisateur <strong>{{username}}</strong>.",
+    "doneOnboarding": "Votre mot de passe est défini. Connectez-vous avec votre nom d'utilisateur <strong>{{username}}</strong> pour compléter votre profil.",
+    "intro": "Choisissez le mot de passe avec lequel vous vous connecterez.",
+    "submit": "Définir le mot de passe"
+  },
+  "approve": {
+    "done": "Le compte de {{name}} a été approuvé.",
+    "title": "Approuver {{name}}",
+    "groups": "Groupes",
+    "groupsFailed": "Les groupes n'ont pas pu être chargés. Vous pouvez approuver le compte sans groupes et les ajouter plus tard.",
+    "noGroups": "Aucun groupe",
+    "exams": "Examens déjà réussis",
+    "examsIncomplete": "Choisissez une licence et une date pour chaque examen, ou retirez-le.",
+    "approving": "Approbation…",
+    "submit": "Approuver"
+  },
+  "onboarding": {
+    "loadFailed": "Votre profil n'a pas pu être chargé.",
+    "welcome": "Bienvenue",
+    "welcomeName": "Bienvenue, {{name}}",
+    "intro": "Veuillez vérifier votre nom. Tout le reste est facultatif : remplissez ce que vous voulez maintenant et modifiez-le à tout moment dans votre profil.",
+    "submit": "Enregistrer et continuer"
+  },
+  "pending": {
+    "deleted": "L'inscription de {{name}} a été supprimée.",
+    "deleteName": "Supprimer l'inscription de {{name}}",
+    "deleteTitle": "Supprimer l'inscription ?",
+    "deleteBody": "L'inscription de {{name}} ({{email}}) sera supprimée. Cette action est irréversible.",
+    "forbidden": "Vous n'êtes pas autorisé·e à voir les comptes en attente d'approbation.",
+    "intro": "Les inscriptions non approuvées dans les 30 jours sont supprimées automatiquement. Sous « Notifications » dans <anchor>votre profil</anchor>, vous pouvez choisir de recevoir un e-mail lorsque des comptes sont en attente.",
+    "loadFailed": "Les comptes n'ont pas pu être chargés.",
+    "none": "Aucun compte n'est en attente d'approbation.",
+    "name": "Nom",
+    "email": "E-mail",
+    "registered": "Inscrit le",
+    "expires": "Expire le"
+  }
+}

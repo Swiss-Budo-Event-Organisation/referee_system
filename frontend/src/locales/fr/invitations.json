@@ -1,0 +1,111 @@
+{
+  "groups": {
+    "head_referee": "Arbitre en chef",
+    "observer": "Observateurs",
+    "referee": "Arbitres",
+    "exam_candidate": "Candidats à l'examen",
+    "candidate": "Candidats"
+  },
+  "copy": {
+    "invalid": "Saisissez une adresse e-mail valide.",
+    "duplicate": "Cette adresse a déjà été ajoutée."
+  },
+  "unknownReferee": "Arbitre inconnu",
+  "email": {
+    "title": "E-mail à envoyer vous-même",
+    "subject": "Objet",
+    "subjectWhat": "objet",
+    "recipients": "Destinataires",
+    "recipientsWhat": "destinataires",
+    "recipientsHint": "Collez-les dans le champ Cci, ou À, de votre e-mail.",
+    "missing": "Aucune adresse e-mail pour : {{names}}.",
+    "text": "Texte",
+    "textWhat": "texte"
+  },
+  "table": {
+    "none": "Aucune candidature pour l'instant. Ajoutez des arbitres ci-dessous.",
+    "invite": "Convoquer",
+    "referee": "Arbitre",
+    "status": "Statut",
+    "role": "Rôle",
+    "applied": "Candidature le",
+    "inviteName": "Convoquer {{name}}",
+    "noEmailTitle": "Cet arbitre ne recevra pas l'e-mail.",
+    "noEmail": "pas d'adresse e-mail",
+    "notApplied": "Pas de candidature",
+    "remove": "Retirer {{name}}",
+    "roleOf": "Rôle de {{name}}"
+  },
+  "add": {
+    "label": "Ajouter un arbitre sans candidature",
+    "choose": "Choisir un arbitre…",
+    "add": "Ajouter"
+  },
+  "recipients": {
+    "unknownUser": "Utilisateur inconnu",
+    "title": "Autres destinataires",
+    "addUserLabel": "Ajouter un utilisateur comme destinataire",
+    "chooseUser": "Choisir un utilisateur…",
+    "addUser": "Ajouter l'utilisateur",
+    "addEmailLabel": "Ajouter une adresse e-mail comme destinataire",
+    "addEmail": "Ajouter l'adresse",
+    "help": "Ils reçoivent une copie de l'e-mail, comme vous."
+  },
+  "preview": {
+    "label": "Aperçu de l'e-mail",
+    "invited": "Arbitres convoqués ({{count}}) :",
+    "none": "Aucun arbitre sélectionné pour l'instant."
+  },
+  "view": {
+    "sent": "La convocation a été envoyée.",
+    "saved": "La convocation a été enregistrée.",
+    "missingEmail": "Pas d'adresse e-mail, donc pas d'e-mail pour : {{names}}.",
+    "saveFailed": "La convocation n'a pas pu être enregistrée.",
+    "markedSent": "La convocation a été marquée comme envoyée sans e-mail.",
+    "markFailed": "La convocation n'a pas pu être marquée comme envoyée.",
+    "referees_one": "{{count}} arbitre",
+    "referees_other": "{{count}} arbitres",
+    "referees_many": "{{count}} arbitres",
+    "sendTo": "L'e-mail est envoyé à {{referees}}.",
+    "sendToWithCopies_one": "L'e-mail est envoyé à {{referees}} et à {{count}} autre destinataire.",
+    "sendToWithCopies_other": "L'e-mail est envoyé à {{referees}} et à {{count}} autres destinataires.",
+    "sendToWithCopies_many": "L'e-mail est envoyé à {{referees}} et à {{count}} autres destinataires.",
+    "noCallBack": "Les e-mails envoyés ne peuvent pas être rappelés.",
+    "sendUpdateTitle": "Envoyer la mise à jour ?",
+    "sendTitle": "Envoyer la convocation ?",
+    "sendUpdate": "Envoyer la mise à jour",
+    "send": "Envoyer la convocation",
+    "markTitle": "Marquer comme envoyée sans e-mail ?",
+    "markBody": "Personne ne reçoit d'e-mail. Les arbitres sont marqués comme convoqués et refusés exactement comme lors d'un envoi. Envoyez l'e-mail vous-même : son texte s'affiche ensuite, et « Copier l'e-mail » l'affiche à nouveau.",
+    "mark": "Marquer comme envoyée",
+    "missing": {
+      "referee": "au moins un arbitre",
+      "head": "l'arbitre en chef",
+      "subject": "un objet"
+    },
+    "lastMarked": "La convocation a été marquée comme envoyée le {{date}} sans e-mail.",
+    "lastSent": "La convocation a été envoyée le {{date}}.",
+    "goesAsUpdate": "Les modifications que vous envoyez maintenant partent comme mise à jour à tous les arbitres convoqués.",
+    "notSentYet": "Les modifications enregistrées depuis n'ont pas encore été envoyées.",
+    "draft": "Brouillon enregistré le {{date}}. Pas encore envoyé.",
+    "selected": "{{selected}} sélectionné(s)",
+    "selectedOf": "{{selected}} sélectionné(s) sur {{needed}} nécessaires",
+    "rolesHelp": "Chaque arbitre convoqué a un rôle. Il y a un seul arbitre en chef : en choisir un autre fait du précédent un arbitre.",
+    "statusHelp": "L'enregistrement marque les candidatures choisies comme sélectionnées et les autres comme non sélectionnées. L'envoi les marque comme convoquées et refusées.",
+    "staffHelp": "En tant que membre de la commission, vous pouvez aussi convoquer des candidatures annulées ; elles deviennent sélectionnées, puis convoquées une fois l'envoi effectué.",
+    "email": "E-mail",
+    "message": "Message",
+    "messagePlaceholder": "Informations pour les arbitres convoqués…",
+    "greetingHelp": "Chaque e-mail commence par une salutation personnelle (« Bonjour … ») ; commencez donc votre message sans salutation.",
+    "contentHelp": "L'e-mail contient aussi la date et le lieu ainsi que les arbitres convoqués, regroupés par rôle. Vous en recevez une copie.",
+    "toSend": "Pour envoyer, choisissez {{missing}}.",
+    "more": "Autres options d'envoi",
+    "copyEmail": "Copier l'e-mail…",
+    "markMenu": "Marquer comme envoyée sans e-mail…",
+    "emailFailed": "L'e-mail n'a pas pu être créé.",
+    "notFound": "Cette compétition n'existe pas.",
+    "forbidden": "Seul l'organisateur de cette compétition peut convoquer des arbitres.",
+    "loadFailed": "La convocation n'a pas pu être chargée. Veuillez recharger la page.",
+    "refereesFailed": "Les arbitres n'ont pas pu être chargés. Veuillez recharger la page."
+  }
+}

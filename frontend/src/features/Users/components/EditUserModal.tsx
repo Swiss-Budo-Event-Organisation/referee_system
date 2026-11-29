@@ -1,6 +1,7 @@
 import { FormEvent, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Col, Form, Modal, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
@@ -12,20 +13,19 @@ import { ManagedUserData, ManagedUserType, updateManagedUser, UserProfileType } 
 
 type FieldProps = {
     name: keyof ManagedUserData;
-    label: string;
     type?: string;
     required?: boolean;
     md?: number;
 };
 
 const FIELDS: FieldProps[] = [
-    { name: "first_name", label: "First name", md: 6 },
-    { name: "last_name", label: "Last name", md: 6 },
-    { name: "username", label: "Username", required: true, md: 6 },
-    { name: "email", label: "E-mail address", type: "email", md: 6 },
-    { name: "phone", label: "Phone number", type: "tel", md: 6 },
-    { name: "mobile", label: "Mobile phone number", type: "tel", md: 6 },
-    { name: "dob", label: "Date of birth", type: "date", md: 6 },
+    { name: "first_name", md: 6 },
+    { name: "last_name", md: 6 },
+    { name: "username", required: true, md: 6 },
+    { name: "email", type: "email", md: 6 },
+    { name: "phone", type: "tel", md: 6 },
+    { name: "mobile", type: "tel", md: 6 },
+    { name: "dob", type: "date", md: 6 },
 ];
 
 function initial(user: ManagedUserType): ManagedUserData {
@@ -34,6 +34,7 @@ function initial(user: ManagedUserType): ManagedUserData {
 }
 
 function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => void }) {
+    const { t } = useTranslation(["users", "common"]);
     const [data, setData] = useState<ManagedUserData>(() => initial(user));
     const [errors, setErrors] = useState<FieldErrors>({});
     const formRef = useRef<HTMLFormElement>(null);
@@ -44,7 +45,7 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["profiles"] });
             queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
-            toast.success(`The details of ${data.first_name || data.username} were saved.`);
+            toast.success(t("edit.done", { name: data.first_name || data.username }));
             onDone();
         },
         onError: (error) => setErrors(fieldErrors(error)),
@@ -58,24 +59,22 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
 
     const general = errors.general ?? [];
     return (
-        <Form ref={formRef} onSubmit={submit} noValidate aria-label="Edit user">
+        <Form ref={formRef} onSubmit={submit} noValidate aria-label={t("edit.label")}>
             <Modal.Body>
-                <p className="small text-body-secondary">
-                    These details are shown to others only if the user shares them on their profile.
-                </p>
+                <p className="small text-body-secondary">{t("edit.intro")}</p>
                 {general.length > 0 && (
                     <Alert variant="danger" tabIndex={-1} data-error-summary>
                         {general.join(" ")}
                     </Alert>
                 )}
                 <Row className="g-3">
-                    {FIELDS.map(({ name, label, type = "text", required, md }) => {
+                    {FIELDS.map(({ name, type = "text", required, md }) => {
                         const id = `edit-user-${user.id}-${name}`;
                         const fieldErrors = errors[name] ?? [];
                         return (
                             <Form.Group as={Col} md={md} key={name} controlId={id}>
                                 <Form.Label>
-                                    {label}
+                                    {t(`common:fields.${name}`)}
                                     {required && <span aria-hidden="true"> *</span>}
                                 </Form.Label>
                                 <Form.Control
@@ -98,10 +97,10 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onDone}>
-                    Cancel
+                    {t("common:actions.cancel")}
                 </Button>
-                <SubmitButton busy={mutation.isPending} busyLabel="Saving…">
-                    Save
+                <SubmitButton busy={mutation.isPending} busyLabel={t("common:saving")}>
+                    {t("common:actions.save")}
                 </SubmitButton>
             </Modal.Footer>
         </Form>
@@ -113,19 +112,20 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
  * may change users. Staff members can also reset the user's login security.
  */
 function EditUserModal({ user, show, onHide }: { user: UserProfileType; show: boolean; onHide: () => void }) {
+    const { t } = useTranslation(["users", "common"]);
     const query = useManagedUserQuery(user.id, show);
     const titleId = `edit-user-title-${user.id}`;
     return (
         <Modal show={show} onHide={onHide} aria-labelledby={titleId} size="lg">
             <Modal.Header closeButton>
-                <Modal.Title id={titleId}>Edit {user.name}</Modal.Title>
+                <Modal.Title id={titleId}>{t("edit.title", { name: user.name })}</Modal.Title>
             </Modal.Header>
             {query.isError && (
                 <Modal.Body>
                     <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2 mb-0">
-                        <span className="me-auto">The user could not be loaded.</span>
+                        <span className="me-auto">{t("edit.loadFailed")}</span>
                         <Button variant="outline-danger" size="sm" onClick={() => query.refetch()}>
-                            Try again
+                            {t("common:actions.tryAgain")}
                         </Button>
                     </Alert>
                 </Modal.Body>

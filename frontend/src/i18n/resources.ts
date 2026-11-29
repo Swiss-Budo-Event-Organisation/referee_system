@@ -1,0 +1,59 @@
+// The translations, one file per language and area (namespace) in src/locales.
+
+import en_common from "../locales/en/common.json";
+import en_accounts from "../locales/en/accounts.json";
+import en_auth from "../locales/en/auth.json";
+import en_events from "../locales/en/events.json";
+import en_grades from "../locales/en/grades.json";
+import en_invitations from "../locales/en/invitations.json";
+import en_user from "../locales/en/user.json";
+import en_users from "../locales/en/users.json";
+import de_common from "../locales/de/common.json";
+import de_accounts from "../locales/de/accounts.json";
+import de_auth from "../locales/de/auth.json";
+import de_events from "../locales/de/events.json";
+import de_grades from "../locales/de/grades.json";
+import de_invitations from "../locales/de/invitations.json";
+import de_user from "../locales/de/user.json";
+import de_users from "../locales/de/users.json";
+import fr_common from "../locales/fr/common.json";
+import fr_accounts from "../locales/fr/accounts.json";
+import fr_auth from "../locales/fr/auth.json";
+import fr_events from "../locales/fr/events.json";
+import fr_grades from "../locales/fr/grades.json";
+import fr_invitations from "../locales/fr/invitations.json";
+import fr_user from "../locales/fr/user.json";
+import fr_users from "../locales/fr/users.json";
+
+export const resources = {
+    en: {
+        common: en_common,
+        accounts: en_accounts,
+        auth: en_auth,
+        events: en_events,
+        grades: en_grades,
+        invitations: en_invitations,
+        user: en_user,
+        users: en_users,
+    },
+    de: {
+        common: de_common,
+        accounts: de_accounts,
+        auth: de_auth,
+        events: de_events,
+        grades: de_grades,
+        invitations: de_invitations,
+        user: de_user,
+        users: de_users,
+    },
+    fr: {
+        common: fr_common,
+        accounts: fr_accounts,
+        auth: fr_auth,
+        events: fr_events,
+        grades: fr_grades,
+        invitations: fr_invitations,
+        user: fr_user,
+        users: fr_users,
+    },
+} as const;

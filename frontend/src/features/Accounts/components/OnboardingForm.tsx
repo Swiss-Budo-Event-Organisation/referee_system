@@ -2,6 +2,7 @@ import { FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import FormField from "../../Events/components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
@@ -13,8 +14,7 @@ import { AddressType } from "../../../lib/types";
 import { FieldErrors, fieldErrors, updateUser } from "../utils/Accounts";
 
 type OptionalField = {
-    name: string;
-    label: string;
+    name: "phone" | "mobile" | "dob" | "iban";
     type: string;
     autoComplete?: string;
     spellCheck?: boolean;
@@ -22,26 +22,20 @@ type OptionalField = {
 };
 
 const OPTIONAL: OptionalField[] = [
-    { name: "phone", label: "Phone number", type: "tel", autoComplete: "home tel" },
-    { name: "mobile", label: "Mobile phone number", type: "tel", autoComplete: "mobile tel" },
-    { name: "dob", label: "Date of birth", type: "date", autoComplete: "bday" },
-    { name: "iban", label: "IBAN", type: "text", autoComplete: "off", spellCheck: false, autoCapitalize: "characters" },
+    { name: "phone", type: "tel", autoComplete: "home tel" },
+    { name: "mobile", type: "tel", autoComplete: "mobile tel" },
+    { name: "dob", type: "date", autoComplete: "bday" },
+    { name: "iban", type: "text", autoComplete: "off", spellCheck: false, autoCapitalize: "characters" },
 ];
 
-const SHARING: { name: string; label: string }[] = [
-    { name: "share_email", label: "My e-mail address" },
-    { name: "share_phone", label: "My phone number" },
-    { name: "share_mobile", label: "My mobile phone number" },
-    { name: "share_dob", label: "My date of birth" },
-    { name: "share_address", label: "My address" },
-];
+const SHARING = ["share_email", "share_phone", "share_mobile", "share_dob", "share_address"] as const;
 
-const ADDRESS: { name: keyof AddressType; label: string; md: number; autoComplete: string; required?: boolean }[] = [
-    { name: "street", label: "Street", md: 8, autoComplete: "address-line1", required: true },
-    { name: "house_number", label: "House number", md: 4, autoComplete: "off" },
-    { name: "area_code", label: "Postal code", md: 4, autoComplete: "postal-code" },
-    { name: "city", label: "City", md: 8, autoComplete: "address-level2", required: true },
-    { name: "country", label: "Country", md: 12, autoComplete: "country-name" },
+const ADDRESS: { name: keyof AddressType; md: number; autoComplete: string; required?: boolean }[] = [
+    { name: "street", md: 8, autoComplete: "address-line1", required: true },
+    { name: "house_number", md: 4, autoComplete: "off" },
+    { name: "area_code", md: 4, autoComplete: "postal-code" },
+    { name: "city", md: 8, autoComplete: "address-level2", required: true },
+    { name: "country", md: 12, autoComplete: "country-name" },
 ];
 
 /**
@@ -49,6 +43,7 @@ const ADDRESS: { name: keyof AddressType; label: string; md: number; autoComplet
  * else may be left empty and added later.
  */
 function OnboardingForm({ pk }: { pk: number }) {
+    const { t } = useTranslation(["accounts", "common"]);
     const profile = useProfileQuery(pk);
     const queryClient = useQueryClient();
     const navigate = useNavigate();
@@ -62,13 +57,13 @@ function OnboardingForm({ pk }: { pk: number }) {
     if (profile.isError || address.isError) {
         return (
             <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
-                <span className="me-auto">Your profile could not be loaded.</span>
+                <span className="me-auto">{t("onboarding.loadFailed")}</span>
                 <Button
                     variant="outline-danger"
                     size="sm"
                     onClick={() => (profile.isError ? profile.refetch() : address.refetch())}
                 >
-                    Try again
+                    {t("common:actions.tryAgain")}
                 </Button>
             </Alert>
         );
@@ -93,13 +88,13 @@ function OnboardingForm({ pk }: { pk: number }) {
                 : []),
         ].filter(([, value]) => !value);
         if (missing.length) {
-            setErrors(Object.fromEntries(missing.map(([name]) => [name, ["This field is required."]])));
+            setErrors(Object.fromEntries(missing.map(([name]) => [name, [t("common:form.fieldRequired")]])));
             return;
         }
         const refereeData: Record<string, string | boolean | null> = {};
         for (const { name } of OPTIONAL) refereeData[name] = text(name);
         refereeData.dob = refereeData.dob || null;
-        for (const { name } of SHARING) refereeData[name] = form.get(name) === "on";
+        for (const name of SHARING) refereeData[name] = form.get(name) === "on";
         setSaving(true);
         try {
             if (hasAddress) {
@@ -119,11 +114,10 @@ function OnboardingForm({ pk }: { pk: number }) {
 
     return (
         <>
-            <h1>Welcome{data.first_name ? `, ${data.first_name}` : ""}</h1>
-            <p className="text-body-secondary">
-                Please check your name. Everything else is optional: fill in what you like now and change it any time on
-                your profile.
-            </p>
+            <h1>
+                {data.first_name ? t("onboarding.welcomeName", { name: data.first_name }) : t("onboarding.welcome")}
+            </h1>
+            <p className="text-body-secondary">{t("onboarding.intro")}</p>
             <Form ref={formRef} onSubmit={handleSubmit} noValidate>
                 {errors.general?.map((message) => (
                     <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
@@ -131,7 +125,12 @@ function OnboardingForm({ pk }: { pk: number }) {
                     </Alert>
                 ))}
                 <Row xs={1} md={2}>
-                    <FormField id="onboarding-first_name" label="First name" errors={errors.first_name} required>
+                    <FormField
+                        id="onboarding-first_name"
+                        label={t("common:fields.first_name")}
+                        errors={errors.first_name}
+                        required
+                    >
                         <Form.Control
                             name="first_name"
                             defaultValue={data.first_name}
@@ -141,7 +140,12 @@ function OnboardingForm({ pk }: { pk: number }) {
                             disabled={saving}
                         />
                     </FormField>
-                    <FormField id="onboarding-last_name" label="Last name" errors={errors.last_name} required>
+                    <FormField
+                        id="onboarding-last_name"
+                        label={t("common:fields.last_name")}
+                        errors={errors.last_name}
+                        required
+                    >
                         <Form.Control
                             name="last_name"
                             defaultValue={data.last_name}
@@ -151,17 +155,13 @@ function OnboardingForm({ pk }: { pk: number }) {
                             disabled={saving}
                         />
                     </FormField>
-                    {OPTIONAL.map(({ name, label, type, autoComplete, spellCheck, autoCapitalize }) => (
+                    {OPTIONAL.map(({ name, type, autoComplete, spellCheck, autoCapitalize }) => (
                         <FormField
                             key={name}
                             id={`onboarding-${name}`}
-                            label={label}
+                            label={t(`common:fields.${name}`)}
                             errors={errors[name]}
-                            help={
-                                name === "iban"
-                                    ? "Only staff members and the invitors of your competitions see it."
-                                    : undefined
-                            }
+                            help={name === "iban" ? t("common:fields.ibanHelp") : undefined}
                         >
                             <Form.Control
                                 name={name}
@@ -177,10 +177,16 @@ function OnboardingForm({ pk }: { pk: number }) {
                     ))}
                 </Row>
                 <fieldset className="mb-3">
-                    <legend className="h6">Address</legend>
+                    <legend className="h6">{t("common:fields.address")}</legend>
                     <Row>
-                        {ADDRESS.map(({ name, label, md, autoComplete, required }) => (
-                            <FormField key={name} id={`onboarding-${name}`} label={label} md={md} errors={errors[name]}>
+                        {ADDRESS.map(({ name, md, autoComplete, required }) => (
+                            <FormField
+                                key={name}
+                                id={`onboarding-${name}`}
+                                label={t(`common:fields.${name}`)}
+                                md={md}
+                                errors={errors[name]}
+                            >
                                 <Form.Control
                                     name={name}
                                     autoComplete={autoComplete}
@@ -192,27 +198,25 @@ function OnboardingForm({ pk }: { pk: number }) {
                             </FormField>
                         ))}
                     </Row>
-                    <Form.Text muted>Optional. If you give an address, street and city are needed.</Form.Text>
+                    <Form.Text muted>{t("common:fields.addressHelp")}</Form.Text>
                 </fieldset>
                 <fieldset className="mb-3">
-                    <legend className="h6">Other users may see</legend>
-                    {SHARING.map(({ name, label }) => (
+                    <legend className="h6">{t("common:fields.sharing")}</legend>
+                    {SHARING.map((name) => (
                         <Form.Check
                             key={name}
                             type="switch"
                             id={`onboarding-${name}`}
                             name={name}
-                            label={label}
+                            label={t(`common:fields.${name}`)}
                             defaultChecked={Boolean(referee[name])}
                             disabled={saving}
                         />
                     ))}
-                    <Form.Text muted>
-                        Your name is always visible to other users; nothing else is unless you allow it.
-                    </Form.Text>
+                    <Form.Text muted>{t("common:fields.sharingHelp")}</Form.Text>
                 </fieldset>
-                <SubmitButton busy={saving} busyLabel="Saving…">
-                    Save and continue
+                <SubmitButton busy={saving} busyLabel={t("common:saving")}>
+                    {t("onboarding.submit")}
                 </SubmitButton>
             </Form>
         </>

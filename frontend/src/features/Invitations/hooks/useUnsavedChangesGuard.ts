@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useBlocker } from "react-router-dom";
+import i18n from "../../../i18n";
 import { ConfirmOptions } from "../../../components/ConfirmModal";
 import { Choice } from "../../../hooks/useConfirm";
 
@@ -39,9 +40,9 @@ export function useUnsavedChangesGuard(
         if (blocker.state !== "blocked") return;
         let active = true;
         const options = {
-            title: "Leave without saving?",
-            body: "Your changes are not saved yet and will be lost.",
-            confirmLabel: "Discard changes",
+            title: i18n.t("unsaved.title"),
+            body: i18n.t("unsaved.body"),
+            confirmLabel: i18n.t("unsaved.discard"),
         };
         const offer = saving.current;
         const blocked = current.current;

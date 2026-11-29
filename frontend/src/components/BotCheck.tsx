@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import "altcha";
 import type {} from "altcha/types/react";
 import { CHALLENGE_URL } from "../lib/guard";
 
 type CheckState = "verifying" | "verified" | "error";
-
-const MESSAGES: Record<CheckState, string> = {
-    verifying: "Running an automatic check that you are not a bot…",
-    verified: "Automatic check complete.",
-    error: "The automatic check failed. Please reload the page.",
-};
 
 /**
  * ALTCHA's proof of work (https://altcha.org), solved in the background as
@@ -19,6 +14,7 @@ const MESSAGES: Record<CheckState, string> = {
  * key for a fresh one.
  */
 function BotCheck({ onSolved }: { onSolved: (payload: string | null) => void }) {
+    const { t } = useTranslation();
     const ref = useRef<HTMLElement>(null);
     const [state, setState] = useState<CheckState>("verifying");
     const solved = useRef(onSolved);
@@ -58,7 +54,7 @@ function BotCheck({ onSolved }: { onSolved: (payload: string | null) => void }) 
         <>
             <altcha-widget ref={ref} challenge={CHALLENGE_URL} auto="onload" display="invisible" name="altcha" />
             <p className={`small mb-3 ${state === "error" ? "text-danger" : "text-body-secondary"}`} role="status">
-                {MESSAGES[state]}
+                {t(`botCheck.${state}`)}
             </p>
         </>
     );

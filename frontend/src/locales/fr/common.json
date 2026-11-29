@@ -1,0 +1,138 @@
+{
+  "actions": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "tryAgain": "Réessayer",
+    "delete": "Supprimer",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "clear": "Effacer",
+    "close": "Fermer"
+  },
+  "copy": {
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyWhat": "Copier {{what}}",
+    "copiedWhat": "Copié : {{what}}",
+    "useMenu": "Texte sélectionné – copiez-le via le menu",
+    "pressCtrlC": "Appuyez sur Ctrl+C pour copier"
+  },
+  "loading": "Chargement…",
+  "select": {
+    "choose": "Choisir…",
+    "search": "Rechercher…",
+    "selected": " sélectionné(s) : ",
+    "noMatches": "Aucun résultat"
+  },
+  "form": {
+    "required": "Obligatoire",
+    "fieldRequired": "Ce champ est obligatoire."
+  },
+  "app": "Gestion des arbitres",
+  "skipToMain": "Aller au contenu principal",
+  "footer": {
+    "copyright": "Copyright © {{year}} par <author>{{name}}</author>"
+  },
+  "language": {
+    "menu": "Langue : {{language}}"
+  },
+  "theme": {
+    "switchToDark": "Passer au thème sombre",
+    "switchToLight": "Passer au thème clair",
+    "dark": "Thème sombre",
+    "light": "Thème clair"
+  },
+  "nav": {
+    "account": "Compte",
+    "profile": "Profil",
+    "applications": "Mes inscriptions",
+    "security": "Sécurité",
+    "logout": "Se déconnecter",
+    "login": "Se connecter",
+    "allUsers": "Tous les utilisateurs",
+    "addUser": "Ajouter un utilisateur",
+    "pendingAccounts": "Comptes en attente",
+    "users": "Utilisateurs",
+    "accountsWaiting": "comptes en attente",
+    "waiting": "en attente",
+    "events": "Événements",
+    "pastEvents": "Événements passés",
+    "newEvent": "Nouvel événement"
+  },
+  "titles": {
+    "newEvent": "Nouvel événement",
+    "pastEvents": "Événements passés",
+    "applicationsOverview": "Aperçu des inscriptions",
+    "editEvent": "Modifier l'événement",
+    "event": "Événement",
+    "upcomingEvents": "Événements à venir",
+    "invitation": "Convocation",
+    "grades": "Évaluations",
+    "attendance": "Présence",
+    "addUser": "Ajouter un utilisateur",
+    "users": "Utilisateurs",
+    "profile": "Profil",
+    "applications": "Mes inscriptions",
+    "security": "Sécurité",
+    "welcome": "Bienvenue",
+    "pendingAccounts": "Comptes en attente d'approbation",
+    "confirmEmail": "Confirmez votre adresse e-mail",
+    "setPassword": "Définissez votre mot de passe",
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "register": "Inscription"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "toEvents": "Aller aux événements"
+  },
+  "errors": {
+    "generic": "Cela n'a pas fonctionné.",
+    "tryAgain": "Une erreur s'est produite. Veuillez réessayer."
+  },
+  "notGiven": "Non indiqué",
+  "saving": "Enregistrement…",
+  "fields": {
+    "first_name": "Prénom",
+    "last_name": "Nom",
+    "username": "Nom d'utilisateur",
+    "email": "Adresse e-mail",
+    "phone": "Numéro de téléphone",
+    "mobile": "Numéro de portable",
+    "dob": "Date de naissance",
+    "iban": "IBAN",
+    "ibanHelp": "Seuls les membres de la commission et les organisateurs de vos compétitions la voient.",
+    "address": "Adresse",
+    "addressHelp": "Facultatif. Si vous indiquez une adresse, la rue et la localité sont nécessaires.",
+    "street": "Rue",
+    "house_number": "Numéro",
+    "area_code": "NPA",
+    "city": "Localité",
+    "country": "Pays",
+    "sharing": "Les autres utilisateurs peuvent voir",
+    "sharingHelp": "Votre nom est toujours visible pour les autres utilisateurs ; le reste seulement si vous l'autorisez.",
+    "share_email": "Mon adresse e-mail",
+    "share_phone": "Mon numéro de téléphone",
+    "share_mobile": "Mon numéro de portable",
+    "share_dob": "Ma date de naissance",
+    "share_address": "Mon adresse"
+  },
+  "yes": "Oui",
+  "no": "Non",
+  "unknown": "Inconnu",
+  "unsaved": {
+    "saveAndLeave": "Enregistrer et quitter",
+    "title": "Quitter sans enregistrer ?",
+    "body": "Vos modifications ne sont pas encore enregistrées et seront perdues.",
+    "discard": "Abandonner les modifications"
+  },
+  "botCheck": {
+    "verifying": "Vérification automatique que vous n'êtes pas un robot en cours…",
+    "verified": "Vérification automatique terminée.",
+    "error": "La vérification automatique a échoué. Veuillez recharger la page.",
+    "running": "La vérification automatique est encore en cours. Patientez un instant et envoyez à nouveau le formulaire.",
+    "runningLogin": "La vérification automatique est encore en cours. Patientez un instant et reconnectez-vous."
+  }
+}

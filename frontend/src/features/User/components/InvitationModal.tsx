@@ -1,30 +1,35 @@
 import { Alert, Button, Modal } from "react-bootstrap";
+import { Trans, useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { extractDay, extractTime } from "../../../lib/helper";
 import { useReceivedInvitationQuery } from "../hooks/useUserQueries";
 import { ReceivedInvitationType } from "../utils/User";
 
 function InvitationContent({ invitation }: { invitation: ReceivedInvitationType }) {
+    const { t } = useTranslation(["user", "accounts", "common"]);
     const invited = invitation.groups.reduce((sum, group) => sum + group.referees.length, 0);
     return (
         <>
             <p className="text-body-secondary small mb-3">
-                Sent on {extractDay(invitation.sent)} {extractTime(invitation.sent)}
-                {invitation.sender && <> by {invitation.sender}</>}
+                {t(invitation.sender ? "invitation.sentBy" : "invitation.sent", {
+                    day: extractDay(invitation.sent),
+                    time: extractTime(invitation.sent),
+                    sender: invitation.sender,
+                })}
             </p>
             {invitation.is_update && (
                 <Alert variant="info" className="py-2">
-                    This is an update of the invitation sent before. Only this invitation is valid.
+                    {t("invitation.update")}
                 </Alert>
             )}
             {invitation.message && <p style={{ whiteSpace: "pre-line" }}>{invitation.message}</p>}
             <h3 className="h6 mb-1">{invitation.event_name}</h3>
             <dl className="row small mb-3">
-                <dt className="col-3 fw-normal text-body-secondary">Date</dt>
+                <dt className="col-3 fw-normal text-body-secondary">{t("accounts:exams.date")}</dt>
                 <dd className="col-9 mb-1">
                     {extractDay(invitation.start)}, {extractTime(invitation.start)}–{extractTime(invitation.end)}
                 </dd>
-                <dt className="col-3 fw-normal text-body-secondary">Location</dt>
+                <dt className="col-3 fw-normal text-body-secondary">{t("historic.location")}</dt>
                 <dd className="col-9 mb-1">
                     {invitation.location}, {invitation.address}
                 </dd>
@@ -36,9 +41,14 @@ function InvitationContent({ invitation }: { invitation: ReceivedInvitationType 
                 )}
             </dl>
             <p className="mb-3">
-                Your role: <strong>{invitation.role_display}</strong>
+                <Trans
+                    t={t}
+                    i18nKey="invitation.role"
+                    values={{ role: invitation.role_display }}
+                    components={{ strong: <strong /> }}
+                />
             </p>
-            <h3 className="h6 mb-1">Invited referees ({invited})</h3>
+            <h3 className="h6 mb-1">{t("invitation.invited", { count: invited })}</h3>
             {invitation.groups.map((group) => (
                 <div key={group.role} className="small mb-2">
                     <div id={`invited-${group.role}`} className="fw-semibold">
@@ -59,20 +69,23 @@ type Props = { application: number; show: boolean; onHide: () => void };
 
 /** The invitation sent last for one of the user's applications, read only. */
 function InvitationModal({ application, show, onHide }: Props) {
+    const { t } = useTranslation(["user", "accounts", "common"]);
     const query = useReceivedInvitationQuery(application, show);
     return (
         <Modal show={show} onHide={onHide} size="lg" scrollable aria-labelledby={`invitation-title-${application}`}>
             <Modal.Header closeButton>
-                <Modal.Title id={`invitation-title-${application}`}>{query.data?.subject ?? "Invitation"}</Modal.Title>
+                <Modal.Title id={`invitation-title-${application}`}>
+                    {query.data?.subject ?? t("common:titles.invitation")}
+                </Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {query.isLoading && <LoadingIndicator />}
-                {query.isError && <Alert variant="warning">The invitation could not be loaded.</Alert>}
+                {query.isError && <Alert variant="warning">{t("invitation.loadFailed")}</Alert>}
                 {query.data && <InvitationContent invitation={query.data} />}
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onHide}>
-                    Close
+                    {t("common:actions.close")}
                 </Button>
             </Modal.Footer>
         </Modal>

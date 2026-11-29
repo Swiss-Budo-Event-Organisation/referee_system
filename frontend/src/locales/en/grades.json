@@ -1,0 +1,105 @@
+{
+  "attendance": {
+    "attended": "Attended",
+    "no_show": "No show",
+    "cancelled": "Cancelled",
+    "missing": "Choose the attendance of {{names}}."
+  },
+  "grades": {
+    "correct": "Correct the grades marked in red.",
+    "examResult": "Enter the exam result of {{name}}.",
+    "decimals": "Enter a number with up to two decimal places.",
+    "range": "Enter a grade from {{min}} to {{max}}."
+  },
+  "page": {
+    "steps": "Steps",
+    "forbidden": "Only the head referee and members of the commission can confirm the attendance, once the competition has started.",
+    "loadFailed": "The attendance could not be loaded. Please reload the page.",
+    "back": "Back to event",
+    "title": "Attendance and grades"
+  },
+  "grade": {
+    "noGrade": "No grade",
+    "none": "none",
+    "enteredBy": "Entered by {{name}}",
+    "enteredByShort": "(entered by {{name}})",
+    "feedbackNote": "Note from the head referee:",
+    "yourPersonalNote": "Your personal note:",
+    "adminNote": "Administrative note",
+    "adminNoteLabel": "Administrative note:",
+    "adminNoteHelp": "Only admins, head referees and members of the commission can read it.",
+    "countsFor_one": "Counts for the exam: {{exams}}",
+    "countsFor_other": "Counts for the exams: {{exams}}",
+    "title": "Grade for {{title}}",
+    "value": "Grade: <strong>{{grade}}</strong>",
+    "personalNote": "Personal note",
+    "personalNoteHelp": "Only you can see it.",
+    "show": "Show the grade"
+  },
+  "note": {
+    "saved": "{{label}} saved.",
+    "saveFailed": "{{label}} could not be saved."
+  },
+  "own": {
+    "loadFailed": "Your grades could not be loaded.",
+    "none": "No grades yet."
+  },
+  "attendanceStep": {
+    "add": "Add a referee who was not invited",
+    "refereesFailed": "The referees could not be loaded",
+    "addAsAttended": "Add as attended",
+    "addHelp": "They are recorded as referees.",
+    "saveAndOpen": "Save and open grades",
+    "removeTitle": "Remove grades?",
+    "removeBody": "Saving removes the grade or exam of those who no longer attended: {{names}}.",
+    "removeConfirm": "Save and remove",
+    "saved": "The attendance was saved.",
+    "removed": "Grades or exams removed: {{names}}.",
+    "saveFailed": "The attendance could not be saved.",
+    "intro": "Mark everyone as attended, no show or cancelled (the invitation is cancelled). The grades follow in the next step.",
+    "markAll": "Mark all as attended",
+    "none": "No referees were invited to this competition.",
+    "referee": "Referee",
+    "role": "Role",
+    "notInvited": "not invited",
+    "attendanceOf": "Attendance of {{name}}",
+    "added": "added",
+    "refereeRole": "Referee",
+    "remove": "Remove {{name}}",
+    "submit": "Save and continue to grades"
+  },
+  "step": {
+    "notSelfShort": "(you can't grade yourself)",
+    "notSelf": "You can't grade yourself.",
+    "gradeOf": "Grade of {{name}}",
+    "notesFor": "Notes for {{name}}",
+    "notes": "Notes",
+    "examResultOf": "Exam result of {{name}}",
+    "onlyExaminers": "Only examiners of {{license}} can enter it.",
+    "theLicense": "the license",
+    "saveAndOpen": "Save and open attendance",
+    "saved": "The grades were saved.",
+    "saveFailed": "The grades could not be saved.",
+    "nobody": "Nobody is marked as attended yet.",
+    "confirmFirst": "Confirm the attendance first.",
+    "help": "Grade those who attended, from {{min}} to {{max}} with up to two decimal places. Not every referee needs a grade.",
+    "helpDays_one": "The event lasts {{count}} day, but each referee gets only one grade for all of it.",
+    "helpDays_other": "The event lasts {{count}} days, but each referee gets only one grade for all of it.",
+    "helpKeys": "Tab moves from field to field; the notes are optional, open them with the button or Alt+N.",
+    "referees": "Referees",
+    "candidates": "Exam candidates",
+    "candidate": "Candidate",
+    "examResult": "Exam result",
+    "submit": "Save grades",
+    "back": "Back to attendance"
+  },
+  "notes": {
+    "enteredBy": "Grade entered by {{name}}",
+    "noteTo": "Note to {{name}}",
+    "feedbackHelp": "The referee, the head referees, the admins and members of the commission can read it.",
+    "exam": "Exam",
+    "licenseHelp": "The next higher license by default. You can choose among those you examine.",
+    "licenseOnlyExaminers": "Only examiners of this license can record the exam.",
+    "apply": "Apply"
+  }
+}

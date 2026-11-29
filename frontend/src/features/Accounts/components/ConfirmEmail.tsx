@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Alert } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { confirmEmail, fieldErrors } from "../utils/Accounts";
 
@@ -14,8 +15,9 @@ type State =
  * of a user, or of a new registration, which then waits for approval.
  */
 function ConfirmEmail({ token, loggedIn }: { token: string | null; loggedIn: boolean }) {
+    const { t } = useTranslation(["accounts", "common", "auth"]);
     const [state, setState] = useState<State>(
-        token ? { status: "loading" } : { status: "failed", message: "This link is incomplete." },
+        token ? { status: "loading" } : { status: "failed", message: t("link.incomplete") },
     );
 
     useEffect(() => {
@@ -27,7 +29,7 @@ function ConfirmEmail({ token, loggedIn }: { token: string | null; loggedIn: boo
                     active &&
                     setState({
                         status: "done",
-                        message: res?.data?.detail ?? "Your e-mail address is confirmed.",
+                        message: res?.data?.detail ?? t("confirmEmail.done"),
                         registration: Boolean(res?.data?.registration),
                     }),
             )
@@ -36,33 +38,33 @@ function ConfirmEmail({ token, loggedIn }: { token: string | null; loggedIn: boo
                     active &&
                     setState({
                         status: "failed",
-                        message: fieldErrors(error).general?.[0] ?? "This link is invalid or has expired.",
+                        message: fieldErrors(error).general?.[0] ?? t("link.invalid"),
                     }),
             );
         return () => {
             active = false;
         };
-    }, [token]);
+    }, [token, t]);
 
     const next = loggedIn ? (
-        <Link to="/events">Continue</Link>
+        <Link to="/events">{t("confirmEmail.continue")}</Link>
     ) : (
-        <Link to="/login">Log in to complete your profile</Link>
+        <Link to="/login">{t("confirmEmail.logIn")}</Link>
     );
     return (
         <>
-            <h1>Confirm your e-mail address</h1>
+            <h1>{t("common:titles.confirmEmail")}</h1>
             {state.status === "loading" && <LoadingIndicator />}
             {state.status === "done" && (
                 <>
                     <Alert variant="success">{state.message}</Alert>
-                    {state.registration ? <Link to="/login">Back to log in</Link> : next}
+                    {state.registration ? <Link to="/login">{t("auth:login.back")}</Link> : next}
                 </>
             )}
             {state.status === "failed" && (
                 <>
                     <Alert variant="warning">
-                        {state.message} You can ask for a new link on your profile once you are logged in.
+                        {state.message} {t("confirmEmail.newLink")}
                     </Alert>
                     {next}
                 </>

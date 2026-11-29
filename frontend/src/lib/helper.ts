@@ -1,7 +1,8 @@
+import { locale } from "../i18n";
 import { LicenseType } from "./types";
 
 export function formatDate(date: Date): string {
-    return date.toLocaleDateString("en-GB", { dateStyle: "medium" });
+    return date.toLocaleDateString(locale(), { dateStyle: "medium" });
 }
 
 export function formattedDateRange(d1: string, d2: string | null = null): string {
@@ -16,13 +17,12 @@ export function formattedDateRange(d1: string, d2: string | null = null): string
 
 export function extractDay(date: string): string {
     const dateObject = new Date(date);
-    // new Date(date).toLocaleString("en-GB", { "weekday": "long", "day": "numeric", "month": "short" });
-    return `${dateObject.toLocaleString("en-GB", { weekday: "long" })} (${dateObject.toLocaleString("en-GB", { day: "numeric", month: "short" })})`;
+    return `${dateObject.toLocaleString(locale(), { weekday: "long" })} (${dateObject.toLocaleString(locale(), { day: "numeric", month: "short" })})`;
 }
 
 export function extractTime(date: string): string {
     const dateObject = new Date(date);
-    return `${dateObject.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+    return `${dateObject.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}`;
 }
 
 /** The name of the license, or undefined while the licenses are unknown. */

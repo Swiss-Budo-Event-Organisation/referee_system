@@ -1,0 +1,81 @@
+{
+  "profile": {
+    "notifications": "E-mail me when accounts await approval",
+    "notificationsHelp": "The e-mail only says how many accounts are waiting, without names.",
+    "emailHelp": "A new address needs to be confirmed again.",
+    "personal": "Personal details",
+    "contact": "Contact",
+    "bank": "Bank details",
+    "sharing": "Visible to other users",
+    "notificationsTitle": "Notifications",
+    "blocked": "Save or cancel “{{section}}” first."
+  },
+  "applications": {
+    "tabs": {
+      "upcoming": "Upcoming",
+      "invited": "Invited",
+      "past": "Past invitations",
+      "all": "All"
+    },
+    "browse": "Browse upcoming events",
+    "empty": {
+      "upcoming": "You have not applied for any upcoming competition.",
+      "invited": "You have not been invited to any upcoming competition.",
+      "past": "You have not been invited to any past competition.",
+      "all": "You have not applied for any competition yet."
+    },
+    "searchFailed": "The search failed. Please try again.",
+    "loadFailed": "Your applications could not be loaded.",
+    "searchPlaceholder": "Search by event, location or date…",
+    "searchLabel": "Search applications",
+    "tabsLabel": "Show applications",
+    "historicNone": "No application matches the historic search.",
+    "historicFound_one": "{{count}} application found by the historic search.",
+    "historicFound_other": "{{count}} applications found by the historic search.",
+    "noMatch": "No application matching “{{term}}”.",
+    "loaded_one": "{{loaded}} of {{count}} application loaded, the latest first.",
+    "loaded_other": "{{loaded}} of {{count}} applications loaded, the latest first.",
+    "loadOlder": "Load older applications",
+    "showInvitation": "Show the invitation"
+  },
+  "exams": {
+    "title": "Examinations",
+    "loadFailed": "Your examinations could not be loaded.",
+    "none": "No examinations yet.",
+    "passedSuffix": ", passed",
+    "failedSuffix": ", failed",
+    "examination": "examination",
+    "examinationTitle": "Examination",
+    "detailsOf": "Details of {{name}}",
+    "details": "Details",
+    "chiefExaminer": "Chief examiner",
+    "grade": "Grade",
+    "result": "Result",
+    "passed": "Passed",
+    "failed": "Failed",
+    "note": "Note"
+  },
+  "historic": {
+    "title": "Historic search",
+    "intro": "Searches all your applications, also those not loaded yet. Every field is optional.",
+    "startAfter": "Starting from",
+    "startBefore": "Starting until",
+    "location": "Location",
+    "locationPlaceholder": "Name, address, city…",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "searchStatus": "Search status…",
+    "text": "Text",
+    "textPlaceholder": "Anywhere in the application, competition or event",
+    "search": "Search",
+    "reset": "Reset"
+  },
+  "invitation": {
+    "sent": "Sent on {{day}} {{time}}",
+    "sentBy": "Sent on {{day}} {{time}} by {{sender}}",
+    "update": "This is an update of the invitation sent before. Only this invitation is valid.",
+    "role": "Your role: <strong>{{role}}</strong>",
+    "invited": "Invited referees ({{count}})",
+    "loadFailed": "The invitation could not be loaded."
+  }
+}

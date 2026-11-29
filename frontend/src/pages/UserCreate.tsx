@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import CreateUserForm from "../features/Users/components/CreateUserForm";
 
 function UserCreate() {
+    const { t } = useTranslation();
     return (
         <>
-            <h1 className="mb-3">Add user</h1>
+            <h1 className="mb-3">{t("titles.addUser")}</h1>
             <CreateUserForm />
         </>
     );

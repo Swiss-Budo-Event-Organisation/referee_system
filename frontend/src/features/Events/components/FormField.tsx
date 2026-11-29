@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, ReactElement, ReactNode } from "react";
 import { Col, Form } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 
 type FormFieldProps = {
@@ -53,6 +54,7 @@ function describe(children: ReactNode, aria: ControlProps): ReactNode {
 
 /** Label, control, help and error messages of one form field. */
 function FormField({ id, label, errors, required = false, md, help, children }: FormFieldProps) {
+    const { t } = useTranslation();
     const helpId = help ? `${id}-help` : undefined;
     const errorId = errors?.length ? `${id}-errors` : undefined;
     const control = describe(children, {
@@ -65,7 +67,7 @@ function FormField({ id, label, errors, required = false, md, help, children }: 
             <Form.Label>
                 {label}
                 {required && (
-                    <span className="text-danger" aria-hidden="true">
+                    <span className="text-danger" aria-hidden="true" title={t("form.required")}>
                         {" "}
                         *
                     </span>

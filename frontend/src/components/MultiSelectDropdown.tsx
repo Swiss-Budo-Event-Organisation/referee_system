@@ -1,5 +1,6 @@
 import { KeyboardEvent, useState } from "react";
 import { Dropdown, Form } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 
 export type MultiSelectOption = {
     value: number;
@@ -33,15 +34,18 @@ function MultiSelectDropdown({
     options,
     selected,
     onChange,
-    placeholder = "Choose…",
-    searchPlaceholder = "Search…",
+    placeholder,
+    searchPlaceholder,
     isInvalid = false,
     disabled = false,
     "aria-describedby": describedBy,
     "aria-invalid": ariaInvalid,
     "aria-required": ariaRequired,
 }: MultiSelectDropdownProps) {
+    const { t } = useTranslation();
     const [query, setQuery] = useState("");
+    placeholder ??= t("select.choose");
+    searchPlaceholder ??= t("select.search");
 
     const term = query.trim().toLowerCase();
     const filtered = term ? options.filter((o) => o.label.toLowerCase().includes(term)) : options;
@@ -83,7 +87,7 @@ function MultiSelectDropdown({
                     <>
                         <span className="badge rounded-pill text-bg-secondary me-2">
                             {chosen.length}
-                            <span className="visually-hidden">{" selected: "}</span>
+                            <span className="visually-hidden">{t("select.selected")}</span>
                         </span>
                         {summary}
                     </>
@@ -93,7 +97,7 @@ function MultiSelectDropdown({
             </Dropdown.Toggle>
             {ariaRequired && (
                 <span id={requiredId} className="visually-hidden">
-                    Required
+                    {t("form.required")}
                 </span>
             )}
             <Dropdown.Menu className="w-100 pt-0 shadow" style={{ maxHeight: "18rem", overflowY: "auto" }}>
@@ -112,7 +116,7 @@ function MultiSelectDropdown({
                     />
                 </div>
                 {filtered.length === 0 && (
-                    <Dropdown.ItemText className="text-body-secondary">No matches</Dropdown.ItemText>
+                    <Dropdown.ItemText className="text-body-secondary">{t("select.noMatches")}</Dropdown.ItemText>
                 )}
                 {filtered.map((option) => {
                     const checked = selected.includes(option.value);

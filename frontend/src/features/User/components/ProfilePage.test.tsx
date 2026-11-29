@@ -75,7 +75,7 @@ function renderPage() {
 
 /** The card of a section, found by its edit button. */
 async function section(title: string) {
-    const pen = await screen.findByRole("button", { name: `Edit ${title.toLowerCase()}` });
+    const pen = await screen.findByRole("button", { name: `Edit ${title}` });
     return within(pen.closest(".card") as HTMLElement);
 }
 
@@ -109,7 +109,7 @@ describe("ProfilePage", () => {
 
         // The pen opens a collapsed section to edit it.
         const contact = screen.getByRole("button", { name: "Contact" });
-        await user.click(screen.getByRole("button", { name: "Edit contact" }));
+        await user.click(screen.getByRole("button", { name: "Edit Contact" }));
         expect(contact).toHaveAttribute("aria-expanded", "true");
         expect(screen.getByLabelText("Phone number")).toBeInTheDocument();
     });
@@ -117,10 +117,10 @@ describe("ProfilePage", () => {
     it("edits one section at a time", async () => {
         const user = userEvent.setup();
         renderPage();
-        await user.click(await screen.findByRole("button", { name: "Edit contact" }));
-        const bankPen = screen.getByRole("button", { name: "Edit bank details" });
+        await user.click(await screen.findByRole("button", { name: "Edit Contact" }));
+        const bankPen = screen.getByRole("button", { name: "Edit Bank details" });
         expect(bankPen).toHaveAttribute("aria-disabled", "true");
-        expect(bankPen).toHaveAccessibleDescription('Save or cancel "Contact" first.');
+        expect(bankPen).toHaveAccessibleDescription("Save or cancel “Contact” first.");
         await user.click(bankPen);
 
         // The pen leads back to the section being edited.
@@ -130,7 +130,7 @@ describe("ProfilePage", () => {
 
         // Once the contact is saved, the bank details may be edited.
         await user.click(screen.getByRole("button", { name: "Save" }));
-        await user.click(await screen.findByRole("button", { name: "Edit bank details" }));
+        await user.click(await screen.findByRole("button", { name: "Edit Bank details" }));
         expect(await screen.findByLabelText("IBAN")).toBeInTheDocument();
     });
 
@@ -148,7 +148,7 @@ describe("ProfilePage", () => {
         renderPage();
         const notifications = await section("Notifications");
         expect(notifications.getByText("Never")).toBeInTheDocument();
-        await user.click(notifications.getByRole("button", { name: "Edit notifications" }));
+        await user.click(notifications.getByRole("button", { name: "Edit Notifications" }));
         await user.selectOptions(
             notifications.getByLabelText("E-mail me when accounts await approval"),
             "Daily digest",
@@ -162,7 +162,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         const contact = await section("Contact");
-        await user.click(contact.getByRole("button", { name: "Edit contact" }));
+        await user.click(contact.getByRole("button", { name: "Edit Contact" }));
         expect(contact.getByLabelText("Phone number")).toHaveValue("031 000 00 00");
         await user.type(contact.getByLabelText("Mobile phone number"), "079 000 00 00");
         await user.click(contact.getByRole("button", { name: "Save" }));
@@ -171,7 +171,7 @@ describe("ProfilePage", () => {
             email: "nina@example.com",
             referee: { phone: "031 000 00 00", mobile: "079 000 00 00" },
         });
-        expect(await contact.findByRole("button", { name: "Edit contact" })).toBeInTheDocument();
+        expect(await contact.findByRole("button", { name: "Edit Contact" })).toBeInTheDocument();
         expect(contact.queryByRole("textbox")).not.toBeInTheDocument();
     });
 
@@ -179,7 +179,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         const personal = await section("Personal details");
-        await user.click(personal.getByRole("button", { name: "Edit personal details" }));
+        await user.click(personal.getByRole("button", { name: "Edit Personal details" }));
         await user.clear(personal.getByLabelText(/First name/));
         await user.click(personal.getByRole("button", { name: "Save" }));
 
@@ -197,7 +197,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         const bank = await section("Bank details");
-        await user.click(bank.getByRole("button", { name: "Edit bank details" }));
+        await user.click(bank.getByRole("button", { name: "Edit Bank details" }));
         await user.click(bank.getByRole("button", { name: "Save" }));
 
         expect(await bank.findByText("Enter a valid IBAN.")).toBeInTheDocument();
@@ -208,7 +208,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         const sharing = await section("Visible to other users");
-        await user.click(sharing.getByRole("button", { name: "Edit visible to other users" }));
+        await user.click(sharing.getByRole("button", { name: "Edit Visible to other users" }));
         await user.click(sharing.getByLabelText("My e-mail address"));
         await user.click(sharing.getByLabelText("My address"));
         await user.click(sharing.getByRole("button", { name: "Save" }));
@@ -228,7 +228,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         const bank = await section("Bank details");
-        await user.click(bank.getByRole("button", { name: "Edit bank details" }));
+        await user.click(bank.getByRole("button", { name: "Edit Bank details" }));
         await user.clear(bank.getByLabelText("IBAN"));
         await user.click(bank.getByRole("button", { name: "Cancel" }));
 
@@ -240,7 +240,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         const address = await section("Address");
-        await user.click(address.getByRole("button", { name: "Edit address" }));
+        await user.click(address.getByRole("button", { name: "Edit Address" }));
         expect(address.getByLabelText("Street")).toHaveValue("Main Street");
         await user.clear(address.getByLabelText("City"));
         await user.click(address.getByRole("button", { name: "Save" }));
@@ -261,7 +261,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         const address = await section("Address");
-        await user.click(address.getByRole("button", { name: "Edit address" }));
+        await user.click(address.getByRole("button", { name: "Edit Address" }));
         for (const field of ["Street", "House number", "Postal code", "City", "Country"]) {
             await user.clear(address.getByLabelText(field));
         }
@@ -275,7 +275,7 @@ describe("ProfilePage", () => {
         renderPage();
         const address = await section("Address");
         expect(address.getByText("Not given")).toBeInTheDocument();
-        await user.click(address.getByRole("button", { name: "Edit address" }));
+        await user.click(address.getByRole("button", { name: "Edit Address" }));
         await user.type(address.getByLabelText("Street"), "Lake Road");
         await user.type(address.getByLabelText("City"), "Thun");
         await user.click(address.getByRole("button", { name: "Save" }));
@@ -292,10 +292,10 @@ describe("ProfilePage", () => {
 
     it("names the section on its visible Edit button", async () => {
         renderPage();
-        const edit = await screen.findByRole("button", { name: "Edit personal details" });
-        expect(edit).toHaveTextContent(/^Edit personal details$/);
+        const edit = await screen.findByRole("button", { name: "Edit Personal details" });
+        expect(edit).toHaveTextContent(/^Edit Personal details$/);
         // Only "Edit" is visible, the section is for screen readers.
-        expect(within(edit).getByText("personal details")).toHaveClass("visually-hidden");
+        expect(within(edit).getByText("Personal details")).toHaveClass("visually-hidden");
     });
 
     it("offers to try again when the profile could not be loaded", async () => {
@@ -364,18 +364,18 @@ describe("ProfilePage", () => {
         expect(screen.getByText(/Counts for the exam: Regional/)).toBeInTheDocument();
 
         await user.type(screen.getByLabelText("Personal note"), "Watch the corners");
-        await user.click(screen.getByRole("button", { name: "Save personal note" }));
+        await user.click(screen.getByRole("button", { name: "Save Personal note" }));
         expect(api.patch).toHaveBeenCalledWith("/api/grades/4/", { personal_note: "Watch the corners" });
     });
 
     it("asks the browser for the right phone numbers and leaves the IBAN alone", async () => {
         const user = userEvent.setup();
         renderPage();
-        await user.click(await screen.findByRole("button", { name: "Edit contact" }));
+        await user.click(await screen.findByRole("button", { name: "Edit Contact" }));
         expect(screen.getByLabelText("Phone number")).toHaveAttribute("autocomplete", "home tel");
         expect(screen.getByLabelText("Mobile phone number")).toHaveAttribute("autocomplete", "mobile tel");
         await user.click(screen.getByRole("button", { name: "Cancel" }));
-        await user.click(screen.getByRole("button", { name: "Edit bank details" }));
+        await user.click(screen.getByRole("button", { name: "Edit Bank details" }));
         const iban = screen.getByLabelText("IBAN");
         expect(iban).toHaveAttribute("autocomplete", "off");
         expect(iban).toHaveAttribute("spellcheck", "false");

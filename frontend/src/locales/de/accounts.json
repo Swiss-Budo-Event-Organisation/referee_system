@@ -1,0 +1,90 @@
+{
+  "notifications": {
+    "never": "Nie",
+    "immediate": "Sofort",
+    "daily": "Tägliche Zusammenfassung",
+    "weekly": "Wöchentliche Zusammenfassung"
+  },
+  "passwordHelp": "Mindestens 8 Zeichen, nicht nur Ziffern, kein gängiges Passwort und nicht zu ähnlich wie dein Name, Benutzername oder deine E-Mail-Adresse.",
+  "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+  "link": {
+    "incomplete": "Dieser Link ist unvollständig.",
+    "invalid": "Dieser Link ist ungültig oder abgelaufen."
+  },
+  "confirmEmail": {
+    "continue": "Weiter",
+    "logIn": "Melde dich an, um dein Profil zu vervollständigen",
+    "done": "Deine E-Mail-Adresse ist bestätigt.",
+    "newLink": "Sobald du angemeldet bist, kannst du in deinem Profil einen neuen Link anfordern."
+  },
+  "emailStatus": {
+    "sent": "Wir haben dir einen Link geschickt.",
+    "confirmed": "Bestätigt",
+    "notConfirmed": "Nicht bestätigt",
+    "send": "Bestätigungslink senden"
+  },
+  "register": {
+    "doneTitle": "Bitte bestätige deine E-Mail-Adresse",
+    "doneText": "Schau in dein Postfach und bestätige deine E-Mail-Adresse innert 48 Stunden. Danach prüft ein Mitglied der Kommission deine Registrierung, und wir schicken dir eine weitere E-Mail, sobald dein Konto freigegeben ist. Bis dahin kannst du dich nicht anmelden.",
+    "intro": "Du bestätigst deine E-Mail-Adresse, dann gibt ein Mitglied der Kommission dein Konto frei, bevor du dich anmelden kannst.",
+    "fields": {
+      "first_name": "Vorname",
+      "last_name": "Nachname",
+      "username": "Benutzername",
+      "email": "E-Mail-Adresse",
+      "password": "Passwort",
+      "password_repeat": "Passwort wiederholen"
+    },
+    "submit": "Registrieren",
+    "registering": "Wird registriert…",
+    "haveAccount": "Hast du schon ein Konto?"
+  },
+  "exams": {
+    "licensesFailed": "Die Lizenzen konnten nicht geladen werden, daher kann jetzt keine Prüfung erfasst werden.",
+    "none": "Keine erfasst.",
+    "number": "Prüfung {{number}}",
+    "license": "Lizenz",
+    "date": "Datum",
+    "remove": "Prüfung {{number}} entfernen",
+    "add": "Prüfung hinzufügen"
+  },
+  "setPassword": {
+    "incomplete": "Dieser Link ist unvollständig. Bitte öffne den Link aus der E-Mail nochmals.",
+    "done": "Dein Passwort ist festgelegt. Melde dich mit deinem Benutzernamen <strong>{{username}}</strong> an.",
+    "doneOnboarding": "Dein Passwort ist festgelegt. Melde dich mit deinem Benutzernamen <strong>{{username}}</strong> an, um dein Profil zu vervollständigen.",
+    "intro": "Wähle das Passwort, mit dem du dich anmeldest.",
+    "submit": "Passwort festlegen"
+  },
+  "approve": {
+    "done": "Das Konto von {{name}} wurde freigegeben.",
+    "title": "{{name}} freigeben",
+    "groups": "Gruppen",
+    "groupsFailed": "Die Gruppen konnten nicht geladen werden. Du kannst das Konto ohne Gruppen freigeben und sie später hinzufügen.",
+    "noGroups": "Keine Gruppen",
+    "exams": "Bereits bestandene Prüfungen",
+    "examsIncomplete": "Wähle für jede Prüfung eine Lizenz und ein Datum oder entferne sie.",
+    "approving": "Wird freigegeben…",
+    "submit": "Freigeben"
+  },
+  "onboarding": {
+    "loadFailed": "Dein Profil konnte nicht geladen werden.",
+    "welcome": "Willkommen",
+    "welcomeName": "Willkommen, {{name}}",
+    "intro": "Bitte prüfe deinen Namen. Alles andere ist freiwillig: Fülle jetzt aus, was du möchtest, und ändere es jederzeit in deinem Profil.",
+    "submit": "Speichern und weiter"
+  },
+  "pending": {
+    "deleted": "Die Registrierung von {{name}} wurde gelöscht.",
+    "deleteName": "Registrierung von {{name}} löschen",
+    "deleteTitle": "Registrierung löschen?",
+    "deleteBody": "Die Registrierung von {{name}} ({{email}}) wird gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "forbidden": "Du darfst die Konten zur Freigabe nicht sehen.",
+    "intro": "Registrierungen, die nicht innert 30 Tagen freigegeben werden, werden automatisch gelöscht. Unter «Benachrichtigungen» in <anchor>deinem Profil</anchor> kannst du wählen, ob du eine E-Mail bekommst, wenn Konten warten.",
+    "loadFailed": "Die Konten konnten nicht geladen werden.",
+    "none": "Keine Konten warten auf Freigabe.",
+    "name": "Name",
+    "email": "E-Mail",
+    "registered": "Registriert",
+    "expires": "Läuft ab am"
+  }
+}

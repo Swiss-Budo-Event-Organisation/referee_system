@@ -1,3 +1,4 @@
+import i18n, { locale } from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 import { AddressType } from "../../../lib/types";
 import { HeldExamination } from "../../Accounts/utils/Accounts";
@@ -96,12 +97,12 @@ export async function deleteUser(pk: number) {
 /** The second factors in words, e.g. "an authenticator app and 2 passkeys". */
 export function describeFactors({ totp, recovery_codes, passkeys }: SecurityType): string {
     const parts = [
-        totp && "an authenticator app",
-        recovery_codes && "recovery codes",
-        passkeys > 0 && (passkeys === 1 ? "1 passkey" : `${passkeys} passkeys`),
+        totp && i18n.t("users:factors.totp"),
+        recovery_codes && i18n.t("users:factors.recoveryCodes"),
+        passkeys > 0 && i18n.t("users:factors.passkeys", { count: passkeys }),
     ].filter((part): part is string => Boolean(part));
     if (parts.length <= 1) return parts[0] ?? "";
-    return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+    return i18n.t("users:factors.list", { first: parts.slice(0, -1).join(", "), last: parts[parts.length - 1] });
 }
 
 /** Removes the user's authenticator app, recovery codes and passkeys. */
@@ -124,7 +125,7 @@ export function formatAddress(address: AddressType): string {
 /** A date of birth (YYYY-MM-DD) as it is shown, e.g. "1 Jan 1990", the same in every time zone. */
 export function formatBirthday(dob: string): string {
     const [year, month, day] = dob.split("-").map(Number);
-    return new Date(year, month - 1, day).toLocaleDateString("en-GB", { dateStyle: "medium" });
+    return new Date(year, month - 1, day).toLocaleDateString(locale(), { dateStyle: "medium" });
 }
 
 /** Everything a search can find a user by, in lower case. */

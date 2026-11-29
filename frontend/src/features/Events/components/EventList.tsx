@@ -1,4 +1,5 @@
 import { Alert, Container, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { type EventType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { filterWrapperText } from "../utils/Events";
@@ -6,12 +7,13 @@ import { useEventsQuery } from "../hooks/useEventsQueries";
 import EventCard from "./EventCard";
 
 function EventList({ searchTerm }: { searchTerm: string }) {
+    const { t } = useTranslation("events");
     const eventsQuery = useEventsQuery();
     if (eventsQuery.isPending) return <LoadingIndicator />;
     if (eventsQuery.isError) {
         return (
             <Alert variant="danger" className="mt-3">
-                The events could not be loaded. Please reload the page.
+                {t("list.loadFailed")}
             </Alert>
         );
     }
@@ -21,7 +23,7 @@ function EventList({ searchTerm }: { searchTerm: string }) {
         const term = searchTerm.trim();
         return (
             <p className="mt-3 text-body-secondary" role="status">
-                {term && events.length > 0 ? `No events match “${term}”.` : "There are no upcoming events."}
+                {term && events.length > 0 ? t("list.noMatch", { term }) : t("list.none")}
             </p>
         );
     }

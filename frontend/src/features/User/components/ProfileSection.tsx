@@ -1,5 +1,7 @@
 import { FormEvent, Fragment, ReactNode, useId, useRef, useState } from "react";
 import { Alert, Button, Form, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
+import i18n from "../../../i18n";
 import FormField from "../../Events/components/FormField";
 import CollapsibleCard from "../../../components/CollapsibleCard";
 import SubmitButton from "../../../components/SubmitButton";
@@ -50,10 +52,10 @@ type ProfileSectionProps = {
 
 function shown(field: SectionField, value: SectionValue): ReactNode {
     if (field.display) return field.display(value);
-    if (field.type === "switch") return value ? "Yes" : "No";
+    if (field.type === "switch") return value ? i18n.t("yes") : i18n.t("no");
     if (field.type === "select")
         return field.options?.find((option) => option.value === value)?.label ?? String(value ?? "");
-    return value ? String(value) : <span className="text-body-secondary">Not given</span>;
+    return value ? String(value) : <span className="text-body-secondary">{i18n.t("notGiven")}</span>;
 }
 
 /**
@@ -74,6 +76,7 @@ function ProfileSection({
     onDone,
     blockedBy = null,
 }: ProfileSectionProps) {
+    const { t } = useTranslation(["user", "common"]);
     const [open, setOpen] = useState(defaultOpen);
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
@@ -109,7 +112,7 @@ function ProfileSection({
         const missing: FieldErrors = Object.fromEntries(
             fields
                 .filter((field) => field.required && !data[field.name])
-                .map(({ name }) => [name, ["This field is required."]]),
+                .map(({ name }) => [name, [t("common:form.fieldRequired")]]),
         );
         const found = { ...missing, ...validate?.(data) };
         if (Object.keys(found).length) {
@@ -128,7 +131,7 @@ function ProfileSection({
     }
 
     const id = (name: string) => `profile-${name}`;
-    const hint = blockedBy !== null ? `Save or cancel "${blockedBy}" first.` : undefined;
+    const hint = blockedBy !== null ? t("profile.blocked", { section: blockedBy }) : undefined;
     const pen = !editing && (
         <>
             <Button
@@ -141,7 +144,7 @@ function ProfileSection({
                 onClick={edit}
             >
                 <i className="bi bi-pencil me-1" aria-hidden="true" />
-                Edit <span className="visually-hidden">{title.toLowerCase()}</span>
+                {t("common:actions.edit")} <span className="visually-hidden">{title}</span>
             </Button>
             {hint && (
                 <span id={hintId} className="visually-hidden">
@@ -211,11 +214,11 @@ function ProfileSection({
                         )}
                     </Row>
                     <div className="d-flex gap-2">
-                        <SubmitButton busy={saving} busyLabel="Saving…">
-                            Save
+                        <SubmitButton busy={saving} busyLabel={t("common:saving")}>
+                            {t("common:actions.save")}
                         </SubmitButton>
                         <Button variant="outline-secondary" onClick={stopEditing} disabled={saving}>
-                            Cancel
+                            {t("common:actions.cancel")}
                         </Button>
                     </div>
                 </Form>

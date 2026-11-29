@@ -1,0 +1,244 @@
+{
+  "overview": {
+    "searchLabel": "Anlässe suchen",
+    "searchPlaceholder": "Nach Name, Datum oder Ort suchen…"
+  },
+  "create": {
+    "forbidden": "Du hast keine Berechtigung, Anlässe zu erstellen. Bitte eine Admin-Person deiner Kategorie um Zugriff."
+  },
+  "edit": {
+    "forbidden": "Du hast keine Berechtigung, diesen Anlass zu bearbeiten.",
+    "loadError": "Der Anlass konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "applications": "Anmeldungen",
+    "savedImmediately": "Änderungen in diesem Abschnitt werden sofort gespeichert."
+  },
+  "status": {
+    "participated": {
+      "label": "Teilgenommen",
+      "description": "Du hast an diesem Wettkampf teilgenommen."
+    },
+    "invited": {
+      "label": "Aufgeboten",
+      "description": "Das Aufgebot wurde verschickt und du bist aufgeboten."
+    },
+    "selected": {
+      "label": "Ausgewählt",
+      "description": "Du bist für das Aufgebot ausgewählt, es wurde aber noch nicht verschickt."
+    },
+    "applied": {
+      "label": "Angemeldet",
+      "description": "Deine Anmeldung ist aktiv und wartet auf das Aufgebot."
+    },
+    "not_selected": {
+      "label": "Nicht ausgewählt",
+      "description": "Du bist nicht für das Aufgebot ausgewählt, es wurde aber noch nicht verschickt."
+    },
+    "cancelled": {
+      "label": "Abgemeldet",
+      "description": "Die Anmeldung wurde zurückgezogen."
+    },
+    "declined": {
+      "label": "Abgelehnt",
+      "description": "Du wurdest beim Versand des Aufgebots nicht ausgewählt."
+    },
+    "no_show": {
+      "label": "Nicht erschienen",
+      "description": "Du warst aufgeboten, bist aber nicht erschienen."
+    }
+  },
+  "registration": {
+    "impossible": "Eine Anmeldung ist nicht möglich.",
+    "opens": "Die Anmeldung öffnet am {{date}} um {{time}}.",
+    "closed": "Die Anmeldung ist geschlossen.",
+    "forbidden": "Du darfst dich nicht anmelden.",
+    "failed": "Deine Anmeldung konnte nicht gesendet werden. Bitte versuche es nochmals."
+  },
+  "past": {
+    "recorded": "Anwesenheit erfasst",
+    "missing": "Anwesenheit fehlt",
+    "tabs": {
+      "mine": "Meine offene Anwesenheit",
+      "open": "Alle offene Anwesenheit",
+      "all": "Alle vergangenen Anlässe"
+    },
+    "loadFailed": "Die vergangenen Anlässe konnten nicht geladen werden. Bitte versuche es nochmals.",
+    "openOf": "Offene Anwesenheit von {{name}}",
+    "withoutAttendance_one": "{{count}} Kampfrichter ohne Anwesenheit",
+    "withoutAttendance_other": "{{count}} Kampfrichter ohne Anwesenheit",
+    "headReferee": "Hauptkampfrichter: {{name}}",
+    "confirm": "Anwesenheit bestätigen",
+    "confirmOf": "von {{name}}, {{day}}",
+    "empty": {
+      "mine": "Du hast keine Anwesenheit mehr zu bestätigen.",
+      "open": "Alle Hauptkampfrichter haben die Anwesenheit bestätigt.",
+      "all": "Es gibt keine vergangenen Anlässe."
+    },
+    "legendComplete": "Grün, «{{label}}»: Die Anwesenheit jedes Wettkampftags ist erfasst.",
+    "legendMissing": "Gelb, «{{label}}»: Ein Hauptkampfrichter hat sie noch nicht erfasst.",
+    "noMatch": "Kein vergangener Anlass passt zur Suche.",
+    "loaded_one": "{{loaded}} von {{count}} Anlass geladen, der neuste zuerst.",
+    "loaded_other": "{{loaded}} von {{count}} Anlässen geladen, die neusten zuerst.",
+    "loadOlder": "Ältere Anlässe laden",
+    "searchPlaceholder": "Nach Name, Ort oder Kategorie suchen…",
+    "searchLabel": "Vergangene Anlässe suchen",
+    "tabsLabel": "Vergangene Anlässe anzeigen",
+    "found_one": "{{count}} Anlass gefunden.",
+    "found_other": "{{count}} Anlässe gefunden."
+  },
+  "validation": {
+    "location": "Wähle einen Ort.",
+    "days": "Füge mindestens einen Wettkampftag hinzu.",
+    "end": "Das Ende muss nach dem Start liegen.",
+    "category": "Wähle mindestens eine Kategorie.",
+    "closeAfterOpen": "Die Anmeldung muss nach ihrer Öffnung schliessen.",
+    "closeBeforeStart": "Die Anmeldung muss vor dem Start schliessen.",
+    "saveFailed": "Der Anlass konnte nicht gespeichert werden."
+  },
+  "card": {
+    "open": "Anlass öffnen"
+  },
+  "list": {
+    "loadFailed": "Die Anlässe konnten nicht geladen werden. Bitte lade die Seite neu.",
+    "noMatch": "Keine Anlässe passen zu «{{term}}».",
+    "none": "Es gibt keine kommenden Anlässe."
+  },
+  "detail": {
+    "noDays": "Es wurden noch keine Wettkampftage veröffentlicht."
+  },
+  "competition": {
+    "licenseFailed": "Lizenz konnte nicht geladen werden",
+    "license": "Lizenz: {{license}}",
+    "noLicense": "(keine Lizenz nötig)",
+    "minimum": "(mindestens: {{license}})",
+    "applied": "Deine Anmeldung ist eingegangen und registriert.",
+    "mats": "Matten: {{count}}",
+    "referees": "Kampfrichter: {{count}}",
+    "observers": "Beobachter: {{count}}",
+    "applying": "Wird angemeldet…",
+    "apply": "Anmelden",
+    "forDay": "für {{day}}"
+  },
+  "filter": {
+    "title": "Erweiterter Filter",
+    "intro": "Schränkt die vergangenen Anlässe zusammen mit der Suche ein. Alle Felder sind freiwillig.",
+    "category": "Kategorie",
+    "anyCategory": "Alle Kategorien",
+    "searchCategory": "Kategorie suchen…",
+    "apply": "Filter anwenden"
+  },
+  "applications": {
+    "addFailed": "Die Anmeldung konnte nicht hinzugefügt werden.",
+    "done": {
+      "deleted": "Die Anmeldung von {{name}} wurde gelöscht.",
+      "cancelled": "Die Anmeldung von {{name}} wurde abgemeldet.",
+      "declined": "Die Anmeldung von {{name}} wurde abgelehnt."
+    },
+    "changeFailed": "Die Anmeldung konnte nicht geändert werden.",
+    "cancelTitle": "Anmeldung von {{name}} abmelden?",
+    "declineTitle": "Anmeldung von {{name}} ablehnen?",
+    "cancelBody": "Die Anmeldung von {{name}} wird auf «Abgemeldet» gesetzt.",
+    "declineBody": "Die Anmeldung von {{name}} wird auf «Abgelehnt» gesetzt.",
+    "setCancelled": "Auf «Abgemeldet» setzen",
+    "setDeclined": "Auf «Abgelehnt» setzen",
+    "removeName": "Anmeldung von {{name}} entfernen",
+    "deleteFromDb": "Aus der Datenbank löschen",
+    "deleteTitle": "Anmeldung löschen?",
+    "deleteBody": "Die Anmeldung von {{name}} wird aus der Datenbank gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "theReferee": "Der Kampfrichter",
+    "added": "{{name}} wurde hinzugefügt.",
+    "label": "Anmeldungen {{title}}",
+    "none": "Noch keine Anmeldungen.",
+    "allApplied": "Alle Kampfrichter haben sich bereits für diesen Tag angemeldet.",
+    "add": "Anmeldung hinzufügen",
+    "addHelp": "Admins dürfen jeden Kampfrichter hinzufügen, auch ausserhalb der Anmeldefrist und ohne die nötige Lizenz oder Mitgliedschaft.",
+    "loadFailed": "Die Anmeldungen konnten nicht geladen werden."
+  },
+  "day": {
+    "title": "Tag {{number}}",
+    "removeTitle": "{{title}} entfernen?",
+    "removeSaved": "Dieser Tag und seine Angaben werden beim Speichern aus dem Anlass entfernt.",
+    "removeNew": "Die für diesen Tag eingegebenen Angaben gehen verloren.",
+    "remove": "Tag entfernen",
+    "copyLabel": "In den nächsten Tag kopieren ({{title}})",
+    "toNextDay": "in den nächsten Tag",
+    "removeName": "{{title}} entfernen",
+    "date": "Datum",
+    "start": "Start",
+    "end": "Ende",
+    "categories": "Kategorien",
+    "searchCategories": "Kategorien suchen",
+    "invitor": "Eingeladen von",
+    "minimumLevel": "Mindestlizenz",
+    "noLicense": "Keine Lizenz nötig",
+    "desiredLevel": "Gewünschte Lizenz",
+    "mats": "Matten",
+    "referees": "Benötigte Kampfrichter",
+    "observers": "Benötigte Beobachter",
+    "application": "Kampfrichter können sich anmelden",
+    "applicationOpen": "Anmeldung öffnet",
+    "applicationOpenHelp": "Leer lassen, um die Anmeldung sofort zu öffnen.",
+    "nowTitle": "Anmeldung sofort öffnen",
+    "now": "Jetzt",
+    "applicationClose": "Anmeldung schliesst",
+    "applicationCloseHelp": "Leer lassen, damit sie bis zum Wettkampfstart offen bleibt.",
+    "info": "Informationen",
+    "infoPlaceholder": "z. B. Altersklassen, Wägen, Zeitplan"
+  },
+  "form": {
+    "name": "Name",
+    "venueName": "Name des Austragungsorts",
+    "description": "Beschreibung",
+    "street": "Strasse",
+    "number": "Nummer",
+    "areaCode": "PLZ",
+    "city": "Ort",
+    "country": "Land",
+    "location": "Ort",
+    "summaryLocation": "Neuer Ort, ",
+    "summaryDay": "Tag {{number}}, {{label}}",
+    "saved": "{{name}} wurde gespeichert.",
+    "created": "{{name}} wurde erstellt.",
+    "forbiddenEdit": "Du darfst diesen Anlass nicht bearbeiten.",
+    "forbiddenCreate": "Du darfst diesen Anlass nicht erstellen.",
+    "saveFailed": "Der Anlass konnte nicht gespeichert werden. Bitte versuche es nochmals.",
+    "loadFailed": "Das Formular konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "editTitle": "{{name}} bearbeiten",
+    "correct_one": "Bitte korrigiere dieses Feld:",
+    "correct_other": "Bitte korrigiere diese {{count}} Felder:",
+    "event": "Anlass",
+    "namePlaceholder": "z. B. Swiss Judo Open",
+    "existingLocation": "Bestehender Ort",
+    "newLocation": "Neuer Ort",
+    "venue": "Austragungsort",
+    "descriptionPlaceholder": "z. B. Eingang, Parkplätze",
+    "days": "Wettkampftage",
+    "addDay": "Wettkampftag hinzufügen",
+    "saveAndContinue": "Speichern und weiter bearbeiten",
+    "discardTitle": "Änderungen verwerfen?",
+    "discardBody": "Deine Änderungen an diesem Anlass wurden nicht gespeichert."
+  },
+  "details": {
+    "notPossible": "Nicht möglich",
+    "now": "sofort",
+    "theStart": "zum Start",
+    "fromUntil": "Ab {{opens}} bis {{closes}}",
+    "label": "Details {{title}}",
+    "details": "Details",
+    "registration": "Anmeldung",
+    "open": "offen",
+    "closed": "geschlossen",
+    "match": "{{found}} von {{count}} passen",
+    "total": "{{count}} insgesamt, {{active}} aktiv",
+    "noMatch": "Kein Kampfrichter passend zu «{{term}}» hat sich für diesen Tag angemeldet.",
+    "byStatus": "Anmeldungen nach Status",
+    "loadFailed": "Die Details konnten nicht geladen werden. Bitte lade die Seite neu.",
+    "searchPlaceholder": "Kampfrichter nach Name suchen…",
+    "searchLabel": "Kampfrichter suchen",
+    "noApplication": "Keine Anmeldung eines Kampfrichters passend zu «{{term}}».",
+    "matching_one": "{{count}} Anmeldung passend zu «{{term}}».",
+    "matching_other": "{{count}} Anmeldungen passend zu «{{term}}».",
+    "applications_one": "{{count}} Anmeldung",
+    "applications_other": "{{count}} Anmeldungen",
+    "forbidden": "Du hast keine Berechtigung, die Details dieses Anlasses zu sehen."
+  }
+}

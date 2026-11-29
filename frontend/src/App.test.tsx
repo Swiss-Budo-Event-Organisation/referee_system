@@ -271,7 +271,7 @@ describe("App", () => {
         expect(await screen.findByText(/Dojo Bern \(Bern\)/)).toBeInTheDocument();
         expect(screen.getByText("1 Dec 2030 - 2 Dec 2030")).toBeInTheDocument();
 
-        await userEvent.type(screen.getByLabelText("Search Events"), "zurich");
+        await userEvent.type(screen.getByLabelText("Search events"), "zurich");
         await waitFor(() => expect(screen.queryByText("Swiss Open")).not.toBeInTheDocument(), {
             timeout: 2000,
         });
@@ -677,7 +677,7 @@ describe("App", () => {
                 expect(await screen.findByText("no e-mail address")).toBeInTheDocument();
                 // Cancelled applications can't be invited.
                 expect(screen.getByRole("checkbox", { name: "Invite Joe Rex" })).toBeDisabled();
-                expect(screen.queryByText(/As a staff member/)).not.toBeInTheDocument();
+                expect(screen.queryByText(/As a member of the commission/)).not.toBeInTheDocument();
                 await user.click(screen.getByRole("checkbox", { name: "Invite Jane Roe" }));
                 await user.selectOptions(screen.getByLabelText("Add a referee who did not apply"), "John Doe");
                 await user.click(screen.getByRole("button", { name: "Add" }));
@@ -976,7 +976,7 @@ describe("App", () => {
                 const cancelled = await screen.findByRole("checkbox", { name: "Invite Joe Rex" });
                 expect(cancelled).toBeEnabled();
                 expect(
-                    screen.getByText(/As a staff member you may also invite cancelled applications/),
+                    screen.getByText(/As a member of the commission you may also invite cancelled applications/),
                 ).toBeInTheDocument();
                 await user.click(cancelled);
                 await user.click(screen.getByRole("button", { name: "Save" }));
@@ -1235,7 +1235,7 @@ describe("App", () => {
         logIn();
         renderApp("/profile");
         expect(await screen.findByRole("heading", { name: "John Doe (john)" })).toBeInTheDocument();
-        expect(await screen.findByText("Address")).toBeInTheDocument();
+        expect(await screen.findByText("Address", { selector: ".card-title" })).toBeInTheDocument();
         expect(await screen.findByText(/Regional \(2024-05-01\)/)).toBeInTheDocument();
         expect(screen.getByText(", passed")).toBeInTheDocument();
     });

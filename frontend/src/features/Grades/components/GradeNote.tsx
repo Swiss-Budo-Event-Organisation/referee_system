@@ -1,5 +1,6 @@
 import { FormEvent, useId, useState } from "react";
 import { Alert, Form } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { useUpdateGradeMutation } from "../hooks/useGradeQueries";
@@ -14,6 +15,7 @@ type Props = {
 
 /** A note of a grade with a button to save it. */
 function GradeNote({ grade, field, label, help }: Props) {
+    const { t } = useTranslation(["grades", "common"]);
     const id = useId();
     const saved = grade[field] ?? "";
     const [value, setValue] = useState(saved);
@@ -27,9 +29,9 @@ function GradeNote({ grade, field, label, help }: Props) {
             {
                 onSuccess: () => {
                     setErrors([]);
-                    toast.success(`The ${label.toLowerCase()} was saved.`);
+                    toast.success(t("note.saved", { label }));
                 },
-                onError: (error) => setErrors(errorMessages(error, `The ${label.toLowerCase()} could not be saved.`)),
+                onError: (error) => setErrors(errorMessages(error, t("note.saveFailed", { label }))),
             },
         );
     }
@@ -56,10 +58,10 @@ function GradeNote({ grade, field, label, help }: Props) {
                 size="sm"
                 variant="outline-primary"
                 busy={mutation.isPending}
-                busyLabel="Saving…"
+                busyLabel={t("common:saving")}
                 disabled={value === saved && !mutation.isPending}
             >
-                Save <span className="visually-hidden">{label.toLowerCase()}</span>
+                {t("common:actions.save")} <span className="visually-hidden">{label}</span>
             </SubmitButton>
         </Form>
     );

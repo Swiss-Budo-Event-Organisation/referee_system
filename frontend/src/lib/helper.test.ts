@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractDay, extractTime, formatDate, formattedDateRange, license } from "./helper";
+import i18n from "../i18n";
 
 describe("helper", () => {
     it("formats dates in en-GB", () => {
@@ -14,6 +15,15 @@ describe("helper", () => {
 
     it("extracts day and time", () => {
         expect(extractDay("2024-12-01T09:05")).toBe("Sunday (1 Dec)");
+        expect(extractTime("2024-12-01T09:05")).toBe("09:05");
+    });
+
+    it("formats dates in the language shown", async () => {
+        await i18n.changeLanguage("de");
+        expect(extractDay("2024-12-01T09:05")).toMatch(/^Sonntag \(1\. Dez/);
+        expect(formatDate(new Date(2024, 11, 1))).toBe("01.12.2024");
+        await i18n.changeLanguage("fr");
+        expect(extractDay("2024-12-01T09:05")).toMatch(/^dimanche \(1 déc/);
         expect(extractTime("2024-12-01T09:05")).toBe("09:05");
     });
 

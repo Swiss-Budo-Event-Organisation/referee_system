@@ -1,38 +1,39 @@
 import { RefObject, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
+import i18n from "../i18n";
 
-const APP = "Referee Admin";
-
-/** The pages' titles by path, the most specific first. */
+/** The keys of the pages' titles (in "common", under "titles") by path, the most specific first. */
 const TITLES: [RegExp, string][] = [
-    [/^\/events\/new$/, "New event"],
-    [/^\/events\/past$/, "Past events"],
-    [/^\/events\/\d+\/details$/, "Applications overview"],
-    [/^\/events\/\d+\/edit$/, "Edit event"],
-    [/^\/events\/\d+$/, "Event"],
-    [/^\/events$/, "Upcoming events"],
-    [/^\/competitions\/\d+\/invitation$/, "Invitation"],
-    [/^\/competitions\/\d+\/attendance\/grades$/, "Grades"],
-    [/^\/competitions\/\d+\/attendance$/, "Attendance"],
-    [/^\/users\/new$/, "Add user"],
-    [/^\/users$/, "Users"],
-    [/^\/profile$/, "Profile"],
-    [/^\/applications$/, "My applications"],
-    [/^\/security$/, "Security"],
-    [/^\/onboarding$/, "Welcome"],
-    [/^\/users\/pending$/, "Accounts awaiting approval"],
-    [/^\/confirm-email$/, "Confirm your e-mail address"],
-    [/^\/set-password$/, "Set your password"],
-    [/^\/login$/, "Log in"],
-    [/^\/logout$/, "Log out"],
-    [/^\/register$/, "Register"],
+    [/^\/events\/new$/, "newEvent"],
+    [/^\/events\/past$/, "pastEvents"],
+    [/^\/events\/\d+\/details$/, "applicationsOverview"],
+    [/^\/events\/\d+\/edit$/, "editEvent"],
+    [/^\/events\/\d+$/, "event"],
+    [/^\/events$/, "upcomingEvents"],
+    [/^\/competitions\/\d+\/invitation$/, "invitation"],
+    [/^\/competitions\/\d+\/attendance\/grades$/, "grades"],
+    [/^\/competitions\/\d+\/attendance$/, "attendance"],
+    [/^\/users\/new$/, "addUser"],
+    [/^\/users$/, "users"],
+    [/^\/profile$/, "profile"],
+    [/^\/applications$/, "applications"],
+    [/^\/security$/, "security"],
+    [/^\/onboarding$/, "welcome"],
+    [/^\/users\/pending$/, "pendingAccounts"],
+    [/^\/confirm-email$/, "confirmEmail"],
+    [/^\/set-password$/, "setPassword"],
+    [/^\/login$/, "login"],
+    [/^\/logout$/, "logout"],
+    [/^\/register$/, "register"],
 ];
 
 /** The title of the page at the path, e.g. "Profile – Referee Admin". */
 export function pageTitle(pathname: string): string {
     const path = pathname.replace(/\/+$/, "") || "/";
-    const title = TITLES.find(([pattern]) => pattern.test(path))?.[1];
-    return title ? `${title} – ${APP}` : APP;
+    const key = TITLES.find(([pattern]) => pattern.test(path))?.[1];
+    const app = i18n.t("app");
+    return key ? `${i18n.t(`titles.${key}` as "titles.event")} – ${app}` : app;
 }
 
 /**
@@ -42,9 +43,12 @@ export function pageTitle(pathname: string): string {
  */
 export function usePageTitle(main: RefObject<HTMLElement | null>) {
     const { pathname } = useLocation();
+    const { i18n: current } = useTranslation();
     const first = useRef(true);
     useEffect(() => {
         document.title = pageTitle(pathname);
+    }, [pathname, current.language]);
+    useEffect(() => {
         if (first.current) {
             first.current = false;
             return;

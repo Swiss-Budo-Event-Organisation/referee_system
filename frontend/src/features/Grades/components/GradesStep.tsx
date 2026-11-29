@@ -1,6 +1,7 @@
 import { FormEvent, KeyboardEvent, useState } from "react";
 import { Alert, Badge, Button, Form, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
@@ -54,15 +55,16 @@ function notesShortcut(onNotes: () => void) {
 }
 
 function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
+    const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     if (!row.can_grade) {
         return (
             <td className="text-body-secondary">
                 {row.grade ? (
                     <>
-                        <strong className="text-body">{row.grade.grade ?? "–"}</strong> (you can't grade yourself)
+                        <strong className="text-body">{row.grade.grade ?? "–"}</strong> {t("step.notSelfShort")}
                     </>
                 ) : (
-                    "You can't grade yourself."
+                    t("step.notSelf")
                 )}
             </td>
         );
@@ -76,7 +78,7 @@ function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
                 autoComplete="off"
                 style={{ maxWidth: "7rem" }}
                 placeholder={`${MIN_GRADE}–${MAX_GRADE}`}
-                aria-label={`Grade of ${row.name}`}
+                aria-label={t("step.gradeOf", { name: row.name })}
                 aria-keyshortcuts="Alt+N"
                 value={entry.grade}
                 isInvalid={error !== null}
@@ -90,6 +92,7 @@ function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
 }
 
 function NotesCell({ row, entry, onNotes }: RowProps) {
+    const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     const count = noteCount(entry);
     return (
         <td className="text-end">
@@ -99,9 +102,9 @@ function NotesCell({ row, entry, onNotes }: RowProps) {
                 size="sm"
                 tabIndex={-1}
                 onClick={onNotes}
-                aria-label={`Notes for ${row.name}`}
+                aria-label={t("step.notesFor", { name: row.name })}
             >
-                <i className="bi bi-chat-left-text" aria-hidden="true" /> Notes
+                <i className="bi bi-chat-left-text" aria-hidden="true" /> {t("step.notes")}
                 {count > 0 && (
                     <Badge bg="secondary" className="ms-1">
                         {count}
@@ -113,11 +116,14 @@ function NotesCell({ row, entry, onNotes }: RowProps) {
 }
 
 function NameCell({ row, licenses, entry }: { row: AttendanceRowType; licenses: LicenseType[]; entry: GradeFormRow }) {
+    const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     return (
         <td className="text-break">
             {row.name}
             {isExamCandidate(row) && row.can_grade && (
-                <div className="small text-body-secondary">{license(entry.exam.license, licenses) ?? "License"}</div>
+                <div className="small text-body-secondary">
+                    {license(entry.exam.license, licenses) ?? t("accounts:exams.license")}
+                </div>
             )}
         </td>
     );
@@ -134,6 +140,7 @@ function RefereeRow(props: RowProps) {
 }
 
 function CandidateRow(props: RowProps) {
+    const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     const { row, entry, examiner, disabled, onChange, onNotes } = props;
     return (
         <tr>
@@ -144,24 +151,25 @@ function CandidateRow(props: RowProps) {
                     <Form.Select
                         size="sm"
                         style={{ minWidth: "7rem" }}
-                        aria-label={`Exam result of ${row.name}`}
+                        aria-label={t("step.examResultOf", { name: row.name })}
                         aria-keyshortcuts="Alt+N"
                         value={entry.exam.result}
                         disabled={disabled}
                         onKeyDown={notesShortcut(onNotes)}
                         onChange={(e) => onChange({ exam: { ...entry.exam, result: e.target.value as ExamResult } })}
                     >
-                        <option value="">Choose…</option>
-                        <option value="passed">Passed</option>
-                        <option value="failed">Failed</option>
+                        <option value="">{t("common:select.choose")}</option>
+                        <option value="passed">{t("user:exams.passed")}</option>
+                        <option value="failed">{t("user:exams.failed")}</option>
                     </Form.Select>
                 ) : (
                     <span className="text-body-secondary">
-                        {row.exam ? (row.exam.passed ? "Passed" : "Failed") : "–"}
+                        {row.exam ? (row.exam.passed ? t("user:exams.passed") : t("user:exams.failed")) : "–"}
                         {row.can_grade && (
                             <span className="d-block small">
-                                Only examiners of {license(entry.exam.license, props.licenses) ?? "the license"} can
-                                enter it.
+                                {t("step.onlyExaminers", {
+                                    license: license(entry.exam.license, props.licenses) ?? t("step.theLicense"),
+                                })}
                             </span>
                         )}
                     </span>
@@ -173,6 +181,7 @@ function CandidateRow(props: RowProps) {
 }
 
 function GradesContent({ data }: { data: AttendanceOverviewType }) {
+    const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     const competition = data.competition;
     const licenses = (useLicenseQuery().data ?? []) as LicenseType[];
     const [form, setForm] = useState(() => gradesForm(data));
@@ -186,7 +195,9 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
     useUnsavedChangesGuard(dirty, confirm, {
         choose,
         label: (pathname) =>
-            pathname === stepPath(competition.id, "attendance") ? "Save and open attendance" : "Save and leave",
+            pathname === stepPath(competition.id, "attendance")
+                ? t("step.saveAndOpen")
+                : t("common:unsaved.saveAndLeave"),
         save: persist,
     });
 
@@ -230,10 +241,10 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
             const fresh = gradesForm(result);
             setForm(fresh);
             setSaved(JSON.stringify(gradesPayload(result, fresh)));
-            toast.success("The grades were saved.");
+            toast.success(t("step.saved"));
             return true;
         } catch (error) {
-            setErrors(errorMessages(error, "The grades could not be saved."));
+            setErrors(errorMessages(error, t("step.saveFailed")));
             return false;
         }
     }
@@ -241,8 +252,7 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
     if (rows.length === 0) {
         return (
             <p className="text-body-secondary">
-                Nobody is marked as attended yet.{" "}
-                <Link to={stepPath(competition.id, "attendance")}>Confirm the attendance first.</Link>
+                {t("step.nobody")} <Link to={stepPath(competition.id, "attendance")}>{t("step.confirmFirst")}</Link>
             </p>
         );
     }
@@ -253,23 +263,20 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
             <Form onSubmit={save} noValidate>
                 {dialog}
                 <p className="text-body-secondary" id="grades-help">
-                    Grade those who attended, from {MIN_GRADE} to {MAX_GRADE} with up to two decimal places. Not every
-                    referee needs a grade.
-                    {competition.days > 1 &&
-                        ` The event lasts ${competition.days} days, but each referee gets only one grade for all of it.`}{" "}
-                    Tab moves from field to field; the notes are optional, open them with the button or Alt+N.
+                    {t("step.help", { min: MIN_GRADE, max: MAX_GRADE })}
+                    {competition.days > 1 && ` ${t("step.helpDays", { count: competition.days })}`} {t("step.helpKeys")}
                 </p>
                 {referees.length > 0 && (
                     <section aria-labelledby="grades-referees" className="mb-4">
                         <h2 id="grades-referees" className="h5">
-                            Referees
+                            {t("step.referees")}
                         </h2>
                         <Table size="sm" hover responsive className="align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Referee</th>
-                                    <th>Grade</th>
-                                    <th className="text-end">Notes</th>
+                                    <th>{t("attendanceStep.referee")}</th>
+                                    <th>{t("user:exams.grade")}</th>
+                                    <th className="text-end">{t("step.notes")}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -283,15 +290,15 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
                 {candidates.length > 0 && (
                     <section aria-labelledby="grades-candidates" className="mb-4">
                         <h2 id="grades-candidates" className="h5">
-                            Exam candidates
+                            {t("step.candidates")}
                         </h2>
                         <Table size="sm" hover responsive className="align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Candidate</th>
-                                    <th>Grade</th>
-                                    <th>Exam result</th>
-                                    <th className="text-end">Notes</th>
+                                    <th>{t("step.candidate")}</th>
+                                    <th>{t("user:exams.grade")}</th>
+                                    <th>{t("step.examResult")}</th>
+                                    <th className="text-end">{t("step.notes")}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -316,11 +323,11 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
                     </Alert>
                 )}
                 <div className="d-flex flex-wrap gap-2">
-                    <SubmitButton busy={busy} busyLabel="Saving…">
-                        Save grades
+                    <SubmitButton busy={busy} busyLabel={t("common:saving")}>
+                        {t("step.submit")}
                     </SubmitButton>
                     <Link to={stepPath(competition.id, "attendance")} className="btn btn-outline-secondary">
-                        Back to attendance
+                        {t("step.back")}
                     </Link>
                 </div>
             </Form>

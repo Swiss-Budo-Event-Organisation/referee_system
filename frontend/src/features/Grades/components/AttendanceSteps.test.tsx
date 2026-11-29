@@ -249,7 +249,8 @@ describe("exam results for non-examiners", () => {
         renderAt("/competitions/3/attendance/grades");
         const candidates = within(await screen.findByRole("region", { name: "Exam candidates" }));
         expect(candidates.queryByLabelText("Exam result of Eva Exam")).not.toBeInTheDocument();
-        expect(candidates.getByText(/Only examiners of Regional can/)).toBeInTheDocument();
+        // The license names load on their own, so the text names the license once they are there.
+        expect(await candidates.findByText(/Only examiners of Regional can/)).toBeInTheDocument();
     });
 });
 

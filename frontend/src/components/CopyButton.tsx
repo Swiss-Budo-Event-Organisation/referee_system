@@ -1,10 +1,11 @@
 import { RefObject, useEffect, useState } from "react";
 import { Button } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     /** The text to copy. */
     text: string;
-    /** What is copied, for screen readers, e.g. "subject": the button is named "Copy subject". */
+    /** What is copied, for screen readers, e.g. "subject": the button is named "Copy subject". Already translated. */
     what: string;
     /** The field that shows the text; it is selected when the clipboard can't be used. */
     target?: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
@@ -29,7 +30,8 @@ const FEEDBACK_MS = 2000;
  */
 export function CopyButton({ text, what, target, size = "sm", className }: Props) {
     const [state, setState] = useState<State>("idle");
-    const [manualHint, setManualHint] = useState("Press Ctrl+C to copy");
+    const { t } = useTranslation();
+    const [manualTouch, setManualTouch] = useState(false);
 
     useEffect(() => {
         if (state !== "copied") return;
@@ -48,20 +50,27 @@ export function CopyButton({ text, what, target, size = "sm", className }: Props
                 field.focus();
                 field.select();
             }
-            setManualHint(touch() ? "Text selected – use Copy from the menu" : "Press Ctrl+C to copy");
+            setManualTouch(touch());
             setState("manual");
         }
     }
 
-    const label = state === "copied" ? "Copied" : "Copy";
+    const copied = state === "copied";
+    const label = copied ? t("copy.copied") : t("copy.copy");
+    const manualHint = manualTouch ? t("copy.useMenu") : t("copy.pressCtrlC");
     return (
         <span className={`d-inline-flex align-items-center gap-2 ${className ?? ""}`}>
             {/* The name starts with the visible label and says what is copied. */}
-            <Button variant="outline-secondary" size={size} onClick={copy} aria-label={`${label} ${what}`}>
+            <Button
+                variant="outline-secondary"
+                size={size}
+                onClick={copy}
+                aria-label={copied ? t("copy.copiedWhat", { what }) : t("copy.copyWhat", { what })}
+            >
                 <i className={`bi ${state === "copied" ? "bi-check-lg" : "bi-clipboard"}`} aria-hidden="true" /> {label}
             </Button>
             <span role="status" className={state === "manual" ? "small text-body-secondary" : "visually-hidden"}>
-                {state === "manual" ? manualHint : state === "copied" ? "Copied" : ""}
+                {state === "manual" ? manualHint : copied ? t("copy.copied") : ""}
             </span>
         </span>
     );

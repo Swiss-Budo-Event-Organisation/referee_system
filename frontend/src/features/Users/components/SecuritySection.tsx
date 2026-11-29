@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { fieldErrors } from "../../Accounts/utils/Accounts";
@@ -15,6 +16,7 @@ const errorText = (error: unknown) => Object.values(fieldErrors(error)).flat().j
  * the details above.
  */
 function SecuritySection({ user, security }: { user: ManagedUserType; security: SecurityType }) {
+    const { t } = useTranslation(["users", "common"]);
     const [confirming, setConfirming] = useState(false);
     const queryClient = useQueryClient();
     const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username;
@@ -37,32 +39,29 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
     return (
         <section aria-labelledby={headingId} className="mt-4 pt-3 border-top">
             <h5 id={headingId} className="h6">
-                Security
+                {t("common:nav.security")}
             </h5>
-            <p className="small text-body-secondary">These actions take effect at once, without saving.</p>
+            <p className="small text-body-secondary">{t("security.intro")}</p>
 
             <p className="mb-2">
-                {factors ? `${name} has set up ${factors}.` : `${name} has not set up a second factor.`}
+                {factors ? t("security.factors", { name, factors }) : t("security.noFactors", { name })}
             </p>
             {confirming ? (
                 <Alert variant="warning">
-                    <p>
-                        Remove {factors} of {name}? They then log in with their password alone and can set up a second
-                        factor again.
-                    </p>
+                    <p>{t("security.removeConfirm", { name, factors })}</p>
                     <div className="d-flex flex-wrap gap-2">
                         <SubmitButton
                             type="button"
                             variant="danger"
                             size="sm"
                             busy={remove.isPending}
-                            busyLabel="Removing…"
+                            busyLabel={t("security.removing")}
                             onClick={() => remove.mutate()}
                         >
-                            Remove
+                            {t("common:actions.remove")}
                         </SubmitButton>
                         <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
-                            Cancel
+                            {t("common:actions.cancel")}
                         </Button>
                     </div>
                 </Alert>
@@ -76,7 +75,7 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
                         setConfirming(true);
                     }}
                 >
-                    Remove second factors
+                    {t("security.remove")}
                 </Button>
             )}
             {remove.isError && (
@@ -86,22 +85,21 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
             )}
 
             <p className="mt-3 mb-2 small text-body-secondary" id={`${headingId}-link-help`}>
-                Sends {name} an e-mail with a link to set a new password. Links sent before stop working; the current
-                password keeps working until a new one is set.
+                {t("security.linkHelp", { name })}
             </p>
             <SubmitButton
                 type="button"
                 variant="outline-secondary"
                 size="sm"
                 busy={link.isPending}
-                busyLabel="Sending…"
+                busyLabel={t("security.sending")}
                 disabled={!user.email}
                 aria-describedby={`${headingId}-link-help`}
                 onClick={() => link.mutate()}
             >
-                Send password link
+                {t("security.sendLink")}
             </SubmitButton>
-            {!user.email && <p className="small text-body-secondary mt-1 mb-0">{name} has no e-mail address.</p>}
+            {!user.email && <p className="small text-body-secondary mt-1 mb-0">{t("security.noEmail", { name })}</p>}
             {link.isError && (
                 <Alert variant="danger" className="mt-2" role="alert">
                     {errorText(link.error)}

@@ -263,7 +263,7 @@ describe("grades of applications", () => {
         expect(note).toHaveValue("Work on the timing");
         await user.clear(note);
         await user.type(note, "Better timing");
-        await user.click(dialog.getByRole("button", { name: "Save personal note" }));
+        await user.click(dialog.getByRole("button", { name: "Save Personal note" }));
         expect(api.patch).toHaveBeenCalledWith("/api/grades/50/", { personal_note: "Better timing" });
     });
 

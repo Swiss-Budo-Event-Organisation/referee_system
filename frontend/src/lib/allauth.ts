@@ -12,6 +12,7 @@
  * and needsReauthentication).
  */
 import axios from "axios";
+import i18n from "../i18n";
 import { ALLAUTH_URL, clearTokens, setTokens, validToken } from "./auth";
 import type { GuardFields } from "./guard";
 import { getCredential } from "./webauthn";
@@ -97,7 +98,7 @@ export function isLoggedIn(res: AllauthResponse): boolean {
     return res.status === 200 && Boolean(res.meta?.access_token);
 }
 
-export function errorMessage(res: AllauthResponse, fallback = "That did not work."): string {
+export function errorMessage(res: AllauthResponse, fallback = i18n.t("errors.generic")): string {
     return res.errors?.map((error) => error.message).join(" ") || fallback;
 }
 

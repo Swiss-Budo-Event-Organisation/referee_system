@@ -1,8 +1,9 @@
 import { FormEvent, useState } from "react";
 import { Button, Col, Form, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import CollapsibleCard from "../../../components/CollapsibleCard";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
-import { APPLICATION_STATUSES } from "../../Events/utils/Application";
+import { applicationStatuses } from "../../Events/utils/Application";
 import { HistoricSearchType, isEmptySearch, NO_HISTORIC_SEARCH } from "../utils/User";
 
 type HistoricSearchFormProps = {
@@ -18,6 +19,7 @@ type HistoricSearchFormProps = {
  * unless a search is shown.
  */
 function HistoricSearchForm({ onSearch, active }: HistoricSearchFormProps) {
+    const { t } = useTranslation("user");
     const [criteria, setCriteria] = useState<HistoricSearchType>(active ?? NO_HISTORIC_SEARCH);
     const set = (changes: Partial<HistoricSearchType>) => setCriteria((current) => ({ ...current, ...changes }));
 
@@ -33,14 +35,12 @@ function HistoricSearchForm({ onSearch, active }: HistoricSearchFormProps) {
 
     return (
         <div className="mb-3">
-            <CollapsibleCard title="Historic search" defaultOpen={active !== null}>
-                <Form onSubmit={submit} aria-label="Historic search">
-                    <p className="small text-body-secondary">
-                        Searches all your applications, also those not loaded yet. Every field is optional.
-                    </p>
+            <CollapsibleCard title={t("historic.title")} defaultOpen={active !== null}>
+                <Form onSubmit={submit} aria-label={t("historic.title")}>
+                    <p className="small text-body-secondary">{t("historic.intro")}</p>
                     <Row className="g-2">
                         <Form.Group as={Col} sm={6} lg={3} controlId="historic-start-after">
-                            <Form.Label className="small mb-1">Starting from</Form.Label>
+                            <Form.Label className="small mb-1">{t("historic.startAfter")}</Form.Label>
                             <Form.Control
                                 type="date"
                                 value={criteria.start_after}
@@ -49,7 +49,7 @@ function HistoricSearchForm({ onSearch, active }: HistoricSearchFormProps) {
                             />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3} controlId="historic-start-before">
-                            <Form.Label className="small mb-1">Starting until</Form.Label>
+                            <Form.Label className="small mb-1">{t("historic.startBefore")}</Form.Label>
                             <Form.Control
                                 type="date"
                                 value={criteria.start_before}
@@ -58,43 +58,43 @@ function HistoricSearchForm({ onSearch, active }: HistoricSearchFormProps) {
                             />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3} controlId="historic-location">
-                            <Form.Label className="small mb-1">Location</Form.Label>
+                            <Form.Label className="small mb-1">{t("historic.location")}</Form.Label>
                             <Form.Control
                                 type="search"
                                 value={criteria.location}
-                                placeholder="Name, address, city…"
+                                placeholder={t("historic.locationPlaceholder")}
                                 onChange={(e) => set({ location: e.target.value })}
                             />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3}>
                             <Form.Label className="small mb-1" htmlFor="historic-status">
-                                Status
+                                {t("historic.status")}
                             </Form.Label>
                             <MultiSelectDropdown
                                 id="historic-status"
-                                options={APPLICATION_STATUSES}
+                                options={applicationStatuses()}
                                 selected={criteria.status}
                                 onChange={(status) => set({ status })}
-                                placeholder="Any status"
-                                searchPlaceholder="Search status…"
+                                placeholder={t("historic.anyStatus")}
+                                searchPlaceholder={t("historic.searchStatus")}
                             />
                         </Form.Group>
                         <Form.Group as={Col} lg={9} controlId="historic-text">
-                            <Form.Label className="small mb-1">Text</Form.Label>
+                            <Form.Label className="small mb-1">{t("historic.text")}</Form.Label>
                             <Form.Control
                                 type="search"
                                 value={criteria.search}
-                                placeholder="Anywhere in the application, competition or event"
+                                placeholder={t("historic.textPlaceholder")}
                                 onChange={(e) => set({ search: e.target.value })}
                             />
                         </Form.Group>
                         <Col lg={3} className="d-flex align-items-end gap-2">
                             <Button type="submit" className="flex-grow-1">
-                                <i className="bi bi-search me-1" aria-hidden="true" /> Search
+                                <i className="bi bi-search me-1" aria-hidden="true" /> {t("historic.search")}
                             </Button>
                             {(active !== null || !isEmptySearch(criteria)) && (
                                 <Button variant="outline-secondary" onClick={reset}>
-                                    Reset
+                                    {t("historic.reset")}
                                 </Button>
                             )}
                         </Col>

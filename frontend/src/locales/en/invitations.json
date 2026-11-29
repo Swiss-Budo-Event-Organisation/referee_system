@@ -1,0 +1,109 @@
+{
+  "groups": {
+    "head_referee": "Head referee",
+    "observer": "Observers",
+    "referee": "Referees",
+    "exam_candidate": "Exam candidates",
+    "candidate": "Candidates"
+  },
+  "copy": {
+    "invalid": "Enter a valid e-mail address.",
+    "duplicate": "This address was already added."
+  },
+  "unknownReferee": "Unknown referee",
+  "email": {
+    "title": "E-mail to send yourself",
+    "subject": "Subject",
+    "subjectWhat": "subject",
+    "recipients": "Recipients",
+    "recipientsWhat": "recipients",
+    "recipientsHint": "Paste them into BCC, or To, of your e-mail.",
+    "missing": "No e-mail address for: {{names}}.",
+    "text": "Text",
+    "textWhat": "text"
+  },
+  "table": {
+    "none": "No applications yet. Add referees below.",
+    "invite": "Invite",
+    "referee": "Referee",
+    "status": "Status",
+    "role": "Role",
+    "applied": "Applied on",
+    "inviteName": "Invite {{name}}",
+    "noEmailTitle": "This referee will not get the e-mail.",
+    "noEmail": "no e-mail address",
+    "notApplied": "Not applied",
+    "remove": "Remove {{name}}",
+    "roleOf": "Role of {{name}}"
+  },
+  "add": {
+    "label": "Add a referee who did not apply",
+    "choose": "Choose a referee…",
+    "add": "Add"
+  },
+  "recipients": {
+    "unknownUser": "Unknown user",
+    "title": "Further recipients",
+    "addUserLabel": "Add a user as recipient",
+    "chooseUser": "Choose a user…",
+    "addUser": "Add user",
+    "addEmailLabel": "Add an e-mail address as recipient",
+    "addEmail": "Add address",
+    "help": "They get a copy of the e-mail, like you."
+  },
+  "preview": {
+    "label": "E-mail preview",
+    "invited": "Invited referees ({{count}}):",
+    "none": "No referee selected yet."
+  },
+  "view": {
+    "sent": "The invitation was sent.",
+    "saved": "The invitation was saved.",
+    "missingEmail": "No e-mail address, so no e-mail for: {{names}}.",
+    "saveFailed": "The invitation could not be saved.",
+    "markedSent": "The invitation was marked as sent without e-mail.",
+    "markFailed": "The invitation could not be marked as sent.",
+    "referees_one": "{{count}} referee",
+    "referees_other": "{{count}} referees",
+    "sendTo": "The e-mail goes to {{referees}}.",
+    "sendToWithCopies_one": "The e-mail goes to {{referees}} and {{count}} further recipient.",
+    "sendToWithCopies_other": "The e-mail goes to {{referees}} and {{count}} further recipients.",
+    "noCallBack": "Sent e-mails cannot be called back.",
+    "sendUpdateTitle": "Send the update?",
+    "sendTitle": "Send the invitation?",
+    "sendUpdate": "Send update",
+    "send": "Send invitation",
+    "markTitle": "Mark as sent without e-mail?",
+    "markBody": "Nobody gets an e-mail. The referees are marked as invited and declined exactly as when sending. Send the e-mail yourself: its text is shown next, and “Copy e-mail” shows it again.",
+    "mark": "Mark as sent",
+    "missing": {
+      "referee": "at least one referee",
+      "head": "the head referee",
+      "subject": "a subject"
+    },
+    "lastMarked": "The invitation was marked as sent on {{date}} without e-mail.",
+    "lastSent": "The invitation was sent on {{date}}.",
+    "goesAsUpdate": "Changes you send now go out as an update to all invited referees.",
+    "notSentYet": "The changes saved since then are not sent yet.",
+    "draft": "Draft saved on {{date}}. Not sent yet.",
+    "selected": "{{selected}} selected",
+    "selectedOf": "{{selected}} selected of {{needed}} needed",
+    "rolesHelp": "Each invited referee has a role. There is one head referee: choosing another makes the previous one a referee.",
+    "statusHelp": "Saving marks the selected applications as selected and the others as not selected. Sending marks them as invited and declined.",
+    "staffHelp": "As a member of the commission you may also invite cancelled applications; they become selected, and invited once sent.",
+    "email": "E-mail",
+    "message": "Message",
+    "messagePlaceholder": "Information for the invited referees…",
+    "greetingHelp": "Each e-mail starts with a personal greeting (“Dear …”), so start your message without one.",
+    "contentHelp": "The e-mail also contains the date and place and the invited referees grouped by role. You get a copy.",
+    "toSend": "To send, choose {{missing}}.",
+    "more": "More send options",
+    "copyEmail": "Copy e-mail…",
+    "markMenu": "Mark as sent without e-mail…",
+    "emailFailed": "The e-mail could not be made.",
+    "notFound": "This competition does not exist.",
+    "forbidden": "Only the invitor of this competition may invite referees.",
+    "loadFailed": "The invitation could not be loaded. Please reload the page.",
+    "refereesFailed": "The referees could not be loaded. Please reload the page."
+  }
+}

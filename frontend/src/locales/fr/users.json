@@ -1,0 +1,64 @@
+{
+  "factors": {
+    "totp": "une application d'authentification",
+    "recoveryCodes": "des codes de récupération",
+    "passkeys_one": "{{count}} clé d'accès",
+    "passkeys_other": "{{count}} clés d'accès",
+    "passkeys_many": "{{count}} clés d'accès",
+    "list": "{{first}} et {{last}}"
+  },
+  "create": {
+    "forbidden": "Vous n'êtes pas autorisé·e à créer des utilisateurs.",
+    "done": "{{name}} a été créé·e sous le nom {{username}} et invité·e par e-mail.",
+    "intro": "Le nouvel utilisateur est approuvé immédiatement. Il reçoit un e-mail avec un lien pour définir son mot de passe, puis complète lui-même son profil.",
+    "emailHelp": "L'invitation à définir le mot de passe est envoyée à cette adresse.",
+    "usernameHelp": "Repris de l'adresse e-mail si laissé vide.",
+    "examsHelp": "Facultatif. Ils sont enregistrés comme réussis, sans évaluation.",
+    "creating": "Création…",
+    "submit": "Créer et inviter"
+  },
+  "delete": {
+    "done": "{{name}} a été supprimé·e.",
+    "title": "Supprimer {{name}} ?",
+    "body": "Le compte de {{name}} ({{username}}) sera supprimé, avec son profil, ses candidatures, évaluations et examens. Cette action est irréversible.",
+    "deleting": "Suppression…"
+  },
+  "edit": {
+    "done": "Les données de {{name}} ont été enregistrées.",
+    "label": "Modifier l'utilisateur",
+    "intro": "Ces données ne sont visibles par d'autres que si l'utilisateur les partage dans son profil.",
+    "title": "Modifier {{name}}",
+    "loadFailed": "L'utilisateur n'a pas pu être chargé."
+  },
+  "security": {
+    "intro": "Ces actions prennent effet immédiatement, sans enregistrement.",
+    "factors": "{{name}} a configuré {{factors}}.",
+    "noFactors": "{{name}} n'a configuré aucun second facteur.",
+    "removeConfirm": "Retirer {{factors}} de {{name}} ? La personne se connectera alors avec son seul mot de passe et pourra configurer à nouveau un second facteur.",
+    "removing": "Retrait…",
+    "remove": "Retirer les seconds facteurs",
+    "linkHelp": "Envoie à {{name}} un e-mail avec un lien pour définir un nouveau mot de passe. Les liens envoyés auparavant ne fonctionnent plus ; le mot de passe actuel reste valable jusqu'à ce qu'un nouveau soit défini.",
+    "sending": "Envoi…",
+    "sendLink": "Envoyer le lien de mot de passe",
+    "noEmail": "{{name}} n'a pas d'adresse e-mail."
+  },
+  "list": {
+    "notShared": "Non partagé",
+    "deleteName": "Supprimer {{name}}",
+    "noLicense": "Aucune licence",
+    "phone": "Téléphone",
+    "mobile": "Portable",
+    "loadFailed": "Les utilisateurs n'ont pas pu être chargés.",
+    "noMatch": "Aucun utilisateur ne correspond à la recherche.",
+    "none": "Il n'y a encore aucun utilisateur.",
+    "name": "Nom",
+    "license": "Licence la plus élevée",
+    "contact": "Contact",
+    "intro": "Les coordonnées, dates de naissance et adresses ne s'affichent que si l'utilisateur les partage dans son profil.",
+    "searchPlaceholder": "Rechercher par nom, licence, e-mail, téléphone ou adresse…",
+    "searchLabel": "Rechercher des utilisateurs",
+    "found_one": "{{found}} utilisateur sur {{count}} trouvé.",
+    "found_other": "{{found}} utilisateurs sur {{count}} trouvés.",
+    "found_many": "{{found}} utilisateurs sur {{count}} trouvés."
+  }
+}
