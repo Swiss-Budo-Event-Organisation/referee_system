@@ -1,5 +1,6 @@
 import api, { getRequest } from "../../../lib/api";
 import { AddressType } from "../../../lib/types";
+import { HeldExamination } from "../../Accounts/utils/Accounts";
 
 /**
  * A user as other users see them (api/profiles/). Each piece of personal
@@ -40,6 +41,32 @@ export type ManagedUserType = {
 };
 
 export type ManagedUserData = Omit<ManagedUserType, "id">;
+
+/** The permission to create users, who are then invited to set a password. */
+export const ADD_USERS = "auth.add_user";
+
+/**
+ * A user to create: the username is taken from the e-mail address if
+ * empty. Examinations they already passed may be recorded with them.
+ */
+export type NewUserData = {
+    first_name: string;
+    last_name: string;
+    email: string;
+    username: string;
+    examinations: HeldExamination[];
+};
+
+/** What the form to create users may offer: the licenses one may record examinations for. */
+export type CreateUserOptions = { examinable_licenses: number[] };
+
+export async function getCreateUserOptions(signal: AbortSignal): Promise<CreateUserOptions> {
+    return getRequest("/api/accounts/users/", signal);
+}
+
+export async function createUser(data: NewUserData): Promise<{ data: { id: number; username: string } }> {
+    return api.post("/api/accounts/users/", data);
+}
 
 export async function getUserProfiles(signal: AbortSignal): Promise<UserProfileType[]> {
     return getRequest("/api/profiles/", signal);

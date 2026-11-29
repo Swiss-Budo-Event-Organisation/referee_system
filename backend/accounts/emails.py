@@ -12,6 +12,7 @@ from accounts.models import Account
 from accounts.models import notified_approvers
 from accounts.models import pending_users
 from accounts.tokens import confirmation_url
+from accounts.tokens import set_password_url
 
 
 def _queue(template: str, subject: str, to: str, **context) -> None:
@@ -44,6 +45,19 @@ def account_approved(user: User) -> None:
             name=_name(user),
             url=confirmation_url(user),
         )
+
+
+def invitation(user: User, inviter: User) -> None:
+    """Invite a user someone created: they set a password, then log in."""
+    _queue(
+        "invitation",
+        "You have been invited to the Referee Admin",
+        user.email,
+        name=_name(user),
+        inviter=_name(inviter),
+        username=user.username,
+        url=set_password_url(user),
+    )
 
 
 def confirm_email(user: User) -> None:

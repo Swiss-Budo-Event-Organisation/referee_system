@@ -3,11 +3,13 @@ from django.urls import path
 
 from accounts.views import ApproveAccountView
 from accounts.views import ConfirmEmailView
+from accounts.views import CreateUserView
 from accounts.views import GroupListView
 from accounts.views import PendingAccountDetailView
 from accounts.views import PendingAccountsView
 from accounts.views import RegisterView
 from accounts.views import SendConfirmationView
+from accounts.views import SetPasswordView
 from api.views import AddressView
 from api.views import CompetitionApplicationsView
 from api.views import CompetitionAttendanceView
@@ -62,6 +64,8 @@ urlpatterns = [
         name="pending-approve",
     ),
     path("accounts/groups/", GroupListView.as_view(), name="group-list"),
+    path("accounts/users/", CreateUserView.as_view(), name="user-create"),
+    path("accounts/set-password/", SetPasswordView.as_view(), name="set-password"),
     path("accounts/confirm-email/", ConfirmEmailView.as_view(), name="confirm-email"),
     path(
         "accounts/confirm-email/send/",

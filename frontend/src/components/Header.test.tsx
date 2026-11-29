@@ -64,6 +64,19 @@ describe("Header", () => {
         expect(link).toHaveAttribute("href", "/accounts/pending");
     });
 
+    it("offers adding users to those with the permission", async () => {
+        renderHeader(["auth.add_user"], []);
+        const menu = await openUsersMenu();
+        expect(menu.getByRole("link", { name: "Add user" })).toHaveAttribute("href", "/users/new");
+        expect(menu.queryByRole("link", { name: /Pending accounts/ })).not.toBeInTheDocument();
+    });
+
+    it("hides adding users from those without the permission", async () => {
+        renderHeader([], []);
+        const menu = await openUsersMenu();
+        expect(menu.queryByRole("link", { name: "Add user" })).not.toBeInTheDocument();
+    });
+
     it("shows the pending accounts to those who may approve accounts", async () => {
         renderHeader(["accounts.approve_account"], []);
         const menu = await openUsersMenu();

@@ -13,14 +13,19 @@ from rest_framework.views import APIView
 
 from accounts import emails
 from accounts.models import pending_users
+from accounts.permissions import can_add_users
 from accounts.permissions import can_approve
 from accounts.permissions import can_view_pending
 from accounts.serializers import ApprovalSerializer
+from accounts.serializers import CreateUserSerializer
 from accounts.serializers import GroupSerializer
 from accounts.serializers import PendingAccountSerializer
 from accounts.serializers import RegistrationSerializer
+from accounts.serializers import SetPasswordSerializer
 from accounts.serializers import TokenSerializer
 from accounts.tokens import check_token
+from referee.models import RefereeLicense
+from referee.permissions import examinable_licenses
 
 
 class MayViewPendingAccounts(BasePermission):
@@ -35,6 +40,13 @@ class MayApproveAccounts(BasePermission):
 
     def has_permission(self, request, view):
         return can_approve(request.user)
+
+
+class MayAddUsers(BasePermission):
+    message = "You may not create users."
+
+    def has_permission(self, request, view):
+        return can_add_users(request.user)
 
 
 class RegistrationThrottle(AnonRateThrottle):
@@ -150,3 +162,50 @@ class SendConfirmationView(APIView):
             return Response({"detail": "Your e-mail address is already confirmed."})
         emails.confirm_email(user)
         return Response({"detail": "We sent you a link to confirm your address."})
+
+
+class CreateUserView(generics.CreateAPIView):
+    """
+    Create a user from the name and e-mail address (see
+    CreateUserSerializer). The user is approved at once and gets an e-mail
+    with a link to set their password.
+
+    GET tells the form what it may offer: the licenses the requester may
+    record examinations for with the new user.
+    """
+
+    serializer_class = CreateUserSerializer
+    permission_classes = [MayAddUsers]
+
+    def get(self, request):
+        user = request.user
+        licenses = (
+            RefereeLicense.objects.all()
+            if can_approve(user)
+            else examinable_licenses(user)
+        )
+        return Response(
+            {"examinable_licenses": sorted(licenses.values_list("pk", flat=True))}
+        )
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        user = serializer.save()
+        emails.invitation(user, self.request.user)
+
+
+class SetPasswordView(APIView):
+    """
+    An invited user sets their first password with the token from the
+    invitation, then logs in with it.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [RegistrationThrottle]
+
+    def post(self, request):
+        serializer = SetPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response({"detail": "Your password is set.", "username": user.username})
