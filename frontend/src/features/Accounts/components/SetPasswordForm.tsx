@@ -10,12 +10,12 @@ import { isLoggedIn, login } from "../../../lib/allauth";
 import { getUser } from "../../../lib/auth";
 import { FieldErrors, fieldErrors, PASSWORD_HELP, setPassword } from "../utils/Accounts";
 
-type State = { name: "form" } | { name: "login"; username: string };
+type State = { name: "form" } | { name: "login"; username: string; onboarded: boolean };
 
 /**
- * The first step of a user someone created: they set their password with
- * the link from the invitation, are logged in with it and go on to
- * complete their profile.
+ * Sets a password with the link from an invitation or one a staff member
+ * sent, then logs in with it. Invited users go on to complete their
+ * profile; others to the start page.
  */
 function SetPasswordForm({ token }: { token: string | null }) {
     const [errors, setErrors] = useState<FieldErrors>({});
@@ -48,8 +48,9 @@ function SetPasswordForm({ token }: { token: string | null }) {
         setSaving(true);
         setErrors({});
         let username: string;
+        let onboarded: boolean;
         try {
-            username = (await setPassword({ token: token as string, password, password_repeat })).data.username;
+            ({ username, onboarded } = (await setPassword({ token: token as string, password, password_repeat })).data);
         } catch (error) {
             const found = fieldErrors(error);
             // A bad link concerns the whole form, not a field.
@@ -64,14 +65,14 @@ function SetPasswordForm({ token }: { token: string | null }) {
                 // Whoever was logged in before is forgotten.
                 queryClient.clear();
                 setUser({ id: getUser(res.meta?.access_token), isAuthenticated: true });
-                navigate("/onboarding", { replace: true });
+                navigate(onboarded ? "/" : "/onboarding", { replace: true });
                 return;
             }
         } catch {
             /* Logging in is offered below. */
         }
         setSaving(false);
-        setState({ name: "login", username });
+        setState({ name: "login", username, onboarded });
     }
 
     if (state.name === "login") {
@@ -79,8 +80,8 @@ function SetPasswordForm({ token }: { token: string | null }) {
             <>
                 <h1>Set your password</h1>
                 <Alert variant="success">
-                    Your password is set. Log in with your username <strong>{state.username}</strong> to complete your
-                    profile.
+                    Your password is set. Log in with your username <strong>{state.username}</strong>
+                    {state.onboarded ? "." : " to complete your profile."}
                 </Alert>
                 <Link to="/login">Log in</Link>
             </>
@@ -90,9 +91,7 @@ function SetPasswordForm({ token }: { token: string | null }) {
     return (
         <>
             <h1>Set your password</h1>
-            <p className="text-body-secondary">
-                Choose the password you will log in with. Then you will be asked to complete your profile.
-            </p>
+            <p className="text-body-secondary">Choose the password you will log in with.</p>
             <Form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-3" aria-label="Set your password">
                 {errors.general?.map((message) => (
                     <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>

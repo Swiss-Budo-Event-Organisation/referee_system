@@ -18,6 +18,9 @@ class Account(models.Model):
     one they confirmed with a link (confirmed_email), so a changed address
     starts unconfirmed.
 
+    A link to set a password (an invitation, or one a staff member sends)
+    works only while it is the last one sent (password_link_sent).
+
     Staff members may subscribe to an e-mail when accounts await approval.
     """
 
@@ -46,6 +49,14 @@ class Account(models.Model):
     )
     confirmed_email = models.EmailField(
         blank=True, verbose_name=_("Confirmed e-mail address")
+    )
+    password_link_sent = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Password link sent"),
+        help_text=_(
+            "When the last link to set a password was sent. Older links no longer work."
+        ),
     )
     approval_notifications = models.CharField(
         max_length=10,

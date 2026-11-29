@@ -11,6 +11,9 @@ Who may manage other users from the user list: Django's add_user,
 change_user and delete_user permissions (auth.add_user, auth.change_user,
 auth.delete_user), granted to a user directly or by a group. Only
 superusers may manage superusers.
+
+Only staff members may reset another user's login security: remove their
+second factors or send them a link to set a new password.
 """
 
 from django.contrib.auth.models import Permission
@@ -86,3 +89,13 @@ def can_add_users(user) -> bool:
     return bool(
         user and user.is_authenticated and user.is_active and user.has_perm(ADD_USERS)
     )
+
+
+def can_reset_security(user, other) -> bool:
+    """
+    Whether the user may remove another user's second factors (authenticator
+    app, recovery codes and passkeys) and send them a link to set a new
+    password: staff members, for others than themselves, who change their
+    own in their account settings.
+    """
+    return _may_touch(user, other) and user.is_staff and user.pk != other.pk

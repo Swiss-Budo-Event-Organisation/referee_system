@@ -7,6 +7,7 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
 import { useManagedUserQuery } from "../hooks/useUserProfilesQuery";
+import SecuritySection from "./SecuritySection";
 import { ManagedUserData, ManagedUserType, updateManagedUser, UserProfileType } from "../utils/Users";
 
 type FieldProps = {
@@ -93,6 +94,7 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
                         );
                     })}
                 </Row>
+                {user.security && <SecuritySection user={user} security={user.security} />}
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onDone}>
@@ -106,7 +108,10 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
     );
 }
 
-/** Edits another user's name, username and contact details, for those who may change users. */
+/**
+ * Edits another user's name, username and contact details, for those who
+ * may change users. Staff members can also reset the user's login security.
+ */
 function EditUserModal({ user, show, onHide }: { user: UserProfileType; show: boolean; onHide: () => void }) {
     const query = useManagedUserQuery(user.id, show);
     const titleId = `edit-user-title-${user.id}`;

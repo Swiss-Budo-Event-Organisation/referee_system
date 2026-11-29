@@ -6,6 +6,8 @@ from accounts.models import Account
 from accounts.permissions import can_approve
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
+from accounts.permissions import can_reset_security
+from accounts.security import second_factors
 from accounts.serializers import AccountSerializer
 from accounts.serializers import email_taken
 from helper.serializers import AddressSerializer
@@ -244,6 +246,9 @@ class ManagedUserSerializer(serializers.ModelSerializer):
     name, username, e-mail address, phone numbers and date of birth, shared
     or not. The address, IBAN, sharing choices, password and permissions
     stay with the user and the admin.
+
+    Staff members also see which second factors the user set up (security),
+    to reset them; for others it is null.
     """
 
     phone = serializers.CharField(
@@ -253,6 +258,7 @@ class ManagedUserSerializer(serializers.ModelSerializer):
         source="referee.mobile", max_length=25, allow_blank=True, required=False
     )
     dob = serializers.DateField(source="referee.dob", allow_null=True, required=False)
+    security = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -265,8 +271,15 @@ class ManagedUserSerializer(serializers.ModelSerializer):
             "phone",
             "mobile",
             "dob",
+            "security",
         ]
         read_only_fields = ["id"]
+
+    def get_security(self, obj):
+        request = self.context.get("request")
+        if request is None or not can_reset_security(request.user, obj):
+            return None
+        return second_factors(obj)
 
     def validate_email(self, email):
         if email and email_taken(email, exclude=self.instance):

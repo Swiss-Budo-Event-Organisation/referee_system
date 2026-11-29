@@ -29,6 +29,13 @@ export type UserProfileType = {
  * What those who may change other users edit (api/users/<pk>/manage/),
  * shared or not. Empty phone numbers are "", a missing date of birth null.
  */
+/** The second factors a user set up, shown to staff members. */
+export type SecurityType = {
+    totp: boolean;
+    recovery_codes: boolean;
+    passkeys: number;
+};
+
 export type ManagedUserType = {
     id: number;
     username: string;
@@ -38,9 +45,11 @@ export type ManagedUserType = {
     phone: string;
     mobile: string;
     dob: string | null;
+    /** Null unless the current user is a staff member who may reset it. */
+    security: SecurityType | null;
 };
 
-export type ManagedUserData = Omit<ManagedUserType, "id">;
+export type ManagedUserData = Omit<ManagedUserType, "id" | "security">;
 
 /** The permission to create users, who are then invited to set a password. */
 export const ADD_USERS = "auth.add_user";
@@ -82,6 +91,27 @@ export async function updateManagedUser(pk: number, data: ManagedUserData) {
 
 export async function deleteUser(pk: number) {
     return api.delete(`/api/users/${pk}/manage/`);
+}
+
+/** The second factors in words, e.g. "an authenticator app and 2 passkeys". */
+export function describeFactors({ totp, recovery_codes, passkeys }: SecurityType): string {
+    const parts = [
+        totp && "an authenticator app",
+        recovery_codes && "recovery codes",
+        passkeys > 0 && (passkeys === 1 ? "1 passkey" : `${passkeys} passkeys`),
+    ].filter((part): part is string => Boolean(part));
+    if (parts.length <= 1) return parts[0] ?? "";
+    return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+/** Removes the user's authenticator app, recovery codes and passkeys. */
+export async function removeSecondFactors(pk: number): Promise<{ detail: string; removed: number }> {
+    return (await api.post(`/api/users/${pk}/security/remove-factors/`)).data;
+}
+
+/** Sends the user a link to set a new password; older links stop working. */
+export async function sendPasswordLink(pk: number): Promise<{ detail: string }> {
+    return (await api.post(`/api/users/${pk}/security/password-link/`)).data;
 }
 
 /** The address on one line, e.g. "Main Street 1, 3000 Bern, Switzerland". */

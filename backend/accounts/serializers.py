@@ -257,9 +257,9 @@ class CreateUserSerializer(serializers.ModelSerializer):
 
 class SetPasswordSerializer(serializers.Serializer):
     """
-    The first password of an invited user, set with the token from the
-    invitation. Setting it also confirms the e-mail address the link was
-    sent to.
+    A password set with the token from an invitation or from a link a
+    staff member sent. Setting it also confirms the e-mail address the link
+    was sent to.
     """
 
     token = serializers.CharField()

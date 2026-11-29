@@ -41,6 +41,7 @@ function renderAt(path: string, element: React.ReactNode, route = path.split("?"
                             <Route path={route} element={element} />
                             <Route path="/users" element={<p>The user list</p>} />
                             <Route path="/onboarding" element={<p>The onboarding</p>} />
+                            <Route path="/" element={<p>The start page</p>} />
                         </Routes>
                     </main>
                 </MemoryRouter>
@@ -172,7 +173,7 @@ describe("SetPasswordForm", () => {
         renderAt(token ? `/set-password?token=${token}` : "/set-password", <SetPasswordForm token={token} />);
 
     it("sets the password, logs in and goes on to the onboarding", async () => {
-        (api.post as Mock).mockResolvedValue({ data: { username: "nina.newbie" } });
+        (api.post as Mock).mockResolvedValue({ data: { username: "nina.newbie", onboarded: false } });
         (login as Mock).mockResolvedValue({ status: 200, meta: { access_token: makeToken(12) } });
         const user = userEvent.setup();
         const { container } = page();
@@ -190,6 +191,17 @@ describe("SetPasswordForm", () => {
         });
         expect(login).toHaveBeenCalledWith("nina.newbie", "an0ther-Pa55word");
         expect(setUser).toHaveBeenCalledWith({ id: 12, isAuthenticated: true });
+    });
+
+    it("goes to the start page if the profile is complete", async () => {
+        (api.post as Mock).mockResolvedValue({ data: { username: "jane", onboarded: true } });
+        (login as Mock).mockResolvedValue({ status: 200, meta: { access_token: makeToken(12) } });
+        const user = userEvent.setup();
+        page();
+        await user.type(screen.getByLabelText(/^Password/), "an0ther-Pa55word");
+        await user.type(screen.getByLabelText(/^Repeat the password/), "an0ther-Pa55word");
+        await user.click(screen.getByRole("button", { name: "Set password" }));
+        expect(await screen.findByText("The start page")).toBeInTheDocument();
     });
 
     it("checks that the passwords match before sending them", async () => {
@@ -216,7 +228,7 @@ describe("SetPasswordForm", () => {
     });
 
     it("offers to log in if that did not happen by itself", async () => {
-        (api.post as Mock).mockResolvedValue({ data: { username: "nina.newbie" } });
+        (api.post as Mock).mockResolvedValue({ data: { username: "nina.newbie", onboarded: false } });
         (login as Mock).mockResolvedValue({ status: 400, errors: [] });
         const user = userEvent.setup();
         page();

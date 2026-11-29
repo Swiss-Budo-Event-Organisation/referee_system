@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.models import Group
+from django.contrib.auth.models import User
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
@@ -15,7 +16,9 @@ from accounts import emails
 from accounts.models import pending_users
 from accounts.permissions import can_add_users
 from accounts.permissions import can_approve
+from accounts.permissions import can_reset_security
 from accounts.permissions import can_view_pending
+from accounts.security import remove_second_factors
 from accounts.serializers import ApprovalSerializer
 from accounts.serializers import CreateUserSerializer
 from accounts.serializers import GroupSerializer
@@ -196,8 +199,9 @@ class CreateUserView(generics.CreateAPIView):
 
 class SetPasswordView(APIView):
     """
-    An invited user sets their first password with the token from the
-    invitation, then logs in with it.
+    A user sets a password with the token from an invitation or from a
+    link a staff member sent, then logs in with it. Onboarded tells the
+    frontend whether the profile still needs completing.
     """
 
     permission_classes = [AllowAny]
@@ -208,4 +212,69 @@ class SetPasswordView(APIView):
         serializer = SetPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        return Response({"detail": "Your password is set.", "username": user.username})
+        return Response(
+            {
+                "detail": "Your password is set.",
+                "username": user.username,
+                "onboarded": user.account.onboarded,
+            }
+        )
+
+
+class MayResetSecurity(BasePermission):
+    message = "Only staff members may reset the login security of other users."
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_staff)
+
+    def has_object_permission(self, request, view, obj):
+        if obj.pk == request.user.pk:
+            self.message = "Change your own login security in your account settings."
+        return can_reset_security(request.user, obj)
+
+
+class SecurityView(generics.GenericAPIView):
+    queryset = User.objects.filter(is_active=True).select_related("account")
+    permission_classes = [IsAuthenticated, MayResetSecurity]
+
+
+class RemoveSecondFactorsView(SecurityView):
+    """
+    Remove another user's authenticator app, recovery codes and passkeys,
+    for example when they lost their phone. They then log in with the
+    password alone and may set up a second factor again.
+    """
+
+    def post(self, request, pk):
+        user = self.get_object()
+        removed = remove_second_factors(user)
+        if not removed:
+            return Response({"detail": "The user had no second factor.", "removed": 0})
+        return Response(
+            {
+                "detail": "The second factors were removed. "
+                "The user now logs in with the password alone.",
+                "removed": removed,
+            }
+        )
+
+
+class SendPasswordLinkView(SecurityView):
+    """
+    Send another user an e-mail with a link to set a new password. Links
+    sent before stop working; the current password keeps working until the
+    new one is set.
+    """
+
+    @transaction.atomic
+    def post(self, request, pk):
+        user = self.get_object()
+        if not user.email:
+            return Response(
+                {"detail": "The user has no e-mail address to send the link to."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        emails.password_link(user, request.user)
+        return Response(
+            {"detail": f"A link to set a new password was sent to {user.email}."}
+        )

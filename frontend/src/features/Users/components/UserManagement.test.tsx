@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { expectNoAxeViolations } from "../../../test/axe";
 import { profile } from "../test/fixtures";
+import { describeFactors, SecurityType } from "../utils/Users";
 import UserList from "./UserList";
 
 vi.mock("../../../lib/api", () => {
@@ -22,8 +23,10 @@ const MANAGED = {
     phone: "031 000 00 00",
     mobile: "",
     dob: null,
+    security: null as SecurityType | null,
 };
 
+let managed: typeof MANAGED;
 let profiles: ReturnType<typeof profile>[];
 
 function apiError(status: number, data: unknown) {
@@ -32,13 +35,14 @@ function apiError(status: number, data: unknown) {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    managed = MANAGED;
     profiles = [
         profile(1, "Anna Muster", { can_change: true }),
         profile(2, "Beat Keller", { can_change: true, can_delete: true }),
     ];
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (url === "/api/profiles/") return profiles;
-        if (url === "/api/users/2/manage/") return MANAGED;
+        if (url === "/api/users/2/manage/") return managed;
         throw new Error(`Unexpected request ${url}`);
     });
 });
@@ -141,5 +145,84 @@ describe("Managing users from the list", () => {
 
         expect(await dialog.findByRole("alert")).toHaveTextContent("inviting these competitions: Swiss Open");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+});
+
+describe("Resetting the login security", () => {
+    async function openEdit() {
+        const user = userEvent.setup();
+        renderList();
+        await user.click(await screen.findByRole("button", { name: "Edit Beat Keller" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Edit Beat Keller" }));
+        await dialog.findByLabelText("First name");
+        return { user, dialog };
+    }
+
+    it("is only shown to staff members", async () => {
+        const { dialog } = await openEdit();
+        expect(dialog.queryByRole("region", { name: "Security" })).not.toBeInTheDocument();
+        expect(dialog.queryByRole("button", { name: /second factors/ })).not.toBeInTheDocument();
+        expect(dialog.queryByRole("button", { name: /password link/ })).not.toBeInTheDocument();
+    });
+
+    it("removes the second factors after asking", async () => {
+        managed = { ...MANAGED, security: { totp: true, recovery_codes: true, passkeys: 2 } };
+        (api.post as Mock).mockResolvedValue({ data: { detail: "The second factors were removed.", removed: 4 } });
+        const { user, dialog } = await openEdit();
+        const section = within(dialog.getByRole("region", { name: "Security" }));
+        expect(
+            section.getByText("Beat Keller has set up an authenticator app, recovery codes and 2 passkeys."),
+        ).toBeInTheDocument();
+        await expectNoAxeViolations(document.body);
+
+        await user.click(section.getByRole("button", { name: "Remove second factors" }));
+        expect(section.getByText(/log in with their password alone/)).toBeInTheDocument();
+        expect(api.post).not.toHaveBeenCalled();
+        await expectNoAxeViolations(document.body);
+        managed = { ...MANAGED, security: { totp: false, recovery_codes: false, passkeys: 0 } };
+        await user.click(section.getByRole("button", { name: "Remove" }));
+
+        expect(api.post).toHaveBeenCalledWith("/api/users/2/security/remove-factors/");
+        expect(await section.findByText("Beat Keller has not set up a second factor.")).toBeInTheDocument();
+        expect(section.getByRole("button", { name: "Remove second factors" })).toBeDisabled();
+        // The edit stays open.
+        expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("sends a link to set a new password", async () => {
+        managed = { ...MANAGED, security: { totp: false, recovery_codes: false, passkeys: 0 } };
+        (api.post as Mock).mockResolvedValue({ data: { detail: "A link was sent." } });
+        const { user, dialog } = await openEdit();
+        const button = dialog.getByRole("button", { name: "Send password link" });
+        expect(button).toHaveAccessibleDescription(/Links sent before stop working/);
+        await user.click(button);
+        expect(api.post).toHaveBeenCalledWith("/api/users/2/security/password-link/");
+        expect(api.patch).not.toHaveBeenCalled();
+    });
+
+    it("shows why a link could not be sent", async () => {
+        managed = { ...MANAGED, security: { totp: false, recovery_codes: false, passkeys: 0 } };
+        (api.post as Mock).mockRejectedValue(
+            apiError(403, { detail: "Only staff members may reset the login security of other users." }),
+        );
+        const { user, dialog } = await openEdit();
+        await user.click(dialog.getByRole("button", { name: "Send password link" }));
+        expect(await dialog.findByRole("alert")).toHaveTextContent(/Only staff members/);
+    });
+
+    it("cannot send a link without an e-mail address", async () => {
+        managed = { ...MANAGED, email: "", security: { totp: false, recovery_codes: false, passkeys: 0 } };
+        const { dialog } = await openEdit();
+        expect(dialog.getByRole("button", { name: "Send password link" })).toBeDisabled();
+        expect(dialog.getByText("Beat Keller has no e-mail address.")).toBeInTheDocument();
+    });
+});
+
+describe("describeFactors", () => {
+    it("lists the second factors in words", () => {
+        const none = { totp: false, recovery_codes: false, passkeys: 0 };
+        expect(describeFactors(none)).toBe("");
+        expect(describeFactors({ ...none, passkeys: 1 })).toBe("1 passkey");
+        expect(describeFactors({ ...none, totp: true, passkeys: 3 })).toBe("an authenticator app and 3 passkeys");
     });
 });

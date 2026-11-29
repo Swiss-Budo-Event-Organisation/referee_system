@@ -60,6 +60,19 @@ def invitation(user: User, inviter: User) -> None:
     )
 
 
+def password_link(user: User, sender: User) -> None:
+    """A staff member sent a user a link to set a new password."""
+    _queue(
+        "password_link",
+        "Set a new password for the Referee Admin",
+        user.email,
+        name=_name(user),
+        sender=_name(sender),
+        username=user.username,
+        url=set_password_url(user),
+    )
+
+
 def confirm_email(user: User) -> None:
     if user.email:
         _queue(

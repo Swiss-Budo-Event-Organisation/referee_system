@@ -8,7 +8,9 @@ from accounts.views import GroupListView
 from accounts.views import PendingAccountDetailView
 from accounts.views import PendingAccountsView
 from accounts.views import RegisterView
+from accounts.views import RemoveSecondFactorsView
 from accounts.views import SendConfirmationView
+from accounts.views import SendPasswordLinkView
 from accounts.views import SetPasswordView
 from api.views import AddressView
 from api.views import CompetitionApplicationsView
@@ -77,6 +79,16 @@ urlpatterns = [
     path("profiles/", ListProfilesView.as_view(), name="profile-list"),
     path("profiles/<int:pk>/", DetailProfileView.as_view(), name="profile-detail"),
     path("users/<int:pk>/manage/", ManageUserView.as_view(), name="user-manage"),
+    path(
+        "users/<int:pk>/security/remove-factors/",
+        RemoveSecondFactorsView.as_view(),
+        name="user-remove-factors",
+    ),
+    path(
+        "users/<int:pk>/security/password-link/",
+        SendPasswordLinkView.as_view(),
+        name="user-password-link",
+    ),
     path("auth/", include("rest_framework.urls", namespace="rest_framework")),
     path("events/", ListEventsView.as_view(), name="event-list"),
     path(

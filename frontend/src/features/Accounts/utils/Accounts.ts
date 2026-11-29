@@ -95,8 +95,11 @@ export async function deleteAccount(pk: number) {
 
 export type SetPasswordData = { token: string; password: string; password_repeat: string };
 
-/** Sets an invited user's first password; the response names their username. */
-export async function setPassword(data: SetPasswordData): Promise<{ data: { username: string } }> {
+/**
+ * Sets a password with the token from an invitation or a password link; the
+ * response names the username and whether the profile is complete.
+ */
+export async function setPassword(data: SetPasswordData): Promise<{ data: { username: string; onboarded: boolean } }> {
     return api.post("/api/accounts/set-password/", data);
 }
 
