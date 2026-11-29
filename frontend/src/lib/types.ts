@@ -45,6 +45,8 @@ export type CompetitionType = {
     modified: string;
     /** Whether the user may prepare the invitation (its invitor, staff). */
     can_invite?: boolean;
+    /** Whether the user may confirm the attendance and grade (head referee, staff). */
+    can_confirm_attendance?: boolean;
 };
 export type LicenseType = {
     id: number;
@@ -98,9 +100,15 @@ export type ExamType = {
     /** ISO date, such as "2024-05-01". */
     date?: string;
     address?: number;
-    grade?: number;
+    /** The grade linked to the exam, none by default. */
+    grade?: number | null;
+    /** The number of the linked grade, e.g. "8.50". */
+    grade_value?: string | null;
     passed: boolean;
-    note_external: string;
+    /** The linked grade's note to the candidate, if any. */
+    feedback_note?: string;
+    /** The linked grade's administrative note, only for those who may read it. */
+    admin_note?: string;
 };
 
 export type ThemeLiteral = "light" | "dark";

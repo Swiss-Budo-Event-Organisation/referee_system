@@ -3,6 +3,8 @@ from django.db import transaction
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
+from competition import attendance
+from competition import grades
 from competition.invitations import ROLE_ORDER
 from competition.invitations import current_invitation
 from competition.invitations import default_subject
@@ -16,6 +18,7 @@ from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
+from competition.models import Grade
 from competition.models import InvitedReferee
 from competition.permissions import can_invite
 from helper.models import Address
@@ -24,6 +27,8 @@ from helper.serializers import AddressSerializer
 from helper.serializers import LocationSerializer
 from helper.serializers import public_address
 from referee.models import Referee
+from referee.models import RefereeLicense
+from referee.permissions import examinable_licenses
 
 
 class AccommodationSerializer(serializers.ModelSerializer):
@@ -152,6 +157,7 @@ class EventApplicationStatusSerializer(serializers.ModelSerializer):
 
 class CompetitionSerializer(serializers.ModelSerializer):
     can_invite = serializers.SerializerMethodField()
+    can_confirm_attendance = serializers.SerializerMethodField()
 
     class Meta:
         model = Competition
@@ -174,6 +180,7 @@ class CompetitionSerializer(serializers.ModelSerializer):
             "created",
             "modified",
             "can_invite",
+            "can_confirm_attendance",
         ]
         read_only_fields = ["created", "modified"]
 
@@ -181,6 +188,16 @@ class CompetitionSerializer(serializers.ModelSerializer):
         """Whether the requesting user may prepare the invitation."""
         request = self.context.get("request")
         return request is not None and can_invite(request.user, competition)
+
+    def get_can_confirm_attendance(self, competition) -> bool:
+        """
+        Whether the requesting user may confirm the attendance and enter
+        grades (the head referee and staff members, once it has started).
+        """
+        request = self.context.get("request")
+        return request is not None and grades.can_confirm_attendance(
+            request.user, competition
+        )
 
 
 class CompetitionCategorySerializer(serializers.ModelSerializer):
@@ -674,3 +691,264 @@ class EventFormSerializer(serializers.ModelSerializer):
             instance.competitions.all(), many=True
         ).data
         return data
+
+
+class GradeSerializer(serializers.ModelSerializer):
+    """
+    A grade as the requesting user may see it: the notes they may not read
+    are left out (see competition.grades). The `can_edit_*` flags tell which
+    parts the user may change.
+    """
+
+    event_name = serializers.SerializerMethodField()
+    event_start = serializers.SerializerMethodField()
+    examinations = serializers.SerializerMethodField()
+    referee_name = serializers.CharField(source="referee.name", read_only=True)
+    entered_by_name = serializers.SerializerMethodField()
+    grade = serializers.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        min_value=grades.MIN_GRADE,
+        max_value=grades.MAX_GRADE,
+        allow_null=True,
+    )
+    can_edit_grade = serializers.SerializerMethodField()
+    can_edit_admin_note = serializers.SerializerMethodField()
+    can_edit_personal_note = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Grade
+        fields = [
+            "id",
+            "event",
+            "event_name",
+            "event_start",
+            "referee",
+            "referee_name",
+            "grade",
+            "entered_by",
+            "entered_by_name",
+            "examinations",
+            "created",
+            "modified",
+            "admin_note",
+            "feedback_note",
+            "personal_note",
+            "can_edit_grade",
+            "can_edit_admin_note",
+            "can_edit_personal_note",
+        ]
+        read_only_fields = ["event", "referee", "entered_by", "created", "modified"]
+
+    def _user(self):
+        if "user" in self.context:
+            return self.context["user"]
+        request = self.context.get("request")
+        return request.user if request is not None else None
+
+    def get_event_name(self, grade) -> str | None:
+        return grade.event.name if grade.event is not None else None
+
+    def get_event_start(self, grade) -> str | None:
+        if grade.event is None:
+            return None
+        return serializers.DateTimeField().to_representation(grade.event.start)
+
+    def get_examinations(self, grade) -> list[dict]:
+        """The exams this grade counts for."""
+        return [
+            {
+                "id": exam.pk,
+                "license": exam.license_id,
+                "license_name": exam.license.name,
+                "date": exam.date,
+                "passed": exam.passed,
+            }
+            for exam in grade.examinations.all()
+        ]
+
+    def get_entered_by_name(self, grade) -> str | None:
+        user = grade.entered_by
+        if user is None:
+            return None
+        return user.get_full_name() or user.username
+
+    def get_can_edit_grade(self, grade) -> bool:
+        return grades.can_change_grade(self._user(), grade)
+
+    def get_can_edit_admin_note(self, grade) -> bool:
+        return grades.can_see_admin_note(self._user(), grade)
+
+    def get_can_edit_personal_note(self, grade) -> bool:
+        return grades.can_edit_personal_note(self._user(), grade)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        user = self._user()
+        if not grades.can_see_admin_note(user, instance):
+            data.pop("admin_note")
+        if not grades.can_see_feedback_note(user, instance):
+            data.pop("feedback_note")
+        if not grades.can_edit_personal_note(user, instance):
+            data.pop("personal_note")
+        return data
+
+
+class AttendanceEntrySerializer(serializers.Serializer):
+    """Step 1: whether a listed referee attended, didn't show up or cancelled."""
+
+    application = serializers.IntegerField()
+    attendance = serializers.ChoiceField(choices=attendance.CHOICES)
+
+
+def _unique_applications(entries):
+    ids = [entry["application"] for entry in entries]
+    if len(set(ids)) != len(ids):
+        raise serializers.ValidationError("Each referee can be listed only once.")
+    return entries
+
+
+class AttendanceFormSerializer(serializers.Serializer):
+    """Step 1: the attendance of the listed referees and those to add."""
+
+    referees = AttendanceEntrySerializer(many=True)
+    add = serializers.PrimaryKeyRelatedField(
+        queryset=Referee.objects.select_related("user"),
+        many=True,
+        required=False,
+        default=list,
+    )
+
+    def validate_referees(self, entries):
+        return _unique_applications(entries)
+
+
+class ExamResultSerializer(serializers.Serializer):
+    """
+    The result of an exam candidate, recorded with the grades. The notes
+    are those of the grade the exam links to.
+    """
+
+    license = serializers.PrimaryKeyRelatedField(queryset=RefereeLicense.objects.all())
+    passed = serializers.BooleanField()
+
+
+class GradeEntrySerializer(serializers.Serializer):
+    """
+    Step 2: the grade of a referee who attended, a number or null for none,
+    the notes and, for exam candidates, the exam result (null removes it).
+    A grade without a value keeps its notes; without notes either it goes.
+    Keys left out stay as they are.
+    """
+
+    application = serializers.IntegerField()
+    grade = serializers.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        min_value=grades.MIN_GRADE,
+        max_value=grades.MAX_GRADE,
+        allow_null=True,
+        required=False,
+    )
+    feedback_note = serializers.CharField(allow_blank=True, required=False)
+    admin_note = serializers.CharField(allow_blank=True, required=False)
+    exam = ExamResultSerializer(allow_null=True, required=False)
+
+
+class GradesFormSerializer(serializers.Serializer):
+    referees = GradeEntrySerializer(many=True)
+
+    def validate_referees(self, entries):
+        return _unique_applications(entries)
+
+
+def _exam_data(exam):
+    if exam is None:
+        return None
+    return {
+        "id": exam.pk,
+        "license": exam.license_id,
+        "license_name": exam.license.name,
+        "passed": exam.passed,
+    }
+
+
+def attendance_overview(competition, user):
+    """
+    What both steps of the attendance show: the competition and the
+    referees on the attendance list by surname (see
+    competition.attendance), with their attendance, their grade for the
+    event, the exam recorded for the competition and what the user may do.
+    """
+    event = competition.event
+    rows = attendance.attendance_rows(competition)
+    referee_ids = [row.referee.pk for row in rows]
+    event_grades = {
+        g.referee_id: g
+        for g in Grade.objects.filter(event=event, referee__in=referee_ids)
+        .select_related("event", "referee__user", "entered_by")
+        .prefetch_related("examinations__license")
+    }
+    exams = {
+        exam.candidate_id: exam
+        for exam in competition.examinations.select_related("license")
+    }
+    other_days = set(
+        Application.objects.filter(
+            competition__event=event,
+            user__in=referee_ids,
+            status=Application.Status.PARTICIPATED,
+        )
+        .exclude(competition=competition)
+        .values_list("user_id", flat=True)
+    )
+    context = {"user": user}
+    referees = []
+    for row in rows:
+        application = row.application
+        referee = row.referee
+        grade = event_grades.get(referee.pk)
+        referees.append(
+            {
+                "application": application.pk,
+                "referee": referee.pk,
+                "name": referee.name,
+                "role": row.role,
+                "role_display": row.role_display,
+                "invited": row.invited,
+                "status": application.status,
+                "status_display": str(application.get_status_display()),
+                "attendance": row.attendance,
+                "attended_other_day": referee.pk in other_days,
+                "can_grade": grades.can_grade(user, event, referee),
+                "grade": (
+                    GradeSerializer(grade, context=context).data
+                    if grade is not None
+                    else None
+                ),
+                "exam": _exam_data(exams.get(referee.pk)),
+                "next_license": (
+                    license.pk
+                    if row.role == InvitedReferee.Role.EXAM_CANDIDATE
+                    and (license := attendance.next_license(referee)) is not None
+                    else None
+                ),
+            }
+        )
+    return {
+        "competition": {
+            "id": competition.pk,
+            "event": event.pk,
+            "event_name": event.name,
+            "start": competition.start,
+            "end": competition.start + competition.duration,
+            "days": event.competitions.count(),
+            "desired_level": competition.desired_level_id,
+        },
+        "can_edit_admin_note": grades.can_edit_admin_note(user, event),
+        # The licenses whose exams the user may record.
+        "examinable_licenses": list(
+            examinable_licenses(user).values_list("pk", flat=True)
+        ),
+        "referees": referees,
+    }

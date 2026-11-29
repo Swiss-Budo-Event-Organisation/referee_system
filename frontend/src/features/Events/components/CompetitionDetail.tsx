@@ -95,6 +95,15 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                                     <span className="visually-hidden"> for {day}</span>
                                 </Link>
                             )}
+                            {competition.can_confirm_attendance && (
+                                <Link
+                                    to={`/competitions/${competition.id}/attendance`}
+                                    className="btn btn-outline-primary"
+                                >
+                                    <i className="bi bi-clipboard-check" aria-hidden="true" /> Attendance and grades
+                                    <span className="visually-hidden"> for {day}</span>
+                                </Link>
+                            )}
                         </div>
                     </Card.Body>
                 </Card>

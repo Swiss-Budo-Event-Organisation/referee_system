@@ -19,6 +19,7 @@ from api.tests.helpers import make_user
 from competition.models import Application
 from competition.models import CompetitionCategory
 from competition.models import Event
+from competition.models import Grade
 from competition.models import Invitation
 from competition.serializers import AccommodationSerializer
 from helper.models import Address
@@ -939,23 +940,26 @@ class TestExaminations(AuthenticatedTestCase):
         self.assertEqual(exam["date"], "2024-05-01")
         self.assertTrue(exam["passed"])
 
-    def test_list_hides_internal_note(self):
+    def test_list_shows_the_notes_of_the_grade_but_the_admin_note(self):
         regional = RefereeLicense.objects.get(name="Regional")
+        grade = Grade.objects.create(
+            referee=self.user.referee,
+            grade=None,
+            admin_note="For the committee only",
+            feedback_note="Well done",
+        )
         Examination.create(
-            self.user,
-            license=regional,
-            date=date(2024, 5, 1),
-            note_internal="For the committee only",
-            note_external="Well done",
+            self.user, license=regional, date=date(2024, 5, 1), grade=grade
         )
 
         response = self.client.get(reverse("examinations-user"))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         exam = response.data[0]
-        self.assertNotIn("note_internal", exam)
+        self.assertNotIn("admin_note", exam)
         self.assertNotIn("For the committee only", str(response.content))
-        self.assertEqual(exam["note_external"], "Well done")
+        self.assertEqual(exam["feedback_note"], "Well done")
+        self.assertIsNone(exam["grade_value"])
 
 
 class TestInvitorAccess(AuthenticatedTestCase):

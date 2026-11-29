@@ -161,11 +161,15 @@ class Examination(models.Model):
         license (RefereeLicense): License the examinee was testing for
         chief_examiner (Referee): Examiner responsible for the examination (optional)
         date (date): Date when the exam was carried out
+        competition (Competition): Competition the exam was taken at, if
+            recorded with the attendance (optional)
         address (Address): Address of where the exam was held (optional)
-        grade (float): Grade achieved in the exam (optional)
+        grade (Grade): Grade achieved in the exam, none by default; for an
+            exam taken at an event it should be the referee's grade for that
+            event, so that only one grade is recorded. The notes on the exam
+            are the grade's: the note to the examinee and the administrative
+            note.
         passed (bool): Indication whether the exam was passed or not
-        note_internal (text): note for the examination committee
-        note_public (text): note to the examinee
     """
 
     candidate = models.ForeignKey(
@@ -189,6 +193,15 @@ class Examination(models.Model):
         verbose_name=_("Chief Examiner"),
     )
     date = models.DateField(verbose_name=_("Examination Date"))
+    competition = models.ForeignKey(
+        "competition.Competition",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="examinations",
+        verbose_name=_("Competition"),
+        help_text=_("The competition the exam was taken at, if any."),
+    )
     address = models.ForeignKey(
         Address,
         on_delete=models.PROTECT,
@@ -198,16 +211,16 @@ class Examination(models.Model):
         related_name="exams",
         related_query_name="exam",
     )
-    grade = models.DecimalField(
-        verbose_name=_("Grade"),
+    grade = models.ForeignKey(
+        "competition.Grade",
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        decimal_places=2,
-        max_digits=4,
+        default=None,
+        related_name="examinations",
+        verbose_name=_("Grade"),
     )
     passed = models.BooleanField(verbose_name=_("Passed"), default=True)
-    note_internal = models.TextField(verbose_name=_("Note (internal)"), blank=True)
-    note_external = models.TextField(verbose_name=_("Note (external)"), blank=True)
 
     class Meta:
         verbose_name = _("Examination")

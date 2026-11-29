@@ -13,7 +13,7 @@ import { approveAccount, fieldErrors, HeldExamination, PendingAccountType } from
 type ExamRow = HeldExamination & { key: number };
 
 let nextKey = 1;
-const emptyRow = (): ExamRow => ({ key: nextKey++, license: 0, date: "", grade: "" });
+const emptyRow = (): ExamRow => ({ key: nextKey++, license: 0, date: "" });
 
 type Props = { account: PendingAccountType; show: boolean; onHide: () => void };
 
@@ -34,7 +34,7 @@ function ApproveModal({ account, show, onHide }: Props) {
         mutationFn: () =>
             approveAccount(account.id, {
                 groups: selectedGroups,
-                examinations: rows.map(({ license, date, grade }) => ({ license, date, ...(grade ? { grade } : {}) })),
+                examinations: rows.map(({ license, date }) => ({ license, date })),
             }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["accounts", "pending"] });
@@ -116,7 +116,7 @@ function ApproveModal({ account, show, onHide }: Props) {
                                 ))}
                             </Form.Select>
                         </Col>
-                        <Col md={3}>
+                        <Col md={4}>
                             <Form.Label htmlFor={`exam-date-${row.key}`} className="small">
                                 Date
                             </Form.Label>
@@ -125,19 +125,6 @@ function ApproveModal({ account, show, onHide }: Props) {
                                 type="date"
                                 value={row.date}
                                 onChange={(e) => update(row.key, { date: e.target.value })}
-                            />
-                        </Col>
-                        <Col md={2}>
-                            <Form.Label htmlFor={`exam-grade-${row.key}`} className="small">
-                                Grade
-                            </Form.Label>
-                            <Form.Control
-                                id={`exam-grade-${row.key}`}
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                value={row.grade}
-                                onChange={(e) => update(row.key, { grade: e.target.value })}
                             />
                         </Col>
                         <Col md={2}>

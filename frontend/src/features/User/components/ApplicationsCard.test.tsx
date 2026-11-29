@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import { getRequest } from "../../../lib/api";
+import api, { getRequest } from "../../../lib/api";
 import ApplicationsList from "./ApplicationsCard";
 
 vi.mock("../../../lib/api", () => {
@@ -39,6 +39,7 @@ function application(id: number, name: string, days: number, has_invitation = fa
 beforeEach(() => {
     responses = {
         "/api/applications/": page([]),
+        "/api/grades/user/": [],
         "/api/address/12/": {
             id: 12,
             street: "Main Street",
@@ -212,5 +213,65 @@ describe("ApplicationsList", () => {
         renderPage();
         const nav = (await screen.findByRole("button", { name: "Upcoming" })).closest(".nav");
         expect(nav).toHaveClass("flex-nowrap", "overflow-x-auto", "text-nowrap");
+    });
+});
+
+/** An own grade for the event of the given id. */
+function grade(event: number) {
+    return {
+        id: 50,
+        event,
+        event_name: "Geneva Open",
+        event_start: null,
+        referee: 9,
+        referee_name: "Eva Exam",
+        grade: "8.50",
+        entered_by: 3,
+        entered_by_name: "Hanna Head",
+        examinations: [],
+        created: "",
+        modified: "",
+        feedback_note: "Keep going",
+        personal_note: "Work on the timing",
+        can_edit_grade: false,
+        can_edit_admin_note: false,
+        can_edit_personal_note: true,
+    };
+}
+
+describe("grades of applications", () => {
+    it("are shown for the event with a grade, with the personal note to edit", async () => {
+        responses["/api/applications/"] = page([
+            application(3, "Geneva Open", -30, true),
+            application(4, "Basel Trophy", -30, true),
+        ]);
+        responses["/api/grades/user/"] = [grade(3)];
+        (api.patch as Mock).mockResolvedValue({ data: { ...grade(3), personal_note: "Better timing" } });
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Past invitations" }));
+
+        const buttons = await screen.findAllByRole("button", { name: /Show the grade/ });
+        expect(buttons).toHaveLength(1);
+        await user.click(buttons[0]);
+        const dialog = within(await screen.findByRole("dialog", { name: "Grade for Geneva Open" }));
+        expect(dialog.getByText("8.50")).toBeInTheDocument();
+        expect(dialog.getByText(/entered by Hanna Head/)).toBeInTheDocument();
+        expect(dialog.getByText("Keep going")).toBeInTheDocument();
+
+        const note = dialog.getByLabelText("Personal note");
+        expect(note).toHaveValue("Work on the timing");
+        await user.clear(note);
+        await user.type(note, "Better timing");
+        await user.click(dialog.getByRole("button", { name: "Save personal note" }));
+        expect(api.patch).toHaveBeenCalledWith("/api/grades/50/", { personal_note: "Better timing" });
+    });
+
+    it("leave the applications as they are if they can't be loaded", async () => {
+        responses["/api/applications/"] = page([application(1, "Zurich Cup", 30)]);
+        delete responses["/api/grades/user/"];
+        renderPage();
+        expect(await screen.findByText(/Zurich Cup/)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Show the grade/ })).not.toBeInTheDocument();
     });
 });

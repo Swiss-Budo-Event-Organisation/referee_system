@@ -110,15 +110,16 @@ class PendingAccountSerializer(serializers.ModelSerializer):
 
 
 class HeldExaminationSerializer(serializers.ModelSerializer):
-    """An examination the new user already passed, recorded on approval."""
+    """
+    An examination the new user already passed, recorded on approval,
+    without a grade.
+    """
 
     class Meta:
         model = Examination
-        fields = ["license", "date", "grade", "chief_examiner", "note_external"]
+        fields = ["license", "date", "chief_examiner"]
         extra_kwargs = {
             "chief_examiner": {"required": False},
-            "grade": {"required": False},
-            "note_external": {"required": False},
         }
 
 

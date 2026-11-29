@@ -9,12 +9,16 @@ export type ConfirmOptions = {
     confirmLabel: string;
     /** The colour of that button; danger by default. */
     variant?: string;
+    /** A further action offered beside it, e.g. "Save and leave"; see onExtra. */
+    extraLabel?: string;
 };
 
 type ConfirmModalProps = ConfirmOptions & {
     show: boolean;
     onConfirm: () => void;
     onCancel: () => void;
+    /** Runs the further action of extraLabel. */
+    onExtra?: () => void;
     /** Disables the buttons while the action runs. */
     busy?: boolean;
 };
@@ -26,9 +30,11 @@ export function ConfirmModal({
     body,
     confirmLabel,
     variant = "danger",
+    extraLabel,
     busy = false,
     onConfirm,
     onCancel,
+    onExtra,
 }: ConfirmModalProps) {
     const titleId = useId();
     const cancel = useRef<HTMLButtonElement>(null);
@@ -42,9 +48,14 @@ export function ConfirmModal({
                 <Button ref={cancel} variant="secondary" onClick={onCancel} disabled={busy}>
                     Cancel
                 </Button>
-                <Button variant={variant} onClick={onConfirm} disabled={busy}>
+                <Button variant={extraLabel ? `outline-${variant}` : variant} onClick={onConfirm} disabled={busy}>
                     {confirmLabel}
                 </Button>
+                {extraLabel && onExtra && (
+                    <Button variant="primary" onClick={onExtra} disabled={busy}>
+                        {extraLabel}
+                    </Button>
+                )}
             </Modal.Footer>
         </Modal>
     );

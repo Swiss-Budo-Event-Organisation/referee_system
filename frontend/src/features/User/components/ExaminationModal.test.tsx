@@ -18,10 +18,12 @@ const exams = [
         chief_examiner: 7,
         date: "2024-05-01",
         address: 5,
-        grade: 5.5,
+        grade: 4,
+        grade_value: "5.50",
         passed: true,
-        note_internal: "Committee only",
-        note_external: "Well done",
+        // Never sent to the candidate, but not shown either.
+        admin_note: "Committee only",
+        feedback_note: "Well done",
     },
     {
         id: 2,
@@ -29,8 +31,7 @@ const exams = [
         license: 11,
         date: "2025-03-02",
         passed: false,
-        note_internal: "Hidden remark",
-        note_external: "",
+        admin_note: "Hidden remark",
     },
 ];
 
@@ -74,7 +75,7 @@ describe("ExaminationModal", () => {
         expect(within(dialog).getByText("1 May 2024")).toBeInTheDocument();
         expect(await within(dialog).findByText("Anna Examiner")).toBeInTheDocument();
         expect(await within(dialog).findByText("Hauptstrasse 1, 3000 Bern, CH")).toBeInTheDocument();
-        expect(within(dialog).getByText("5.5")).toBeInTheDocument();
+        expect(within(dialog).getByText("5.50")).toBeInTheDocument();
         expect(within(dialog).getByText(/passed/i)).toBeInTheDocument();
         expect(within(dialog).getByText("Well done")).toBeInTheDocument();
         expect(within(dialog).queryByText("Committee only")).not.toBeInTheDocument();

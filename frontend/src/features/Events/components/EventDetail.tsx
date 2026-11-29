@@ -8,6 +8,7 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useEventQuery } from "../hooks/useEventsQueries";
 import NotFound from "../../../pages/NotFound";
 import EventSummary from "./EventSummary";
+import EventGrades from "../../Grades/components/EventGrades";
 
 function Structure({ count, children }: { count: number; children: ReactNode }) {
     if (count < 2) {
@@ -68,6 +69,7 @@ function EventDetailRender({ pk }: { pk: number }) {
                     ))}
                 </Structure>
             )}
+            <EventGrades event={pk} />
         </>
     );
 }

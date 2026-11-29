@@ -18,6 +18,7 @@ from api.tests.helpers import make_event
 from api.tests.helpers import make_user
 from competition.models import Accommodation
 from competition.models import Application
+from competition.models import Grade
 from competition.models import Invitation
 from competition.tasks import send_mails
 from helper.models import Address
@@ -50,6 +51,7 @@ class TestAdmin(TestCase):
             competition=competition, subject="Welcome"
         )
         invitation.invited.add(application)
+        Grade.objects.create(event=event, referee=referee, grade=8)
         Examination.create(
             referee,
             license=RefereeLicense.objects.get(name="Regional"),

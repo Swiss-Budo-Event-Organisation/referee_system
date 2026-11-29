@@ -50,6 +50,7 @@ beforeEach(() => {
         "/api/user/9": profile,
         "/api/address/12/": home,
         "/api/examinations/user/": [],
+        "/api/grades/user/": [],
         "api/licenses/": [],
     };
     (getRequest as Mock).mockImplementation(async (url: string) => {
@@ -330,6 +331,41 @@ describe("ProfilePage", () => {
         responses["/api/examinations/user/"] = [];
         await user.click(screen.getByRole("button", { name: "Try again" }));
         expect(await screen.findByText("No examinations yet.")).toBeInTheDocument();
+    });
+
+    it("lists the own grades and saves the personal note", async () => {
+        responses["/api/grades/user/"] = [
+            {
+                id: 4,
+                event: 1,
+                event_name: "Swiss Open",
+                event_start: "2030-12-01T09:00:00+01:00",
+                referee: 9,
+                referee_name: "Nina Newbie",
+                grade: "8.50",
+                entered_by: 7,
+                entered_by_name: "Hanna Head",
+                examinations: [{ id: 2, license: 1, license_name: "Regional", date: "2030-12-01", passed: true }],
+                created: "2030-12-02T09:00:00+01:00",
+                modified: "2030-12-02T09:00:00+01:00",
+                feedback_note: "Good positioning.",
+                personal_note: "",
+                can_edit_grade: false,
+                can_edit_admin_note: false,
+                can_edit_personal_note: true,
+            },
+        ];
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Grades" }));
+        expect(await screen.findByText("8.50")).toBeInTheDocument();
+        expect(screen.getByText(/entered by Hanna Head/)).toBeInTheDocument();
+        expect(screen.getByText("Good positioning.")).toBeInTheDocument();
+        expect(screen.getByText(/Counts for the exam: Regional/)).toBeInTheDocument();
+
+        await user.type(screen.getByLabelText("Personal note"), "Watch the corners");
+        await user.click(screen.getByRole("button", { name: "Save personal note" }));
+        expect(api.patch).toHaveBeenCalledWith("/api/grades/4/", { personal_note: "Watch the corners" });
     });
 
     it("asks the browser for the right phone numbers and leaves the IBAN alone", async () => {
