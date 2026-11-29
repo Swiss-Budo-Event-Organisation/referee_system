@@ -11,6 +11,7 @@ import StatusBadge from "../../Events/components/StatusBadge";
 import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
 import NotFound from "../../../pages/NotFound";
 import { useAttendanceQuery, useSaveAttendanceMutation } from "../hooks/useGradeQueries";
+import ExamsCounted from "./ExamsCounted";
 import {
     AttendanceFormRow,
     attendanceForm,
@@ -43,11 +44,6 @@ function GradeFields({ row, form, canEditAdminNote, disabled, onChange }: RowPro
     const error = gradeError(form.grade);
     const hasGrade = form.grade.trim() !== "";
 
-    if (row.passed_exam) {
-        return (
-            <p className="text-body-secondary mb-0">Passed an exam at this event: only the exam grade is recorded.</p>
-        );
-    }
     if (!row.can_grade) {
         return row.grade ? (
             <p className="mb-0">
@@ -91,7 +87,7 @@ function GradeFields({ row, form, canEditAdminNote, disabled, onChange }: RowPro
                         onChange={(e) => onChange({ feedbackNote: e.target.value })}
                     />
                     <Form.Text id={id("feedback-help")}>
-                        The referee, the head referees and staff members can read it.
+                        The referee, the head referees, the admins and staff members can read it.
                     </Form.Text>
                 </Form.Group>
             )}
@@ -106,12 +102,15 @@ function GradeFields({ row, form, canEditAdminNote, disabled, onChange }: RowPro
                         aria-describedby={id("admin-help")}
                         onChange={(e) => onChange({ adminNote: e.target.value })}
                     />
-                    <Form.Text id={id("admin-help")}>Only admins and staff members can read it.</Form.Text>
+                    <Form.Text id={id("admin-help")}>
+                        Only admins, head referees and staff members can read it.
+                    </Form.Text>
                 </Form.Group>
             )}
             {row.grade?.entered_by_name && (
                 <p className="small text-body-secondary mb-0">Entered by {row.grade.entered_by_name}</p>
             )}
+            {row.grade && <ExamsCounted grade={row.grade} />}
         </>
     );
 }

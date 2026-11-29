@@ -429,13 +429,15 @@ class Grade(models.Model):
     The grade a referee got for their work at an event, entered by a head
     referee of the event or a staff member once the referee's attendance
     is confirmed. A referee gets at most one grade per event, however many
-    days it lasts, and not every referee gets one.
+    days it lasts, and not every referee gets one. An exam taken at the
+    event links to this grade (Examination.grade) instead of getting a
+    grade of its own. Grades of exams held outside an event have no event.
 
-    The notes are read by different people: the administrative note only
-    by the admins of the event's categories and staff members, the
-    feedback from the head referee by the referee, the head referees of
-    the event and staff members, and the personal note only by the referee,
-    who alone may change it.
+    The notes are read by different people (see competition.grades): the
+    administrative note by the admins of the event's categories, its head
+    referees and staff members, the feedback from the head referee also by
+    the graded referee, and the personal note only by the referee, who
+    alone may change it.
     """
 
     event = models.ForeignKey(
@@ -443,6 +445,9 @@ class Grade(models.Model):
         on_delete=models.CASCADE,
         related_name="grades",
         verbose_name=_("Event"),
+        null=True,
+        blank=True,
+        help_text=_("Empty for the grade of an exam held outside an event."),
     )
     referee = models.ForeignKey(
         Referee,
@@ -489,4 +494,5 @@ class Grade(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"{self.event}: {self.referee.name} ({self.grade})"
+        where = self.event if self.event is not None else _("Examination")
+        return f"{where}: {self.referee.name} ({self.grade})"

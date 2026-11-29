@@ -345,6 +345,7 @@ describe("ProfilePage", () => {
                 grade: "8.50",
                 entered_by: 7,
                 entered_by_name: "Hanna Head",
+                examinations: [{ id: 2, license: 1, license_name: "Regional", date: "2030-12-01", passed: true }],
                 created: "2030-12-02T09:00:00+01:00",
                 modified: "2030-12-02T09:00:00+01:00",
                 feedback_note: "Good positioning.",
@@ -360,6 +361,7 @@ describe("ProfilePage", () => {
         expect(await screen.findByText("8.50")).toBeInTheDocument();
         expect(screen.getByText(/entered by Hanna Head/)).toBeInTheDocument();
         expect(screen.getByText("Good positioning.")).toBeInTheDocument();
+        expect(screen.getByText(/Counts for the exam: Regional/)).toBeInTheDocument();
 
         await user.type(screen.getByLabelText("Personal note"), "Watch the corners");
         await user.click(screen.getByRole("button", { name: "Save personal note" }));

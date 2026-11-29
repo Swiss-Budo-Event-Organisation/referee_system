@@ -162,7 +162,9 @@ class Examination(models.Model):
         chief_examiner (Referee): Examiner responsible for the examination (optional)
         date (date): Date when the exam was carried out
         address (Address): Address of where the exam was held (optional)
-        grade (float): Grade achieved in the exam (optional)
+        grade (Grade): Grade achieved in the exam, none by default; for an
+            exam taken at an event it should be the referee's grade for that
+            event, so that only one grade is recorded
         passed (bool): Indication whether the exam was passed or not
         note_internal (text): note for the examination committee
         note_public (text): note to the examinee
@@ -198,12 +200,14 @@ class Examination(models.Model):
         related_name="exams",
         related_query_name="exam",
     )
-    grade = models.DecimalField(
-        verbose_name=_("Grade"),
+    grade = models.ForeignKey(
+        "competition.Grade",
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        decimal_places=2,
-        max_digits=4,
+        default=None,
+        related_name="examinations",
+        verbose_name=_("Grade"),
     )
     passed = models.BooleanField(verbose_name=_("Passed"), default=True)
     note_internal = models.TextField(verbose_name=_("Note (internal)"), blank=True)

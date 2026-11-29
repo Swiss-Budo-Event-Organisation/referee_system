@@ -256,9 +256,7 @@ class TestApproval(APITestCase):
         response = self.approve(
             {
                 "groups": [group.pk],
-                "examinations": [
-                    {"license": regional.pk, "date": "2020-05-01", "grade": "5.5"}
-                ],
+                "examinations": [{"license": regional.pk, "date": "2020-05-01"}],
             }
         )
 
@@ -272,6 +270,7 @@ class TestApproval(APITestCase):
         self.assertEqual(exam.license, regional)
         self.assertEqual(exam.date, date(2020, 5, 1))
         self.assertTrue(exam.passed)
+        self.assertIsNone(exam.grade)
 
     def test_approval_email_confirms_address(self):
         self.approve()

@@ -11,6 +11,7 @@ from referee.permissions import sees_all_examinations
 class ExaminationAdmin(admin.ModelAdmin):
     list_display = ["__str__", "date", "license", "passed"]
     list_filter = ["license", "passed"]
+    raw_id_fields = ["grade"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

@@ -5,22 +5,34 @@ import { getRequest } from "../../../lib/api";
  * A grade as the user may see it. The notes the user may not read are left
  * out by the server.
  */
+/** An exam a grade counts for. */
+export type GradeExamType = {
+    id: number;
+    license: number;
+    license_name: string;
+    date: string;
+    passed: boolean;
+};
+
 export type GradeType = {
     id: number;
-    event: number;
-    event_name: string;
-    event_start: string;
+    /** Null for the grade of an exam held outside an event. */
+    event: number | null;
+    event_name: string | null;
+    event_start: string | null;
     referee: number;
     referee_name: string;
     /** A decimal number from 1 to 10, e.g. "8.50". */
     grade: string;
     entered_by: number | null;
     entered_by_name: string | null;
+    /** The exams this grade counts for: an exam at an event shares its grade. */
+    examinations: GradeExamType[];
     created: string;
     modified: string;
-    /** Only for the admins of the event and staff members. */
+    /** For the admins and head referees of the event and staff members. */
     admin_note?: string;
-    /** For the referee, the head referees of the event and staff members. */
+    /** Also for the graded referee. */
     feedback_note?: string;
     /** For the graded referee only. */
     personal_note?: string;
@@ -41,8 +53,6 @@ export type AttendanceRowType = {
     attended: boolean | null;
     /** Attended another day of the event, so they may be graded anyway. */
     attended_other_day: boolean;
-    /** Passed an exam at the event: only the exam grade is recorded. */
-    passed_exam: boolean;
     can_grade: boolean;
     grade: GradeType | null;
 };
@@ -94,7 +104,7 @@ export function attendanceForm(data: AttendanceOverviewType): AttendanceFormRow[
 
 /** Whether the row's referee may get a grade with the attendance as entered. */
 export function mayBeGraded(row: AttendanceRowType, form: AttendanceFormRow): boolean {
-    return row.can_grade && !row.passed_exam && (form.attended === true || row.attended_other_day);
+    return row.can_grade && (form.attended === true || row.attended_other_day);
 }
 
 /** The grade as the server takes it, or null for an empty field. */
@@ -130,8 +140,7 @@ export function attendancePayload(data: AttendanceOverviewType, form: Attendance
                 application: entry.application,
                 attended: entry.attended,
             };
-            // Referees who passed an exam keep only the exam grade.
-            if (row.can_grade && !row.passed_exam) {
+            if (row.can_grade) {
                 const graded = mayBeGraded(row, entry);
                 payload.grade = graded ? normalizeGrade(entry.grade) : null;
                 // A referee without a grade has no notes either.

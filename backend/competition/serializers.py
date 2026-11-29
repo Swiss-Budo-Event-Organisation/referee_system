@@ -697,8 +697,9 @@ class GradeSerializer(serializers.ModelSerializer):
     parts the user may change.
     """
 
-    event_name = serializers.CharField(source="event.name", read_only=True)
-    event_start = serializers.DateTimeField(source="event.start", read_only=True)
+    event_name = serializers.SerializerMethodField()
+    event_start = serializers.SerializerMethodField()
+    examinations = serializers.SerializerMethodField()
     referee_name = serializers.CharField(source="referee.name", read_only=True)
     entered_by_name = serializers.SerializerMethodField()
     grade = serializers.DecimalField(
@@ -723,6 +724,7 @@ class GradeSerializer(serializers.ModelSerializer):
             "grade",
             "entered_by",
             "entered_by_name",
+            "examinations",
             "created",
             "modified",
             "admin_note",
@@ -740,6 +742,27 @@ class GradeSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         return request.user if request is not None else None
 
+    def get_event_name(self, grade) -> str | None:
+        return grade.event.name if grade.event is not None else None
+
+    def get_event_start(self, grade) -> str | None:
+        if grade.event is None:
+            return None
+        return serializers.DateTimeField().to_representation(grade.event.start)
+
+    def get_examinations(self, grade) -> list[dict]:
+        """The exams this grade counts for."""
+        return [
+            {
+                "id": exam.pk,
+                "license": exam.license_id,
+                "license_name": exam.license.name,
+                "date": exam.date,
+                "passed": exam.passed,
+            }
+            for exam in grade.examinations.all()
+        ]
+
     def get_entered_by_name(self, grade) -> str | None:
         user = grade.entered_by
         if user is None:
@@ -747,7 +770,7 @@ class GradeSerializer(serializers.ModelSerializer):
         return user.get_full_name() or user.username
 
     def get_can_edit_grade(self, grade) -> bool:
-        return grades.can_grade(self._user(), grade.event, grade.referee)
+        return grades.can_change_grade(self._user(), grade)
 
     def get_can_edit_admin_note(self, grade) -> bool:
         return grades.can_see_admin_note(self._user(), grade)
@@ -809,9 +832,9 @@ def attendance_overview(competition, user):
     referee_ids = [row.application.user_id for row in rows]
     event_grades = {
         g.referee_id: g
-        for g in Grade.objects.filter(
-            event=event, referee__in=referee_ids
-        ).select_related("event", "referee__user", "entered_by")
+        for g in Grade.objects.filter(event=event, referee__in=referee_ids)
+        .select_related("event", "referee__user", "entered_by")
+        .prefetch_related("examinations__license")
     }
     other_days = set(
         Application.objects.filter(
@@ -846,7 +869,6 @@ def attendance_overview(competition, user):
                     else None
                 ),
                 "attended_other_day": referee.pk in other_days,
-                "passed_exam": grades.passed_exam_at(referee, event) is not None,
                 "can_grade": grades.can_grade(user, event, referee),
                 "grade": (
                     GradeSerializer(grade, context=context).data
@@ -864,6 +886,6 @@ def attendance_overview(competition, user):
             "end": competition.start + competition.duration,
             "days": event.competitions.count(),
         },
-        "can_edit_admin_note": grades.is_event_admin(user, event),
+        "can_edit_admin_note": grades.can_edit_admin_note(user, event),
         "referees": referees,
     }

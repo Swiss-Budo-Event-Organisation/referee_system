@@ -34,7 +34,6 @@ const attendance: AttendanceOverviewType = {
             status_display: "Invited",
             attended: null,
             attended_other_day: false,
-            passed_exam: false,
             can_grade: false,
             grade: null,
         },
@@ -48,7 +47,6 @@ const attendance: AttendanceOverviewType = {
             status_display: "Invited",
             attended: null,
             attended_other_day: false,
-            passed_exam: false,
             can_grade: true,
             grade: null,
         },
@@ -62,7 +60,6 @@ const attendance: AttendanceOverviewType = {
             status_display: "Invited",
             attended: null,
             attended_other_day: false,
-            passed_exam: true,
             can_grade: true,
             grade: null,
         },
@@ -117,7 +114,6 @@ describe("AttendanceView", () => {
         await screen.findByRole("heading", { name: "Anna Arm" });
         expect(screen.queryByLabelText("Grade (optional)")).not.toBeInTheDocument();
         expect(screen.getByText("You can't grade yourself.")).toBeInTheDocument();
-        expect(screen.getByText(/only the exam grade is recorded/)).toBeInTheDocument();
 
         const group = screen.getByRole("group", { name: "Attendance of Anna Arm" });
         await user.click(within(group).getByRole("radio", { name: "Attended" }));
@@ -140,7 +136,7 @@ describe("AttendanceView", () => {
         expect(payload.referees).toEqual([
             { application: 10, attended: null },
             { application: 11, attended: true, grade: "8.75", feedback_note: "Well done" },
-            { application: 12, attended: null },
+            { application: 12, attended: null, grade: null },
         ]);
     });
 

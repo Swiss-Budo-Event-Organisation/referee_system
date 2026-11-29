@@ -52,7 +52,7 @@ function ExaminationModal({ exam, show, onHide }: Props) {
                         {exam.address != null ? <ExamAddress id={exam.address} enabled={show} /> : "–"}
                     </dd>
                     <dt className="col-4 fw-normal text-body-secondary">Grade</dt>
-                    <dd className="col-8 mb-1">{exam.grade ?? "–"}</dd>
+                    <dd className="col-8 mb-1">{exam.grade_value ?? "–"}</dd>
                     <dt className="col-4 fw-normal text-body-secondary">Result</dt>
                     <dd className="col-8 mb-1">
                         {exam.passed ? (

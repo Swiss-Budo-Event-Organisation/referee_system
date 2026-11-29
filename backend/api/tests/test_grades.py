@@ -2,11 +2,13 @@ from datetime import date
 from datetime import timedelta
 from decimal import Decimal
 
+from django.contrib.auth.models import Group
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from api.tests.helpers import grant
 from api.tests.helpers import make_competition
 from api.tests.helpers import make_event
 from api.tests.helpers import make_user
@@ -224,37 +226,10 @@ class TestEnterGrades(GradeTestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertFalse(Grade.objects.exists())
 
-    def test_no_grade_besides_a_passed_exam(self):
-        Examination.objects.create(
-            candidate=self.eva,
-            license=RefereeLicense.objects.get(name="Regional"),
-            date=timezone.localdate(self.event.start),
-            grade=Decimal("7.5"),
-        )
-        response = self.put(self.entry(self.eva, grade="8"))
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("exam", str(response.data))
-        row = self.client.get(self.url()).data["referees"]
-        self.assertTrue(next(r for r in row if r["name"] == "Eva Exam")["passed_exam"])
-
-    def test_failed_exam_allows_a_grade(self):
-        Examination.objects.create(
-            candidate=self.eva,
-            license=RefereeLicense.objects.get(name="Regional"),
-            date=timezone.localdate(self.event.start),
-            passed=False,
-        )
-        response = self.put(self.entry(self.eva, grade="6"))
+    def test_exam_candidates_are_graded_like_everyone(self):
+        response = self.put(self.entry(self.eva, grade="7.5"))
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-
-    def test_exam_on_another_date_allows_a_grade(self):
-        Examination.objects.create(
-            candidate=self.eva,
-            license=RefereeLicense.objects.get(name="Regional"),
-            date=date(2000, 1, 1),
-        )
-        response = self.put(self.entry(self.eva, grade="6"))
-        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(Grade.objects.get().referee, self.eva)
 
     def test_nobody_grades_themselves(self):
         response = self.put(self.entry(self.hanna, grade="10"))
@@ -275,9 +250,11 @@ class TestEnterGrades(GradeTestCase):
         self.assertEqual(grade.entered_by, self.hanna.user)
         self.assertEqual(grade.admin_note, "Check again.")
 
-    def test_head_referee_may_not_write_the_admin_note(self):
-        response = self.put(self.entry(self.anna, grade="8", admin_note="Secret"))
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    def test_head_referee_writes_the_admin_note(self):
+        response = self.put(self.entry(self.anna, grade="8", admin_note="Ask Anna"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(Grade.objects.get().admin_note, "Ask Anna")
+        self.assertTrue(response.data["can_edit_admin_note"])
 
 
 class TestGradeVisibility(GradeTestCase):
@@ -317,11 +294,12 @@ class TestGradeVisibility(GradeTestCase):
         self.assertTrue(grade["can_edit_personal_note"])
         self.assertFalse(grade["can_edit_grade"])
 
-    def test_head_referee_sees_the_feedback(self):
+    def test_head_referee_sees_feedback_and_admin_note(self):
         for user in (self.hanna.user, self.ben.user):
             grade = self.read(user)
             self.assertEqual(grade["feedback_note"], "Feedback")
-            self.assertNotIn("admin_note", grade)
+            self.assertEqual(grade["admin_note"], "Admin only")
+            self.assertTrue(grade["can_edit_admin_note"])
             self.assertNotIn("personal_note", grade)
 
     def test_staff_sees_admin_note_and_feedback(self):
@@ -330,11 +308,13 @@ class TestGradeVisibility(GradeTestCase):
         self.assertEqual(grade["feedback_note"], "Feedback")
         self.assertNotIn("personal_note", grade)
 
-    def test_category_admin_sees_only_the_admin_note(self):
+    def test_category_admin_sees_admin_note_and_feedback(self):
         grade = self.read(self.category_admin)
         self.assertEqual(grade["admin_note"], "Admin only")
-        self.assertNotIn("feedback_note", grade)
+        self.assertEqual(grade["feedback_note"], "Feedback")
         self.assertTrue(grade["can_edit_admin_note"])
+        self.assertFalse(grade["can_edit_grade"])
+        self.assertNotIn("personal_note", grade)
 
     def test_own_grades(self):
         self.client.force_authenticate(self.anna.user)
@@ -403,14 +383,18 @@ class TestChangeGrade(GradeTestCase):
         response = self.patch(self.hanna.user, grade="11")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_admin_note_for_admins_and_staff(self):
-        for user in (self.category_admin, self.staff):
+    def test_admin_note_for_admins_head_referees_and_staff(self):
+        for user in (self.category_admin, self.staff, self.hanna.user, self.ben.user):
             response = self.patch(user, admin_note="Noted")
             self.assertEqual(response.status_code, status.HTTP_200_OK)
-        response = self.patch(self.hanna.user, admin_note="x")
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-        response = self.patch(self.category_admin, grade="5")
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        for user in (self.cleo.user, self.anna.user):
+            response = self.patch(user, admin_note="x")
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_category_admin_only_reads_the_feedback(self):
+        for field, value in (("grade", "5"), ("feedback_note", "x")):
+            response = self.patch(self.category_admin, **{field: value})
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, field)
 
     def test_staff_deletes_a_grade(self):
         self.client.force_authenticate(self.staff)
@@ -419,3 +403,99 @@ class TestChangeGrade(GradeTestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Grade.objects.exists())
+
+
+class TestExamGrade(GradeTestCase):
+    """Exams link to a grade instead of holding a number."""
+
+    def setUp(self):
+        super().setUp()
+        self.regional = RefereeLicense.objects.get(name="Regional")
+        self.regional.examiners = Group.objects.create(name="Regional examiners")
+        self.regional.save()
+        examiner = make_user("examiner")
+        examiner.groups.add(self.regional.examiners)
+        self.examiner = grant(examiner, "add_examination")
+        self.exam_day = timezone.localdate(self.event.start)
+
+    def create_exam(self, day=None, **data):
+        self.client.force_authenticate(self.examiner)
+        return self.client.post(
+            reverse("examination-create"),
+            {
+                "candidate": self.eva.pk,
+                "license": self.regional.pk,
+                "date": str(day or self.exam_day),
+                **data,
+            },
+            format="json",
+        )
+
+    def grade_eva(self):
+        self.client.force_authenticate(self.hanna.user)
+        self.put(self.entry(self.eva, grade="7.5"))
+        return Grade.objects.get(referee=self.eva)
+
+    def test_exam_has_no_grade_by_default(self):
+        self.grade_eva()
+        response = self.create_exam()
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertIsNone(Examination.objects.get().grade)
+        self.assertIsNone(response.data["grade"])
+        self.assertIsNone(response.data["grade_value"])
+
+    def test_exam_at_the_event_links_its_grade(self):
+        grade = self.grade_eva()
+        response = self.create_exam(grade=grade.pk)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(Examination.objects.get().grade, grade)
+        self.assertEqual(response.data["grade_value"], "7.50")
+        self.assertEqual(Grade.objects.count(), 1)
+
+    def test_exam_links_a_grade_of_the_candidate_only(self):
+        grade = self.grade_eva()
+        response = self.create_exam(day=date(2000, 1, 1), grade=grade.pk)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(Examination.objects.get().grade, grade)
+        anna = self.grade(self.anna)
+        response = self.create_exam(grade=anna.pk)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_grade_value_is_read_only(self):
+        response = self.create_exam(grade_value="6")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertIsNone(Examination.objects.get().grade)
+        self.assertFalse(Grade.objects.exists())
+
+    def test_exam_on_another_day_may_link_the_grade(self):
+        grade = self.grade_eva()
+        response = self.create_exam(day=date(2000, 1, 1), grade=grade.pk)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+
+    def test_grade_outside_an_event_is_for_examiners_and_staff(self):
+        grade = self.grade_eva()
+        self.create_exam(grade=grade.pk)
+        Grade.objects.filter(pk=grade.pk).update(event=None)
+        url = reverse("grade-detail", args=[grade.pk])
+        for user, expected in (
+            (self.examiner, status.HTTP_200_OK),
+            (self.staff, status.HTTP_200_OK),
+            (self.hanna.user, status.HTTP_403_FORBIDDEN),
+            (self.eva.user, status.HTTP_403_FORBIDDEN),
+        ):
+            self.client.force_authenticate(user)
+            response = self.client.patch(url, {"grade": "7"}, format="json")
+            self.assertEqual(response.status_code, expected, user)
+
+    def test_grade_lists_its_exams(self):
+        self.create_exam(grade=self.grade_eva().pk)
+        self.client.force_authenticate(self.eva.user)
+        (grade,) = self.client.get(reverse("grades-user")).data
+        (exam,) = grade["examinations"]
+        self.assertEqual(exam["license_name"], "Regional")
+
+    def test_own_examinations_show_the_grade(self):
+        self.create_exam(grade=self.grade_eva().pk)
+        self.client.force_authenticate(self.eva.user)
+        (exam,) = self.client.get(reverse("examinations-user")).data
+        self.assertEqual(exam["grade_value"], "7.50")

@@ -100,7 +100,10 @@ export type ExamType = {
     /** ISO date, such as "2024-05-01". */
     date?: string;
     address?: number;
-    grade?: number;
+    /** The grade linked to the exam, none by default. */
+    grade?: number | null;
+    /** The number of the linked grade, e.g. "8.50". */
+    grade_value?: string | null;
     passed: boolean;
     note_external: string;
 };

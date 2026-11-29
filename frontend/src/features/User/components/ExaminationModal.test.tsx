@@ -18,7 +18,8 @@ const exams = [
         chief_examiner: 7,
         date: "2024-05-01",
         address: 5,
-        grade: 5.5,
+        grade: 4,
+        grade_value: "5.50",
         passed: true,
         note_internal: "Committee only",
         note_external: "Well done",
@@ -74,7 +75,7 @@ describe("ExaminationModal", () => {
         expect(within(dialog).getByText("1 May 2024")).toBeInTheDocument();
         expect(await within(dialog).findByText("Anna Examiner")).toBeInTheDocument();
         expect(await within(dialog).findByText("Hauptstrasse 1, 3000 Bern, CH")).toBeInTheDocument();
-        expect(within(dialog).getByText("5.5")).toBeInTheDocument();
+        expect(within(dialog).getByText("5.50")).toBeInTheDocument();
         expect(within(dialog).getByText(/passed/i)).toBeInTheDocument();
         expect(within(dialog).getByText("Well done")).toBeInTheDocument();
         expect(within(dialog).queryByText("Committee only")).not.toBeInTheDocument();

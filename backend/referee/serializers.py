@@ -6,7 +6,38 @@ from referee.models import Referee
 from referee.models import RefereeLicense
 
 
-class ExaminationSerializer(serializers.ModelSerializer):
+class ExamGradeMixin:
+    """
+    The grade of an examination, none by default: `grade` links an
+    existing grade of the candidate. `grade_value` shows its number, read
+    only.
+    """
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        grade = attrs.get("grade")
+        candidate = attrs.get("candidate", getattr(self.instance, "candidate", None))
+        if grade is not None and candidate is not None:
+            if grade.referee_id != candidate.pk:
+                raise serializers.ValidationError(
+                    {"grade": ["The grade must belong to the candidate."]}
+                )
+        return attrs
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        grade = instance.grade
+        data["grade_value"] = (
+            serializers.DecimalField(max_digits=4, decimal_places=2).to_representation(
+                grade.grade
+            )
+            if grade is not None
+            else None
+        )
+        return data
+
+
+class ExaminationSerializer(ExamGradeMixin, serializers.ModelSerializer):
     def validate_address(self, address):
         return public_address(address)
 
@@ -26,7 +57,7 @@ class ExaminationSerializer(serializers.ModelSerializer):
         ]
 
 
-class OwnExaminationSerializer(serializers.ModelSerializer):
+class OwnExaminationSerializer(ExamGradeMixin, serializers.ModelSerializer):
     """
     An examination as its candidate sees it, without the internal note
     meant for the examination committee.

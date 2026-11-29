@@ -42,7 +42,8 @@ export type RegistrationData = {
 };
 
 /** An examination the new user already holds, recorded on approval. */
-export type HeldExamination = { license: number; date: string; grade?: string };
+/** An exam already passed, recorded without a grade. */
+export type HeldExamination = { license: number; date: string };
 
 export type ApprovalData = { groups: number[]; examinations: HeldExamination[] };
 

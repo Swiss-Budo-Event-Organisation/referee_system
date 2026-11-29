@@ -1,6 +1,7 @@
 import { Card } from "react-bootstrap";
 import { useEventGradesQuery } from "../hooks/useGradeQueries";
 import { GradeType } from "../utils/Grades";
+import ExamsCounted from "./ExamsCounted";
 import GradeNote from "./GradeNote";
 
 function EventGrade({ grade }: { grade: GradeType }) {
@@ -13,6 +14,7 @@ function EventGrade({ grade }: { grade: GradeType }) {
             {grade.entered_by_name && (
                 <div className="small text-body-secondary">Entered by {grade.entered_by_name}</div>
             )}
+            <ExamsCounted grade={grade} className="small" />
             {grade.feedback_note && (
                 <div className="small mt-1">
                     <span className="fw-semibold">Note from the head referee:</span>{" "}
@@ -30,7 +32,7 @@ function EventGrade({ grade }: { grade: GradeType }) {
                     grade={grade}
                     field="admin_note"
                     label="Administrative note"
-                    help="Only admins and staff members can read it."
+                    help="Only admins, head referees and staff members can read it."
                 />
             )}
         </li>

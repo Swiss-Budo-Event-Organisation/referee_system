@@ -835,8 +835,8 @@ class OwnGradesView(generics.ListAPIView):
 
 # Who may change which field of a grade.
 GRADE_FIELD_RULES = {
-    "grade": lambda user, g: grades.can_grade(user, g.event, g.referee),
-    "feedback_note": lambda user, g: grades.can_grade(user, g.event, g.referee),
+    "grade": grades.can_change_grade,
+    "feedback_note": grades.can_change_grade,
     "admin_note": grades.can_see_admin_note,
     "personal_note": grades.can_edit_personal_note,
 }
@@ -855,7 +855,7 @@ class GradePermission(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         if request.method == "DELETE":
-            return grades.can_grade(user, obj.event, obj.referee)
+            return grades.can_change_grade(user, obj)
         fields = GRADE_FIELD_RULES.keys() & request.data.keys()
         allowed = {f for f, rule in GRADE_FIELD_RULES.items() if rule(user, obj)}
         return bool(allowed) and fields <= allowed
@@ -877,7 +877,7 @@ class GradeDetailView(generics.RetrieveUpdateDestroyAPIView):
     def perform_update(self, serializer):
         grade = serializer.instance
         value = serializer.validated_data.get("grade", grade.grade)
-        if value != grade.grade:
+        if value != grade.grade and grade.event is not None:
             problem = grades.grade_problem(grade.event, grade.referee)
             if problem is not None:
                 raise ValidationError({"grade": [problem]})

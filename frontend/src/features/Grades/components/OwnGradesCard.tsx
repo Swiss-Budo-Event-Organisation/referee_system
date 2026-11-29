@@ -5,16 +5,25 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
 import { useOwnGradesQuery } from "../hooks/useGradeQueries";
 import { GradeType } from "../utils/Grades";
+import ExamsCounted from "./ExamsCounted";
 import GradeNote from "./GradeNote";
 
 function OwnGrade({ grade }: { grade: GradeType }) {
     return (
         <li className="border-bottom pb-3 mb-3">
             <div className="d-flex flex-wrap align-items-baseline column-gap-2">
-                <Link to={`/events/${grade.event}`} className="me-auto">
-                    {grade.event_name}
-                </Link>
-                <span className="text-body-secondary small">{formatDate(new Date(grade.event_start))}</span>
+                {grade.event !== null ? (
+                    <>
+                        <Link to={`/events/${grade.event}`} className="me-auto">
+                            {grade.event_name}
+                        </Link>
+                        {grade.event_start && (
+                            <span className="text-body-secondary small">{formatDate(new Date(grade.event_start))}</span>
+                        )}
+                    </>
+                ) : (
+                    <span className="me-auto">Examination</span>
+                )}
             </div>
             <div>
                 Grade: <strong>{grade.grade}</strong>
@@ -22,6 +31,7 @@ function OwnGrade({ grade }: { grade: GradeType }) {
                     <span className="text-body-secondary small"> (entered by {grade.entered_by_name})</span>
                 )}
             </div>
+            <ExamsCounted grade={grade} />
             {grade.feedback_note && (
                 <div className="mt-1">
                     <span className="fw-semibold">Note from the head referee:</span>{" "}

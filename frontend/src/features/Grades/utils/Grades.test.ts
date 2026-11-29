@@ -12,7 +12,6 @@ function row(overrides: Partial<AttendanceRowType> = {}): AttendanceRowType {
         status_display: "Invited",
         attended: null,
         attended_other_day: false,
-        passed_exam: false,
         can_grade: true,
         grade: null,
         ...overrides,
@@ -62,16 +61,13 @@ describe("attendancePayload", () => {
         expect(attendancePayload(data, form).referees[0].grade).toBe("8");
     });
 
-    it("sends no grade for exam candidates who passed or referees one may not grade", () => {
-        const data = overview([row({ passed_exam: true }), row({ application: 2, can_grade: false })]);
+    it("sends no grade for referees one may not grade", () => {
+        const data = overview([row({ application: 2, can_grade: false })]);
         const form = attendanceForm(data).map((r) => ({ ...r, attended: true, grade: "8" }));
-        expect(attendancePayload(data, form).referees).toEqual([
-            { application: 1, attended: true },
-            { application: 2, attended: true },
-        ]);
+        expect(attendancePayload(data, form).referees).toEqual([{ application: 2, attended: true }]);
     });
 
-    it("sends the administrative note only for admins", () => {
+    it("sends the administrative note only for those who may write it", () => {
         const data = overview([row()], true);
         const form = [{ ...attendanceForm(data)[0], attended: true, grade: "8", adminNote: "Check" }];
         expect(attendancePayload(data, form).referees[0].admin_note).toBe("Check");
