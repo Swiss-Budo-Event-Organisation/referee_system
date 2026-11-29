@@ -200,6 +200,61 @@ class CompetitionSerializer(serializers.ModelSerializer):
         )
 
 
+class OpenAttendanceSerializer(serializers.ModelSerializer):
+    """
+    A competition with open attendance data, annotated as in
+    competition.past_events.with_attendance_state.
+    """
+
+    open_attendance = serializers.IntegerField(read_only=True)
+    head_referee = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Competition
+        fields = ["id", "start", "info", "open_attendance", "head_referee"]
+
+    def get_head_referee(self, competition) -> str | None:
+        if competition.head_referee_user is None:
+            return None
+        name = " ".join(
+            filter(
+                None,
+                [
+                    competition.head_referee_first_name,
+                    competition.head_referee_last_name,
+                ],
+            )
+        )
+        return name or competition.head_referee_username
+
+
+class PastEventSerializer(serializers.ModelSerializer):
+    """
+    A past event for the list of past events, with its competitions with
+    open attendance data that the user may confirm (see
+    competition.past_events).
+    """
+
+    location = LocationSerializer(read_only=True)
+    open_competitions = OpenAttendanceSerializer(many=True, read_only=True)
+    # Whether the attendance of every started competition is recorded,
+    # whoever their head referee is.
+    attendance_complete = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = Event
+        fields = [
+            "id",
+            "name",
+            "location",
+            "start",
+            "end",
+            "info",
+            "attendance_complete",
+            "open_competitions",
+        ]
+
+
 class CompetitionCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = CompetitionCategory

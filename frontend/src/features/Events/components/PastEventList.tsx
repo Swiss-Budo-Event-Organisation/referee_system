@@ -1,0 +1,180 @@
+import { ReactNode, useMemo, useState } from "react";
+import { Alert, Button, Form, InputGroup, Nav } from "react-bootstrap";
+import LoadingIndicator from "../../../components/LoadingIndicator";
+import { useDebounce } from "../../../hooks/useDebounce";
+import { useIsStaff } from "../../User/hooks/useUserQueries";
+import { usePastEventsQuery } from "../hooks/useEventsQueries";
+import {
+    ATTENDANCE_STATE,
+    errorMessages,
+    NO_FILTER,
+    PAST_EVENT_TABS,
+    PastEventsFilterType,
+    PastEventsTab,
+} from "../utils/PastEvents";
+import PastEventCard from "./PastEventCard";
+import PastEventFilterForm from "./PastEventFilterForm";
+
+/** What a tab without events says. */
+const EMPTY: Record<PastEventsTab, string> = {
+    mine: "There is no attendance left for you to confirm.",
+    open: "Every head referee has confirmed the attendance.",
+    all: "There are no past events.",
+};
+
+/** What the colours of the events mean, also in words for those who can't tell them apart. */
+function Legend() {
+    const { complete, missing } = ATTENDANCE_STATE;
+    return (
+        <p className="small text-body-secondary d-flex flex-wrap column-gap-3 row-gap-1 mb-2">
+            <span>
+                <i className={`bi ${complete.icon} text-${complete.variant}-emphasis me-1`} aria-hidden="true" />
+                Green, “{complete.label}”: the attendance of every competition day is recorded.
+            </span>
+            <span>
+                <i className={`bi ${missing.icon} text-${missing.variant}-emphasis me-1`} aria-hidden="true" />
+                Yellow, “{missing.label}”: a head referee has not recorded it yet.
+            </span>
+        </p>
+    );
+}
+
+/** How many events a tab has, shown next to its title. */
+function TabCount({ count }: { count: number | undefined }) {
+    if (!count) return null;
+    return (
+        <>
+            {" "}
+            <span className="badge rounded-pill text-bg-warning ms-1">{count}</span>
+        </>
+    );
+}
+
+/**
+ * The past events in three tabs: those with attendance open for the user
+ * as head referee, those with attendance open for any head referee (staff
+ * members only), and all past events with a search and an advanced filter.
+ * The search applies to every tab, the filter to all past events.
+ */
+function PastEventList() {
+    const isStaff = useIsStaff();
+    const tabs = useMemo(() => PAST_EVENT_TABS.filter((t) => !t.staffOnly || isStaff), [isStaff]);
+    const [search, setSearch] = useState("");
+    const debounced = useDebounce(search, "", 400);
+    const [filter, setFilter] = useState<PastEventsFilterType | null>(null);
+
+    // The unfiltered open tabs, for their counts and to pick the first tab.
+    const mineQuery = usePastEventsQuery("mine");
+    const openQuery = usePastEventsQuery("open", "", NO_FILTER, Boolean(isStaff));
+    const counts: Partial<Record<PastEventsTab, number>> = {
+        mine: mineQuery.data?.pages[0]?.count,
+        open: openQuery.data?.pages[0]?.count,
+    };
+    const [chosen, setChosen] = useState<PastEventsTab | null>(null);
+    // Until a tab is chosen, the own open attendance is shown if there is any.
+    const tab: PastEventsTab | null = chosen ?? (mineQuery.isPending ? null : counts.mine ? "mine" : "all");
+
+    const query = usePastEventsQuery(
+        tab ?? "all",
+        debounced,
+        tab === "all" ? (filter ?? NO_FILTER) : NO_FILTER,
+        tab !== null,
+    );
+    const pages = query.data?.pages;
+    const events = useMemo(() => pages?.flatMap((page) => page.results) ?? [], [pages]);
+    const total = pages?.[0]?.count ?? 0;
+
+    let content: ReactNode;
+    if (tab === null || query.isPending) {
+        content = <LoadingIndicator />;
+    } else if (query.isError) {
+        content = (
+            <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
+                <span className="me-auto">{errorMessages(query.error)}</span>
+                <Button variant="outline-danger" size="sm" onClick={() => query.refetch()}>
+                    Try again
+                </Button>
+            </Alert>
+        );
+    } else if (events.length === 0) {
+        const term = debounced.trim();
+        content = (
+            <p className="text-body-secondary" role="status">
+                {term || (tab === "all" && filter) ? "No past event matches the search." : EMPTY[tab]}
+            </p>
+        );
+    } else {
+        content = (
+            <>
+                <Legend />
+                {events.map((event) => (
+                    <PastEventCard key={event.id} event={event} showHeadReferee={tab !== "mine"} />
+                ))}
+                {query.hasNextPage && (
+                    <div className="d-flex flex-column align-items-center gap-1 mt-3">
+                        <span className="small text-body-secondary">
+                            {events.length} of {total} events loaded, the latest first.
+                        </span>
+                        <Button
+                            variant="outline-primary"
+                            onClick={() => query.fetchNextPage()}
+                            disabled={query.isFetchingNextPage}
+                        >
+                            {query.isFetchingNextPage ? "Loading…" : "Load older events"}
+                        </Button>
+                    </div>
+                )}
+            </>
+        );
+    }
+
+    return (
+        <>
+            <Form onSubmit={(e) => e.preventDefault()} role="search" className="mb-3">
+                <InputGroup>
+                    <InputGroup.Text>
+                        <i className="bi bi-search" aria-hidden="true" />
+                    </InputGroup.Text>
+                    <Form.Control
+                        type="search"
+                        placeholder="Search by name, location or category…"
+                        aria-label="Search past events"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value.trimStart())}
+                    />
+                    {search && (
+                        <Button variant="outline-secondary" onClick={() => setSearch("")}>
+                            Clear
+                        </Button>
+                    )}
+                </InputGroup>
+            </Form>
+            <Nav
+                variant="tabs"
+                activeKey={tab ?? undefined}
+                onSelect={(key) => key && setChosen(key as PastEventsTab)}
+                // One row of tabs that scrolls sideways on small screens.
+                className="mb-3 flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap pt-1 px-1"
+                aria-label="Show past events"
+            >
+                {tabs.map(({ key, title }) => (
+                    <Nav.Item key={key}>
+                        <Nav.Link eventKey={key} aria-pressed={tab === key}>
+                            {title}
+                            <TabCount count={counts[key]} />
+                        </Nav.Link>
+                    </Nav.Item>
+                ))}
+            </Nav>
+            {tab === "all" && <PastEventFilterForm onFilter={setFilter} active={filter} />}
+            {query.isSuccess && events.length > 0 && (debounced.trim() || (tab === "all" && filter)) && (
+                <p className="small text-body-secondary" role="status">
+                    {total} event{total === 1 ? "" : "s"} found.
+                </p>
+            )}
+            {content}
+        </>
+    );
+}
+
+export default PastEventList;

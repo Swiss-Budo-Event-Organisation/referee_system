@@ -6,6 +6,7 @@ const APP = "Referee Admin";
 /** The pages' titles by path, the most specific first. */
 const TITLES: [RegExp, string][] = [
     [/^\/events\/new$/, "New event"],
+    [/^\/events\/past$/, "Past events"],
     [/^\/events\/\d+\/details$/, "Applications overview"],
     [/^\/events\/\d+\/edit$/, "Edit event"],
     [/^\/events\/\d+$/, "Event"],

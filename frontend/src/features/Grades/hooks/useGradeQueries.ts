@@ -45,6 +45,8 @@ function useSaveMutation<Payload>(competition: number, event: number, url: strin
             queryClient.setQueryData(["competition", competition, "attendance"], result);
             queryClient.invalidateQueries({ queryKey: ["event", event] });
             queryClient.invalidateQueries({ queryKey: ["grades"] });
+            // The attendance may no longer be open.
+            queryClient.invalidateQueries({ queryKey: ["events", "past"] });
         },
     });
 }
