@@ -101,7 +101,7 @@ function UsersMenu() {
     const pages = [
         { to: "/users", icon: "bi-people", title: "All users", show: true },
         { to: "/users/new", icon: "bi-person-plus", title: "Add user", show: canAdd },
-        { to: "/accounts/pending", icon: "bi-person-check", title: "Pending accounts", show: canViewPending },
+        { to: "/users/pending", icon: "bi-person-check", title: "Pending accounts", show: canViewPending },
     ].filter((page) => page.show);
     if (pages.length === 0) return null;
     const title = (
@@ -128,7 +128,7 @@ function UsersMenu() {
                     >
                         <i className={`bi ${page.icon} me-2`} aria-hidden="true" />
                         {page.title}
-                        {page.to === "/accounts/pending" && <CountBadge count={count} label="waiting" />}
+                        {page.to === "/users/pending" && <CountBadge count={count} label="waiting" />}
                     </NavDropdown.Item>
                 );
             })}

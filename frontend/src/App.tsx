@@ -227,7 +227,7 @@ function App() {
                         }
                     />
                     <Route
-                        path="accounts/pending"
+                        path="users/pending"
                         element={
                             <Suspense fallback={<LoadingIndicator />}>
                                 <ProtectedRoute>

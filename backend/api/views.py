@@ -216,7 +216,7 @@ class ManageUserView(generics.RetrieveUpdateDestroyAPIView):
     """
     Edit or delete another active user from the user list (see
     accounts.permissions). Registrations awaiting approval are handled at
-    accounts/pending/. A user who invites competitions cannot be deleted
+    the API's accounts/pending/. A user who invites competitions cannot be deleted
     until someone else invites them.
     """
 

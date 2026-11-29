@@ -100,7 +100,7 @@ def notify_staff(frequency: str) -> int:
             "Accounts awaiting approval",
             member.email,
             count=count,
-            url=f"{settings.FRONTEND_URL}/accounts/pending",
+            url=f"{settings.FRONTEND_URL}/users/pending",
         )
     return len(staff)
 

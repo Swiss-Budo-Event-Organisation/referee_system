@@ -13,7 +13,7 @@ vi.mock("../lib/api", () => {
     return { default: api, api, getRequest: vi.fn() };
 });
 
-function renderHeader(permissions: string[], pending: unknown[]) {
+function renderHeader(permissions: string[], pending: unknown[], path = "/") {
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (url === "/api/user/7") return { id: 7, username: "john", first_name: "John", permissions };
         if (url === "/api/accounts/pending/") return pending;
@@ -30,7 +30,7 @@ function renderHeader(permissions: string[], pending: unknown[]) {
                     toggleTheme: () => {},
                 }}
             >
-                <MemoryRouter>
+                <MemoryRouter initialEntries={[path]}>
                     <Header />
                 </MemoryRouter>
             </UserContext.Provider>
@@ -51,7 +51,7 @@ describe("Header", () => {
         renderHeader(["accounts.view_account"], []);
         const menu = await openUsersMenu();
         expect(menu.getByRole("link", { name: "All users" })).toHaveAttribute("href", "/users");
-        expect(menu.getByRole("link", { name: "Pending accounts" })).toHaveAttribute("href", "/accounts/pending");
+        expect(menu.getByRole("link", { name: "Pending accounts" })).toHaveAttribute("href", "/users/pending");
         // The pages are no longer links of their own in the navigation bar.
         expect(screen.getAllByRole("link", { name: /Pending accounts/ })).toHaveLength(1);
     });
@@ -61,7 +61,14 @@ describe("Header", () => {
         // The count shows on the closed menu too.
         const menu = await openUsersMenu("Users 2 accounts waiting");
         const link = menu.getByRole("link", { name: "Pending accounts 2 waiting" });
-        expect(link).toHaveAttribute("href", "/accounts/pending");
+        expect(link).toHaveAttribute("href", "/users/pending");
+    });
+
+    it("marks only the pending accounts as the current page", async () => {
+        renderHeader(["accounts.view_account"], [], "/users/pending");
+        const menu = await openUsersMenu();
+        expect(menu.getByRole("link", { name: "Pending accounts" })).toHaveAttribute("aria-current", "page");
+        expect(menu.getByRole("link", { name: "All users" })).not.toHaveAttribute("aria-current");
     });
 
     it("offers adding users to those with the permission", async () => {

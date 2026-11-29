@@ -20,7 +20,7 @@ const TITLES: [RegExp, string][] = [
     [/^\/applications$/, "My applications"],
     [/^\/security$/, "Security"],
     [/^\/onboarding$/, "Welcome"],
-    [/^\/accounts\/pending$/, "Accounts awaiting approval"],
+    [/^\/users\/pending$/, "Accounts awaiting approval"],
     [/^\/confirm-email$/, "Confirm your e-mail address"],
     [/^\/set-password$/, "Set your password"],
     [/^\/login$/, "Log in"],
