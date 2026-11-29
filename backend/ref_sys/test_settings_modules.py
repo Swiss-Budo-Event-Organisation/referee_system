@@ -35,6 +35,7 @@ PRODUCTION_ENV = {
     "EMAIL": "smtp+tls://mailer:pa%40ss@smtp.example.ch:587",
     "DEFAULT_FROM_EMAIL": "Referee System <noreply@example.ch>",
     "DATABASE_URL": "sqlite:///:memory:",
+    "ALTCHA_HMAC_KEY": "q8Wn3Ze5Rt7Yu1Io4Pa6Sd9Fg2Hj0Kl-Mn_Bv5Cx8Zq3Wr7Ty1Ui4Op",
 }
 
 
@@ -129,6 +130,23 @@ class TestProductionSettings(SimpleTestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("MFA_ENCRYPTION_KEYS must be set in .env.prod", result.stderr)
 
+    def test_missing_altcha_key_fails(self):
+        result = run_manage("check", **{**PRODUCTION_ENV, "ALTCHA_HMAC_KEY": ""})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("ALTCHA_HMAC_KEY must be set in .env.prod", result.stderr)
+
+    def test_one_trusted_proxy(self):
+        """Caddy: the client address is taken from X-Forwarded-For."""
+        result = run_manage(
+            "shell",
+            "-c",
+            "print(settings.ALLAUTH_TRUSTED_PROXY_COUNT, "
+            "settings.REST_FRAMEWORK['NUM_PROXIES'])",
+            **PRODUCTION_ENV,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip().splitlines()[-1], "1 1")
+
     def test_second_factor_settings(self):
         result = run_manage("shell", "-c", PRINT_MFA_SETTINGS, **PRODUCTION_ENV)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -167,7 +185,7 @@ class TestLocalSettings(SimpleTestCase):
             DATABASE_URL="sqlite:///:memory:",
         )
         self.assertNotEqual(result.returncode, 0)
-        for code in ("E001", "E003", "E004", "E005"):
+        for code in ("E001", "E003", "E004", "E005", "E006", "W001"):
             self.assertIn(f"accounts.{code}", result.stderr)
 
     def test_debug_toolbar_and_console_mail(self):

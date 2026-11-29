@@ -19,6 +19,8 @@ from rest_framework.test import APIClient
 from rest_framework.test import APITestCase
 
 from accounts.adapter import fallback_key
+from api.tests.helpers import guard_fields
+from api.tests.helpers import login_data
 from api.tests.helpers import make_user
 
 APP = "/_allauth/app/v1"
@@ -38,6 +40,7 @@ class TestRegistration(APITestCase):
             "last_name": "Bie",
             "password": "s3cret-Pa55word",
             "password_repeat": "s3cret-Pa55word",
+            **guard_fields("register"),
             **data,
         }
         return self.client.post(reverse("user-register"), payload, format="json")
@@ -73,7 +76,7 @@ class AllauthClient(APITestCase):
     def login(self, username="john", password="s3cret-Pa55word"):
         return self.client.post(
             f"{APP}/auth/login",
-            {"username": username, "password": password},
+            login_data(username, password),
             format="json",
         )
 

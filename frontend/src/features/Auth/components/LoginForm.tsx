@@ -1,11 +1,16 @@
 import { FormEvent, useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Button, Col, Form, Row } from "react-bootstrap";
+import BotCheck from "../../../components/BotCheck";
+import Honeypot from "../../../components/Honeypot";
 import SubmitButton from "../../../components/SubmitButton";
+import { useFormGuard } from "../../../hooks/useFormGuard";
 import { UserContext } from "../../../layouts/UserContext";
 import {
     AllauthResponse,
+    challengeRequired,
     errorMessage,
+    hasError,
     isLoggedIn,
     login,
     mfaAuthenticate,
@@ -14,6 +19,7 @@ import {
     pendingFlow,
 } from "../../../lib/allauth";
 import { getUser } from "../../../lib/auth";
+import { guardFields } from "../../../lib/guard";
 import { autofillSupported, webauthnSupported } from "../../../lib/webauthn";
 
 type Step = { name: "password" } | { name: "mfa"; types: string[] };
@@ -23,11 +29,19 @@ const LOGIN_FAILED = "The username or password is wrong, or your account is stil
 /**
  * Login with username and password, then the second factor if the user set
  * one up. Users with a passkey may log in with it alone.
+ *
+ * The password login is guarded against bots (see lib/guard): after a few
+ * failed attempts the next one also needs the automatic check, which then
+ * runs in the background.
  */
 function LoginForm({ next }: { next: string | null }) {
     const [step, setStep] = useState<Step>({ name: "password" });
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [needsCheck, setNeedsCheck] = useState(false);
+    const [solution, setSolution] = useState<string | null>(null);
+    const [check, setCheck] = useState(0);
+    const { token, reload } = useFormGuard("login");
     const { setUser } = useContext(UserContext);
     const navigate = useNavigate();
     const destination = next ? "?next=" + next : "";
@@ -43,6 +57,12 @@ function LoginForm({ next }: { next: string | null }) {
             setStep({ name: "mfa", types: flow.types ?? [] });
             setError(null);
             return;
+        }
+        if (hasError(res, "form_expired")) reload();
+        if (challengeRequired(res)) {
+            // Each solution counts for one attempt.
+            setNeedsCheck(true);
+            setCheck((n) => n + 1);
         }
         setError(errorMessage(res, fallback));
     }
@@ -79,7 +99,12 @@ function LoginForm({ next }: { next: string | null }) {
     function submitPassword(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        run(() => login(String(data.get("username") ?? ""), String(data.get("password") ?? "")), LOGIN_FAILED);
+        if (needsCheck && !solution) {
+            setError("The automatic check is still running. Wait a moment and log in again.");
+            return;
+        }
+        const guard = guardFields(data, token, needsCheck ? solution : null);
+        run(() => login(String(data.get("username") ?? ""), String(data.get("password") ?? ""), guard), LOGIN_FAILED);
     }
 
     function submitCode(event: FormEvent<HTMLFormElement>) {
@@ -176,6 +201,8 @@ function LoginForm({ next }: { next: string | null }) {
                         />
                     </Form.Group>
                 </Row>
+                <Honeypot id="login-website" />
+                {needsCheck && <BotCheck key={check} onSolved={setSolution} />}
                 <div className="d-flex flex-wrap gap-2">
                     <SubmitButton busy={isLoading} busyLabel="Logging in…">
                         Log in

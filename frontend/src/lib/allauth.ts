@@ -13,6 +13,7 @@
  */
 import axios from "axios";
 import { ALLAUTH_URL, clearTokens, setTokens, validToken } from "./auth";
+import type { GuardFields } from "./guard";
 import { getCredential } from "./webauthn";
 
 export type Flow = { id: string; is_pending?: boolean; types?: string[] };
@@ -102,10 +103,24 @@ export function errorMessage(res: AllauthResponse, fallback = "That did not work
 
 // Login -----------------------------------------------------------------------
 
-export async function login(username: string, password: string) {
+/**
+ * Login with username and password. The guard fields (see lib/guard) are
+ * sent along; after failed attempts the answer's meta.challenge_required
+ * asks for a solved challenge with the next one.
+ */
+export async function login(username: string, password: string, guard?: GuardFields) {
     sessionToken = null;
     clearTokens();
-    return call("post", "/auth/login", { username, password }, { authenticated: false });
+    return call("post", "/auth/login", { username, password, ...guard }, { authenticated: false });
+}
+
+/** Whether the next login needs a solved challenge. */
+export function challengeRequired(res: AllauthResponse): boolean {
+    return Boolean(res.meta?.challenge_required) || hasError(res, "challenge_required");
+}
+
+export function hasError(res: AllauthResponse, code: string): boolean {
+    return Boolean(res.errors?.some((error) => error.code === code));
 }
 
 /** The second factor: an authenticator app code or a recovery code. */

@@ -4,9 +4,15 @@ import { Alert } from "react-bootstrap";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { confirmEmail, fieldErrors } from "../utils/Accounts";
 
-type State = { status: "loading" } | { status: "done" } | { status: "failed"; message: string };
+type State =
+    | { status: "loading" }
+    | { status: "done"; message: string; registration: boolean }
+    | { status: "failed"; message: string };
 
-/** Confirms the e-mail address with the token from the link in an e-mail. */
+/**
+ * Confirms the e-mail address with the token from the link in an e-mail:
+ * of a user, or of a new registration, which then waits for approval.
+ */
 function ConfirmEmail({ token, loggedIn }: { token: string | null; loggedIn: boolean }) {
     const [state, setState] = useState<State>(
         token ? { status: "loading" } : { status: "failed", message: "This link is incomplete." },
@@ -16,7 +22,15 @@ function ConfirmEmail({ token, loggedIn }: { token: string | null; loggedIn: boo
         if (!token) return;
         let active = true;
         confirmEmail(token)
-            .then(() => active && setState({ status: "done" }))
+            .then(
+                (res) =>
+                    active &&
+                    setState({
+                        status: "done",
+                        message: res?.data?.detail ?? "Your e-mail address is confirmed.",
+                        registration: Boolean(res?.data?.registration),
+                    }),
+            )
             .catch(
                 (error) =>
                     active &&
@@ -41,8 +55,8 @@ function ConfirmEmail({ token, loggedIn }: { token: string | null; loggedIn: boo
             {state.status === "loading" && <LoadingIndicator />}
             {state.status === "done" && (
                 <>
-                    <Alert variant="success">Your e-mail address is confirmed.</Alert>
-                    {next}
+                    <Alert variant="success">{state.message}</Alert>
+                    {state.registration ? <Link to="/login">Back to log in</Link> : next}
                 </>
             )}
             {state.status === "failed" && (

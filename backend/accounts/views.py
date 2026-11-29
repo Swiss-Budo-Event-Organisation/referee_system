@@ -13,6 +13,9 @@ from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from accounts import emails
+from accounts import guard
+from accounts.guard import FormProblem
+from accounts.guard import Purpose
 from accounts.models import pending_users
 from accounts.permissions import can_add_users
 from accounts.permissions import can_approve
@@ -26,6 +29,7 @@ from accounts.serializers import PendingAccountSerializer
 from accounts.serializers import RegistrationSerializer
 from accounts.serializers import SetPasswordSerializer
 from accounts.serializers import TokenSerializer
+from accounts.tokens import check_registration_token
 from accounts.tokens import check_token
 from referee.models import RefereeLicense
 from referee.permissions import examinable_licenses
@@ -57,11 +61,65 @@ class RegistrationThrottle(AnonRateThrottle):
         return settings.REGISTRATION_THROTTLE_RATE
 
 
+class FormGuardThrottle(AnonRateThrottle):
+    scope = "form_guard"
+
+    def get_rate(self):
+        return settings.FORM_GUARD_THROTTLE_RATE
+
+
+class FormGuardView(APIView):
+    """
+    What a public form needs when it opens (see accounts.guard): a form
+    token, and for the registration also a challenge to solve.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [FormGuardThrottle]
+
+    def get(self, request):
+        try:
+            purpose = Purpose(request.query_params.get("purpose", ""))
+        except ValueError:
+            return Response(
+                {"detail": "Unknown form."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        return Response({"token": guard.make_form_token(purpose)})
+
+
+class ChallengeView(APIView):
+    """A new ALTCHA challenge, fetched by the widget."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [FormGuardThrottle]
+
+    def get(self, request):
+        return Response(guard.new_challenge())
+
+
+REGISTERED = "Your registration has been received. Please confirm your e-mail address."
+
+FORM_PROBLEMS = {
+    FormProblem.MISSING: "This form has expired. Reload the page and try again.",
+    FormProblem.EXPIRED: "This form has expired. Reload the page and try again.",
+    FormProblem.TOO_FAST: "Please check your entries and submit again.",
+}
+CHALLENGE_UNSOLVED = (
+    "The automatic check did not finish. Wait a moment and submit again."
+)
+
+
 class RegisterView(generics.CreateAPIView):
     """
-    Register a new account. It stays inactive until someone who may approve
-    accounts approves it; the user gets an e-mail saying so, and subscribed
-    approvers are told how many accounts await approval.
+    Register a new account. The user first gets an e-mail with a link to
+    confirm their address; only then the registration waits for someone who
+    may approve accounts, and subscribed approvers are told how many do.
+
+    The form has to come with a form token, an empty honeypot and a solved
+    challenge (see accounts.guard). A filled honeypot gets the usual answer,
+    but nothing is registered.
     """
 
     serializer_class = RegistrationSerializer
@@ -71,15 +129,27 @@ class RegisterView(generics.CreateAPIView):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        problem = guard.check_form(request.data, Purpose.REGISTER)
+        if problem == FormProblem.HONEYPOT:
+            return Response({"detail": REGISTERED}, status=status.HTTP_201_CREATED)
+        if problem is not None:
+            return Response(
+                {"detail": FORM_PROBLEMS[problem]}, status=status.HTTP_400_BAD_REQUEST
+            )
+        solution = request.data.get("altcha")
+        if not guard.verify_challenge(solution, consume=False):
+            return Response(
+                {"detail": CHALLENGE_UNSOLVED}, status=status.HTTP_400_BAD_REQUEST
+            )
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if not guard.use_challenge(solution):
+            return Response(
+                {"detail": CHALLENGE_UNSOLVED}, status=status.HTTP_400_BAD_REQUEST
+            )
         user = serializer.save()
-        emails.registration_received(user)
-        emails.notify_staff_now()
-        return Response(
-            {"detail": "Your registration is awaiting approval."},
-            status=status.HTTP_201_CREATED,
-        )
+        emails.confirm_registration(user)
+        return Response({"detail": REGISTERED}, status=status.HTTP_201_CREATED)
 
 
 class PendingAccountsView(generics.ListAPIView):
@@ -129,7 +199,10 @@ class GroupListView(generics.ListAPIView):
 
 
 class ConfirmEmailView(APIView):
-    """Confirm an e-mail address with the token from a link."""
+    """
+    Confirm an e-mail address with the token from a link: of an active
+    user, or of a new registration, which then waits for approval.
+    """
 
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -137,16 +210,32 @@ class ConfirmEmailView(APIView):
     def post(self, request):
         serializer = TokenSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = check_token(serializer.validated_data["token"])
+        token = serializer.validated_data["token"]
+        user = check_token(token)
+        registration = user is None
+        if registration:
+            user = check_registration_token(token)
         if user is None:
             return Response(
                 {"detail": "This link is invalid or has expired."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         account = user.account
+        newly_confirmed = not account.email_confirmed
         account.confirmed_email = user.email
         account.save(update_fields=["confirmed_email"])
-        return Response({"detail": "Your e-mail address is confirmed."})
+        if not registration:
+            return Response({"detail": "Your e-mail address is confirmed."})
+        if newly_confirmed:
+            emails.notify_staff_now()
+        return Response(
+            {
+                "detail": "Your e-mail address is confirmed. A staff member will "
+                "now review your registration; we will send you an e-mail once "
+                "it is approved.",
+                "registration": True,
+            }
+        )
 
 
 class SendConfirmationView(APIView):
