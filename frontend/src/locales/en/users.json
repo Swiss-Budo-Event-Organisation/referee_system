@@ -1,0 +1,62 @@
+{
+  "factors": {
+    "totp": "an authenticator app",
+    "recoveryCodes": "recovery codes",
+    "passkeys_one": "{{count}} passkey",
+    "passkeys_other": "{{count}} passkeys",
+    "list": "{{first}} and {{last}}"
+  },
+  "create": {
+    "forbidden": "You may not create users.",
+    "done": "{{name}} was created as {{username}} and invited by e-mail.",
+    "intro": "The new user is approved at once. They get an e-mail with a link to set their password and then complete their profile themselves.",
+    "emailHelp": "The invitation to set a password is sent here.",
+    "usernameHelp": "Taken from the e-mail address if left empty.",
+    "examsHelp": "Optional. They are recorded as passed, without a grade.",
+    "creating": "Creating…",
+    "submit": "Create and invite"
+  },
+  "delete": {
+    "done": "{{name}} was deleted.",
+    "title": "Delete {{name}}?",
+    "body": "The account of {{name}} ({{username}}) will be deleted, with their profile, applications, grades and exams. This cannot be undone.",
+    "deleting": "Deleting…"
+  },
+  "edit": {
+    "done": "The details of {{name}} were saved.",
+    "label": "Edit user",
+    "intro": "These details are shown to others only if the user shares them on their profile.",
+    "title": "Edit {{name}}",
+    "loadFailed": "The user could not be loaded."
+  },
+  "security": {
+    "intro": "These actions take effect at once, without saving.",
+    "factors": "{{name}} has set up {{factors}}.",
+    "noFactors": "{{name}} has not set up a second factor.",
+    "removeConfirm": "Remove {{factors}} of {{name}}? They then log in with their password alone and can set up a second factor again.",
+    "removing": "Removing…",
+    "remove": "Remove second factors",
+    "linkHelp": "Sends {{name}} an e-mail with a link to set a new password. Links sent before stop working; the current password keeps working until a new one is set.",
+    "sending": "Sending…",
+    "sendLink": "Send password link",
+    "noEmail": "{{name}} has no e-mail address."
+  },
+  "list": {
+    "notShared": "Not shared",
+    "deleteName": "Delete {{name}}",
+    "noLicense": "No license",
+    "phone": "Phone",
+    "mobile": "Mobile",
+    "loadFailed": "The users could not be loaded.",
+    "noMatch": "No user matches the search.",
+    "none": "There are no users yet.",
+    "name": "Name",
+    "license": "Highest license",
+    "contact": "Contact",
+    "intro": "Contact details, dates of birth and addresses are only shown if the user shares them on their profile.",
+    "searchPlaceholder": "Search by name, license, e-mail, phone or address…",
+    "searchLabel": "Search users",
+    "found_one": "{{found}} of {{count}} user found.",
+    "found_other": "{{found}} of {{count}} users found."
+  }
+}

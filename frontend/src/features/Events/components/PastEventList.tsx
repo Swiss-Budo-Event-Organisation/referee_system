@@ -1,5 +1,6 @@
 import { ReactNode, useMemo, useState } from "react";
 import { Alert, Button, Form, InputGroup, Nav } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { useIsStaff } from "../../User/hooks/useUserQueries";
@@ -15,25 +16,19 @@ import {
 import PastEventCard from "./PastEventCard";
 import PastEventFilterForm from "./PastEventFilterForm";
 
-/** What a tab without events says. */
-const EMPTY: Record<PastEventsTab, string> = {
-    mine: "There is no attendance left for you to confirm.",
-    open: "Every head referee has confirmed the attendance.",
-    all: "There are no past events.",
-};
-
 /** What the colours of the events mean, also in words for those who can't tell them apart. */
 function Legend() {
+    const { t } = useTranslation(["events", "common"]);
     const { complete, missing } = ATTENDANCE_STATE;
     return (
         <p className="small text-body-secondary d-flex flex-wrap column-gap-3 row-gap-1 mb-2">
             <span>
                 <i className={`bi ${complete.icon} text-${complete.variant}-emphasis me-1`} aria-hidden="true" />
-                Green, “{complete.label}”: the attendance of every competition day is recorded.
+                {t("past.legendComplete", { label: complete.label })}
             </span>
             <span>
                 <i className={`bi ${missing.icon} text-${missing.variant}-emphasis me-1`} aria-hidden="true" />
-                Yellow, “{missing.label}”: a head referee has not recorded it yet.
+                {t("past.legendMissing", { label: missing.label })}
             </span>
         </p>
     );
@@ -57,8 +52,9 @@ function TabCount({ count }: { count: number | undefined }) {
  * The search applies to every tab, the filter to all past events.
  */
 function PastEventList() {
+    const { t } = useTranslation(["events", "common"]);
     const isStaff = useIsStaff();
-    const tabs = useMemo(() => PAST_EVENT_TABS.filter((t) => !t.staffOnly || isStaff), [isStaff]);
+    const tabs = useMemo(() => PAST_EVENT_TABS.filter((item) => !item.staffOnly || isStaff), [isStaff]);
     const [search, setSearch] = useState("");
     const debounced = useDebounce(search, "", 400);
     const [filter, setFilter] = useState<PastEventsFilterType | null>(null);
@@ -92,7 +88,7 @@ function PastEventList() {
             <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
                 <span className="me-auto">{errorMessages(query.error)}</span>
                 <Button variant="outline-danger" size="sm" onClick={() => query.refetch()}>
-                    Try again
+                    {t("common:actions.tryAgain")}
                 </Button>
             </Alert>
         );
@@ -100,7 +96,7 @@ function PastEventList() {
         const term = debounced.trim();
         content = (
             <p className="text-body-secondary" role="status">
-                {term || (tab === "all" && filter) ? "No past event matches the search." : EMPTY[tab]}
+                {term || (tab === "all" && filter) ? t("past.noMatch") : t(`past.empty.${tab}`)}
             </p>
         );
     } else {
@@ -113,14 +109,14 @@ function PastEventList() {
                 {query.hasNextPage && (
                     <div className="d-flex flex-column align-items-center gap-1 mt-3">
                         <span className="small text-body-secondary">
-                            {events.length} of {total} events loaded, the latest first.
+                            {t("past.loaded", { loaded: events.length, count: total })}
                         </span>
                         <Button
                             variant="outline-primary"
                             onClick={() => query.fetchNextPage()}
                             disabled={query.isFetchingNextPage}
                         >
-                            {query.isFetchingNextPage ? "Loading…" : "Load older events"}
+                            {query.isFetchingNextPage ? t("common:loading") : t("past.loadOlder")}
                         </Button>
                     </div>
                 )}
@@ -137,14 +133,14 @@ function PastEventList() {
                     </InputGroup.Text>
                     <Form.Control
                         type="search"
-                        placeholder="Search by name, location or category…"
-                        aria-label="Search past events"
+                        placeholder={t("past.searchPlaceholder")}
+                        aria-label={t("past.searchLabel")}
                         value={search}
                         onChange={(e) => setSearch(e.target.value.trimStart())}
                     />
                     {search && (
                         <Button variant="outline-secondary" onClick={() => setSearch("")}>
-                            Clear
+                            {t("common:actions.clear")}
                         </Button>
                     )}
                 </InputGroup>
@@ -155,7 +151,7 @@ function PastEventList() {
                 onSelect={(key) => key && setChosen(key as PastEventsTab)}
                 // One row of tabs that scrolls sideways on small screens.
                 className="mb-3 flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap pt-1 px-1"
-                aria-label="Show past events"
+                aria-label={t("past.tabsLabel")}
             >
                 {tabs.map(({ key, title }) => (
                     <Nav.Item key={key}>
@@ -169,7 +165,7 @@ function PastEventList() {
             {tab === "all" && <PastEventFilterForm onFilter={setFilter} active={filter} />}
             {query.isSuccess && events.length > 0 && (debounced.trim() || (tab === "all" && filter)) && (
                 <p className="small text-body-secondary" role="status">
-                    {total} event{total === 1 ? "" : "s"} found.
+                    {t("past.found", { count: total })}
                 </p>
             )}
             {content}

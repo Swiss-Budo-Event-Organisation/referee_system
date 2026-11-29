@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Alert, Container, Row } from "react-bootstrap";
 import { isAxiosError } from "axios";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import CompetitionDetail from "./CompetitionDetail";
 import { CompetitionType } from "../../../lib/types";
@@ -24,6 +25,7 @@ function Structure({ count, children }: { count: number; children: ReactNode }) 
 }
 
 function EventDetailRender({ pk }: { pk: number }) {
+    const { t } = useTranslation(["events", "common"]);
     const eventQuery = useEventQuery(pk);
 
     if (eventQuery.isLoading) return <LoadingIndicator />;
@@ -32,7 +34,7 @@ function EventDetailRender({ pk }: { pk: number }) {
         if (status === 404) return <NotFound />;
         return (
             <Alert variant="warning" className="mt-4">
-                The event could not be loaded. Please reload the page.
+                {t("edit.loadError")}
             </Alert>
         );
     }
@@ -48,19 +50,20 @@ function EventDetailRender({ pk }: { pk: number }) {
                 <div className="d-flex flex-wrap gap-2">
                     {event.can_view_details && (
                         <Link to={`/events/${pk}/details`} className="btn btn-outline-secondary">
-                            <i className="bi bi-list-check" aria-hidden="true" /> Applications overview
+                            <i className="bi bi-list-check" aria-hidden="true" />{" "}
+                            {t("common:titles.applicationsOverview")}
                         </Link>
                     )}
                     {event.can_edit && (
                         <Link to={`/events/${pk}/edit`} className="btn btn-outline-primary">
-                            <i className="bi bi-pencil" aria-hidden="true" /> Edit
+                            <i className="bi bi-pencil" aria-hidden="true" /> {t("common:actions.edit")}
                         </Link>
                     )}
                 </div>
             </div>
             {competitions.length === 0 ? (
                 <p className="text-body-secondary" role="status">
-                    No competition days have been published yet.
+                    {t("detail.noDays")}
                 </p>
             ) : (
                 <Structure count={competitions.length}>

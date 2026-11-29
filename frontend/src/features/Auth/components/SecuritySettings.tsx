@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Button, Card, Form, InputGroup, ListGroup } from "react-bootstrap";
 import { QRCodeSVG } from "qrcode.react";
+import { Trans, useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import CopyButton from "../../../components/CopyButton";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -23,11 +24,12 @@ import {
     renameWebAuthn,
 } from "../../../lib/allauth";
 import { createCredential, webauthnSupported } from "../../../lib/webauthn";
-import { PASSWORD_HELP } from "../../Accounts/utils/Accounts";
+import i18n, { locale } from "../../../i18n";
+import { passwordHelp } from "../../Accounts/utils/Accounts";
 import { useReauth } from "../hooks/useReauth";
 
 function date(timestamp: number | null): string {
-    return timestamp ? new Date(timestamp * 1000).toLocaleDateString() : "never";
+    return timestamp ? new Date(timestamp * 1000).toLocaleDateString(locale()) : i18n.t("auth:security.never");
 }
 
 type Reauth = ReturnType<typeof useReauth>["withReauth"];
@@ -36,6 +38,7 @@ type Confirm = (options: ConfirmOptions) => Promise<boolean>;
 type PasswordErrors = { current?: string; new?: string; repeat?: string; other?: string };
 
 function Password() {
+    const { t } = useTranslation(["auth", "common"]);
     const [errors, setErrors] = useState<PasswordErrors>({});
     const [busy, setBusy] = useState(false);
 
@@ -46,7 +49,7 @@ function Password() {
         const current = String(data.get("current_password") ?? "");
         const next = String(data.get("new_password") ?? "");
         if (next !== String(data.get("repeat_password") ?? "")) {
-            setErrors({ repeat: "The new passwords do not match." });
+            setErrors({ repeat: t("security.password.mismatch") });
             return;
         }
         setBusy(true);
@@ -55,7 +58,7 @@ function Password() {
             const res = await changePassword(current, next);
             if (res.status === 200) {
                 form.reset();
-                toast.success("Your password was changed. Other devices were logged out.");
+                toast.success(t("security.password.changed"));
                 return;
             }
             const byField = (param: string) =>
@@ -69,10 +72,10 @@ function Password() {
                 other:
                     fieldErrors.current || fieldErrors.new
                         ? undefined
-                        : errorMessage(res, "The password could not be changed."),
+                        : errorMessage(res, t("security.password.failed")),
             });
         } catch {
-            setErrors({ other: "The password could not be changed." });
+            setErrors({ other: t("security.password.failed") });
         } finally {
             setBusy(false);
         }
@@ -81,13 +84,13 @@ function Password() {
     return (
         <Card className="mb-4">
             <Card.Header as="h2" className="h5">
-                Password
+                {t("password")}
             </Card.Header>
             <Card.Body>
                 <Form onSubmit={submit} noValidate>
                     {errors.other && <Alert variant="danger">{errors.other}</Alert>}
                     <Form.Group className="mb-3">
-                        <Form.Label htmlFor="current-password">Current password</Form.Label>
+                        <Form.Label htmlFor="current-password">{t("security.password.current")}</Form.Label>
                         <Form.Control
                             id="current-password"
                             name="current_password"
@@ -100,7 +103,7 @@ function Password() {
                         <Form.Control.Feedback type="invalid">{errors.current}</Form.Control.Feedback>
                     </Form.Group>
                     <Form.Group className="mb-3">
-                        <Form.Label htmlFor="new-password">New password</Form.Label>
+                        <Form.Label htmlFor="new-password">{t("security.password.new")}</Form.Label>
                         <Form.Control
                             id="new-password"
                             name="new_password"
@@ -113,11 +116,11 @@ function Password() {
                         />
                         <Form.Control.Feedback type="invalid">{errors.new}</Form.Control.Feedback>
                         <Form.Text id="new-password-help" muted>
-                            {PASSWORD_HELP}
+                            {passwordHelp()}
                         </Form.Text>
                     </Form.Group>
                     <Form.Group className="mb-3">
-                        <Form.Label htmlFor="repeat-password">Repeat the new password</Form.Label>
+                        <Form.Label htmlFor="repeat-password">{t("security.password.repeat")}</Form.Label>
                         <Form.Control
                             id="repeat-password"
                             name="repeat_password"
@@ -129,11 +132,9 @@ function Password() {
                         />
                         <Form.Control.Feedback type="invalid">{errors.repeat}</Form.Control.Feedback>
                     </Form.Group>
-                    <p className="small text-body-secondary">
-                        Changing the password logs you out on all other devices.
-                    </p>
-                    <SubmitButton busy={busy} busyLabel="Changing…">
-                        Change password
+                    <p className="small text-body-secondary">{t("security.password.logsOut")}</p>
+                    <SubmitButton busy={busy} busyLabel={t("security.password.changing")}>
+                        {t("security.password.change")}
                     </SubmitButton>
                 </Form>
             </Card.Body>
@@ -152,6 +153,7 @@ function AuthenticatorApp({
     withReauth: Reauth;
     confirm: Confirm;
 }) {
+    const { t } = useTranslation(["auth", "common"]);
     const [setup, setSetup] = useState<{ secret: string; url: string } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [starting, setStarting] = useState(false);
@@ -165,10 +167,10 @@ function AuthenticatorApp({
             if (res.status === 404 && meta?.secret && meta.totp_url) {
                 setSetup({ secret: meta.secret, url: meta.totp_url });
             } else {
-                toast.error(errorMessage(res, "The setup could not be started."));
+                toast.error(errorMessage(res, t("security.app.startFailed")));
             }
         } catch {
-            toast.error("The setup could not be started.");
+            toast.error(t("security.app.startFailed"));
         } finally {
             setStarting(false);
         }
@@ -183,13 +185,13 @@ function AuthenticatorApp({
             if (res.status === 200) {
                 setSetup(null);
                 setError(null);
-                toast.success("The authenticator app is set up.");
+                toast.success(t("security.app.added"));
                 reload();
             } else {
-                setError(errorMessage(res, "The code is wrong."));
+                setError(errorMessage(res, t("errors.code")));
             }
         } catch {
-            setError("The code could not be checked.");
+            setError(t("security.app.checkFailed"));
         } finally {
             setActivating(false);
         }
@@ -198,15 +200,15 @@ function AuthenticatorApp({
     async function deactivate() {
         if (
             !(await confirm({
-                title: "Remove the authenticator app?",
-                body: "Its codes stop working. You can set it up again later.",
-                confirmLabel: "Remove",
+                title: t("security.app.removeTitle"),
+                body: t("security.app.removeBody"),
+                confirmLabel: t("security.remove"),
             }))
         )
             return;
         const res = await withReauth(() => deactivateTOTP());
         if (res.status === 200) {
-            toast.success("The authenticator app was removed.");
+            toast.success(t("security.app.removed"));
             reload();
         } else {
             toast.error(errorMessage(res));
@@ -216,36 +218,45 @@ function AuthenticatorApp({
     return (
         <Card className="mb-4">
             <Card.Header as="h2" className="h5">
-                Authenticator app
+                {t("security.app.title")}
             </Card.Header>
             <Card.Body>
                 {active ? (
                     <>
                         <p>
-                            Set up on {date(active.created_at)}, last used {date(active.last_used_at)}.
+                            {t("security.app.status", {
+                                created: date(active.created_at),
+                                used: date(active.last_used_at),
+                            })}
                         </p>
                         <Button variant="outline-danger" onClick={deactivate}>
-                            Remove
+                            {t("security.remove")}
                         </Button>
                     </>
                 ) : setup ? (
                     <Form onSubmit={activate}>
-                        <p>Scan the code with an authenticator app, then enter the code it shows.</p>
+                        <p>{t("security.app.scan")}</p>
                         <div className="bg-white p-3 d-inline-block mb-3">
-                            <QRCodeSVG value={setup.url} size={180} title="QR code for the authenticator app" />
+                            <QRCodeSVG value={setup.url} size={180} title={t("security.app.qr")} />
                         </div>
                         <p className="small mb-2">
-                            On this device, you can <a href={setup.url}>open the setup in your authenticator app</a>.
+                            <Trans
+                                t={t}
+                                i18nKey="security.app.openLink"
+                                // The text of the link comes from the translation.
+                                // eslint-disable-next-line jsx-a11y-x/anchor-has-content
+                                components={{ anchor: <a href={setup.url} /> }}
+                            />
                         </p>
                         <div className="small d-flex flex-wrap align-items-center gap-2 mb-3">
                             <span>
-                                Or enter this key by hand: <code className="text-break">{setup.secret}</code>
+                                {t("security.app.byHand")} <code className="text-break">{setup.secret}</code>
                             </span>
-                            <CopyButton text={setup.secret} what="key" />
+                            <CopyButton text={setup.secret} what={t("security.app.key")} />
                         </div>
                         {error && <Alert variant="danger">{error}</Alert>}
                         <Form.Group className="mb-3">
-                            <Form.Label htmlFor="totp-code">Code</Form.Label>
+                            <Form.Label htmlFor="totp-code">{t("security.app.code")}</Form.Label>
                             <Form.Control
                                 id="totp-code"
                                 name="code"
@@ -257,25 +268,25 @@ function AuthenticatorApp({
                             />
                         </Form.Group>
                         <div className="d-flex flex-wrap gap-2">
-                            <SubmitButton busy={activating} busyLabel="Activating…">
-                                Activate
+                            <SubmitButton busy={activating} busyLabel={t("security.app.activating")}>
+                                {t("security.app.activate")}
                             </SubmitButton>
                             <Button variant="outline-secondary" onClick={() => setSetup(null)} disabled={activating}>
-                                Cancel
+                                {t("common:actions.cancel")}
                             </Button>
                         </div>
                     </Form>
                 ) : (
                     <>
-                        <p>Log in with a code from an app such as a password manager or an authenticator app.</p>
+                        <p>{t("security.app.intro")}</p>
                         <SubmitButton
                             type="button"
                             variant="outline-primary"
                             busy={starting}
-                            busyLabel="Setting up…"
+                            busyLabel={t("security.app.settingUp")}
                             onClick={start}
                         >
-                            Set up
+                            {t("security.app.setUp")}
                         </SubmitButton>
                     </>
                 )}
@@ -295,6 +306,7 @@ function SecurityKey({
     withReauth: Reauth;
     confirm: Confirm;
 }) {
+    const { t } = useTranslation(["auth", "common"]);
     const [editing, setEditing] = useState(false);
 
     async function rename(event: FormEvent<HTMLFormElement>) {
@@ -312,15 +324,15 @@ function SecurityKey({
     async function remove() {
         if (
             !(await confirm({
-                title: `Remove “${authenticator.name}”?`,
-                body: "You can no longer log in with it.",
-                confirmLabel: "Remove",
+                title: t("security.keys.removeTitle", { name: authenticator.name }),
+                body: t("security.keys.removeBody"),
+                confirmLabel: t("security.remove"),
             }))
         )
             return;
         const res = await withReauth(() => deleteWebAuthn([authenticator.id!]));
         if (res.status === 200) {
-            toast.success(`"${authenticator.name}" was removed.`);
+            toast.success(t("security.keys.removed", { name: authenticator.name }));
             reload();
         } else {
             toast.error(errorMessage(res));
@@ -334,7 +346,7 @@ function SecurityKey({
                     <InputGroup>
                         <Form.Control
                             name="name"
-                            aria-label={`New name of ${authenticator.name}`}
+                            aria-label={t("security.keys.newName", { name: authenticator.name })}
                             defaultValue={authenticator.name}
                             maxLength={100}
                             required
@@ -342,9 +354,9 @@ function SecurityKey({
                             // eslint-disable-next-line jsx-a11y-x/no-autofocus
                             autoFocus
                         />
-                        <Button type="submit">Save</Button>
+                        <Button type="submit">{t("common:actions.save")}</Button>
                         <Button variant="outline-secondary" onClick={() => setEditing(false)}>
-                            Cancel
+                            {t("common:actions.cancel")}
                         </Button>
                     </InputGroup>
                 </Form>
@@ -352,26 +364,29 @@ function SecurityKey({
                 <div className="d-flex flex-wrap align-items-center gap-2">
                     <div className="me-auto">
                         <strong>{authenticator.name}</strong>{" "}
-                        {authenticator.is_passwordless && <Badge bg="info">Passkey</Badge>}
+                        {authenticator.is_passwordless && <Badge bg="info">{t("security.keys.passkey")}</Badge>}
                         <div className="small text-body-secondary">
-                            Added {date(authenticator.created_at)}, last used {date(authenticator.last_used_at)}
+                            {t("security.keys.status", {
+                                created: date(authenticator.created_at),
+                                used: date(authenticator.last_used_at),
+                            })}
                         </div>
                     </div>
                     <Button
                         size="sm"
                         variant="outline-secondary"
                         onClick={() => setEditing(true)}
-                        aria-label={`Rename ${authenticator.name}`}
+                        aria-label={t("security.keys.renameName", { name: authenticator.name })}
                     >
-                        Rename
+                        {t("security.keys.rename")}
                     </Button>
                     <Button
                         size="sm"
                         variant="outline-danger"
                         onClick={remove}
-                        aria-label={`Remove ${authenticator.name}`}
+                        aria-label={t("security.keys.removeName", { name: authenticator.name })}
                     >
-                        Remove
+                        {t("security.remove")}
                     </Button>
                 </div>
             )}
@@ -390,6 +405,7 @@ function SecurityKeys({
     withReauth: Reauth;
     confirm: Confirm;
 }) {
+    const { t } = useTranslation(["auth", "common"]);
     const [busy, setBusy] = useState(false);
     const supported = webauthnSupported();
 
@@ -409,18 +425,16 @@ function SecurityKeys({
             const credential = await createCredential(options.data.creation_options);
             const res = await withReauth(() => addWebAuthn(name, credential));
             if (res.status !== 200) {
-                toast.error(errorMessage(res, "The key could not be added."));
+                toast.error(errorMessage(res, t("security.keys.addFailed")));
                 return;
             }
             form.reset();
             toast.success(
-                res.meta?.recovery_codes_generated
-                    ? "The key was added. Save your recovery codes below."
-                    : "The key was added.",
+                res.meta?.recovery_codes_generated ? t("security.keys.addedWithCodes") : t("security.keys.added"),
             );
             reload();
         } catch {
-            toast.error("The key could not be added.");
+            toast.error(t("security.keys.addFailed"));
         } finally {
             setBusy(false);
         }
@@ -429,13 +443,10 @@ function SecurityKeys({
     return (
         <Card className="mb-4">
             <Card.Header as="h2" className="h5">
-                Passkeys and security keys
+                {t("security.keys.title")}
             </Card.Header>
             <Card.Body>
-                <p>
-                    A passkey logs you in without a password. A security key can also serve as the second step after
-                    your password. Add more than one, in case you lose a device.
-                </p>
+                <p>{t("security.keys.intro")}</p>
                 {keys.length > 0 && (
                     <ListGroup className="mb-3">
                         {keys.map((key) => (
@@ -451,17 +462,17 @@ function SecurityKeys({
                 )}
                 {supported ? (
                     <Form onSubmit={add}>
-                        <Form.Label htmlFor="new-key-name">Name of the new key</Form.Label>
+                        <Form.Label htmlFor="new-key-name">{t("security.keys.name")}</Form.Label>
                         <InputGroup className="mb-2">
                             <Form.Control
                                 id="new-key-name"
                                 name="name"
-                                placeholder="e.g. Laptop"
+                                placeholder={t("security.keys.namePlaceholder")}
                                 maxLength={100}
                                 disabled={busy}
                             />
                             <Button type="submit" disabled={busy}>
-                                Add key
+                                {t("security.keys.add")}
                             </Button>
                         </InputGroup>
                         <Form.Check
@@ -469,12 +480,12 @@ function SecurityKeys({
                             name="passwordless"
                             defaultChecked
                             disabled={busy}
-                            label="Use it as a passkey, to log in without a password"
+                            label={t("security.keys.asPasskey")}
                         />
                     </Form>
                 ) : (
                     <Alert variant="secondary" className="mb-0">
-                        This browser does not support passkeys.
+                        {t("security.keys.unsupported")}
                     </Alert>
                 )}
             </Card.Body>
@@ -496,6 +507,7 @@ function RecoveryCodes({
     withReauth: Reauth;
     confirm: Confirm;
 }) {
+    const { t } = useTranslation(["auth", "common"]);
     const [codes, setCodes] = useState<string[] | null>(null);
 
     async function show() {
@@ -507,16 +519,16 @@ function RecoveryCodes({
     async function regenerate() {
         if (
             !(await confirm({
-                title: "Create new recovery codes?",
-                body: "The old codes stop working.",
-                confirmLabel: "Create new codes",
+                title: t("security.codes.regenerateTitle"),
+                body: t("security.codes.regenerateBody"),
+                confirmLabel: t("security.codes.regenerate"),
             }))
         )
             return;
         const res = await withReauth(() => regenerateRecoveryCodes());
         if (res.status === 200) {
             setCodes(res.data?.unused_codes ?? []);
-            toast.success("New recovery codes were created.");
+            toast.success(t("security.codes.regenerated"));
         } else {
             toast.error(errorMessage(res));
         }
@@ -525,22 +537,25 @@ function RecoveryCodes({
     return (
         <Card className="mb-4">
             <Card.Header as="h2" className="h5">
-                Recovery codes
+                {t("security.codes.title")}
             </Card.Header>
             <Card.Body>
                 {!summary ? (
-                    <p className="mb-0">Created with your first authenticator app or security key.</p>
+                    <p className="mb-0">{t("security.codes.none")}</p>
                 ) : (
                     <>
                         <p>
-                            Each code logs you in once if you lose your other factors. Keep them somewhere safe.{" "}
-                            {summary.unused_code_count} of {summary.total_code_count} are unused.
+                            {t("security.codes.intro")}{" "}
+                            {t("security.codes.unused", {
+                                count: summary.unused_code_count,
+                                total: summary.total_code_count,
+                            })}
                         </p>
                         {codes && (
                             <>
                                 <ul
                                     className="list-unstyled font-monospace row row-cols-2 row-cols-sm-5 mb-2"
-                                    aria-label="Recovery codes"
+                                    aria-label={t("security.codes.title")}
                                 >
                                     {codes.map((code) => (
                                         <li key={code} className="col text-break">
@@ -549,14 +564,15 @@ function RecoveryCodes({
                                     ))}
                                 </ul>
                                 <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-                                    <CopyButton text={codes.join("\n")} what="recovery codes" />
+                                    <CopyButton text={codes.join("\n")} what={t("security.codes.what")} />
                                     <a
                                         className="btn btn-sm btn-outline-secondary"
                                         href={codesFile(codes)}
                                         download="recovery-codes.txt"
                                     >
-                                        <i className="bi bi-download" aria-hidden="true" /> Download{" "}
-                                        <span className="visually-hidden">recovery codes</span>
+                                        <i className="bi bi-download" aria-hidden="true" />{" "}
+                                        {t("security.codes.download")}{" "}
+                                        <span className="visually-hidden">{t("security.codes.what")}</span>
                                     </a>
                                 </div>
                             </>
@@ -564,11 +580,11 @@ function RecoveryCodes({
                         <div className="d-flex flex-wrap gap-2">
                             {!codes && (
                                 <Button variant="outline-primary" onClick={show}>
-                                    Show codes
+                                    {t("security.codes.show")}
                                 </Button>
                             )}
                             <Button variant="outline-secondary" onClick={regenerate}>
-                                Create new codes
+                                {t("security.codes.regenerate")}
                             </Button>
                         </div>
                     </>
@@ -580,6 +596,7 @@ function RecoveryCodes({
 
 /** The password and second factors of the logged-in user. */
 function SecuritySettings() {
+    const { t } = useTranslation(["auth", "common"]);
     const [authenticators, setAuthenticators] = useState<Authenticator[] | null>(null);
     const [failed, setFailed] = useState(false);
     const { withReauth, dialog } = useReauth();
@@ -596,7 +613,7 @@ function SecuritySettings() {
 
     useEffect(reload, [reload]);
 
-    if (failed) return <Alert variant="danger">The security settings could not be loaded.</Alert>;
+    if (failed) return <Alert variant="danger">{t("security.loadFailed")}</Alert>;
     if (authenticators === null) return <LoadingIndicator />;
 
     const totp = authenticators.find((a) => a.type === "totp");
@@ -606,12 +623,7 @@ function SecuritySettings() {
 
     return (
         <>
-            {factors === 1 && (
-                <Alert variant="warning">
-                    You have one second factor. Add another one or save your recovery codes, so you can still log in if
-                    you lose it.
-                </Alert>
-            )}
+            {factors === 1 && <Alert variant="warning">{t("security.oneFactor")}</Alert>}
             <Password />
             <SecurityKeys keys={keys} reload={reload} withReauth={withReauth} confirm={confirm} />
             <AuthenticatorApp active={totp} reload={reload} withReauth={withReauth} confirm={confirm} />

@@ -1,0 +1,244 @@
+{
+  "overview": {
+    "searchLabel": "Search events",
+    "searchPlaceholder": "Search by name, date or location…"
+  },
+  "create": {
+    "forbidden": "You don't have the permission to create events. Ask an admin of your category for access."
+  },
+  "edit": {
+    "forbidden": "You don't have the permission to edit this event.",
+    "loadError": "The event could not be loaded. Please reload the page.",
+    "applications": "Applications",
+    "savedImmediately": "Changes in this section are saved immediately."
+  },
+  "status": {
+    "participated": {
+      "label": "Participated",
+      "description": "You took part in this competition."
+    },
+    "invited": {
+      "label": "Invited",
+      "description": "The invitation has been sent and you are invited."
+    },
+    "selected": {
+      "label": "Selected",
+      "description": "You are chosen for the invitation, but it has not been sent yet."
+    },
+    "applied": {
+      "label": "Applied",
+      "description": "Your application is active and waiting for the invitation."
+    },
+    "not_selected": {
+      "label": "Not selected",
+      "description": "You are not chosen for the invitation, but it has not been sent yet."
+    },
+    "cancelled": {
+      "label": "Cancelled",
+      "description": "The application was withdrawn."
+    },
+    "declined": {
+      "label": "Declined",
+      "description": "You were not chosen when the invitation was sent."
+    },
+    "no_show": {
+      "label": "No Show",
+      "description": "You were invited but did not attend."
+    }
+  },
+  "registration": {
+    "impossible": "Registration is not possible.",
+    "opens": "Registration opens on {{date}} at {{time}}.",
+    "closed": "Registration is closed.",
+    "forbidden": "You are not allowed to apply.",
+    "failed": "Your application could not be sent. Please try again."
+  },
+  "past": {
+    "recorded": "Attendance recorded",
+    "missing": "Attendance missing",
+    "tabs": {
+      "mine": "My open attendance",
+      "open": "All open attendance",
+      "all": "All past events"
+    },
+    "loadFailed": "The past events could not be loaded. Please try again.",
+    "openOf": "Open attendance of {{name}}",
+    "withoutAttendance_one": "{{count}} referee without attendance",
+    "withoutAttendance_other": "{{count}} referees without attendance",
+    "headReferee": "Head referee: {{name}}",
+    "confirm": "Confirm attendance",
+    "confirmOf": "of {{name}}, {{day}}",
+    "empty": {
+      "mine": "There is no attendance left for you to confirm.",
+      "open": "Every head referee has confirmed the attendance.",
+      "all": "There are no past events."
+    },
+    "legendComplete": "Green, “{{label}}”: the attendance of every competition day is recorded.",
+    "legendMissing": "Yellow, “{{label}}”: a head referee has not recorded it yet.",
+    "noMatch": "No past event matches the search.",
+    "loaded_one": "{{loaded}} of {{count}} event loaded, the latest first.",
+    "loaded_other": "{{loaded}} of {{count}} events loaded, the latest first.",
+    "loadOlder": "Load older events",
+    "searchPlaceholder": "Search by name, location or category…",
+    "searchLabel": "Search past events",
+    "tabsLabel": "Show past events",
+    "found_one": "{{count}} event found.",
+    "found_other": "{{count}} events found."
+  },
+  "validation": {
+    "location": "Choose a location.",
+    "days": "Add at least one competition day.",
+    "end": "The end must be after the start.",
+    "category": "Choose at least one category.",
+    "closeAfterOpen": "Registration must close after it opens.",
+    "closeBeforeStart": "Registration must close before the start.",
+    "saveFailed": "The event could not be saved."
+  },
+  "card": {
+    "open": "Open event"
+  },
+  "list": {
+    "loadFailed": "The events could not be loaded. Please reload the page.",
+    "noMatch": "No events match “{{term}}”.",
+    "none": "There are no upcoming events."
+  },
+  "detail": {
+    "noDays": "No competition days have been published yet."
+  },
+  "competition": {
+    "licenseFailed": "License could not be loaded",
+    "license": "License: {{license}}",
+    "noLicense": "(no license required)",
+    "minimum": "(minimum: {{license}})",
+    "applied": "Your application was received and registered.",
+    "mats": "Mats: {{count}}",
+    "referees": "Referees: {{count}}",
+    "observers": "Observers: {{count}}",
+    "applying": "Applying…",
+    "apply": "Apply",
+    "forDay": "for {{day}}"
+  },
+  "filter": {
+    "title": "Advanced filter",
+    "intro": "Narrows down the past events together with the search. Every field is optional.",
+    "category": "Category",
+    "anyCategory": "Any category",
+    "searchCategory": "Search category…",
+    "apply": "Apply filter"
+  },
+  "applications": {
+    "addFailed": "The application could not be added.",
+    "done": {
+      "deleted": "The application of {{name}} was deleted.",
+      "cancelled": "The application of {{name}} was cancelled.",
+      "declined": "The application of {{name}} was declined."
+    },
+    "changeFailed": "The application could not be changed.",
+    "cancelTitle": "Cancel the application of {{name}}?",
+    "declineTitle": "Decline the application of {{name}}?",
+    "cancelBody": "The application of {{name}} will be set to cancelled.",
+    "declineBody": "The application of {{name}} will be set to declined.",
+    "setCancelled": "Set to cancelled",
+    "setDeclined": "Set to declined",
+    "removeName": "Remove the application of {{name}}",
+    "deleteFromDb": "Delete from the database",
+    "deleteTitle": "Delete the application?",
+    "deleteBody": "The application of {{name}} will be deleted from the database. This cannot be undone.",
+    "theReferee": "The referee",
+    "added": "{{name}} was added.",
+    "label": "Applications {{title}}",
+    "none": "No applications yet.",
+    "allApplied": "All referees have already applied for this day.",
+    "add": "Add an application",
+    "addHelp": "Admins may add any referee, also outside the registration period and without the required license or membership.",
+    "loadFailed": "The applications could not be loaded."
+  },
+  "day": {
+    "title": "Day {{number}}",
+    "removeTitle": "Remove {{title}}?",
+    "removeSaved": "This day and its details are removed from the event when you save it.",
+    "removeNew": "The details entered for this day will be lost.",
+    "remove": "Remove day",
+    "copyLabel": "Copy to next day ({{title}})",
+    "toNextDay": "to next day",
+    "removeName": "Remove {{title}}",
+    "date": "Date",
+    "start": "Start",
+    "end": "End",
+    "categories": "Categories",
+    "searchCategories": "Search categories",
+    "invitor": "Invited by",
+    "minimumLevel": "Minimum license",
+    "noLicense": "No license required",
+    "desiredLevel": "Desired license",
+    "mats": "Mats",
+    "referees": "Referees needed",
+    "observers": "Observers needed",
+    "application": "Referees can apply",
+    "applicationOpen": "Registration opens",
+    "applicationOpenHelp": "Leave empty to open registration right away.",
+    "nowTitle": "Open registration immediately",
+    "now": "Now",
+    "applicationClose": "Registration closes",
+    "applicationCloseHelp": "Leave empty to keep it open until the competition starts.",
+    "info": "Information",
+    "infoPlaceholder": "e.g. age groups, weigh-in, schedule"
+  },
+  "form": {
+    "name": "Name",
+    "venueName": "Venue name",
+    "description": "Description",
+    "street": "Street",
+    "number": "Number",
+    "areaCode": "Postal code",
+    "city": "City",
+    "country": "Country",
+    "location": "Location",
+    "summaryLocation": "New location, ",
+    "summaryDay": "Day {{number}}, {{label}}",
+    "saved": "{{name}} was saved.",
+    "created": "{{name}} was created.",
+    "forbiddenEdit": "You may not edit this event.",
+    "forbiddenCreate": "You may not create this event.",
+    "saveFailed": "The event could not be saved. Please try again.",
+    "loadFailed": "The form could not be loaded. Please reload the page.",
+    "editTitle": "Edit {{name}}",
+    "correct_one": "Please correct this field:",
+    "correct_other": "Please correct these {{count}} fields:",
+    "event": "Event",
+    "namePlaceholder": "e.g. Swiss Judo Open",
+    "existingLocation": "Existing location",
+    "newLocation": "New location",
+    "venue": "Venue",
+    "descriptionPlaceholder": "e.g. entrance, parking",
+    "days": "Competition days",
+    "addDay": "Add competition day",
+    "saveAndContinue": "Save and continue editing",
+    "discardTitle": "Discard your changes?",
+    "discardBody": "Your changes to this event have not been saved."
+  },
+  "details": {
+    "notPossible": "Not possible",
+    "now": "now",
+    "theStart": "the start",
+    "fromUntil": "From {{opens}} until {{closes}}",
+    "label": "Details {{title}}",
+    "details": "Details",
+    "registration": "Registration",
+    "open": "open",
+    "closed": "closed",
+    "match": "{{found}} of {{count}} match",
+    "total": "{{count}} in total, {{active}} active",
+    "noMatch": "No referee matching “{{term}}” applied for this day.",
+    "byStatus": "Applications by status",
+    "loadFailed": "The details could not be loaded. Please reload the page.",
+    "searchPlaceholder": "Search referee by name…",
+    "searchLabel": "Search referee",
+    "noApplication": "No application from a referee matching “{{term}}”.",
+    "matching_one": "{{count}} application matching “{{term}}”.",
+    "matching_other": "{{count}} applications matching “{{term}}”.",
+    "applications_one": "{{count}} application",
+    "applications_other": "{{count}} applications",
+    "forbidden": "You don't have the permission to see the details of this event."
+  }
+}

@@ -1,4 +1,5 @@
 import { isAxiosError } from "axios";
+import i18n from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 import { getUser } from "../../../lib/auth";
 import { CompetitionType } from "../../../lib/types";
@@ -10,12 +11,12 @@ import { formatDate, extractTime } from "../../../lib/helper";
  * registration is open right away, without a closing date until the start.
  */
 export function registrationClosedReason(competition: CompetitionType, now: Date = new Date()): string | null {
-    if (!competition.application) return "Registration is not possible.";
+    if (!competition.application) return i18n.t("events:registration.impossible");
     if (competition.application_open && now < new Date(competition.application_open)) {
         const opens = competition.application_open;
-        return `Registration opens on ${formatDate(new Date(opens))} at ${extractTime(opens)}.`;
+        return i18n.t("events:registration.opens", { date: formatDate(new Date(opens)), time: extractTime(opens) });
     }
-    if (now > new Date(competition.application_close ?? competition.start)) return "Registration is closed.";
+    if (now > new Date(competition.application_close ?? competition.start)) return i18n.t("events:registration.closed");
     return null;
 }
 
@@ -34,9 +35,9 @@ export function applyErrorMessages(error: unknown): string[] {
             );
             if (messages.length > 0) return messages;
         }
-        if (error.response?.status === 403) return [data?.detail ?? "You are not allowed to apply."];
+        if (error.response?.status === 403) return [data?.detail ?? i18n.t("events:registration.forbidden")];
     }
-    return ["Your application could not be sent. Please try again."];
+    return [i18n.t("events:registration.failed")];
 }
 
 export async function getCompetition(id: number, signal: AbortSignal) {

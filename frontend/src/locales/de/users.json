@@ -1,0 +1,62 @@
+{
+  "factors": {
+    "totp": "eine Authenticator-App",
+    "recoveryCodes": "Wiederherstellungscodes",
+    "passkeys_one": "{{count}} Passkey",
+    "passkeys_other": "{{count}} Passkeys",
+    "list": "{{first}} und {{last}}"
+  },
+  "create": {
+    "forbidden": "Du darfst keine Benutzer erstellen.",
+    "done": "{{name}} wurde als {{username}} erstellt und per E-Mail eingeladen.",
+    "intro": "Der neue Benutzer ist sofort freigegeben. Er bekommt eine E-Mail mit einem Link, um sein Passwort festzulegen, und vervollständigt danach sein Profil selbst.",
+    "emailHelp": "Die Einladung zum Festlegen des Passworts wird hierhin geschickt.",
+    "usernameHelp": "Wird aus der E-Mail-Adresse übernommen, wenn leer.",
+    "examsHelp": "Optional. Sie werden als bestanden erfasst, ohne Bewertung.",
+    "creating": "Wird erstellt…",
+    "submit": "Erstellen und einladen"
+  },
+  "delete": {
+    "done": "{{name}} wurde gelöscht.",
+    "title": "{{name}} löschen?",
+    "body": "Das Konto von {{name}} ({{username}}) wird mit Profil, Anmeldungen, Bewertungen und Prüfungen gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deleting": "Wird gelöscht…"
+  },
+  "edit": {
+    "done": "Die Angaben von {{name}} wurden gespeichert.",
+    "label": "Benutzer bearbeiten",
+    "intro": "Diese Angaben sehen andere nur, wenn der Benutzer sie in seinem Profil freigibt.",
+    "title": "{{name}} bearbeiten",
+    "loadFailed": "Der Benutzer konnte nicht geladen werden."
+  },
+  "security": {
+    "intro": "Diese Aktionen wirken sofort, ohne Speichern.",
+    "factors": "{{name}} hat {{factors}} eingerichtet.",
+    "noFactors": "{{name}} hat keinen zweiten Faktor eingerichtet.",
+    "removeConfirm": "{{factors}} von {{name}} entfernen? Die Person meldet sich dann nur mit dem Passwort an und kann wieder einen zweiten Faktor einrichten.",
+    "removing": "Wird entfernt…",
+    "remove": "Zweite Faktoren entfernen",
+    "linkHelp": "Schickt {{name}} eine E-Mail mit einem Link, um ein neues Passwort festzulegen. Früher verschickte Links funktionieren nicht mehr; das aktuelle Passwort funktioniert, bis ein neues festgelegt ist.",
+    "sending": "Wird gesendet…",
+    "sendLink": "Passwort-Link senden",
+    "noEmail": "{{name}} hat keine E-Mail-Adresse."
+  },
+  "list": {
+    "notShared": "Nicht freigegeben",
+    "deleteName": "{{name}} löschen",
+    "noLicense": "Keine Lizenz",
+    "phone": "Telefon",
+    "mobile": "Handy",
+    "loadFailed": "Die Benutzer konnten nicht geladen werden.",
+    "noMatch": "Kein Benutzer passt zur Suche.",
+    "none": "Es gibt noch keine Benutzer.",
+    "name": "Name",
+    "license": "Höchste Lizenz",
+    "contact": "Kontakt",
+    "intro": "Kontaktangaben, Geburtsdaten und Adressen werden nur angezeigt, wenn der Benutzer sie in seinem Profil freigibt.",
+    "searchPlaceholder": "Nach Name, Lizenz, E-Mail, Telefon oder Adresse suchen…",
+    "searchLabel": "Benutzer suchen",
+    "found_one": "{{found}} von {{count}} Benutzer gefunden.",
+    "found_other": "{{found}} von {{count}} Benutzern gefunden."
+  }
+}

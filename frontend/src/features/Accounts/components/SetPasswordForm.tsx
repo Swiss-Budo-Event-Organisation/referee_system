@@ -2,13 +2,14 @@ import { FormEvent, useContext, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
+import { Trans, useTranslation } from "react-i18next";
 import FormField from "../../Events/components/FormField";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { UserContext } from "../../../layouts/UserContext";
 import { isLoggedIn, login } from "../../../lib/allauth";
 import { getUser } from "../../../lib/auth";
-import { FieldErrors, fieldErrors, PASSWORD_HELP, setPassword } from "../utils/Accounts";
+import { FieldErrors, fieldErrors, passwordHelp, setPassword } from "../utils/Accounts";
 
 type State = { name: "form" } | { name: "login"; username: string; onboarded: boolean };
 
@@ -18,6 +19,7 @@ type State = { name: "form" } | { name: "login"; username: string; onboarded: bo
  * profile; others to the start page.
  */
 function SetPasswordForm({ token }: { token: string | null }) {
+    const { t } = useTranslation(["accounts", "common"]);
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
     const [state, setState] = useState<State>({ name: "form" });
@@ -30,8 +32,8 @@ function SetPasswordForm({ token }: { token: string | null }) {
     if (!token) {
         return (
             <>
-                <h1>Set your password</h1>
-                <Alert variant="warning">This link is incomplete. Please open the link from the e-mail again.</Alert>
+                <h1>{t("common:titles.setPassword")}</h1>
+                <Alert variant="warning">{t("setPassword.incomplete")}</Alert>
             </>
         );
     }
@@ -42,7 +44,7 @@ function SetPasswordForm({ token }: { token: string | null }) {
         const password = String(form.get("password") ?? "");
         const password_repeat = String(form.get("password_repeat") ?? "");
         if (password !== password_repeat) {
-            setErrors({ password_repeat: ["The passwords do not match."] });
+            setErrors({ password_repeat: [t("passwordMismatch")] });
             return;
         }
         setSaving(true);
@@ -78,21 +80,31 @@ function SetPasswordForm({ token }: { token: string | null }) {
     if (state.name === "login") {
         return (
             <>
-                <h1>Set your password</h1>
+                <h1>{t("common:titles.setPassword")}</h1>
                 <Alert variant="success">
-                    Your password is set. Log in with your username <strong>{state.username}</strong>
-                    {state.onboarded ? "." : " to complete your profile."}
+                    <Trans
+                        t={t}
+                        i18nKey={state.onboarded ? "setPassword.done" : "setPassword.doneOnboarding"}
+                        values={{ username: state.username }}
+                        components={{ strong: <strong /> }}
+                    />
                 </Alert>
-                <Link to="/login">Log in</Link>
+                <Link to="/login">{t("common:nav.login")}</Link>
             </>
         );
     }
 
     return (
         <>
-            <h1>Set your password</h1>
-            <p className="text-body-secondary">Choose the password you will log in with.</p>
-            <Form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-3" aria-label="Set your password">
+            <h1>{t("common:titles.setPassword")}</h1>
+            <p className="text-body-secondary">{t("setPassword.intro")}</p>
+            <Form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                noValidate
+                className="mt-3"
+                aria-label={t("common:titles.setPassword")}
+            >
                 {errors.general?.map((message) => (
                     <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
                         {message}
@@ -101,10 +113,10 @@ function SetPasswordForm({ token }: { token: string | null }) {
                 <Row xs={1} md={2}>
                     <FormField
                         id="set-password"
-                        label="Password"
+                        label={t("register.fields.password")}
                         errors={errors.password}
                         required
-                        help={PASSWORD_HELP}
+                        help={passwordHelp()}
                     >
                         <Form.Control
                             name="password"
@@ -117,7 +129,7 @@ function SetPasswordForm({ token }: { token: string | null }) {
                     </FormField>
                     <FormField
                         id="set-password-repeat"
-                        label="Repeat the password"
+                        label={t("register.fields.password_repeat")}
                         errors={errors.password_repeat}
                         required
                     >
@@ -131,8 +143,8 @@ function SetPasswordForm({ token }: { token: string | null }) {
                         />
                     </FormField>
                 </Row>
-                <SubmitButton busy={saving} busyLabel="Saving…">
-                    Set password
+                <SubmitButton busy={saving} busyLabel={t("common:saving")}>
+                    {t("setPassword.submit")}
                 </SubmitButton>
             </Form>
         </>

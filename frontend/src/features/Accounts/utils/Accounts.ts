@@ -1,4 +1,5 @@
 import { isAxiosError } from "axios";
+import i18n from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 
 /** A registration waiting for a staff member's approval. */
@@ -25,12 +26,12 @@ export type AccountStateType = {
     approval_notifications: NotificationChoice;
 };
 
-export const NOTIFICATION_CHOICES: { value: NotificationChoice; label: string }[] = [
-    { value: "never", label: "Never" },
-    { value: "immediate", label: "Immediately" },
-    { value: "daily", label: "Daily digest" },
-    { value: "weekly", label: "Weekly digest" },
-];
+const NOTIFICATIONS: NotificationChoice[] = ["never", "immediate", "daily", "weekly"];
+
+/** The choices of approval_notifications, labelled in the language shown. */
+export function notificationChoices(): { value: NotificationChoice; label: string }[] {
+    return NOTIFICATIONS.map((value) => ({ value, label: i18n.t(`accounts:notifications.${value}`) }));
+}
 
 export type RegistrationData = {
     username: string;
@@ -56,7 +57,7 @@ export type FieldErrors = Record<string, string[]>;
  */
 export function fieldErrors(error: unknown): FieldErrors {
     const data = isAxiosError(error) ? error.response?.data : undefined;
-    if (!data || typeof data !== "object") return { general: ["Something went wrong. Please try again."] };
+    if (!data || typeof data !== "object") return { general: [i18n.t("errors.tryAgain")] };
     return errorsByField(data as Record<string, unknown>);
 }
 
@@ -116,5 +117,6 @@ export async function updateUser(pk: number, data: object) {
 }
 
 /** The rules of AUTH_PASSWORD_VALIDATORS in the backend's settings, for the help of new-password fields. */
-export const PASSWORD_HELP =
-    "At least 8 characters, not only digits, not a common password and not too similar to your name, username or e-mail address.";
+export function passwordHelp(): string {
+    return i18n.t("accounts:passwordHelp");
+}

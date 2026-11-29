@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Alert, Badge, Button, Form, InputGroup, Table } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
@@ -30,6 +31,7 @@ function AddReferee({
     onAdd: (r: RefereeOptionType) => void;
     disabled: boolean;
 }) {
+    const { t } = useTranslation(["grades", "common"]);
     const query = useRefereesQuery();
     const [selected, setSelected] = useState("");
     const options = ((query.data ?? []) as RefereeOptionType[]).filter((r) => !listed.has(r.id));
@@ -43,7 +45,7 @@ function AddReferee({
 
     return (
         <Form.Group controlId="attendance-add" className="mb-3" style={{ maxWidth: "32rem" }}>
-            <Form.Label>Add a referee who was not invited</Form.Label>
+            <Form.Label>{t("attendanceStep.add")}</Form.Label>
             <InputGroup>
                 <Form.Select
                     value={selected}
@@ -51,7 +53,9 @@ function AddReferee({
                     onChange={(e) => setSelected(e.target.value)}
                     aria-describedby="attendance-add-help"
                 >
-                    <option value="">{query.isError ? "The referees could not be loaded" : "Choose…"}</option>
+                    <option value="">
+                        {query.isError ? t("attendanceStep.refereesFailed") : t("common:select.choose")}
+                    </option>
                     {options.map((r) => (
                         <option key={r.id} value={r.id}>
                             {r.name}
@@ -59,15 +63,16 @@ function AddReferee({
                     ))}
                 </Form.Select>
                 <Button variant="outline-secondary" onClick={add} disabled={disabled || !selected}>
-                    Add as attended
+                    {t("attendanceStep.addAsAttended")}
                 </Button>
             </InputGroup>
-            <Form.Text id="attendance-add-help">They are recorded as referees.</Form.Text>
+            <Form.Text id="attendance-add-help">{t("attendanceStep.addHelp")}</Form.Text>
         </Form.Group>
     );
 }
 
 function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
+    const { t } = useTranslation(["grades", "common"]);
     const navigate = useNavigate();
     const competition = data.competition;
     const [form, setForm] = useState<AttendanceForm>(() => attendanceForm(data));
@@ -83,7 +88,9 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
     useUnsavedChangesGuard(dirty, confirm, {
         choose,
         label: (pathname) =>
-            pathname === stepPath(competition.id, "grades") ? "Save and open grades" : "Save and leave",
+            pathname === stepPath(competition.id, "grades")
+                ? t("attendanceStep.saveAndOpen")
+                : t("common:unsaved.saveAndLeave"),
         save: persist,
     });
     const listed = new Set([...data.referees.map((r) => r.referee), ...form.added.map((a) => a.referee)]);
@@ -113,9 +120,9 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
         const removed = gradesToRemove(data, form);
         if (removed.length) {
             const confirmed = await confirm({
-                title: "Remove grades?",
-                body: `Saving removes the grade or exam of those who no longer attended: ${removed.join(", ")}.`,
-                confirmLabel: "Save and remove",
+                title: t("attendanceStep.removeTitle"),
+                body: t("attendanceStep.removeBody", { names: removed.join(", ") }),
+                confirmLabel: t("attendanceStep.removeConfirm"),
             });
             if (!confirmed) return false;
         }
@@ -125,13 +132,13 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
             const fresh = attendanceForm(result);
             setForm(fresh);
             setSaved(JSON.stringify(attendancePayload(result, fresh)));
-            toast.success("The attendance was saved.");
+            toast.success(t("attendanceStep.saved"));
             if (result.removed_grades?.length) {
-                toast.info(`Grades or exams removed: ${result.removed_grades.join(", ")}.`);
+                toast.info(t("attendanceStep.removed", { names: result.removed_grades.join(", ") }));
             }
             return true;
         } catch (error) {
-            setErrors(errorMessages(error, "The attendance could not be saved."));
+            setErrors(errorMessages(error, t("attendanceStep.saveFailed")));
             return false;
         }
     }
@@ -140,28 +147,25 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
     return (
         <Form onSubmit={save} noValidate>
             {dialog}
-            <p className="text-body-secondary">
-                Mark everyone as attended, no show or cancelled (the invitation is cancelled). The grades follow in the
-                next step.
-            </p>
+            <p className="text-body-secondary">{t("attendanceStep.intro")}</p>
             <div className="d-flex flex-wrap gap-2 mb-2">
                 <Button
                     variant="outline-primary"
                     onClick={() => setForm(markAllAttended(data, form))}
                     disabled={busy || data.referees.length === 0}
                 >
-                    <i className="bi bi-check2-all" aria-hidden="true" /> Mark all as attended
+                    <i className="bi bi-check2-all" aria-hidden="true" /> {t("attendanceStep.markAll")}
                 </Button>
             </div>
             {data.referees.length === 0 && form.added.length === 0 ? (
-                <p className="text-body-secondary">No referees were invited to this competition.</p>
+                <p className="text-body-secondary">{t("attendanceStep.none")}</p>
             ) : (
                 <Table size="sm" hover responsive className="align-middle mb-3">
                     <thead>
                         <tr>
-                            <th>Referee</th>
-                            <th>Role</th>
-                            <th>Attendance</th>
+                            <th>{t("attendanceStep.referee")}</th>
+                            <th>{t("attendanceStep.role")}</th>
+                            <th>{t("common:titles.attendance")}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -171,7 +175,7 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
                                     {row.name}
                                     {!row.invited && (
                                         <Badge bg="body-tertiary" className="border text-body fw-normal ms-2">
-                                            not invited
+                                            {t("attendanceStep.notInvited")}
                                         </Badge>
                                     )}
                                 </td>
@@ -180,7 +184,7 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
                                     <Form.Select
                                         size="sm"
                                         style={{ minWidth: "9rem" }}
-                                        aria-label={`Attendance of ${row.name}`}
+                                        aria-label={t("attendanceStep.attendanceOf", { name: row.name })}
                                         value={form.choices[row.application] ?? ""}
                                         isInvalid={showMissing && !form.choices[row.application]}
                                         disabled={busy}
@@ -188,7 +192,7 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
                                     >
                                         {!form.choices[row.application] && (
                                             <option value="" disabled>
-                                                Choose…
+                                                {t("common:select.choose")}
                                             </option>
                                         )}
                                         {ATTENDANCE_OPTIONS.map((o) => (
@@ -205,17 +209,17 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
                                 <td className="text-break">
                                     {added.name}
                                     <Badge bg="info" text="dark" className="fw-normal ms-2">
-                                        added
+                                        {t("attendanceStep.added")}
                                     </Badge>
                                 </td>
-                                <td>Referee</td>
+                                <td>{t("attendanceStep.refereeRole")}</td>
                                 <td>
-                                    Attended
+                                    {t("attendance.attended")}
                                     <Button
                                         variant="link"
                                         size="sm"
                                         className="px-2 py-1 ms-1 lh-1 text-body-secondary"
-                                        aria-label={`Remove ${added.name}`}
+                                        aria-label={t("attendanceStep.remove", { name: added.name })}
                                         disabled={busy}
                                         onClick={() =>
                                             setForm((current) => ({
@@ -252,8 +256,8 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
                     )}
                 </Alert>
             )}
-            <SubmitButton busy={busy} busyLabel="Saving…">
-                Save and continue to grades
+            <SubmitButton busy={busy} busyLabel={t("common:saving")}>
+                {t("attendanceStep.submit")}
             </SubmitButton>
         </Form>
     );

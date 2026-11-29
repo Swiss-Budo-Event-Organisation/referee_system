@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Alert } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { isAxiosError } from "axios";
 import { extractDay } from "../../../lib/helper";
@@ -10,8 +11,9 @@ import { Step, STEPS, stepPath } from "../utils/Attendance";
 import { AttendanceOverviewType } from "../utils/Grades";
 
 function Steps({ competition, current }: { competition: number; current: Step }) {
+    const { t } = useTranslation("grades");
     return (
-        <nav aria-label="Steps" className="mb-3">
+        <nav aria-label={t("page.steps")} className="mb-3">
             <ol className="nav nav-pills gap-2 ps-0">
                 {STEPS.map(({ step, label }, index) => (
                     <li key={step} className="nav-item">
@@ -40,6 +42,7 @@ type Props = {
  * referee and staff members: loads the referees and shows the steps.
  */
 function AttendancePage({ pk, step, children }: Props) {
+    const { t } = useTranslation("grades");
     const query = useAttendanceQuery(pk);
     if (query.isLoading) return <LoadingIndicator />;
     if (query.isError || !query.data) {
@@ -47,9 +50,7 @@ function AttendancePage({ pk, step, children }: Props) {
         if (status === 404) return <NotFound />;
         return (
             <Alert variant="warning" className="mt-4">
-                {status === 403
-                    ? "Only the head referee and staff members can confirm the attendance, once the competition has started."
-                    : "The attendance could not be loaded. Please reload the page."}
+                {status === 403 ? t("page.forbidden") : t("page.loadFailed")}
             </Alert>
         );
     }
@@ -57,9 +58,9 @@ function AttendancePage({ pk, step, children }: Props) {
     return (
         <>
             <Link to={`/events/${competition.event}`} className="d-inline-block mb-2">
-                <i className="bi bi-arrow-left" aria-hidden="true" /> Back to event
+                <i className="bi bi-arrow-left" aria-hidden="true" /> {t("page.back")}
             </Link>
-            <h1 className="mb-1">Attendance and grades</h1>
+            <h1 className="mb-1">{t("page.title")}</h1>
             <p className="mb-3">
                 {competition.event_name}, {extractDay(competition.start)}
             </p>

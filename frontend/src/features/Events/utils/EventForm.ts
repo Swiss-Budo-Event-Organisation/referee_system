@@ -1,3 +1,4 @@
+import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
 import { CompetitionType } from "../../../lib/types";
 
@@ -256,32 +257,32 @@ function optionalString(value: string): string | null {
 /** Checks that can be done before asking the server. */
 export function validateEventForm(form: EventForm): EventFormErrors {
     const errors = emptyErrors();
-    const required = "This field is required.";
+    const required = i18n.t("form.fieldRequired");
     if (!form.name.trim()) errors.event.name = [required];
     if (form.locationMode === "existing") {
-        if (!form.location) errors.event.location = ["Choose a location."];
+        if (!form.location) errors.event.location = [i18n.t("events:validation.location")];
     } else {
         for (const field of ["name", "street", "city"] as const) {
             if (!form.newLocation[field].trim()) errors.newLocation[field] = [required];
         }
     }
     if (form.competitions.length === 0) {
-        errors.general.push("Add at least one competition day.");
+        errors.general.push(i18n.t("events:validation.days"));
     }
     form.competitions.forEach((day, index) => {
         const dayErrors: FieldErrors = {};
         if (!day.date) dayErrors.date = [required];
         if (duration(day.startTime, day.endTime) === null) {
-            dayErrors.endTime = ["The end must be after the start."];
+            dayErrors.endTime = [i18n.t("events:validation.end")];
         }
-        if (day.category.length === 0) dayErrors.category = ["Choose at least one category."];
+        if (day.category.length === 0) dayErrors.category = [i18n.t("events:validation.category")];
         if (!day.invitor) dayErrors.invitor = [required];
         if (!day.desiredLevel) dayErrors.desiredLevel = [required];
         if (day.applicationOpen && day.applicationClose && day.applicationOpen > day.applicationClose) {
-            dayErrors.applicationClose = ["Registration must close after it opens."];
+            dayErrors.applicationClose = [i18n.t("events:validation.closeAfterOpen")];
         }
         if (day.applicationClose && day.date && day.applicationClose > `${day.date}T${day.startTime}`) {
-            dayErrors.applicationClose = ["Registration must close before the start."];
+            dayErrors.applicationClose = [i18n.t("events:validation.closeBeforeStart")];
         }
         if (Object.keys(dayErrors).length > 0) errors.competitions[index] = dayErrors;
     });
@@ -389,7 +390,7 @@ function mapFields(data: Record<string, unknown>, names: Record<string, string>,
 export function parseServerErrors(data: unknown): EventFormErrors {
     const errors = emptyErrors();
     if (data === null || typeof data !== "object" || Array.isArray(data)) {
-        errors.general.push("The event could not be saved.");
+        errors.general.push(i18n.t("events:validation.saveFailed"));
         return errors;
     }
     for (const [field, value] of Object.entries(data as Record<string, unknown>)) {

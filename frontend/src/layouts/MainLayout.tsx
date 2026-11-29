@@ -1,4 +1,5 @@
 import { Suspense, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { ThemeLiteral, UserType } from "../lib/types";
@@ -9,6 +10,7 @@ import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 
 function MainLayout() {
+    const { t } = useTranslation();
     const preferesDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const defaultTheme = preferesDarkMode ? "dark" : "light";
     let selectedTheme = localStorage.getItem("theme");
@@ -37,7 +39,7 @@ function MainLayout() {
                 className="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-body border rounded shadow"
                 style={{ zIndex: 1100 }}
             >
-                Skip to main content
+                {t("skipToMain")}
             </a>
             <header>
                 <Header />

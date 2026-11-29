@@ -2,7 +2,9 @@ import { FormEvent, useState } from "react";
 import { Alert, Badge, Button, Card, Dropdown, Form, InputGroup, Table } from "react-bootstrap";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import i18n from "../../../i18n";
 import api from "../../../lib/api";
 import { extractDay } from "../../../lib/helper";
 import { CompetitionType } from "../../../lib/types";
@@ -14,7 +16,7 @@ import { EventApplicationType, RefereeOptionType } from "../utils/EventForm";
 import { useIsStaff } from "../../User/hooks/useUserQueries";
 import StatusBadge from "./StatusBadge";
 
-function errorMessages(error: unknown, fallback = "The application could not be added."): string[] {
+function errorMessages(error: unknown, fallback = i18n.t("events:applications.addFailed")): string[] {
     if (isAxiosError(error) && error.response?.data && typeof error.response.data === "object") {
         const data = error.response.data as Record<string, unknown>;
         return Object.values(data).flatMap((value) => (Array.isArray(value) ? value.map(String) : [String(value)]));
@@ -34,6 +36,7 @@ type RemoveProps = { eventId: number; application: EventApplicationType };
  * may also delete it from the database.
  */
 function RemoveApplication({ eventId, application }: RemoveProps) {
+    const { t } = useTranslation(["events", "common", "invitations"]);
     const isStaff = useIsStaff();
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
@@ -44,10 +47,9 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
         onSuccess: (_data, status) => {
             queryClient.invalidateQueries({ queryKey: ["event", eventId, "applications"] });
             const done = status === null ? "deleted" : status === CANCELLED ? "cancelled" : "declined";
-            toast.success(`The application of ${application.name} was ${done}.`);
+            toast.success(t(`applications.done.${done}`, { name: application.name }));
         },
-        onError: (error) =>
-            errorMessages(error, "The application could not be changed.").forEach((m) => toast.error(m)),
+        onError: (error) => errorMessages(error, t("applications.changeFailed")).forEach((m) => toast.error(m)),
     });
 
     const { confirm, dialog } = useConfirm();
@@ -61,12 +63,12 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
         const cancel = status === CANCELLED;
         const confirmed = await confirm({
             title: cancel
-                ? `Cancel the application of ${application.name}?`
-                : `Decline the application of ${application.name}?`,
+                ? t("applications.cancelTitle", { name: application.name })
+                : t("applications.declineTitle", { name: application.name }),
             body: cancel
-                ? `The application of ${application.name} will be set to cancelled.`
-                : `The application of ${application.name} will be set to declined.`,
-            confirmLabel: cancel ? "Set to cancelled" : "Set to declined",
+                ? t("applications.cancelBody", { name: application.name })
+                : t("applications.declineBody", { name: application.name }),
+            confirmLabel: cancel ? t("applications.setCancelled") : t("applications.setDeclined"),
             variant: "warning",
         });
         if (confirmed) mutation.mutate(status);
@@ -79,9 +81,9 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
                     variant="outline-secondary"
                     size="sm"
                     disabled={mutation.isPending}
-                    aria-label={`Remove the application of ${application.name}`}
+                    aria-label={t("applications.removeName", { name: application.name })}
                 >
-                    <i className="bi bi-person-dash" aria-hidden="true" /> Remove
+                    <i className="bi bi-person-dash" aria-hidden="true" /> {t("common:actions.remove")}
                 </Dropdown.Toggle>
                 <Dropdown.Menu className="shadow">
                     <Dropdown.Item
@@ -89,20 +91,20 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
                         disabled={application.status === CANCELLED}
                         onClick={() => changeStatus(CANCELLED)}
                     >
-                        Set to cancelled
+                        {t("applications.setCancelled")}
                     </Dropdown.Item>
                     <Dropdown.Item
                         as="button"
                         disabled={application.status === DECLINED}
                         onClick={() => changeStatus(DECLINED)}
                     >
-                        Set to declined
+                        {t("applications.setDeclined")}
                     </Dropdown.Item>
                     {isStaff && (
                         <>
                             <Dropdown.Divider />
                             <Dropdown.Item as="button" className="text-danger" onClick={remove}>
-                                Delete from the database
+                                {t("applications.deleteFromDb")}
                             </Dropdown.Item>
                         </>
                     )}
@@ -110,9 +112,9 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
             </Dropdown>
             <ConfirmModal
                 show={deleting}
-                title="Delete the application?"
-                body={`The application of ${application.name} will be deleted from the database. This cannot be undone.`}
-                confirmLabel="Delete"
+                title={t("applications.deleteTitle")}
+                body={t("applications.deleteBody", { name: application.name })}
+                confirmLabel={t("common:actions.delete")}
                 busy={mutation.isPending}
                 onCancel={() => setDeleting(false)}
                 onConfirm={() => mutation.mutate(null, { onSettled: () => setDeleting(false) })}
@@ -130,6 +132,7 @@ type DayProps = {
 };
 
 function CompetitionApplications({ eventId, competition, applications, referees }: DayProps) {
+    const { t } = useTranslation(["events", "common", "invitations"]);
     const [referee, setReferee] = useState("");
     const queryClient = useQueryClient();
     const applied = new Set(applications.map((a) => a.user));
@@ -141,8 +144,8 @@ function CompetitionApplications({ eventId, competition, applications, referees 
             api.post(`/api/events/${eventId}/applications/`, { user, competition: competition.id }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["event", eventId, "applications"] });
-            const name = referees.find((r) => r.id === Number(referee))?.name ?? "The referee";
-            toast.success(`${name} was added.`);
+            const name = referees.find((r) => r.id === Number(referee))?.name ?? t("applications.theReferee");
+            toast.success(t("applications.added", { name }));
             setReferee("");
         },
         onError: (error) => errorMessages(error).forEach((message) => toast.error(message)),
@@ -155,7 +158,7 @@ function CompetitionApplications({ eventId, competition, applications, referees 
 
     const selectId = `add-application-${competition.id}`;
     return (
-        <Card className="mb-3" as="section" aria-label={`Applications ${title}`}>
+        <Card className="mb-3" as="section" aria-label={t("applications.label", { title })}>
             <Card.Header className="d-flex justify-content-between align-items-center">
                 <strong>{title}</strong>
                 <Badge bg="secondary" pill>
@@ -164,17 +167,17 @@ function CompetitionApplications({ eventId, competition, applications, referees 
             </Card.Header>
             <Card.Body>
                 {applications.length === 0 ? (
-                    <p className="text-body-secondary">No applications yet.</p>
+                    <p className="text-body-secondary">{t("applications.none")}</p>
                 ) : (
                     <Table size="sm" className="mb-3 align-middle">
                         {/* No "responsive" wrapper: its scrolling would clip the Remove menu. */}
                         <thead>
                             <tr>
-                                <th>Referee</th>
-                                <th>Status</th>
-                                <th className="d-none d-sm-table-cell">Applied on</th>
+                                <th>{t("invitations:table.referee")}</th>
+                                <th>{t("invitations:table.status")}</th>
+                                <th className="d-none d-sm-table-cell">{t("invitations:table.applied")}</th>
                                 <th>
-                                    <span className="visually-hidden">Actions</span>
+                                    <span className="visually-hidden">{t("common:actions.actions")}</span>
                                 </th>
                             </tr>
                         </thead>
@@ -198,10 +201,10 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                     </Table>
                 )}
                 {available.length === 0 ? (
-                    <p className="text-body-secondary mb-0">All referees have already applied for this day.</p>
+                    <p className="text-body-secondary mb-0">{t("applications.allApplied")}</p>
                 ) : (
                     <Form onSubmit={handleSubmit}>
-                        <Form.Label htmlFor={selectId}>Add an application</Form.Label>
+                        <Form.Label htmlFor={selectId}>{t("applications.add")}</Form.Label>
                         <InputGroup>
                             <Form.Select
                                 id={selectId}
@@ -209,7 +212,7 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                                 onChange={(e) => setReferee(e.target.value)}
                                 disabled={mutation.isPending}
                             >
-                                <option value="">Choose a referee…</option>
+                                <option value="">{t("invitations:add.choose")}</option>
                                 {available.map((r) => (
                                     <option key={r.id} value={r.id}>
                                         {r.name}
@@ -217,13 +220,10 @@ function CompetitionApplications({ eventId, competition, applications, referees 
                                 ))}
                             </Form.Select>
                             <Button type="submit" variant="outline-primary" disabled={!referee || mutation.isPending}>
-                                <i className="bi bi-person-plus" aria-hidden="true" /> Add
+                                <i className="bi bi-person-plus" aria-hidden="true" /> {t("invitations:add.add")}
                             </Button>
                         </InputGroup>
-                        <Form.Text>
-                            Admins may add any referee, also outside the registration period and without the required
-                            license or membership.
-                        </Form.Text>
+                        <Form.Text>{t("applications.addHelp")}</Form.Text>
                     </Form>
                 )}
             </Card.Body>
@@ -235,12 +235,13 @@ type Props = { eventId: number; competitions: CompetitionType[] };
 
 /** Applications for every competition day of an event, for its admins. */
 function EventApplications({ eventId, competitions }: Props) {
+    const { t } = useTranslation(["events", "common", "invitations"]);
     const applications = useEventApplicationsQuery(eventId);
     const referees = useRefereesQuery();
 
     if (applications.isLoading || referees.isLoading) return <LoadingIndicator />;
     if (applications.isError || referees.isError) {
-        return <Alert variant="danger">The applications could not be loaded.</Alert>;
+        return <Alert variant="danger">{t("applications.loadFailed")}</Alert>;
     }
     return (
         <>

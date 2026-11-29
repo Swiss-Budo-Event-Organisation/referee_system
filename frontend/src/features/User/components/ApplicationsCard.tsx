@@ -1,5 +1,7 @@
 import { ReactNode, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import i18n from "../../../i18n";
 import { Alert, Button, Card, CardBody, CardHeader, CardText, CardTitle, Form, InputGroup, Nav } from "react-bootstrap";
 import { ApplicationType, CompetitionOverviewType } from "../../../lib/types";
 import { extractTime, formattedDateRange } from "../../../lib/helper";
@@ -8,7 +10,7 @@ import { LocationAddress } from "../../../components/Location";
 import StatusBadge from "../../Events/components/StatusBadge";
 import { applicationStatusClass, applicationStatusInfo } from "../../Events/utils/Application";
 import { useApplicationQuery } from "../hooks/useUserQueries";
-import { APPLICATION_TABS, ApplicationTab, filterApplications } from "../utils/Applications";
+import { APPLICATION_TABS, ApplicationTab, filterApplications, tabTitle } from "../utils/Applications";
 import { HistoricSearchType } from "../utils/User";
 import HistoricSearchForm from "./HistoricSearchForm";
 import InvitationModal from "./InvitationModal";
@@ -16,18 +18,21 @@ import ShowGrade from "../../Grades/components/GradeModal";
 import { useOwnGradesQuery } from "../../Grades/hooks/useGradeQueries";
 import { GradeType } from "../../Grades/utils/Grades";
 
-const BROWSE = (
-    <Link to="/events" className="text-nowrap">
-        Browse upcoming events
-    </Link>
-);
+function Browse() {
+    const { t } = useTranslation(["user", "common"]);
+    return (
+        <Link to="/events" className="text-nowrap">
+            {t("applications.browse")}
+        </Link>
+    );
+}
 
-/** What a tab without applications says, and where to go next. */
-const EMPTY: Record<ApplicationTab, { text: string; next?: ReactNode }> = {
-    upcoming: { text: "You have not applied for any upcoming competition.", next: BROWSE },
-    invited: { text: "You have not been invited to any upcoming competition.", next: BROWSE },
-    past: { text: "You have not been invited to any past competition." },
-    all: { text: "You have not applied for any competition yet.", next: BROWSE },
+/** Where to go next from a tab without applications. */
+const EMPTY_NEXT: Record<ApplicationTab, ReactNode> = {
+    upcoming: <Browse />,
+    invited: <Browse />,
+    past: null,
+    all: <Browse />,
 };
 
 /** The messages of a refused search, e.g. {"start_after": ["Enter a date…"]}. */
@@ -38,10 +43,11 @@ function errorMessages(error: unknown): string {
             .flat()
             .join(" ");
     }
-    return "The search failed. Please try again.";
+    return i18n.t("user:applications.searchFailed");
 }
 
 function ApplicationsList({ user }: { user: number }) {
+    const { t } = useTranslation(["user", "common"]);
     const applicationQuery = useApplicationQuery(user);
     const [tab, setTab] = useState<ApplicationTab>("upcoming");
     const [search, setSearch] = useState("");
@@ -65,9 +71,9 @@ function ApplicationsList({ user }: { user: number }) {
         if (!applicationQuery.isError) return <></>;
         return (
             <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
-                <span className="me-auto">Your applications could not be loaded.</span>
+                <span className="me-auto">{t("applications.loadFailed")}</span>
                 <Button variant="outline-danger" size="sm" onClick={() => applicationQuery.refetch()}>
-                    Try again
+                    {t("common:actions.tryAgain")}
                 </Button>
             </Alert>
         );
@@ -82,14 +88,14 @@ function ApplicationsList({ user }: { user: number }) {
                 </InputGroup.Text>
                 <Form.Control
                     type="search"
-                    placeholder="Search by event, location or date…"
-                    aria-label="Search applications"
+                    placeholder={t("applications.searchPlaceholder")}
+                    aria-label={t("applications.searchLabel")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
                 {search && (
                     <Button variant="outline-secondary" onClick={() => setSearch("")}>
-                        Clear
+                        {t("common:actions.clear")}
                     </Button>
                 )}
             </InputGroup>
@@ -99,13 +105,13 @@ function ApplicationsList({ user }: { user: number }) {
                 onSelect={(key) => key && setTab(key as ApplicationTab)}
                 // One row of tabs that scrolls sideways on small screens.
                 className="mb-3 flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap pt-1 px-1"
-                aria-label="Show applications"
+                aria-label={t("applications.tabsLabel")}
             >
-                {APPLICATION_TABS.map(({ key, title }) => (
+                {APPLICATION_TABS.map((key) => (
                     <Nav.Item key={key}>
                         {/* The tabs filter one list, so they act as toggle buttons. */}
                         <Nav.Link eventKey={key} aria-pressed={tab === key}>
-                            {title}
+                            {tabTitle(key)}
                         </Nav.Link>
                     </Nav.Item>
                 ))}
@@ -115,9 +121,7 @@ function ApplicationsList({ user }: { user: number }) {
             {searching && historicQuery.isError && <Alert variant="danger">{errorMessages(historicQuery.error)}</Alert>}
             {searching && historicQuery.isSuccess && (
                 <p className="small text-body-secondary" role="status">
-                    {total === 0
-                        ? "No application matches the historic search."
-                        : `${total} application${total === 1 ? "" : "s"} found by the historic search.`}
+                    {total === 0 ? t("applications.historicNone") : t("applications.historicFound", { count: total })}
                 </p>
             )}
             {source.isSuccess &&
@@ -125,11 +129,11 @@ function ApplicationsList({ user }: { user: number }) {
                     searching && total === 0 ? null : (
                         <p className="text-body-secondary" role="status">
                             {term ? (
-                                `No application matching “${term}”.`
+                                t("applications.noMatch", { term })
                             ) : (
                                 <>
-                                    <span>{EMPTY[tab].text}</span>
-                                    {EMPTY[tab].next && <> {EMPTY[tab].next}</>}
+                                    <span>{t(`applications.empty.${tab}`)}</span>
+                                    {EMPTY_NEXT[tab] && <> {EMPTY_NEXT[tab]}</>}
                                 </>
                             )}
                         </p>
@@ -146,14 +150,14 @@ function ApplicationsList({ user }: { user: number }) {
             {source.hasNextPage && (
                 <div className="d-flex flex-column align-items-center gap-1 mt-3">
                     <span className="small text-body-secondary">
-                        {loaded.length} of {total} applications loaded, the latest first.
+                        {t("applications.loaded", { loaded: loaded.length, count: total })}
                     </span>
                     <Button
                         variant="outline-primary"
                         onClick={() => source.fetchNextPage()}
                         disabled={source.isFetchingNextPage}
                     >
-                        {source.isFetchingNextPage ? "Loading…" : "Load older applications"}
+                        {source.isFetchingNextPage ? t("common:loading") : t("applications.loadOlder")}
                     </Button>
                 </div>
             )}
@@ -202,11 +206,12 @@ function Application({ app, grade }: { app: ApplicationType; grade?: GradeType }
 
 /** A button opening the invitation the user received. */
 function ShowInvitation({ application }: { application: number }) {
+    const { t } = useTranslation(["user", "common"]);
     const [show, setShow] = useState(false);
     return (
         <>
             <Button variant="outline-primary" onClick={() => setShow(true)}>
-                <i className="bi bi-eye me-1" aria-hidden="true" /> Show the invitation
+                <i className="bi bi-eye me-1" aria-hidden="true" /> {t("applications.showInvitation")}
             </Button>
             <InvitationModal application={application} show={show} onHide={() => setShow(false)} />
         </>

@@ -1,0 +1,250 @@
+{
+  "overview": {
+    "searchLabel": "Rechercher des événements",
+    "searchPlaceholder": "Rechercher par nom, date ou lieu…"
+  },
+  "create": {
+    "forbidden": "Vous n'avez pas l'autorisation de créer des événements. Demandez l'accès à un admin de votre catégorie."
+  },
+  "edit": {
+    "forbidden": "Vous n'avez pas l'autorisation de modifier cet événement.",
+    "loadError": "L'événement n'a pas pu être chargé. Veuillez recharger la page.",
+    "applications": "Candidatures",
+    "savedImmediately": "Les modifications de cette section sont enregistrées immédiatement."
+  },
+  "status": {
+    "participated": {
+      "label": "Participé",
+      "description": "Vous avez participé à cette compétition."
+    },
+    "invited": {
+      "label": "Convoqué",
+      "description": "La convocation a été envoyée et vous êtes convoqué·e."
+    },
+    "selected": {
+      "label": "Sélectionné",
+      "description": "Vous êtes retenu·e pour la convocation, mais elle n'a pas encore été envoyée."
+    },
+    "applied": {
+      "label": "Candidat",
+      "description": "Votre candidature est active et attend la convocation."
+    },
+    "not_selected": {
+      "label": "Non sélectionné",
+      "description": "Vous n'êtes pas retenu·e pour la convocation, mais elle n'a pas encore été envoyée."
+    },
+    "cancelled": {
+      "label": "Annulé",
+      "description": "La candidature a été retirée."
+    },
+    "declined": {
+      "label": "Refusé",
+      "description": "Vous n'avez pas été retenu·e lors de l'envoi de la convocation."
+    },
+    "no_show": {
+      "label": "Absent",
+      "description": "Vous étiez convoqué·e mais n'êtes pas venu·e."
+    }
+  },
+  "registration": {
+    "impossible": "L'inscription n'est pas possible.",
+    "opens": "Les inscriptions ouvrent le {{date}} à {{time}}.",
+    "closed": "Les inscriptions sont closes.",
+    "forbidden": "Vous n'êtes pas autorisé·e à vous inscrire.",
+    "failed": "Votre candidature n'a pas pu être envoyée. Veuillez réessayer."
+  },
+  "past": {
+    "recorded": "Présence saisie",
+    "missing": "Présence manquante",
+    "tabs": {
+      "mine": "Mes présences à saisir",
+      "open": "Toutes les présences à saisir",
+      "all": "Tous les événements passés"
+    },
+    "loadFailed": "Les événements passés n'ont pas pu être chargés. Veuillez réessayer.",
+    "openOf": "Présences à saisir de {{name}}",
+    "withoutAttendance_one": "{{count}} arbitre sans présence",
+    "withoutAttendance_other": "{{count}} arbitres sans présence",
+    "withoutAttendance_many": "{{count}} arbitres sans présence",
+    "headReferee": "Arbitre en chef : {{name}}",
+    "confirm": "Confirmer la présence",
+    "confirmOf": "de {{name}}, {{day}}",
+    "empty": {
+      "mine": "Il ne vous reste aucune présence à confirmer.",
+      "open": "Tous les arbitres en chef ont confirmé la présence.",
+      "all": "Il n'y a aucun événement passé."
+    },
+    "legendComplete": "Vert, « {{label}} » : la présence de chaque jour de compétition est saisie.",
+    "legendMissing": "Jaune, « {{label}} » : un arbitre en chef ne l'a pas encore saisie.",
+    "noMatch": "Aucun événement passé ne correspond à la recherche.",
+    "loaded_one": "{{loaded}} événement sur {{count}} chargé, le plus récent d'abord.",
+    "loaded_other": "{{loaded}} événements sur {{count}} chargés, les plus récents d'abord.",
+    "loaded_many": "{{loaded}} événements sur {{count}} chargés, les plus récents d'abord.",
+    "loadOlder": "Charger des événements plus anciens",
+    "searchPlaceholder": "Rechercher par nom, lieu ou catégorie…",
+    "searchLabel": "Rechercher des événements passés",
+    "tabsLabel": "Afficher les événements passés",
+    "found_one": "{{count}} événement trouvé.",
+    "found_other": "{{count}} événements trouvés.",
+    "found_many": "{{count}} événements trouvés."
+  },
+  "validation": {
+    "location": "Choisissez un lieu.",
+    "days": "Ajoutez au moins un jour de compétition.",
+    "end": "La fin doit être après le début.",
+    "category": "Choisissez au moins une catégorie.",
+    "closeAfterOpen": "Les inscriptions doivent se clore après leur ouverture.",
+    "closeBeforeStart": "Les inscriptions doivent se clore avant le début.",
+    "saveFailed": "L'événement n'a pas pu être enregistré."
+  },
+  "card": {
+    "open": "Ouvrir l'événement"
+  },
+  "list": {
+    "loadFailed": "Les événements n'ont pas pu être chargés. Veuillez recharger la page.",
+    "noMatch": "Aucun événement ne correspond à « {{term}} ».",
+    "none": "Il n'y a aucun événement à venir."
+  },
+  "detail": {
+    "noDays": "Aucun jour de compétition n'a encore été publié."
+  },
+  "competition": {
+    "licenseFailed": "La licence n'a pas pu être chargée",
+    "license": "Licence : {{license}}",
+    "noLicense": "(aucune licence requise)",
+    "minimum": "(minimum : {{license}})",
+    "applied": "Votre candidature a été reçue et enregistrée.",
+    "mats": "Tatamis : {{count}}",
+    "referees": "Arbitres : {{count}}",
+    "observers": "Observateurs : {{count}}",
+    "applying": "Envoi…",
+    "apply": "Poser sa candidature",
+    "forDay": "pour {{day}}"
+  },
+  "filter": {
+    "title": "Filtre avancé",
+    "intro": "Affine les événements passés en plus de la recherche. Tous les champs sont facultatifs.",
+    "category": "Catégorie",
+    "anyCategory": "Toutes les catégories",
+    "searchCategory": "Rechercher une catégorie…",
+    "apply": "Appliquer le filtre"
+  },
+  "applications": {
+    "addFailed": "La candidature n'a pas pu être ajoutée.",
+    "done": {
+      "deleted": "La candidature de {{name}} a été supprimée.",
+      "cancelled": "La candidature de {{name}} a été annulée.",
+      "declined": "La candidature de {{name}} a été refusée."
+    },
+    "changeFailed": "La candidature n'a pas pu être modifiée.",
+    "cancelTitle": "Annuler la candidature de {{name}} ?",
+    "declineTitle": "Refuser la candidature de {{name}} ?",
+    "cancelBody": "La candidature de {{name}} passera à « Annulé ».",
+    "declineBody": "La candidature de {{name}} passera à « Refusé ».",
+    "setCancelled": "Passer à « Annulé »",
+    "setDeclined": "Passer à « Refusé »",
+    "removeName": "Retirer la candidature de {{name}}",
+    "deleteFromDb": "Supprimer de la base de données",
+    "deleteTitle": "Supprimer la candidature ?",
+    "deleteBody": "La candidature de {{name}} sera supprimée de la base de données. Cette action est irréversible.",
+    "theReferee": "L'arbitre",
+    "added": "{{name}} a été ajouté·e.",
+    "label": "Candidatures {{title}}",
+    "none": "Aucune candidature pour l'instant.",
+    "allApplied": "Tous les arbitres ont déjà posé leur candidature pour ce jour.",
+    "add": "Ajouter une candidature",
+    "addHelp": "Les admins peuvent ajouter n'importe quel arbitre, même hors de la période d'inscription et sans la licence ou l'affiliation requise.",
+    "loadFailed": "Les candidatures n'ont pas pu être chargées."
+  },
+  "day": {
+    "title": "Jour {{number}}",
+    "removeTitle": "Retirer {{title}} ?",
+    "removeSaved": "Ce jour et ses détails seront retirés de l'événement lors de l'enregistrement.",
+    "removeNew": "Les détails saisis pour ce jour seront perdus.",
+    "remove": "Retirer le jour",
+    "copyLabel": "Copier vers le jour suivant ({{title}})",
+    "toNextDay": "vers le jour suivant",
+    "removeName": "Retirer {{title}}",
+    "date": "Date",
+    "start": "Début",
+    "end": "Fin",
+    "categories": "Catégories",
+    "searchCategories": "Rechercher des catégories",
+    "invitor": "Invité par",
+    "minimumLevel": "Licence minimale",
+    "noLicense": "Aucune licence requise",
+    "desiredLevel": "Licence souhaitée",
+    "mats": "Tatamis",
+    "referees": "Arbitres nécessaires",
+    "observers": "Observateurs nécessaires",
+    "application": "Les arbitres peuvent poser leur candidature",
+    "applicationOpen": "Ouverture des inscriptions",
+    "applicationOpenHelp": "Laisser vide pour ouvrir les inscriptions tout de suite.",
+    "nowTitle": "Ouvrir les inscriptions immédiatement",
+    "now": "Maintenant",
+    "applicationClose": "Clôture des inscriptions",
+    "applicationCloseHelp": "Laisser vide pour les garder ouvertes jusqu'au début de la compétition.",
+    "info": "Informations",
+    "infoPlaceholder": "p. ex. catégories d'âge, pesée, horaire"
+  },
+  "form": {
+    "name": "Nom",
+    "venueName": "Nom du lieu",
+    "description": "Description",
+    "street": "Rue",
+    "number": "Numéro",
+    "areaCode": "NPA",
+    "city": "Localité",
+    "country": "Pays",
+    "location": "Lieu",
+    "summaryLocation": "Nouveau lieu, ",
+    "summaryDay": "Jour {{number}}, {{label}}",
+    "saved": "{{name}} a été enregistré.",
+    "created": "{{name}} a été créé.",
+    "forbiddenEdit": "Vous n'êtes pas autorisé·e à modifier cet événement.",
+    "forbiddenCreate": "Vous n'êtes pas autorisé·e à créer cet événement.",
+    "saveFailed": "L'événement n'a pas pu être enregistré. Veuillez réessayer.",
+    "loadFailed": "Le formulaire n'a pas pu être chargé. Veuillez recharger la page.",
+    "editTitle": "Modifier {{name}}",
+    "correct_one": "Veuillez corriger ce champ :",
+    "correct_other": "Veuillez corriger ces {{count}} champs :",
+    "correct_many": "Veuillez corriger ces {{count}} champs :",
+    "event": "Événement",
+    "namePlaceholder": "p. ex. Swiss Judo Open",
+    "existingLocation": "Lieu existant",
+    "newLocation": "Nouveau lieu",
+    "venue": "Lieu",
+    "descriptionPlaceholder": "p. ex. entrée, parking",
+    "days": "Jours de compétition",
+    "addDay": "Ajouter un jour de compétition",
+    "saveAndContinue": "Enregistrer et continuer à modifier",
+    "discardTitle": "Abandonner vos modifications ?",
+    "discardBody": "Vos modifications de cet événement n'ont pas été enregistrées."
+  },
+  "details": {
+    "notPossible": "Pas possible",
+    "now": "maintenant",
+    "theStart": "la compétition",
+    "fromUntil": "Dès {{opens}} et jusqu'à {{closes}}",
+    "label": "Détails {{title}}",
+    "details": "Détails",
+    "registration": "Inscriptions",
+    "open": "ouvertes",
+    "closed": "closes",
+    "match": "{{found}} sur {{count}} correspondent",
+    "total": "{{count}} au total, {{active}} actives",
+    "noMatch": "Aucun arbitre correspondant à « {{term}} » n'a posé sa candidature pour ce jour.",
+    "byStatus": "Candidatures par statut",
+    "loadFailed": "Les détails n'ont pas pu être chargés. Veuillez recharger la page.",
+    "searchPlaceholder": "Rechercher un arbitre par nom…",
+    "searchLabel": "Rechercher un arbitre",
+    "noApplication": "Aucune candidature d'un arbitre correspondant à « {{term}} ».",
+    "matching_one": "{{count}} candidature correspondant à « {{term}} ».",
+    "matching_other": "{{count}} candidatures correspondant à « {{term}} ».",
+    "matching_many": "{{count}} candidatures correspondant à « {{term}} ».",
+    "applications_one": "{{count}} candidature",
+    "applications_other": "{{count}} candidatures",
+    "applications_many": "{{count}} candidatures",
+    "forbidden": "Vous n'avez pas l'autorisation de voir les détails de cet événement."
+  }
+}

@@ -1,6 +1,8 @@
 import { ReactNode, useContext } from "react";
 import { Container, Nav, Navbar, NavDropdown } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
+import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import { UserContext } from "../layouts/UserContext";
 import { useCanViewPendingAccounts, useHasPermission, useProfileQuery } from "../features/User/hooks/useUserQueries";
@@ -24,13 +26,14 @@ function NavItem({ to, active, children }: { to: string; active: boolean; childr
 
 /** The account menu on the right: profile, applications, security settings and logout. */
 function AccountMenu({ pk }: { pk: number }) {
+    const { t } = useTranslation();
     const { pathname } = useLocation();
     const profile = useProfileQuery(pk).data;
     const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
     const title = (
         <>
             <i className="bi bi-person-circle me-2" aria-hidden="true" />
-            {profile?.first_name || profile?.username || "Account"}
+            {profile?.first_name || profile?.username || t("nav.account")}
         </>
     );
     return (
@@ -51,7 +54,7 @@ function AccountMenu({ pk }: { pk: number }) {
             )}
             <NavDropdown.Item as={Link} to="/profile" eventKey="/profile" active={within(pathname, "/profile")}>
                 <i className="bi bi-person me-2" aria-hidden="true" />
-                Profile
+                {t("nav.profile")}
             </NavDropdown.Item>
             <NavDropdown.Item
                 as={Link}
@@ -60,16 +63,16 @@ function AccountMenu({ pk }: { pk: number }) {
                 active={within(pathname, "/applications")}
             >
                 <i className="bi bi-card-checklist me-2" aria-hidden="true" />
-                My applications
+                {t("nav.applications")}
             </NavDropdown.Item>
             <NavDropdown.Item as={Link} to="/security" eventKey="/security" active={within(pathname, "/security")}>
                 <i className="bi bi-shield-lock me-2" aria-hidden="true" />
-                Security
+                {t("nav.security")}
             </NavDropdown.Item>
             <NavDropdown.Divider />
             <NavDropdown.Item as={Link} to="/logout" eventKey="/logout">
                 <i className="bi bi-box-arrow-right me-2" aria-hidden="true" />
-                Log out
+                {t("nav.logout")}
             </NavDropdown.Item>
         </NavDropdown>
     );
@@ -94,20 +97,21 @@ function CountBadge({ count, label }: { count: number; label: string }) {
  * left out if it would have no page.
  */
 function UsersMenu() {
+    const { t } = useTranslation();
     const { pathname } = useLocation();
     const canViewPending = useCanViewPendingAccounts() === true;
     const canAdd = useHasPermission(ADD_USERS) === true;
     const count = usePendingAccountsQuery(canViewPending).data?.length ?? 0;
     const pages = [
-        { to: "/users", icon: "bi-people", title: "All users", show: true },
-        { to: "/users/new", icon: "bi-person-plus", title: "Add user", show: canAdd },
-        { to: "/users/pending", icon: "bi-person-check", title: "Pending accounts", show: canViewPending },
+        { to: "/users", icon: "bi-people", title: t("nav.allUsers"), show: true },
+        { to: "/users/new", icon: "bi-person-plus", title: t("nav.addUser"), show: canAdd },
+        { to: "/users/pending", icon: "bi-person-check", title: t("nav.pendingAccounts"), show: canViewPending },
     ].filter((page) => page.show);
     if (pages.length === 0) return null;
     const title = (
         <>
-            Users
-            <CountBadge count={count} label="accounts waiting" />
+            {t("nav.users")}
+            <CountBadge count={count} label={t("nav.accountsWaiting")} />
         </>
     );
     return (
@@ -128,7 +132,7 @@ function UsersMenu() {
                     >
                         <i className={`bi ${page.icon} me-2`} aria-hidden="true" />
                         {page.title}
-                        {page.to === "/users/pending" && <CountBadge count={count} label="waiting" />}
+                        {page.to === "/users/pending" && <CountBadge count={count} label={t("nav.waiting")} />}
                     </NavDropdown.Item>
                 );
             })}
@@ -137,6 +141,7 @@ function UsersMenu() {
 }
 
 export function Header() {
+    const { t } = useTranslation();
     const { user } = useContext(UserContext);
     const { pathname } = useLocation();
     const canCreateEvents = useHasPermission("competition.add_event");
@@ -148,7 +153,7 @@ export function Header() {
             <Container>
                 <Navbar.Brand as={Link} to="/" className="fw-semibold">
                     <i className="bi bi-person-badge me-2 text-primary" aria-hidden="true" />
-                    Referee Admin
+                    {t("app")}
                 </Navbar.Brand>
                 <Navbar.Toggle aria-controls="main-navbar" />
                 <Navbar.Collapse id="main-navbar">
@@ -156,14 +161,14 @@ export function Header() {
                         {loggedIn && (
                             <>
                                 <NavItem to="/events" active={within(pathname, "/events") && !creating && !past}>
-                                    Events
+                                    {t("nav.events")}
                                 </NavItem>
                                 <NavItem to="/events/past" active={past}>
-                                    Past events
+                                    {t("nav.pastEvents")}
                                 </NavItem>
                                 {canCreateEvents && (
                                     <NavItem to="/events/new" active={creating}>
-                                        New event
+                                        {t("nav.newEvent")}
                                     </NavItem>
                                 )}
                                 <UsersMenu />
@@ -171,12 +176,13 @@ export function Header() {
                         )}
                     </Nav>
                     <Nav className="align-items-lg-center gap-lg-1">
+                        <LanguageSwitcher />
                         <ThemeToggle />
                         {loggedIn && user.id !== undefined && <AccountMenu pk={user.id} />}
                         {!loggedIn && (
                             <NavItem to="/login" active={within(pathname, "/login")}>
                                 <i className="bi bi-box-arrow-in-right me-2" aria-hidden="true" />
-                                Log in
+                                {t("nav.login")}
                             </NavItem>
                         )}
                     </Nav>

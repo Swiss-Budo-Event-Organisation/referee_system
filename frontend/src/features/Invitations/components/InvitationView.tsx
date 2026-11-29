@@ -3,6 +3,7 @@ import { Alert, Badge, Button, ButtonGroup, Card, Col, Dropdown, Form, InputGrou
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import api from "../../../lib/api";
 import { extractDay, extractTime } from "../../../lib/helper";
@@ -58,19 +59,20 @@ type TableProps = {
 };
 
 function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableProps) {
+    const { t } = useTranslation(["invitations", "common", "grades"]);
     if (rows.length === 0) {
-        return <p className="text-body-secondary">No applications yet. Add referees below.</p>;
+        return <p className="text-body-secondary">{t("table.none")}</p>;
     }
     return (
         <Table size="sm" hover responsive className="align-middle mb-3">
             <thead>
                 <tr>
-                    <th>Invite</th>
-                    <th>Referee</th>
-                    <th>Status</th>
-                    <th>Role</th>
+                    <th>{t("table.invite")}</th>
+                    <th>{t("table.referee")}</th>
+                    <th>{t("table.status")}</th>
+                    <th>{t("table.role")}</th>
                     {/* Left out on phones, where the role needs the room. */}
-                    <th className="text-end d-none d-sm-table-cell">Applied on</th>
+                    <th className="text-end d-none d-sm-table-cell">{t("table.applied")}</th>
                 </tr>
             </thead>
             <tbody>
@@ -82,7 +84,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                             <td>
                                 <Form.Check
                                     id={`invite-${referee}`}
-                                    aria-label={`Invite ${name}`}
+                                    aria-label={t("table.inviteName", { name })}
                                     checked={selected}
                                     disabled={disabled || !selectable}
                                     onChange={() => setForm(toggleReferee(form, referee))}
@@ -97,10 +99,10 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                         bg="warning"
                                         text="dark"
                                         className="ms-2 fw-normal"
-                                        title="This referee will not get the e-mail."
+                                        title={t("table.noEmailTitle")}
                                     >
-                                        <i className="bi bi-exclamation-triangle" aria-hidden="true" /> no e-mail
-                                        address
+                                        <i className="bi bi-exclamation-triangle" aria-hidden="true" />{" "}
+                                        {t("table.noEmail")}
                                     </Badge>
                                 )}
                             </td>
@@ -110,13 +112,13 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                 ) : (
                                     <>
                                         <Badge bg="body-tertiary" className="border text-body fw-normal">
-                                            Not applied
+                                            {t("table.notApplied")}
                                         </Badge>
                                         <Button
                                             variant="link"
                                             size="sm"
                                             className="px-2 py-1 ms-1 lh-1 text-body-secondary"
-                                            aria-label={`Remove ${name}`}
+                                            aria-label={t("table.remove", { name })}
                                             onClick={() => onRemove(referee)}
                                             disabled={disabled}
                                         >
@@ -130,7 +132,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                     <Form.Select
                                         size="sm"
                                         style={{ minWidth: "8rem" }}
-                                        aria-label={`Role of ${name}`}
+                                        aria-label={t("table.roleOf", { name })}
                                         value={roleOf(form, referee) ?? "referee"}
                                         disabled={disabled || !selectable}
                                         onChange={(e) => setForm(setRole(form, referee, e.target.value as Role))}
@@ -160,6 +162,7 @@ type AddProps = { options: RefereeOptionType[]; onAdd: (referee: number) => void
 
 /** Add a referee who did not apply. */
 function AddReferee({ options, onAdd, disabled }: AddProps) {
+    const { t } = useTranslation(["invitations", "common", "grades"]);
     const [referee, setReferee] = useState("");
     function add() {
         if (!referee) return;
@@ -168,7 +171,7 @@ function AddReferee({ options, onAdd, disabled }: AddProps) {
     }
     return (
         <Form.Group>
-            <Form.Label htmlFor="add-referee">Add a referee who did not apply</Form.Label>
+            <Form.Label htmlFor="add-referee">{t("add.label")}</Form.Label>
             <InputGroup>
                 <Form.Select
                     id="add-referee"
@@ -176,7 +179,7 @@ function AddReferee({ options, onAdd, disabled }: AddProps) {
                     onChange={(e) => setReferee(e.target.value)}
                     disabled={disabled}
                 >
-                    <option value="">Choose a referee…</option>
+                    <option value="">{t("add.choose")}</option>
                     {options.map((r) => (
                         <option key={r.id} value={r.id}>
                             {r.name}
@@ -184,7 +187,7 @@ function AddReferee({ options, onAdd, disabled }: AddProps) {
                     ))}
                 </Form.Select>
                 <Button variant="outline-primary" onClick={add} disabled={disabled || !referee}>
-                    <i className="bi bi-person-plus" aria-hidden="true" /> Add
+                    <i className="bi bi-person-plus" aria-hidden="true" /> {t("add.add")}
                 </Button>
             </InputGroup>
         </Form.Group>
@@ -200,6 +203,7 @@ type RecipientsProps = {
 
 /** Users and e-mail addresses that get a copy of the e-mail. */
 function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProps) {
+    const { t } = useTranslation(["invitations", "common", "grades"]);
     const [user, setUser] = useState("");
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState<string | null>(null);
@@ -226,7 +230,7 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
     const recipients = [
         ...form.copyUsers.map((id) => ({
             key: `user-${id}`,
-            label: users.get(id) ?? "Unknown user",
+            label: users.get(id) ?? t("recipients.unknownUser"),
             icon: "bi-person",
             remove: () => setForm({ ...form, copyUsers: form.copyUsers.filter((u) => u !== id) }),
         })),
@@ -240,9 +244,9 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
 
     return (
         <fieldset className="mb-3">
-            <legend className="form-label fs-6 mb-1">Further recipients</legend>
+            <legend className="form-label fs-6 mb-1">{t("recipients.title")}</legend>
             {recipients.length > 0 && (
-                <ul className="list-unstyled d-flex flex-wrap gap-2 mb-2" aria-label="Further recipients">
+                <ul className="list-unstyled d-flex flex-wrap gap-2 mb-2" aria-label={t("recipients.title")}>
                     {recipients.map((r) => (
                         <li key={r.key}>
                             <Badge
@@ -254,7 +258,7 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                                     variant="link"
                                     size="sm"
                                     className="px-2 py-1 lh-1 text-body-secondary"
-                                    aria-label={`Remove ${r.label}`}
+                                    aria-label={t("table.remove", { name: r.label })}
                                     onClick={r.remove}
                                     disabled={disabled}
                                 >
@@ -267,12 +271,12 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
             )}
             <InputGroup size="sm" className="mb-2">
                 <Form.Select
-                    aria-label="Add a user as recipient"
+                    aria-label={t("recipients.addUserLabel")}
                     value={user}
                     onChange={(e) => setUser(e.target.value)}
                     disabled={disabled}
                 >
-                    <option value="">Choose a user…</option>
+                    <option value="">{t("recipients.chooseUser")}</option>
                     {options.map(([id, name]) => (
                         <option key={id} value={id}>
                             {name}
@@ -280,13 +284,13 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                     ))}
                 </Form.Select>
                 <Button variant="outline-secondary" onClick={addUser} disabled={disabled || !user}>
-                    Add user
+                    {t("recipients.addUser")}
                 </Button>
             </InputGroup>
             <InputGroup size="sm" hasValidation>
                 <Form.Control
                     type="email"
-                    aria-label="Add an e-mail address as recipient"
+                    aria-label={t("recipients.addEmailLabel")}
                     placeholder="name@example.ch"
                     value={email}
                     isInvalid={emailError !== null}
@@ -304,23 +308,24 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                     }}
                 />
                 <Button variant="outline-secondary" onClick={addEmail} disabled={disabled || !email.trim()}>
-                    Add address
+                    {t("recipients.addEmail")}
                 </Button>
                 <Form.Control.Feedback type="invalid">{emailError}</Form.Control.Feedback>
             </InputGroup>
-            <Form.Text>They get a copy of the e-mail, like you.</Form.Text>
+            <Form.Text>{t("recipients.help")}</Form.Text>
         </fieldset>
     );
 }
 
 function Preview({ form, names }: { form: InvitationForm; names: Map<number, string> }) {
+    const { t } = useTranslation(["invitations", "common", "grades"]);
     const groups = invitedGroups(form, names);
     const count = groups.reduce((sum, group) => sum + group.referees.length, 0);
     return (
-        <div className="border rounded p-3 bg-body-tertiary small" aria-label="E-mail preview">
-            <strong>Invited referees ({count}):</strong>
+        <div className="border rounded p-3 bg-body-tertiary small" aria-label={t("preview.label")}>
+            <strong>{t("preview.invited", { count })}</strong>
             {groups.length === 0 ? (
-                <div className="text-body-secondary">No referee selected yet.</div>
+                <div className="text-body-secondary">{t("preview.none")}</div>
             ) : (
                 groups.map((group) => (
                     <div key={group.role} className="mt-2">
@@ -349,6 +354,7 @@ type ContentProps = {
 };
 
 function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: ContentProps) {
+    const { t } = useTranslation(["invitations", "common", "grades"]);
     const queryClient = useQueryClient();
     const [form, setForm] = useState<InvitationForm>(() => invitationForm(data));
     const [errors, setErrors] = useState<string[]>([]);
@@ -368,7 +374,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
     );
     const rows: Row[] = [
         ...data.applications.map((a) => ({ referee: a.user, name: a.name, application: a })),
-        ...added.filter((r) => !applied.has(r)).map((r) => ({ referee: r, name: names.get(r) ?? "Unknown referee" })),
+        ...added.filter((r) => !applied.has(r)).map((r) => ({ referee: r, name: names.get(r) ?? t("unknownReferee") })),
     ];
     const listed = new Set(rows.map((r) => r.referee));
     const options = referees.filter((r) => !listed.has(r.id));
@@ -385,20 +391,20 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
             queryClient.setQueryData(["competition", competition.id, "invitation"], result);
             queryClient.invalidateQueries({ queryKey: ["event", competition.event] });
             // The new data gives the form a new key, so it starts from what was saved.
-            toast.success(send ? "The invitation was sent." : "The invitation was saved.");
+            toast.success(send ? t("view.sent") : t("view.saved"));
             if (result.missing_email?.length) {
-                toast.warning(`No e-mail address, so no e-mail for: ${result.missing_email.join(", ")}.`);
+                toast.warning(t("view.missingEmail", { names: result.missing_email.join(", ") }));
             }
         },
-        onError: (error) => setErrors(errorMessages(error, "The invitation could not be saved.")),
+        onError: (error) => setErrors(errorMessages(error, t("view.saveFailed"))),
     });
     const markSent = useMarkSentMutation(competition.id, competition.event, {
         onSuccess: (result) => {
             setErrors([]);
-            toast.success("The invitation was marked as sent without e-mail.");
+            toast.success(t("view.markedSent"));
             if (result.email) onShowEmail({ email: result.email });
         },
-        onError: (error) => setErrors(errorMessages(error, "The invitation could not be marked as sent.")),
+        onError: (error) => setErrors(errorMessages(error, t("view.markFailed"))),
     });
 
     function save(e: FormEvent) {
@@ -409,13 +415,13 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
     async function send() {
         const count = invitationPayload(form).referees.length;
         const copies = form.copyUsers.length + form.copyEmails.length;
-        const further = copies ? ` and ${copies} further recipient${copies === 1 ? "" : "s"}` : "";
+        const to = copies
+            ? t("view.sendToWithCopies", { referees: t("view.referees", { count }), count: copies })
+            : t("view.sendTo", { referees: t("view.referees", { count }) });
         const confirmed = await confirm({
-            title: data.last_sent ? "Send the update?" : "Send the invitation?",
-            body:
-                `The e-mail goes to ${count} referee${count === 1 ? "" : "s"}${further}. ` +
-                "Sent e-mails cannot be called back.",
-            confirmLabel: data.last_sent ? "Send update" : "Send invitation",
+            title: data.last_sent ? t("view.sendUpdateTitle") : t("view.sendTitle"),
+            body: `${to} ${t("view.noCallBack")}`,
+            confirmLabel: data.last_sent ? t("view.sendUpdate") : t("view.send"),
             variant: "primary",
         });
         if (confirmed) mutation.mutate({ send: true, payload: invitationPayload(form) });
@@ -423,11 +429,9 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
 
     async function markAsSent() {
         const confirmed = await confirm({
-            title: "Mark as sent without e-mail?",
-            body:
-                "Nobody gets an e-mail. The referees are marked as invited and declined exactly as when sending. " +
-                "Send the e-mail yourself: its text is shown next, and “Copy e-mail” shows it again.",
-            confirmLabel: "Mark as sent",
+            title: t("view.markTitle"),
+            body: t("view.markBody"),
+            confirmLabel: t("view.mark"),
             variant: "primary",
         });
         if (!confirmed) return;
@@ -439,9 +443,9 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
     const needed = competition.referees;
     const disabled = mutation.isPending || markSent.isPending;
     const missing = [
-        selected === 0 && "at least one referee",
-        headReferee(form) === null && "the head referee",
-        form.subject.trim() === "" && "a subject",
+        selected === 0 && t("view.missing.referee"),
+        headReferee(form) === null && t("view.missing.head"),
+        form.subject.trim() === "" && t("view.missing.subject"),
     ].filter(Boolean) as string[];
     const canSend = missing.length === 0;
 
@@ -450,15 +454,13 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
             {data.last_sent && (
                 <Alert variant="info">
                     {data.last_sent.emailed === false
-                        ? `The invitation was marked as sent on ${dateTime(data.last_sent.sent as string)} without e-mail.`
-                        : `The invitation was sent on ${dateTime(data.last_sent.sent as string)}.`}{" "}
-                    {data.invitation.id === null
-                        ? "Changes you send now go out as an update to all invited referees."
-                        : "The changes saved since then are not sent yet."}
+                        ? t("view.lastMarked", { date: dateTime(data.last_sent.sent as string) })
+                        : t("view.lastSent", { date: dateTime(data.last_sent.sent as string) })}{" "}
+                    {data.invitation.id === null ? t("view.goesAsUpdate") : t("view.notSentYet")}
                 </Alert>
             )}
             {!data.last_sent && data.invitation.id !== null && data.invitation.modified && (
-                <Alert variant="secondary">Draft saved on {dateTime(data.invitation.modified)}. Not sent yet.</Alert>
+                <Alert variant="secondary">{t("view.draft", { date: dateTime(data.invitation.modified) })}</Alert>
             )}
             {errors.length > 0 && (
                 <Alert variant="danger">
@@ -471,9 +473,9 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                 <Col lg={7}>
                     <Card className="shadow-sm">
                         <Card.Header className="d-flex justify-content-between align-items-center">
-                            <h2 className="h6 mb-0 fw-bold">Referees</h2>
+                            <h2 className="h6 mb-0 fw-bold">{t("groups.referee")}</h2>
                             <span className="small">
-                                {selected} selected{needed ? ` of ${needed} needed` : ""}
+                                {needed ? t("view.selectedOf", { selected, needed }) : t("view.selected", { selected })}
                             </span>
                         </Card.Header>
                         <Card.Body>
@@ -496,18 +498,11 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                                     if (!isInvited(form, r)) setForm(toggleReferee(form, r));
                                 }}
                             />
-                            <Form.Text className="d-block mb-1">
-                                Each invited referee has a role. There is one head referee: choosing another makes the
-                                previous one a referee.
-                            </Form.Text>
-                            <Form.Text>
-                                Saving marks the selected applications as selected and the others as not selected.
-                                Sending marks them as invited and declined.
-                            </Form.Text>
+                            <Form.Text className="d-block mb-1">{t("view.rolesHelp")}</Form.Text>
+                            <Form.Text>{t("view.statusHelp")}</Form.Text>
                             {data.applications.some((a) => a.status === CANCELLED && a.selectable) && (
                                 <Form.Text className="d-block mt-1">
-                                    <i className="bi bi-shield-lock" aria-hidden="true" /> As a staff member you may
-                                    also invite cancelled applications; they become selected, and invited once sent.
+                                    <i className="bi bi-shield-lock" aria-hidden="true" /> {t("view.staffHelp")}
                                 </Form.Text>
                             )}
                         </Card.Body>
@@ -516,11 +511,11 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                 <Col lg={5}>
                     <Card className="shadow-sm">
                         <Card.Header>
-                            <h2 className="h6 mb-0 fw-bold">E-mail</h2>
+                            <h2 className="h6 mb-0 fw-bold">{t("view.email")}</h2>
                         </Card.Header>
                         <Card.Body>
                             <Form.Group className="mb-3" controlId="invitation-subject">
-                                <Form.Label>Subject</Form.Label>
+                                <Form.Label>{t("email.subject")}</Form.Label>
                                 <Form.Control
                                     value={form.subject}
                                     maxLength={240}
@@ -530,24 +525,20 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3" controlId="invitation-message">
-                                <Form.Label>Message</Form.Label>
+                                <Form.Label>{t("view.message")}</Form.Label>
                                 <Form.Control
                                     as="textarea"
                                     rows={7}
                                     value={form.message}
                                     disabled={disabled}
-                                    placeholder="Information for the invited referees…"
+                                    placeholder={t("view.messagePlaceholder")}
                                     aria-describedby="invitation-greeting-note"
                                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                                 />
                                 <Form.Text id="invitation-greeting-note" className="d-block">
-                                    <i className="bi bi-info-circle" aria-hidden="true" /> Each e-mail starts with a
-                                    personal greeting (“Dear …”), so start your message without one.
+                                    <i className="bi bi-info-circle" aria-hidden="true" /> {t("view.greetingHelp")}
                                 </Form.Text>
-                                <Form.Text>
-                                    The e-mail also contains the date and place and the invited referees grouped by
-                                    role. You get a copy.
-                                </Form.Text>
+                                <Form.Text>{t("view.contentHelp")}</Form.Text>
                             </Form.Group>
                             <FurtherRecipients form={form} setForm={setForm} referees={referees} disabled={disabled} />
                             <Preview form={form} names={names} />
@@ -555,11 +546,11 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                         <Card.Footer className="d-flex flex-wrap justify-content-end align-items-center gap-2">
                             {!canSend && (
                                 <span id="invitation-send-missing" className="small text-body-secondary me-auto">
-                                    To send, choose {missing.join(", ")}.
+                                    {t("view.toSend", { missing: missing.join(", ") })}
                                 </span>
                             )}
                             <Button type="submit" variant="outline-primary" disabled={disabled}>
-                                <i className="bi bi-save" aria-hidden="true" /> Save
+                                <i className="bi bi-save" aria-hidden="true" /> {t("common:actions.save")}
                             </Button>
                             <Button
                                 variant="primary"
@@ -568,13 +559,13 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                                 aria-describedby={canSend ? undefined : "invitation-send-missing"}
                             >
                                 <i className="bi bi-send" aria-hidden="true" />{" "}
-                                {data.last_sent ? "Send update" : "Send invitation"}
+                                {data.last_sent ? t("view.sendUpdate") : t("view.send")}
                             </Button>
                             <Dropdown as={ButtonGroup} align="end">
                                 <Dropdown.Toggle
                                     variant="outline-secondary"
-                                    aria-label="More send options"
-                                    title="More send options"
+                                    aria-label={t("view.more")}
+                                    title={t("view.more")}
                                     disabled={disabled}
                                 >
                                     <i className="bi bi-three-dots" aria-hidden="true" />
@@ -585,11 +576,10 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                                         type="button"
                                         onClick={() => onCopyEmail(invitationPayload(form))}
                                     >
-                                        <i className="bi bi-clipboard" aria-hidden="true" /> Copy e-mail…
+                                        <i className="bi bi-clipboard" aria-hidden="true" /> {t("view.copyEmail")}
                                     </Dropdown.Item>
                                     <Dropdown.Item as="button" type="button" onClick={markAsSent} disabled={!canSend}>
-                                        <i className="bi bi-check2-square" aria-hidden="true" /> Mark as sent without
-                                        e-mail…
+                                        <i className="bi bi-check2-square" aria-hidden="true" /> {t("view.markMenu")}
                                     </Dropdown.Item>
                                 </Dropdown.Menu>
                             </Dropdown>
@@ -604,6 +594,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
 
 /** Prepare, save and send the invitation of a competition, for its invitor. */
 function InvitationView({ pk }: { pk: number }) {
+    const { t } = useTranslation(["invitations", "common", "grades"]);
     const query = useInvitationQuery(pk);
     const referees = useRefereesQuery();
     const [email, setEmail] = useState<EmailState | null>(null);
@@ -613,7 +604,7 @@ function InvitationView({ pk }: { pk: number }) {
         setEmail({ loading: true });
         emailMutation.mutate(payload, {
             onSuccess: (result) => setEmail({ email: result }),
-            onError: (error) => setEmail({ errors: errorMessages(error, "The e-mail could not be made.") }),
+            onError: (error) => setEmail({ errors: errorMessages(error, t("view.emailFailed")) }),
         });
     }
 
@@ -622,18 +613,14 @@ function InvitationView({ pk }: { pk: number }) {
         const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
         return (
             <Alert variant="warning" className="mt-4">
-                {status === 404
-                    ? "This competition does not exist."
-                    : status === 403
-                      ? "Only the invitor of this competition may invite referees."
-                      : "The invitation could not be loaded. Please reload the page."}
+                {status === 404 ? t("view.notFound") : status === 403 ? t("view.forbidden") : t("view.loadFailed")}
             </Alert>
         );
     }
     if (referees.isError) {
         return (
             <Alert variant="danger" className="mt-4">
-                The referees could not be loaded. Please reload the page.
+                {t("view.refereesFailed")}
             </Alert>
         );
     }
@@ -643,7 +630,7 @@ function InvitationView({ pk }: { pk: number }) {
         <div className="mb-5">
             <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                 <div>
-                    <h1 className="mb-1">Invitation</h1>
+                    <h1 className="mb-1">{t("common:titles.invitation")}</h1>
                     <div className="text-body-secondary">
                         <strong className="text-body">{competition.event_name}</strong>
                         <span className="mx-2">·</span>
@@ -660,7 +647,7 @@ function InvitationView({ pk }: { pk: number }) {
                     </div>
                 </div>
                 <Link to={`/events/${competition.event}`} className="btn btn-outline-secondary">
-                    <i className="bi bi-arrow-left" aria-hidden="true" /> Back to event
+                    <i className="bi bi-arrow-left" aria-hidden="true" /> {t("grades:page.back")}
                 </Link>
             </div>
             {/* A new key starts the form from what was saved. */}

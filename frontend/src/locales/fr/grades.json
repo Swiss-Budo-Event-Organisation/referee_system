@@ -1,0 +1,107 @@
+{
+  "attendance": {
+    "attended": "Présent",
+    "no_show": "Absent",
+    "cancelled": "Annulé",
+    "missing": "Choisissez la présence de {{names}}."
+  },
+  "grades": {
+    "correct": "Corrigez les évaluations marquées en rouge.",
+    "examResult": "Saisissez le résultat d'examen de {{name}}.",
+    "decimals": "Saisissez un nombre avec au plus deux décimales.",
+    "range": "Saisissez une évaluation de {{min}} à {{max}}."
+  },
+  "page": {
+    "steps": "Étapes",
+    "forbidden": "Seuls l'arbitre en chef et les membres de la commission peuvent confirmer la présence, une fois la compétition commencée.",
+    "loadFailed": "La présence n'a pas pu être chargée. Veuillez recharger la page.",
+    "back": "Retour à l'événement",
+    "title": "Présence et évaluations"
+  },
+  "grade": {
+    "noGrade": "Aucune évaluation",
+    "none": "aucune",
+    "enteredBy": "Saisie par {{name}}",
+    "enteredByShort": "(saisie par {{name}})",
+    "feedbackNote": "Note de l'arbitre en chef :",
+    "yourPersonalNote": "Votre note personnelle :",
+    "adminNote": "Note administrative",
+    "adminNoteLabel": "Note administrative :",
+    "adminNoteHelp": "Seuls les admins, les arbitres en chef et les membres de la commission peuvent la lire.",
+    "countsFor_one": "Compte pour l'examen : {{exams}}",
+    "countsFor_other": "Compte pour les examens : {{exams}}",
+    "countsFor_many": "Compte pour les examens : {{exams}}",
+    "title": "Évaluation pour {{title}}",
+    "value": "Évaluation : <strong>{{grade}}</strong>",
+    "personalNote": "Note personnelle",
+    "personalNoteHelp": "Vous seul·e pouvez la voir.",
+    "show": "Afficher l'évaluation"
+  },
+  "note": {
+    "saved": "{{label}} : enregistrée.",
+    "saveFailed": "{{label}} : l'enregistrement a échoué."
+  },
+  "own": {
+    "loadFailed": "Vos évaluations n'ont pas pu être chargées.",
+    "none": "Aucune évaluation pour l'instant."
+  },
+  "attendanceStep": {
+    "add": "Ajouter un arbitre non convoqué",
+    "refereesFailed": "Les arbitres n'ont pas pu être chargés",
+    "addAsAttended": "Ajouter comme présent",
+    "addHelp": "Ils sont enregistrés comme arbitres.",
+    "saveAndOpen": "Enregistrer et ouvrir les évaluations",
+    "removeTitle": "Retirer les évaluations ?",
+    "removeBody": "L'enregistrement retire l'évaluation ou l'examen des personnes qui ne sont plus présentes : {{names}}.",
+    "removeConfirm": "Enregistrer et retirer",
+    "saved": "La présence a été enregistrée.",
+    "removed": "Évaluations ou examens retirés : {{names}}.",
+    "saveFailed": "La présence n'a pas pu être enregistrée.",
+    "intro": "Marquez chaque personne comme présente, absente ou annulée (la convocation est annulée). Les évaluations suivent à l'étape suivante.",
+    "markAll": "Tout marquer comme présent",
+    "none": "Aucun arbitre n'a été convoqué à cette compétition.",
+    "referee": "Arbitre",
+    "role": "Rôle",
+    "notInvited": "non convoqué",
+    "attendanceOf": "Présence de {{name}}",
+    "added": "ajouté",
+    "refereeRole": "Arbitre",
+    "remove": "Retirer {{name}}",
+    "submit": "Enregistrer et passer aux évaluations"
+  },
+  "step": {
+    "notSelfShort": "(vous ne pouvez pas vous évaluer vous-même)",
+    "notSelf": "Vous ne pouvez pas vous évaluer vous-même.",
+    "gradeOf": "Évaluation de {{name}}",
+    "notesFor": "Notes sur {{name}}",
+    "notes": "Notes",
+    "examResultOf": "Résultat d'examen de {{name}}",
+    "onlyExaminers": "Seuls les examinateurs de {{license}} peuvent le saisir.",
+    "theLicense": "la licence",
+    "saveAndOpen": "Enregistrer et ouvrir la présence",
+    "saved": "Les évaluations ont été enregistrées.",
+    "saveFailed": "Les évaluations n'ont pas pu être enregistrées.",
+    "nobody": "Personne n'est encore marqué comme présent.",
+    "confirmFirst": "Confirmez d'abord la présence.",
+    "help": "Évaluez les personnes présentes de {{min}} à {{max}}, avec au plus deux décimales. Chaque arbitre n'a pas besoin d'une évaluation.",
+    "helpDays_one": "L'événement dure {{count}} jour, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",
+    "helpDays_other": "L'événement dure {{count}} jours, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",
+    "helpDays_many": "L'événement dure {{count}} jours, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",
+    "helpKeys": "Tab passe d'un champ à l'autre ; les notes sont facultatives, ouvrez-les avec le bouton ou Alt+N.",
+    "referees": "Arbitres",
+    "candidates": "Candidats à l'examen",
+    "candidate": "Candidat",
+    "examResult": "Résultat d'examen",
+    "submit": "Enregistrer les évaluations",
+    "back": "Retour à la présence"
+  },
+  "notes": {
+    "enteredBy": "Évaluation saisie par {{name}}",
+    "noteTo": "Note pour {{name}}",
+    "feedbackHelp": "L'arbitre, les arbitres en chef, les admins et les membres de la commission peuvent la lire.",
+    "exam": "Examen",
+    "licenseHelp": "Par défaut, la licence immédiatement supérieure. Vous pouvez choisir parmi celles que vous examinez.",
+    "licenseOnlyExaminers": "Seuls les examinateurs de cette licence peuvent saisir l'examen.",
+    "apply": "Appliquer"
+  }
+}

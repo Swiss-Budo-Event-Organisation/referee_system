@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Card, ListGroup } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { LocationAddress } from "../../../components/Location";
 import { extractDay, extractTime, formattedDateRange } from "../../../lib/helper";
 import { ATTENDANCE_STATE, PastEventType } from "../utils/PastEvents";
@@ -12,6 +13,7 @@ type PastEventCardProps = {
 
 /** A past event, with links to it and to the attendance of its competitions that are still open. */
 function PastEventCard({ event, showHeadReferee = false }: PastEventCardProps) {
+    const { t } = useTranslation(["events", "grades"]);
     const open = event.open_competitions;
     const state = ATTENDANCE_STATE[event.attendance_complete ? "complete" : "missing"];
     return (
@@ -41,11 +43,12 @@ function PastEventCard({ event, showHeadReferee = false }: PastEventCardProps) {
                     {event.info && <p className="mt-1 mb-0">{event.info}</p>}
                 </div>
                 <Link to={`/events/${event.id}`} className="btn btn-outline-primary ms-auto">
-                    Open event<span className="visually-hidden">: {event.name}</span>
+                    {t("card.open")}
+                    <span className="visually-hidden">: {event.name}</span>
                 </Link>
             </Card.Body>
             {open.length > 0 && (
-                <ListGroup variant="flush" aria-label={`Open attendance of ${event.name}`}>
+                <ListGroup variant="flush" aria-label={t("past.openOf", { name: event.name })}>
                     {open.map((competition) => {
                         const day = extractDay(competition.start);
                         return (
@@ -58,19 +61,25 @@ function PastEventCard({ event, showHeadReferee = false }: PastEventCardProps) {
                                     <span className="text-body-secondary">{extractTime(competition.start)}</span>
                                     {competition.info && <> · {competition.info}</>}
                                     <div className="small text-body-secondary">
-                                        {competition.open_attendance} referee
-                                        {competition.open_attendance === 1 ? "" : "s"} without attendance
-                                        {showHeadReferee && <> · Head referee: {competition.head_referee ?? "none"}</>}
+                                        {t("past.withoutAttendance", { count: competition.open_attendance })}
+                                        {showHeadReferee && (
+                                            <>
+                                                {" · "}
+                                                {t("past.headReferee", {
+                                                    name: competition.head_referee ?? t("grades:grade.none"),
+                                                })}
+                                            </>
+                                        )}
                                     </div>
                                 </div>
                                 <Link
                                     to={`/competitions/${competition.id}/attendance`}
                                     className="btn btn-sm btn-primary ms-auto"
                                 >
-                                    <i className="bi bi-person-check" aria-hidden="true" /> Confirm attendance
+                                    <i className="bi bi-person-check" aria-hidden="true" /> {t("past.confirm")}
                                     <span className="visually-hidden">
                                         {" "}
-                                        of {event.name}, {day}
+                                        {t("past.confirmOf", { name: event.name, day })}
                                     </span>
                                 </Link>
                             </ListGroup.Item>

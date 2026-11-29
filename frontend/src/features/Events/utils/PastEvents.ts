@@ -1,3 +1,4 @@
+import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
 import { LocationType } from "../../../lib/types";
 
@@ -29,8 +30,20 @@ export type PastEventType = {
  * and text, for those who can't tell the colours apart.
  */
 export const ATTENDANCE_STATE = {
-    complete: { variant: "success", icon: "bi-check-circle-fill", label: "Attendance recorded" },
-    missing: { variant: "warning", icon: "bi-exclamation-triangle-fill", label: "Attendance missing" },
+    complete: {
+        variant: "success",
+        icon: "bi-check-circle-fill",
+        get label() {
+            return i18n.t("events:past.recorded");
+        },
+    },
+    missing: {
+        variant: "warning",
+        icon: "bi-exclamation-triangle-fill",
+        get label() {
+            return i18n.t("events:past.missing");
+        },
+    },
 } as const;
 
 export type PastEventPageType = {
@@ -47,9 +60,25 @@ export type PastEventPageType = {
 export type PastEventsTab = "mine" | "open" | "all";
 
 export const PAST_EVENT_TABS: { key: PastEventsTab; title: string; staffOnly?: boolean }[] = [
-    { key: "mine", title: "My open attendance" },
-    { key: "open", title: "All open attendance", staffOnly: true },
-    { key: "all", title: "All past events" },
+    {
+        key: "mine",
+        get title() {
+            return i18n.t("events:past.tabs.mine");
+        },
+    },
+    {
+        key: "open",
+        get title() {
+            return i18n.t("events:past.tabs.open");
+        },
+        staffOnly: true,
+    },
+    {
+        key: "all",
+        get title() {
+            return i18n.t("events:past.tabs.all");
+        },
+    },
 ];
 
 /** What the server is asked for in a tab. */
@@ -111,5 +140,5 @@ export function errorMessages(error: unknown): string {
             .flat()
             .join(" ");
     }
-    return "The past events could not be loaded. Please try again.";
+    return i18n.t("events:past.loadFailed");
 }

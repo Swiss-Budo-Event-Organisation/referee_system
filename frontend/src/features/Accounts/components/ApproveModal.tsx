@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Modal } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -18,6 +19,7 @@ type Props = { account: PendingAccountType; show: boolean; onHide: () => void };
  * the person already passed. The person then gets an e-mail with a link.
  */
 function ApproveModal({ account, show, onHide }: Props) {
+    const { t } = useTranslation(["accounts", "common"]);
     const groups = useGroupsQuery(show);
     const licenses = useLicenseQuery();
     const queryClient = useQueryClient();
@@ -34,7 +36,7 @@ function ApproveModal({ account, show, onHide }: Props) {
             }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["accounts", "pending"] });
-            toast.success(`The account of ${name} was approved.`);
+            toast.success(t("approve.done", { name }));
             onHide();
         },
         onError: (error) => setErrors(Object.values(fieldErrors(error)).flat()),
@@ -52,7 +54,7 @@ function ApproveModal({ account, show, onHide }: Props) {
     return (
         <Modal show={show} onHide={onHide} onExited={reset} size="lg" aria-labelledby={`approve-title-${account.id}`}>
             <Modal.Header closeButton>
-                <Modal.Title id={`approve-title-${account.id}`}>Approve {name}</Modal.Title>
+                <Modal.Title id={`approve-title-${account.id}`}>{t("approve.title", { name })}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {errors.map((message) => (
@@ -61,13 +63,12 @@ function ApproveModal({ account, show, onHide }: Props) {
                     </Alert>
                 ))}
                 <Form.Group className="mb-4">
-                    <Form.Label htmlFor={`approve-groups-${account.id}`}>Groups</Form.Label>
+                    <Form.Label htmlFor={`approve-groups-${account.id}`}>{t("approve.groups")}</Form.Label>
                     {groups.isLoading ? (
                         <LoadingIndicator center={false} />
                     ) : groups.isError ? (
                         <Alert variant="warning" className="mb-0">
-                            The groups could not be loaded. You can approve the account without groups and add them
-                            later.
+                            {t("approve.groupsFailed")}
                         </Alert>
                     ) : (
                         <MultiSelectDropdown
@@ -75,32 +76,32 @@ function ApproveModal({ account, show, onHide }: Props) {
                             options={(groups.data ?? []).map((g) => ({ value: g.id, label: g.name }))}
                             selected={selectedGroups}
                             onChange={setSelectedGroups}
-                            placeholder="No groups"
+                            placeholder={t("approve.noGroups")}
                         />
                     )}
                 </Form.Group>
-                <h3 className="h6">Examinations already passed</h3>
+                <h3 className="h6">{t("approve.exams")}</h3>
                 <HeldExamsFields rows={rows} onChange={setRows} licenses={licenses.data} failed={licenses.isError} />
             </Modal.Body>
             <Modal.Footer>
                 {incomplete && (
                     <Form.Text id={`approve-hint-${account.id}`} className="me-auto">
-                        Choose a license and a date for every examination, or remove it.
+                        {t("approve.examsIncomplete")}
                     </Form.Text>
                 )}
                 <Button variant="secondary" onClick={onHide}>
-                    Cancel
+                    {t("common:actions.cancel")}
                 </Button>
                 <SubmitButton
                     type="button"
                     variant="success"
                     disabled={incomplete}
                     busy={mutation.isPending}
-                    busyLabel="Approving…"
+                    busyLabel={t("approve.approving")}
                     onClick={() => mutation.mutate()}
                     aria-describedby={incomplete ? `approve-hint-${account.id}` : undefined}
                 >
-                    <i className="bi bi-check-lg me-1" aria-hidden="true" /> Approve
+                    <i className="bi bi-check-lg me-1" aria-hidden="true" /> {t("approve.submit")}
                 </SubmitButton>
             </Modal.Footer>
         </Modal>

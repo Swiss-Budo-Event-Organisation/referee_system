@@ -1,6 +1,7 @@
 import { FormEvent, useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Button, Col, Form, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import SubmitButton from "../../../components/SubmitButton";
 import { UserContext } from "../../../layouts/UserContext";
 import {
@@ -18,13 +19,12 @@ import { autofillSupported, webauthnSupported } from "../../../lib/webauthn";
 
 type Step = { name: "password" } | { name: "mfa"; types: string[] };
 
-const LOGIN_FAILED = "The username or password is wrong, or your account is still awaiting approval.";
-
 /**
  * Login with username and password, then the second factor if the user set
  * one up. Users with a passkey may log in with it alone.
  */
 function LoginForm({ next }: { next: string | null }) {
+    const { t } = useTranslation("auth");
     const [step, setStep] = useState<Step>({ name: "password" });
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -67,7 +67,7 @@ function LoginForm({ next }: { next: string | null }) {
         autofillSupported().then((supported) => {
             if (!supported || controller.signal.aborted) return;
             passkeyLogin({ mediation: "conditional", signal: controller.signal })
-                .then((res) => handle(res, "The passkey was not accepted."))
+                .then((res) => handle(res, t("errors.passkey")))
                 .catch(() => {
                     /* Aborted or dismissed. */
                 });
@@ -79,13 +79,13 @@ function LoginForm({ next }: { next: string | null }) {
     function submitPassword(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        run(() => login(String(data.get("username") ?? ""), String(data.get("password") ?? "")), LOGIN_FAILED);
+        run(() => login(String(data.get("username") ?? ""), String(data.get("password") ?? "")), t("errors.login"));
     }
 
     function submitCode(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        run(() => mfaAuthenticate(String(data.get("code") ?? "").trim()), "The code is wrong.");
+        run(() => mfaAuthenticate(String(data.get("code") ?? "").trim()), t("errors.code"));
     }
 
     if (step.name === "mfa") {
@@ -93,7 +93,7 @@ function LoginForm({ next }: { next: string | null }) {
         const canUseCode = step.types.includes("totp") || step.types.includes("recovery_codes");
         return (
             <>
-                <h1>Two-factor authentication</h1>
+                <h1>{t("login.mfaTitle")}</h1>
                 {error && (
                     <Alert variant="danger" className="mt-4">
                         {error}
@@ -103,9 +103,7 @@ function LoginForm({ next }: { next: string | null }) {
                     <Form onSubmit={submitCode} className="mt-4">
                         <Form.Group className="mb-3">
                             <Form.Label htmlFor="code">
-                                {step.types.includes("totp")
-                                    ? "Code from your authenticator app, or a recovery code"
-                                    : "Recovery code"}
+                                {step.types.includes("totp") ? t("code.appOrRecovery") : t("code.recovery")}
                             </Form.Label>
                             <Form.Control
                                 name="code"
@@ -118,8 +116,8 @@ function LoginForm({ next }: { next: string | null }) {
                                 autoFocus
                             />
                         </Form.Group>
-                        <SubmitButton busy={isLoading} busyLabel="Verifying…">
-                            Verify
+                        <SubmitButton busy={isLoading} busyLabel={t("login.verifying")}>
+                            {t("login.verify")}
                         </SubmitButton>
                     </Form>
                 )}
@@ -128,9 +126,9 @@ function LoginForm({ next }: { next: string | null }) {
                         variant="outline-primary"
                         className="mt-3"
                         disabled={isLoading}
-                        onClick={() => run(mfaAuthenticateWebAuthn, "The security key was not accepted.")}
+                        onClick={() => run(mfaAuthenticateWebAuthn, t("errors.securityKey"))}
                     >
-                        Use a passkey or security key
+                        {t("useKey")}
                     </Button>
                 )}
                 <div className="mt-4">
@@ -142,7 +140,7 @@ function LoginForm({ next }: { next: string | null }) {
                             setError(null);
                         }}
                     >
-                        Back to log in
+                        {t("login.back")}
                     </Button>
                 </div>
             </>
@@ -151,12 +149,12 @@ function LoginForm({ next }: { next: string | null }) {
 
     return (
         <>
-            <h1>Log in</h1>
+            <h1>{t("login.title")}</h1>
             <Form onSubmit={submitPassword} className="mt-4">
                 {error && <Alert variant="danger">{error}</Alert>}
                 <Row xs={1} md={2}>
                     <Form.Group className="mb-3" as={Col} controlId="username">
-                        <Form.Label>Username</Form.Label>
+                        <Form.Label>{t("login.username")}</Form.Label>
                         <Form.Control
                             name="username"
                             type="text"
@@ -167,7 +165,7 @@ function LoginForm({ next }: { next: string | null }) {
                         />
                     </Form.Group>
                     <Form.Group className="mb-3" as={Col} controlId="password">
-                        <Form.Label>Password</Form.Label>
+                        <Form.Label>{t("password")}</Form.Label>
                         <Form.Control
                             name="password"
                             type="password"
@@ -177,21 +175,21 @@ function LoginForm({ next }: { next: string | null }) {
                     </Form.Group>
                 </Row>
                 <div className="d-flex flex-wrap gap-2">
-                    <SubmitButton busy={isLoading} busyLabel="Logging in…">
-                        Log in
+                    <SubmitButton busy={isLoading} busyLabel={t("login.loggingIn")}>
+                        {t("login.submit")}
                     </SubmitButton>
                     {webauthnSupported() && (
                         <Button
                             variant="outline-primary"
                             disabled={isLoading}
-                            onClick={() => run(() => passkeyLogin(), "The passkey was not accepted.")}
+                            onClick={() => run(() => passkeyLogin(), t("errors.passkey"))}
                         >
-                            <i className="bi bi-key me-1" aria-hidden="true" /> Log in with a passkey
+                            <i className="bi bi-key me-1" aria-hidden="true" /> {t("login.withPasskey")}
                         </Button>
                     )}
                 </div>
                 <p className="mt-4 mb-0">
-                    No account yet? <Link to={"/register" + destination}>Register</Link>
+                    {t("login.noAccount")} <Link to={"/register" + destination}>{t("login.register")}</Link>
                 </p>
             </Form>
         </>

@@ -1,6 +1,8 @@
 import { ReactNode, useState } from "react";
 import { Alert, Badge, Button, Card, Col, Form, InputGroup, Row, Table } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import i18n from "../../../i18n";
 import { isAxiosError } from "axios";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery } from "../../../hooks/useQueries";
@@ -38,14 +40,14 @@ function endTime(competition: CompetitionType): string {
 }
 
 function registration(competition: CompetitionType): string {
-    if (!competition.application) return "Not possible";
+    if (!competition.application) return i18n.t("events:details.notPossible");
     const opens = competition.application_open
         ? `${extractDay(competition.application_open)} ${extractTime(competition.application_open)}`
-        : "now";
+        : i18n.t("events:details.now");
     const closes = competition.application_close
         ? `${extractDay(competition.application_close)} ${extractTime(competition.application_close)}`
-        : "the start";
-    return `From ${opens} until ${closes}`;
+        : i18n.t("events:details.theStart");
+    return i18n.t("events:details.fromUntil", { opens, closes });
 }
 
 type Lookups = {
@@ -72,6 +74,7 @@ type DayProps = {
 };
 
 function CompetitionDay({ competition, applications, total, search, lookups }: DayProps) {
+    const { t } = useTranslation(["events", "common", "grades", "invitations"]);
     const referee = (id: number | null) =>
         id === null ? "–" : (lookups.referees.find((r) => r.id === id)?.name ?? "–");
     const categories = competition.category
@@ -82,7 +85,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
     const title = extractDay(competition.start);
 
     return (
-        <Card className="mb-4 shadow-sm" as="section" aria-label={`Details ${title}`}>
+        <Card className="mb-4 shadow-sm" as="section" aria-label={t("details.label", { title })}>
             <Card.Header className="d-flex flex-wrap align-items-center gap-2">
                 <strong>{title}</strong>
                 <span className="text-body-secondary">
@@ -100,8 +103,8 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                             to={`/competitions/${competition.id}/invitation`}
                             className="btn btn-outline-primary ms-2"
                         >
-                            <i className="bi bi-envelope" aria-hidden="true" /> Invitation
-                            <span className="visually-hidden"> for {title}</span>
+                            <i className="bi bi-envelope" aria-hidden="true" /> {t("common:titles.invitation")}
+                            <span className="visually-hidden"> {t("competition.forDay", { day: title })}</span>
                         </Link>
                     )}
                 </span>
@@ -109,48 +112,48 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
             <Card.Body>
                 <Row className="g-4">
                     <Col lg={4}>
-                        <h3 className="h6 text-uppercase text-body-secondary">Details</h3>
+                        <h3 className="h6 text-uppercase text-body-secondary">{t("details.details")}</h3>
                         <dl className="row mb-0 small">
-                            <Detail label="Invited by">{referee(competition.invitor)}</Detail>
-                            <Detail label="Desired license">
+                            <Detail label={t("day.invitor")}>{referee(competition.invitor)}</Detail>
+                            <Detail label={t("day.desiredLevel")}>
                                 {license(competition.desired_level, lookups.licenses)}
                             </Detail>
-                            <Detail label="Minimum license">
+                            <Detail label={t("day.minimumLevel")}>
                                 {competition.minimum_level === null
-                                    ? "No license required"
+                                    ? t("day.noLicense")
                                     : license(competition.minimum_level, lookups.licenses)}
                             </Detail>
-                            <Detail label="Mats">{competition.competition_fields ?? "–"}</Detail>
-                            <Detail label="Referees needed">{competition.referees ?? "–"}</Detail>
-                            <Detail label="Observers needed">{competition.observers ?? "–"}</Detail>
-                            <Detail label="Registration">
+                            <Detail label={t("day.mats")}>{competition.competition_fields ?? "–"}</Detail>
+                            <Detail label={t("day.referees")}>{competition.referees ?? "–"}</Detail>
+                            <Detail label={t("day.observers")}>{competition.observers ?? "–"}</Detail>
+                            <Detail label={t("details.registration")}>
                                 {registration(competition)}{" "}
-                                <Badge bg={open ? "success" : "secondary"}>{open ? "open" : "closed"}</Badge>
+                                <Badge bg={open ? "success" : "secondary"}>
+                                    {open ? t("details.open") : t("details.closed")}
+                                </Badge>
                             </Detail>
                         </dl>
                     </Col>
                     <Col lg={8}>
                         <div className="d-flex flex-wrap justify-content-between align-items-baseline column-gap-2 mb-2">
-                            <h3 className="h6 text-uppercase text-body-secondary mb-0">Applications</h3>
+                            <h3 className="h6 text-uppercase text-body-secondary mb-0">{t("edit.applications")}</h3>
                             <span className="small">
                                 {search
-                                    ? `${applications.length} of ${total} match`
-                                    : `${total} in total, ${active} active`}
+                                    ? t("details.match", { found: applications.length, count: total })
+                                    : t("details.total", { count: total, active })}
                             </span>
                         </div>
                         {applications.length === 0 ? (
                             <p className="text-body-secondary mb-0">
-                                {search
-                                    ? `No referee matching “${search}” applied for this day.`
-                                    : "No applications yet."}
+                                {search ? t("details.noMatch", { term: search }) : t("applications.none")}
                             </p>
                         ) : (
                             <Table size="sm" hover className="mb-0 align-middle">
                                 <thead>
                                     <tr>
-                                        <th>Referee</th>
-                                        <th>Status</th>
-                                        <th className="text-end">Applied on</th>
+                                        <th>{t("invitations:table.referee")}</th>
+                                        <th>{t("invitations:table.status")}</th>
+                                        <th className="text-end">{t("invitations:table.applied")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -177,6 +180,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
 
 /** Status counts over all days, in the order of the list. */
 function StatusSummary({ applications }: { applications: EventApplicationType[] }) {
+    const { t } = useTranslation(["events", "common", "grades", "invitations"]);
     const counts = new Map<number, { label: string; count: number; sample: EventApplicationType }>();
     [...applications]
         .sort((a, b) => b.status - a.status)
@@ -187,7 +191,7 @@ function StatusSummary({ applications }: { applications: EventApplicationType[] 
         });
     if (counts.size === 0) return null;
     return (
-        <div className="d-flex flex-wrap gap-2" role="group" aria-label="Applications by status">
+        <div className="d-flex flex-wrap gap-2" role="group" aria-label={t("details.byStatus")}>
             {[...counts.values()].map(({ label, count, sample }) => (
                 <span key={label} className="d-inline-flex align-items-center gap-1">
                     <ApplicationStatus application={sample} /> <span className="small">{count}</span>
@@ -198,6 +202,7 @@ function StatusSummary({ applications }: { applications: EventApplicationType[] 
 }
 
 function EventDetailsContent({ event }: { event: EventType }) {
+    const { t } = useTranslation(["events", "common", "grades", "invitations"]);
     const [search, setSearch] = useState("");
     const applications = useEventApplicationsQuery(event.id);
     const categories = useCategoriesQuery();
@@ -207,7 +212,7 @@ function EventDetailsContent({ event }: { event: EventType }) {
     const queries = [applications, categories, licenses, referees];
     if (queries.some((q) => q.isLoading)) return <LoadingIndicator />;
     if (queries.some((q) => q.isError)) {
-        return <Alert variant="danger">The details could not be loaded. Please reload the page.</Alert>;
+        return <Alert variant="danger">{t("details.loadFailed")}</Alert>;
     }
 
     const all = applications.data ?? [];
@@ -231,27 +236,29 @@ function EventDetailsContent({ event }: { event: EventType }) {
                                 </InputGroup.Text>
                                 <Form.Control
                                     type="search"
-                                    placeholder="Search referee by name…"
-                                    aria-label="Search referee"
+                                    placeholder={t("details.searchPlaceholder")}
+                                    aria-label={t("details.searchLabel")}
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                 />
                                 {search && (
                                     <Button variant="outline-secondary" onClick={() => setSearch("")}>
-                                        Clear
+                                        {t("common:actions.clear")}
                                     </Button>
                                 )}
                             </InputGroup>
                             {term && (
                                 <div className="small mt-2" role="status">
                                     {matches.length === 0
-                                        ? `No application from a referee matching “${term}”.`
-                                        : `${matches.length} application${matches.length === 1 ? "" : "s"} matching “${term}”.`}
+                                        ? t("details.noApplication", { term })
+                                        : t("details.matching", { count: matches.length, term })}
                                 </div>
                             )}
                         </Col>
                         <Col md={5}>
-                            <div className="small text-body-secondary mb-1">{all.length} applications</div>
+                            <div className="small text-body-secondary mb-1">
+                                {t("details.applications", { count: all.length })}
+                            </div>
                             <StatusSummary applications={term ? matches : all} />
                         </Col>
                     </Row>
@@ -274,6 +281,7 @@ function EventDetailsContent({ event }: { event: EventType }) {
 
 /** All details of an event with its applications, without editing. */
 function EventDetailsView({ pk }: { pk: number }) {
+    const { t } = useTranslation(["events", "common", "grades", "invitations"]);
     const eventQuery = useEventQuery(pk);
 
     if (eventQuery.isLoading) return <LoadingIndicator />;
@@ -282,7 +290,7 @@ function EventDetailsView({ pk }: { pk: number }) {
         if (status === 404) return <NotFound />;
         return (
             <Alert variant="warning" className="mt-4">
-                The event could not be loaded. Please reload the page.
+                {t("edit.loadError")}
             </Alert>
         );
     }
@@ -290,7 +298,7 @@ function EventDetailsView({ pk }: { pk: number }) {
     if (!event.can_view_details) {
         return (
             <Alert variant="warning" className="mt-4">
-                You don't have the permission to see the details of this event.
+                {t("details.forbidden")}
             </Alert>
         );
     }
@@ -304,11 +312,11 @@ function EventDetailsView({ pk }: { pk: number }) {
                 </div>
                 <div className="d-flex flex-wrap gap-2">
                     <Link to={`/events/${event.id}`} className="btn btn-outline-secondary">
-                        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to event
+                        <i className="bi bi-arrow-left" aria-hidden="true" /> {t("grades:page.back")}
                     </Link>
                     {event.can_edit && (
                         <Link to={`/events/${event.id}/edit`} className="btn btn-outline-primary">
-                            <i className="bi bi-pencil" aria-hidden="true" /> Edit
+                            <i className="bi bi-pencil" aria-hidden="true" /> {t("common:actions.edit")}
                         </Link>
                     )}
                 </div>

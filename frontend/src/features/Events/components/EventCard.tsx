@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import { Card, Col } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import { type EventType } from "../../../lib/types";
 import { formattedDateRange } from "../../../lib/helper";
 import { useAddressQuery } from "../../../hooks/useQueries";
 
 function EventCard({ event }: { event: EventType }) {
+    const { t } = useTranslation("events");
     const addressQuery = useAddressQuery(event.location.address);
     const city = addressQuery.data?.city;
     return (
@@ -24,7 +26,8 @@ function EventCard({ event }: { event: EventType }) {
                     {event.info && <Card.Text>{event.info}</Card.Text>}
                     {/* stretched-link makes the whole card open the event. */}
                     <Link to={`/events/${event.id}`} className="btn btn-outline-primary stretched-link mt-auto">
-                        Open event<span className="visually-hidden">: {event.name}</span>
+                        {t("card.open")}
+                        <span className="visually-hidden">: {event.name}</span>
                     </Link>
                 </Card.Body>
             </Card>

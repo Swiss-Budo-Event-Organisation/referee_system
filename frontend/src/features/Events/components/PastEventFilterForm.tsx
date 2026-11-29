@@ -1,5 +1,6 @@
 import { FormEvent, useMemo, useState } from "react";
 import { Button, Col, Form, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import CollapsibleCard from "../../../components/CollapsibleCard";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 import { useCategoriesQuery } from "../hooks/useEventFormQueries";
@@ -15,6 +16,7 @@ type PastEventFilterFormProps = {
 
 /** The advanced filter of the past events. Every field is optional; it is collapsed unless a filter is applied. */
 function PastEventFilterForm({ onFilter, active }: PastEventFilterFormProps) {
+    const { t } = useTranslation(["events", "user"]);
     const [filter, setFilter] = useState<PastEventsFilterType>(active ?? NO_FILTER);
     const set = (changes: Partial<PastEventsFilterType>) => setFilter((current) => ({ ...current, ...changes }));
     const categories = useCategoriesQuery().data;
@@ -32,14 +34,12 @@ function PastEventFilterForm({ onFilter, active }: PastEventFilterFormProps) {
 
     return (
         <div className="mb-3">
-            <CollapsibleCard title="Advanced filter" defaultOpen={active !== null}>
-                <Form onSubmit={submit} aria-label="Advanced filter">
-                    <p className="small text-body-secondary">
-                        Narrows down the past events together with the search. Every field is optional.
-                    </p>
+            <CollapsibleCard title={t("filter.title")} defaultOpen={active !== null}>
+                <Form onSubmit={submit} aria-label={t("filter.title")}>
+                    <p className="small text-body-secondary">{t("filter.intro")}</p>
                     <Row className="g-2">
                         <Form.Group as={Col} sm={6} lg={3} controlId="past-start-after">
-                            <Form.Label className="small mb-1">Starting from</Form.Label>
+                            <Form.Label className="small mb-1">{t("user:historic.startAfter")}</Form.Label>
                             <Form.Control
                                 type="date"
                                 value={filter.start_after}
@@ -48,7 +48,7 @@ function PastEventFilterForm({ onFilter, active }: PastEventFilterFormProps) {
                             />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3} controlId="past-start-before">
-                            <Form.Label className="small mb-1">Starting until</Form.Label>
+                            <Form.Label className="small mb-1">{t("user:historic.startBefore")}</Form.Label>
                             <Form.Control
                                 type="date"
                                 value={filter.start_before}
@@ -57,35 +57,35 @@ function PastEventFilterForm({ onFilter, active }: PastEventFilterFormProps) {
                             />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3} controlId="past-location">
-                            <Form.Label className="small mb-1">Location</Form.Label>
+                            <Form.Label className="small mb-1">{t("user:historic.location")}</Form.Label>
                             <Form.Control
                                 type="search"
                                 value={filter.location}
-                                placeholder="Name, address, city…"
+                                placeholder={t("user:historic.locationPlaceholder")}
                                 onChange={(e) => set({ location: e.target.value })}
                             />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3}>
                             <Form.Label className="small mb-1" htmlFor="past-category">
-                                Category
+                                {t("filter.category")}
                             </Form.Label>
                             <MultiSelectDropdown
                                 id="past-category"
                                 options={options}
                                 selected={filter.category}
                                 onChange={(category) => set({ category })}
-                                placeholder="Any category"
-                                searchPlaceholder="Search category…"
+                                placeholder={t("filter.anyCategory")}
+                                searchPlaceholder={t("filter.searchCategory")}
                             />
                         </Form.Group>
                         <Col xs={12} className="d-flex justify-content-end gap-2">
                             {(active !== null || !isEmptyFilter(filter)) && (
                                 <Button variant="outline-secondary" onClick={reset}>
-                                    Reset
+                                    {t("user:historic.reset")}
                                 </Button>
                             )}
                             <Button type="submit">
-                                <i className="bi bi-funnel me-1" aria-hidden="true" /> Apply filter
+                                <i className="bi bi-funnel me-1" aria-hidden="true" /> {t("filter.apply")}
                             </Button>
                         </Col>
                     </Row>

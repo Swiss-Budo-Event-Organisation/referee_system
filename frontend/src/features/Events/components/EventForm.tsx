@@ -3,7 +3,9 @@ import { Alert, Button, Card, Form, Row } from "react-bootstrap";
 import { Link, useBlocker, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import i18n from "../../../i18n";
 import api from "../../../lib/api";
 import { LocationType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -32,35 +34,38 @@ import {
 import CompetitionDayFields from "./CompetitionDayFields";
 import FormField from "./FormField";
 
-/** Ids and labels of the fields, to link the error summary to them. */
+/** The label of a field, by its key in "events". */
+const label = (key: string) => i18n.t(`events:${key}` as "events:form.name");
+
+/** Ids and the keys of the labels of the fields, to link the error summary to them. */
 const EVENT_FIELDS: Record<string, [string, string]> = {
-    name: ["event-name", "Name"],
-    info: ["event-info", "Information"],
+    name: ["event-name", "form.name"],
+    info: ["event-info", "day.info"],
 };
 const LOCATION_FIELDS: Record<string, [string, string]> = {
-    name: ["location-name", "Venue name"],
-    description: ["location-description", "Description"],
-    street: ["location-street", "Street"],
-    houseNumber: ["location-house-number", "Number"],
-    areaCode: ["location-area-code", "Postal code"],
-    city: ["location-city", "City"],
-    country: ["location-country", "Country"],
+    name: ["location-name", "form.venueName"],
+    description: ["location-description", "form.description"],
+    street: ["location-street", "form.street"],
+    houseNumber: ["location-house-number", "form.number"],
+    areaCode: ["location-area-code", "form.areaCode"],
+    city: ["location-city", "form.city"],
+    country: ["location-country", "form.country"],
 };
-/** The field's id within a day (see CompetitionDayFields) and its label. */
+/** The field's id within a day (see CompetitionDayFields) and the key of its label. */
 const DAY_FIELDS: Record<string, [string, string]> = {
-    date: ["date", "Date"],
-    startTime: ["start", "Start"],
-    endTime: ["end", "End"],
-    category: ["category", "Categories"],
-    invitor: ["invitor", "Invited by"],
-    minimumLevel: ["minimum-level", "Minimum license"],
-    desiredLevel: ["desired-level", "Desired license"],
-    competitionFields: ["mats", "Mats"],
-    referees: ["referees", "Referees needed"],
-    observers: ["observers", "Observers needed"],
-    applicationOpen: ["application-open", "Registration opens"],
-    applicationClose: ["application-close", "Registration closes"],
-    info: ["info", "Information"],
+    date: ["date", "day.date"],
+    startTime: ["start", "day.start"],
+    endTime: ["end", "day.end"],
+    category: ["category", "day.categories"],
+    invitor: ["invitor", "day.invitor"],
+    minimumLevel: ["minimum-level", "day.minimumLevel"],
+    desiredLevel: ["desired-level", "day.desiredLevel"],
+    competitionFields: ["mats", "day.mats"],
+    referees: ["referees", "day.referees"],
+    observers: ["observers", "day.observers"],
+    applicationOpen: ["application-open", "day.applicationOpen"],
+    applicationClose: ["application-close", "day.applicationClose"],
+    info: ["info", "day.info"],
 };
 
 type SummaryItem = { key: string; target: string | null; text: string };
@@ -75,24 +80,28 @@ function summaryItems(errors: EventFormErrors, form: EventFormState, locationMod
             add(
                 "event-location",
                 locationMode === "existing" ? "event-location" : "location-name",
-                "Location",
+                label("form.location"),
                 messages,
             );
         } else {
-            const [id, label] = EVENT_FIELDS[field] ?? [null, field];
-            add(`event-${field}`, id, label, messages);
+            const [id, key] = EVENT_FIELDS[field] ?? [null, null];
+            add(`event-${field}`, id, key ? label(key) : field, messages);
         }
     }
     for (const [field, messages] of Object.entries(errors.newLocation)) {
-        const [id, label] = LOCATION_FIELDS[field] ?? [null, field];
-        add(`location-${field}`, id, `New location, ${label.toLowerCase()}`, messages);
+        const [id, key] = LOCATION_FIELDS[field] ?? [null, null];
+        add(`location-${field}`, id, label("form.summaryLocation") + (key ? label(key) : field), messages);
     }
     for (const [index, dayErrors] of Object.entries(errors.competitions)) {
         const day = form.competitions[Number(index)];
         for (const [field, messages] of Object.entries(dayErrors)) {
-            const [suffix, label] = DAY_FIELDS[field] ?? [null, field];
+            const [suffix, key] = DAY_FIELDS[field] ?? [null, null];
             const target = day && suffix ? `day-${day.key}-${suffix}` : null;
-            add(`day-${index}-${field}`, target, `Day ${Number(index) + 1}, ${label.toLowerCase()}`, messages);
+            const text = i18n.t("events:form.summaryDay", {
+                number: Number(index) + 1,
+                label: key ? label(key) : field,
+            });
+            add(`day-${index}-${field}`, target, text, messages);
         }
     }
     return items;
@@ -109,6 +118,7 @@ type Props = {
 };
 
 function EventForm({ event }: Props) {
+    const { t } = useTranslation(["events", "common"]);
     const editing = event !== undefined;
     /** The form as last loaded or saved, to tell whether leaving would lose changes. */
     const [initial, setInitial] = useState<EventFormState>(() => (event ? eventToForm(event) : emptyEventForm()));
@@ -152,7 +162,7 @@ function EventForm({ event }: Props) {
             queryClient.invalidateQueries({ queryKey: ["events"] });
             queryClient.invalidateQueries({ queryKey: ["event", saved.id] });
             queryClient.invalidateQueries({ queryKey: ["locations"] });
-            toast.success(editing ? `${saved.name} was saved.` : `${saved.name} was created.`);
+            toast.success(editing ? t("form.saved", { name: saved.name }) : t("form.created", { name: saved.name }));
             if (next === "edit" && editing) {
                 // Stay here; new days now have an id.
                 const reloaded = eventToForm(saved);
@@ -169,10 +179,10 @@ function EventForm({ event }: Props) {
                 setErrors(parseServerErrors(error.response.data));
             } else if (isAxiosError(error) && error.response?.status === 403) {
                 const detail = error.response.data?.detail;
-                const fallback = editing ? "You may not edit this event." : "You may not create this event.";
+                const fallback = editing ? t("form.forbiddenEdit") : t("form.forbiddenCreate");
                 setErrors({ ...emptyErrors(), general: [detail ?? fallback] });
             } else {
-                setErrors({ ...emptyErrors(), general: ["The event could not be saved. Please try again."] });
+                setErrors({ ...emptyErrors(), general: [t("form.saveFailed")] });
             }
         },
     });
@@ -180,7 +190,7 @@ function EventForm({ event }: Props) {
     const queries = [locations, categories, referees, licenses];
     if (queries.some((q) => q.isLoading)) return <LoadingIndicator />;
     if (queries.some((q) => q.isError)) {
-        return <Alert variant="danger">The form could not be loaded. Please reload the page.</Alert>;
+        return <Alert variant="danger">{t("form.loadFailed")}</Alert>;
     }
 
     const disabled = mutation.isPending;
@@ -252,7 +262,9 @@ function EventForm({ event }: Props) {
 
     return (
         <Form ref={formRef} noValidate onSubmit={handleSubmit} className="mb-5">
-            <h1 className="mb-4">{editing ? `Edit ${event.name}` : "New event"}</h1>
+            <h1 className="mb-4">
+                {editing ? t("form.editTitle", { name: event.name }) : t("common:titles.newEvent")}
+            </h1>
 
             {(errors.general.length > 0 || items.length > 0) && (
                 <Alert variant="danger" tabIndex={-1} data-error-summary>
@@ -261,9 +273,7 @@ function EventForm({ event }: Props) {
                     ))}
                     {items.length > 0 && (
                         <>
-                            <div className="fw-semibold">
-                                Please correct {items.length === 1 ? "this field" : `these ${items.length} fields`}:
-                            </div>
+                            <div className="fw-semibold">{t("form.correct", { count: items.length })}</div>
                             <ul className="mb-0">
                                 {items.map(({ key, target, text }) => (
                                     <li key={key}>
@@ -286,21 +296,21 @@ function EventForm({ event }: Props) {
                 </Alert>
             )}
 
-            <Card className="mb-4" as="section" aria-label="Event">
+            <Card className="mb-4" as="section" aria-label={t("form.event")}>
                 <Card.Header>
-                    <strong>Event</strong>
+                    <strong>{t("form.event")}</strong>
                 </Card.Header>
                 <Card.Body>
-                    <FormField id="event-name" label="Name" required errors={errors.event.name}>
-                        <Form.Control type="text" placeholder="e.g. Swiss Judo Open" {...eventField("name")} />
+                    <FormField id="event-name" label={t("form.name")} required errors={errors.event.name}>
+                        <Form.Control type="text" placeholder={t("form.namePlaceholder")} {...eventField("name")} />
                     </FormField>
-                    <FormField id="event-info" label="Information" errors={errors.event.info}>
+                    <FormField id="event-info" label={t("day.info")} errors={errors.event.info}>
                         <Form.Control as="textarea" rows={3} {...eventField("info")} />
                     </FormField>
 
                     <fieldset className="mb-2">
                         <legend className="form-label fs-6 mb-2">
-                            Location
+                            {t("form.location")}
                             <span className="text-danger" aria-hidden="true">
                                 {" "}
                                 *
@@ -311,7 +321,7 @@ function EventForm({ event }: Props) {
                             type="radio"
                             name="location-mode"
                             id="location-existing"
-                            label="Existing location"
+                            label={t("form.existingLocation")}
                             checked={locationMode === "existing"}
                             disabled={disabled || noLocations}
                             onChange={() => update({ locationMode: "existing" })}
@@ -321,16 +331,16 @@ function EventForm({ event }: Props) {
                             type="radio"
                             name="location-mode"
                             id="location-new"
-                            label="New location"
+                            label={t("form.newLocation")}
                             checked={locationMode === "new"}
                             disabled={disabled}
                             onChange={() => update({ locationMode: "new" })}
                         />
                     </fieldset>
                     {locationMode === "existing" ? (
-                        <FormField id="event-location" label="Venue" required errors={errors.event.location}>
+                        <FormField id="event-location" label={t("form.venue")} required errors={errors.event.location}>
                             <Form.Select {...eventField("location")}>
-                                <option value="">Choose…</option>
+                                <option value="">{t("common:select.choose")}</option>
                                 {(locations.data as LocationType[]).map((l) => (
                                     <option key={l.id} value={l.id}>
                                         {l.name}
@@ -348,7 +358,7 @@ function EventForm({ event }: Props) {
                             <Row>
                                 <FormField
                                     id="location-name"
-                                    label="Venue name"
+                                    label={t("form.venueName")}
                                     required
                                     md={6}
                                     errors={errors.newLocation.name}
@@ -357,13 +367,13 @@ function EventForm({ event }: Props) {
                                 </FormField>
                                 <FormField
                                     id="location-description"
-                                    label="Description"
+                                    label={t("form.description")}
                                     md={6}
                                     errors={errors.newLocation.description}
                                 >
                                     <Form.Control
                                         type="text"
-                                        placeholder="e.g. entrance, parking"
+                                        placeholder={t("form.descriptionPlaceholder")}
                                         {...locationField("description")}
                                     />
                                 </FormField>
@@ -371,7 +381,7 @@ function EventForm({ event }: Props) {
                             <Row>
                                 <FormField
                                     id="location-street"
-                                    label="Street"
+                                    label={t("form.street")}
                                     required
                                     md={9}
                                     errors={errors.newLocation.street}
@@ -384,7 +394,7 @@ function EventForm({ event }: Props) {
                                 </FormField>
                                 <FormField
                                     id="location-house-number"
-                                    label="Number"
+                                    label={t("form.number")}
                                     md={3}
                                     errors={errors.newLocation.houseNumber}
                                 >
@@ -394,7 +404,7 @@ function EventForm({ event }: Props) {
                             <Row>
                                 <FormField
                                     id="location-area-code"
-                                    label="Postal code"
+                                    label={t("form.areaCode")}
                                     md={3}
                                     errors={errors.newLocation.areaCode}
                                 >
@@ -407,7 +417,7 @@ function EventForm({ event }: Props) {
                                 </FormField>
                                 <FormField
                                     id="location-city"
-                                    label="City"
+                                    label={t("form.city")}
                                     required
                                     md={5}
                                     errors={errors.newLocation.city}
@@ -420,7 +430,7 @@ function EventForm({ event }: Props) {
                                 </FormField>
                                 <FormField
                                     id="location-country"
-                                    label="Country"
+                                    label={t("form.country")}
                                     md={4}
                                     errors={errors.newLocation.country}
                                 >
@@ -436,7 +446,7 @@ function EventForm({ event }: Props) {
                 </Card.Body>
             </Card>
 
-            <h2 className="h4 mb-3">Competition days</h2>
+            <h2 className="h4 mb-3">{t("form.days")}</h2>
             {form.competitions.map((day, index) => (
                 <CompetitionDayFields
                     key={day.key}
@@ -452,25 +462,25 @@ function EventForm({ event }: Props) {
                 />
             ))}
             <Button variant="outline-primary" className="mb-4" onClick={addDay} disabled={disabled}>
-                <i className="bi bi-plus-lg" aria-hidden="true" /> Add competition day
+                <i className="bi bi-plus-lg" aria-hidden="true" /> {t("form.addDay")}
             </Button>
 
             <div className="d-flex flex-wrap justify-content-end gap-2 border-top pt-3">
                 <Link to={editing ? `/events/${event.id}` : "/events"} className="btn btn-outline-secondary me-auto">
-                    Cancel
+                    {t("common:actions.cancel")}
                 </Link>
                 <Button type="submit" variant="outline-primary" disabled={disabled} data-next="edit">
-                    Save and continue editing
+                    {t("form.saveAndContinue")}
                 </Button>
-                <SubmitButton busy={disabled} busyLabel="Saving…" data-next="detail">
-                    Save
+                <SubmitButton busy={disabled} busyLabel={t("common:saving")} data-next="detail">
+                    {t("common:actions.save")}
                 </SubmitButton>
             </div>
             <ConfirmModal
                 show={blocker.state === "blocked"}
-                title="Discard your changes?"
-                body="Your changes to this event have not been saved."
-                confirmLabel="Discard changes"
+                title={t("form.discardTitle")}
+                body={t("form.discardBody")}
+                confirmLabel={t("common:unsaved.discard")}
                 onConfirm={() => blocker.proceed?.()}
                 onCancel={() => blocker.reset?.()}
             />

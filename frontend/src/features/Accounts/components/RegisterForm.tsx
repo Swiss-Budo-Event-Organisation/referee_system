@@ -1,18 +1,19 @@
 import { FormEvent, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import FormField from "../../Events/components/FormField";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { FieldErrors, fieldErrors, PASSWORD_HELP, register, RegistrationData } from "../utils/Accounts";
+import { FieldErrors, fieldErrors, passwordHelp, register, RegistrationData } from "../utils/Accounts";
 
-const FIELDS: { name: keyof RegistrationData; label: string; type: string; autoComplete: string }[] = [
-    { name: "first_name", label: "First name", type: "text", autoComplete: "given-name" },
-    { name: "last_name", label: "Last name", type: "text", autoComplete: "family-name" },
-    { name: "username", label: "Username", type: "text", autoComplete: "username" },
-    { name: "email", label: "E-mail address", type: "email", autoComplete: "email" },
-    { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
-    { name: "password_repeat", label: "Repeat the password", type: "password", autoComplete: "new-password" },
+const FIELDS: { name: keyof RegistrationData; type: string; autoComplete: string }[] = [
+    { name: "first_name", type: "text", autoComplete: "given-name" },
+    { name: "last_name", type: "text", autoComplete: "family-name" },
+    { name: "username", type: "text", autoComplete: "username" },
+    { name: "email", type: "email", autoComplete: "email" },
+    { name: "password", type: "password", autoComplete: "new-password" },
+    { name: "password_repeat", type: "password", autoComplete: "new-password" },
 ];
 
 /**
@@ -20,6 +21,7 @@ const FIELDS: { name: keyof RegistrationData; label: string; type: string; autoC
  * approval; the user is told so here and by e-mail.
  */
 function RegisterForm() {
+    const { t } = useTranslation(["accounts", "auth", "common"]);
     const [errors, setErrors] = useState<FieldErrors>({});
     const [saving, setSaving] = useState(false);
     const [done, setDone] = useState(false);
@@ -33,7 +35,7 @@ function RegisterForm() {
             FIELDS.map(({ name }) => [name, String(form.get(name) ?? "")]),
         ) as RegistrationData;
         if (data.password !== data.password_repeat) {
-            setErrors({ password_repeat: ["The passwords do not match."] });
+            setErrors({ password_repeat: [t("passwordMismatch")] });
             return;
         }
         setSaving(true);
@@ -50,25 +52,22 @@ function RegisterForm() {
     if (done) {
         return (
             <>
-                <h1>Register</h1>
+                <h1>{t("common:titles.register")}</h1>
                 <Alert variant="success" className="mt-4">
                     <Alert.Heading as="h2" className="h5">
-                        Your registration is awaiting approval
+                        {t("register.doneTitle")}
                     </Alert.Heading>
-                    <p className="mb-0">
-                        A staff member will review your account. We sent you an e-mail, and you will get another one
-                        with a link once your account is approved. Until then you cannot log in.
-                    </p>
+                    <p className="mb-0">{t("register.doneText")}</p>
                 </Alert>
-                <Link to="/login">Back to log in</Link>
+                <Link to="/login">{t("auth:login.back")}</Link>
             </>
         );
     }
 
     return (
         <>
-            <h1>Register</h1>
-            <p className="text-body-secondary">A staff member approves new accounts before you can log in.</p>
+            <h1>{t("common:titles.register")}</h1>
+            <p className="text-body-secondary">{t("register.intro")}</p>
             <Form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-3">
                 {errors.general?.map((message) => (
                     <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
@@ -76,14 +75,14 @@ function RegisterForm() {
                     </Alert>
                 ))}
                 <Row xs={1} md={2}>
-                    {FIELDS.map(({ name, label, type, autoComplete }) => (
+                    {FIELDS.map(({ name, type, autoComplete }) => (
                         <FormField
                             key={name}
                             id={`register-${name}`}
-                            label={label}
+                            label={t(`register.fields.${name}`)}
                             errors={errors[name]}
                             required
-                            help={name === "password" ? PASSWORD_HELP : undefined}
+                            help={name === "password" ? passwordHelp() : undefined}
                         >
                             <Form.Control
                                 name={name}
@@ -96,11 +95,11 @@ function RegisterForm() {
                         </FormField>
                     ))}
                 </Row>
-                <SubmitButton busy={saving} busyLabel="Registering…">
-                    Register
+                <SubmitButton busy={saving} busyLabel={t("register.registering")}>
+                    {t("register.submit")}
                 </SubmitButton>
                 <p className="mt-4 mb-0">
-                    Already have an account? <Link to="/login">Log in</Link>
+                    {t("register.haveAccount")} <Link to="/login">{t("common:nav.login")}</Link>
                 </p>
             </Form>
         </>

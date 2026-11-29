@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Alert, Button, Form, Modal } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import {
     AllauthResponse,
     errorMessage,
@@ -20,6 +21,7 @@ type Props = {
  * password or a second factor, whichever allauth offers.
  */
 function ReauthModal({ flows, onDone }: Props) {
+    const { t } = useTranslation(["auth", "common"]);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const byPassword = flows.some((flow) => flow.id === "reauthenticate");
@@ -29,11 +31,11 @@ function ReauthModal({ flows, onDone }: Props) {
     const byApp = mfaTypes.includes("totp");
     const codeLabel = byPassword
         ? byApp
-            ? "Or a code from your authenticator app, or a recovery code"
-            : "Or a recovery code"
+            ? t("code.orAppOrRecovery")
+            : t("code.orRecovery")
         : byApp
-          ? "Code from your authenticator app, or a recovery code"
-          : "Recovery code";
+          ? t("code.appOrRecovery")
+          : t("code.recovery");
     const byKey = mfaTypes.includes("webauthn") && webauthnSupported();
 
     async function confirm(action: () => Promise<AllauthResponse>, fallback: string) {
@@ -58,7 +60,7 @@ function ReauthModal({ flows, onDone }: Props) {
     return (
         <Modal show onHide={() => onDone(false)} centered aria-labelledby="reauth-title">
             <Modal.Header closeButton>
-                <Modal.Title id="reauth-title">Confirm it is you</Modal.Title>
+                <Modal.Title id="reauth-title">{t("reauth.title")}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {error && <Alert variant="danger">{error}</Alert>}
@@ -66,11 +68,11 @@ function ReauthModal({ flows, onDone }: Props) {
                     <Form
                         onSubmit={(e) => {
                             const value = field(e, "password");
-                            confirm(() => reauthenticate(value), "The password is wrong.");
+                            confirm(() => reauthenticate(value), t("errors.password"));
                         }}
                     >
                         <Form.Group className="mb-3">
-                            <Form.Label htmlFor="reauth-password">Password</Form.Label>
+                            <Form.Label htmlFor="reauth-password">{t("password")}</Form.Label>
                             <Form.Control
                                 id="reauth-password"
                                 name="password"
@@ -83,7 +85,7 @@ function ReauthModal({ flows, onDone }: Props) {
                             />
                         </Form.Group>
                         <Button type="submit" disabled={busy}>
-                            Confirm
+                            {t("reauth.confirm")}
                         </Button>
                     </Form>
                 )}
@@ -92,7 +94,7 @@ function ReauthModal({ flows, onDone }: Props) {
                         className={byPassword ? "mt-4" : ""}
                         onSubmit={(e) => {
                             const value = field(e, "code").trim();
-                            confirm(() => mfaReauthenticate(value), "The code is wrong.");
+                            confirm(() => mfaReauthenticate(value), t("errors.code"));
                         }}
                     >
                         <Form.Group className="mb-3">
@@ -106,7 +108,7 @@ function ReauthModal({ flows, onDone }: Props) {
                             />
                         </Form.Group>
                         <Button type="submit" variant="outline-primary" disabled={busy}>
-                            Confirm with code
+                            {t("reauth.confirmWithCode")}
                         </Button>
                     </Form>
                 )}
@@ -115,15 +117,15 @@ function ReauthModal({ flows, onDone }: Props) {
                         variant="outline-primary"
                         className="mt-4"
                         disabled={busy}
-                        onClick={() => confirm(webauthnReauthenticate, "The security key was not accepted.")}
+                        onClick={() => confirm(webauthnReauthenticate, t("errors.securityKey"))}
                     >
-                        Use a passkey or security key
+                        {t("useKey")}
                     </Button>
                 )}
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={() => onDone(false)} disabled={busy}>
-                    Cancel
+                    {t("common:actions.cancel")}
                 </Button>
             </Modal.Footer>
         </Modal>

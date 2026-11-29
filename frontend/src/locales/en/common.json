@@ -1,0 +1,131 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Remove",
+    "tryAgain": "Try again",
+    "delete": "Delete",
+    "actions": "Actions",
+    "edit": "Edit",
+    "clear": "Clear",
+    "close": "Close"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyWhat": "Copy {{what}}",
+    "copiedWhat": "Copied {{what}}",
+    "useMenu": "Text selected – use Copy from the menu",
+    "pressCtrlC": "Press Ctrl+C to copy"
+  },
+  "loading": "Loading…",
+  "select": {
+    "choose": "Choose…",
+    "search": "Search…",
+    "selected": " selected: ",
+    "noMatches": "No matches"
+  },
+  "form": {
+    "required": "Required",
+    "fieldRequired": "This field is required."
+  },
+  "app": "Referee Admin",
+  "skipToMain": "Skip to main content",
+  "footer": {
+    "copyright": "Copyright © {{year}} by <author>{{name}}</author>"
+  },
+  "language": {
+    "menu": "Language: {{language}}"
+  },
+  "theme": {
+    "switchToDark": "Switch to the dark theme",
+    "switchToLight": "Switch to the light theme",
+    "dark": "Dark theme",
+    "light": "Light theme"
+  },
+  "nav": {
+    "account": "Account",
+    "profile": "Profile",
+    "applications": "My applications",
+    "security": "Security",
+    "logout": "Log out",
+    "login": "Log in",
+    "allUsers": "All users",
+    "addUser": "Add user",
+    "pendingAccounts": "Pending accounts",
+    "users": "Users",
+    "accountsWaiting": "accounts waiting",
+    "waiting": "waiting",
+    "events": "Events",
+    "pastEvents": "Past events",
+    "newEvent": "New event"
+  },
+  "titles": {
+    "newEvent": "New event",
+    "pastEvents": "Past events",
+    "applicationsOverview": "Applications overview",
+    "editEvent": "Edit event",
+    "event": "Event",
+    "upcomingEvents": "Upcoming events",
+    "invitation": "Invitation",
+    "grades": "Grades",
+    "attendance": "Attendance",
+    "addUser": "Add user",
+    "users": "Users",
+    "profile": "Profile",
+    "applications": "My applications",
+    "security": "Security",
+    "welcome": "Welcome",
+    "pendingAccounts": "Accounts awaiting approval",
+    "confirmEmail": "Confirm your e-mail address",
+    "setPassword": "Set your password",
+    "login": "Log in",
+    "logout": "Log out",
+    "register": "Register"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or was moved.",
+    "toEvents": "Go to the events"
+  },
+  "errors": {
+    "generic": "That did not work.",
+    "tryAgain": "Something went wrong. Please try again."
+  },
+  "notGiven": "Not given",
+  "saving": "Saving…",
+  "fields": {
+    "first_name": "First name",
+    "last_name": "Last name",
+    "username": "Username",
+    "email": "E-mail address",
+    "phone": "Phone number",
+    "mobile": "Mobile phone number",
+    "dob": "Date of birth",
+    "iban": "IBAN",
+    "ibanHelp": "Only members of the commission and the invitors of your competitions see it.",
+    "address": "Address",
+    "addressHelp": "Optional. If you give an address, street and city are needed.",
+    "street": "Street",
+    "house_number": "House number",
+    "area_code": "Postal code",
+    "city": "City",
+    "country": "Country",
+    "sharing": "Other users may see",
+    "sharingHelp": "Your name is always visible to other users; nothing else is unless you allow it.",
+    "share_email": "My e-mail address",
+    "share_phone": "My phone number",
+    "share_mobile": "My mobile phone number",
+    "share_dob": "My date of birth",
+    "share_address": "My address"
+  },
+  "yes": "Yes",
+  "no": "No",
+  "unknown": "Unknown",
+  "unsaved": {
+    "saveAndLeave": "Save and leave",
+    "title": "Leave without saving?",
+    "body": "Your changes are not saved yet and will be lost.",
+    "discard": "Discard changes"
+  }
+}

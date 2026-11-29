@@ -1,0 +1,81 @@
+{
+  "profile": {
+    "notifications": "Mir eine E-Mail schicken, wenn Konten auf Freigabe warten",
+    "notificationsHelp": "Die E-Mail sagt nur, wie viele Konten warten, ohne Namen.",
+    "emailHelp": "Eine neue Adresse muss erneut bestätigt werden.",
+    "personal": "Persönliche Angaben",
+    "contact": "Kontakt",
+    "bank": "Bankverbindung",
+    "sharing": "Für andere Benutzer sichtbar",
+    "notificationsTitle": "Benachrichtigungen",
+    "blocked": "Speichere oder verwirf zuerst «{{section}}»."
+  },
+  "applications": {
+    "tabs": {
+      "upcoming": "Kommende",
+      "invited": "Aufgeboten",
+      "past": "Vergangene Aufgebote",
+      "all": "Alle"
+    },
+    "browse": "Kommende Anlässe ansehen",
+    "empty": {
+      "upcoming": "Du hast dich für keinen kommenden Wettkampf angemeldet.",
+      "invited": "Du wurdest für keinen kommenden Wettkampf aufgeboten.",
+      "past": "Du wurdest für keinen vergangenen Wettkampf aufgeboten.",
+      "all": "Du hast dich noch für keinen Wettkampf angemeldet."
+    },
+    "searchFailed": "Die Suche ist fehlgeschlagen. Bitte versuche es nochmals.",
+    "loadFailed": "Deine Anmeldungen konnten nicht geladen werden.",
+    "searchPlaceholder": "Nach Anlass, Ort oder Datum suchen…",
+    "searchLabel": "Anmeldungen suchen",
+    "tabsLabel": "Anmeldungen anzeigen",
+    "historicNone": "Keine Anmeldung passt zur erweiterten Suche.",
+    "historicFound_one": "{{count}} Anmeldung über die erweiterte Suche gefunden.",
+    "historicFound_other": "{{count}} Anmeldungen über die erweiterte Suche gefunden.",
+    "noMatch": "Keine Anmeldung passend zu «{{term}}».",
+    "loaded_one": "{{loaded}} von {{count}} Anmeldung geladen, die neuste zuerst.",
+    "loaded_other": "{{loaded}} von {{count}} Anmeldungen geladen, die neusten zuerst.",
+    "loadOlder": "Ältere Anmeldungen laden",
+    "showInvitation": "Aufgebot anzeigen"
+  },
+  "exams": {
+    "title": "Prüfungen",
+    "loadFailed": "Deine Prüfungen konnten nicht geladen werden.",
+    "none": "Noch keine Prüfungen.",
+    "passedSuffix": ", bestanden",
+    "failedSuffix": ", nicht bestanden",
+    "examination": "Prüfung",
+    "examinationTitle": "Prüfung",
+    "detailsOf": "Details zu {{name}}",
+    "details": "Details",
+    "chiefExaminer": "Hauptprüfer",
+    "grade": "Bewertung",
+    "result": "Resultat",
+    "passed": "Bestanden",
+    "failed": "Nicht bestanden",
+    "note": "Notiz"
+  },
+  "historic": {
+    "title": "Erweiterte Suche",
+    "intro": "Durchsucht alle deine Anmeldungen, auch die noch nicht geladenen. Alle Felder sind freiwillig.",
+    "startAfter": "Beginn ab",
+    "startBefore": "Beginn bis",
+    "location": "Ort",
+    "locationPlaceholder": "Name, Adresse, Ort…",
+    "status": "Status",
+    "anyStatus": "Alle Status",
+    "searchStatus": "Status suchen…",
+    "text": "Text",
+    "textPlaceholder": "Irgendwo in Anmeldung, Wettkampf oder Anlass",
+    "search": "Suchen",
+    "reset": "Zurücksetzen"
+  },
+  "invitation": {
+    "sent": "Verschickt am {{day}} {{time}}",
+    "sentBy": "Verschickt am {{day}} {{time}} von {{sender}}",
+    "update": "Dies ist eine Aktualisierung des früher verschickten Aufgebots. Nur dieses Aufgebot ist gültig.",
+    "role": "Deine Rolle: <strong>{{role}}</strong>",
+    "invited": "Aufgebotene Kampfrichter ({{count}})",
+    "loadFailed": "Das Aufgebot konnte nicht geladen werden."
+  }
+}

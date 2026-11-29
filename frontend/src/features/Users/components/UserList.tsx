@@ -1,5 +1,6 @@
 import { ReactNode, useMemo, useState } from "react";
 import { Alert, Button, Form, InputGroup, Table } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useUserProfilesQuery } from "../hooks/useUserProfilesQuery";
 import DeleteUserModal from "./DeleteUserModal";
@@ -8,13 +9,14 @@ import { formatAddress, formatBirthday, searchUsers, UserProfileType } from "../
 
 /** A piece of information, or a dash if the user does not share it. */
 function Shared({ children }: { children: ReactNode }) {
+    const { t } = useTranslation(["users", "common"]);
     if (children) return <>{children}</>;
     return (
         <>
             <span className="text-body-secondary" aria-hidden="true">
                 –
             </span>
-            <span className="visually-hidden">Not shared</span>
+            <span className="visually-hidden">{t("list.notShared")}</span>
         </>
     );
 }
@@ -31,6 +33,7 @@ function PhoneLink({ label, icon, number }: { label: string; icon: string; numbe
 
 /** The buttons to edit and delete the user, those the logged-in user may use. */
 function UserActions({ user }: { user: UserProfileType }) {
+    const { t } = useTranslation(["users", "common"]);
     const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
     return (
@@ -41,9 +44,9 @@ function UserActions({ user }: { user: UserProfileType }) {
                         size="sm"
                         variant="outline-primary"
                         onClick={() => setEditing(true)}
-                        aria-label={`Edit ${user.name}`}
+                        aria-label={t("edit.title", { name: user.name })}
                     >
-                        <i className="bi bi-pencil me-1" aria-hidden="true" /> Edit
+                        <i className="bi bi-pencil me-1" aria-hidden="true" /> {t("common:actions.edit")}
                     </Button>
                     <EditUserModal user={user} show={editing} onHide={() => setEditing(false)} />
                 </>
@@ -54,9 +57,9 @@ function UserActions({ user }: { user: UserProfileType }) {
                         size="sm"
                         variant="outline-danger"
                         onClick={() => setDeleting(true)}
-                        aria-label={`Delete ${user.name}`}
+                        aria-label={t("list.deleteName", { name: user.name })}
                     >
-                        <i className="bi bi-trash me-1" aria-hidden="true" /> Delete
+                        <i className="bi bi-trash me-1" aria-hidden="true" /> {t("common:actions.delete")}
                     </Button>
                     <DeleteUserModal user={user} show={deleting} onHide={() => setDeleting(false)} />
                 </>
@@ -66,6 +69,7 @@ function UserActions({ user }: { user: UserProfileType }) {
 }
 
 function UserRow({ user, actions }: { user: UserProfileType; actions: boolean }) {
+    const { t } = useTranslation(["users", "common"]);
     const shared = Boolean(user.email || user.phone || user.mobile);
     return (
         <tr>
@@ -77,7 +81,7 @@ function UserRow({ user, actions }: { user: UserProfileType; actions: boolean })
                 {user.highest_license ? (
                     <span className="badge text-bg-primary">{user.highest_license.name}</span>
                 ) : (
-                    <span className="text-body-secondary">No license</span>
+                    <span className="text-body-secondary">{t("list.noLicense")}</span>
                 )}
             </td>
             <td>
@@ -89,8 +93,10 @@ function UserRow({ user, actions }: { user: UserProfileType; actions: boolean })
                                     {user.email}
                                 </a>
                             )}
-                            {user.phone && <PhoneLink label="Phone" icon="bi-telephone" number={user.phone} />}
-                            {user.mobile && <PhoneLink label="Mobile" icon="bi-phone" number={user.mobile} />}
+                            {user.phone && (
+                                <PhoneLink label={t("list.phone")} icon="bi-telephone" number={user.phone} />
+                            )}
+                            {user.mobile && <PhoneLink label={t("list.mobile")} icon="bi-phone" number={user.mobile} />}
                         </div>
                     )}
                 </Shared>
@@ -115,6 +121,7 @@ function UserRow({ user, actions }: { user: UserProfileType; actions: boolean })
  * share, searched in the browser.
  */
 function UserList() {
+    const { t } = useTranslation(["users", "common"]);
     const query = useUserProfilesQuery();
     const [search, setSearch] = useState("");
     const users = useMemo(() => searchUsers(query.data ?? [], search), [query.data, search]);
@@ -128,32 +135,32 @@ function UserList() {
     } else if (query.isError) {
         content = (
             <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
-                <span className="me-auto">The users could not be loaded.</span>
+                <span className="me-auto">{t("list.loadFailed")}</span>
                 <Button variant="outline-danger" size="sm" onClick={() => query.refetch()}>
-                    Try again
+                    {t("common:actions.tryAgain")}
                 </Button>
             </Alert>
         );
     } else if (users.length === 0) {
         content = (
             <p className="text-body-secondary" role="status">
-                {search.trim() ? "No user matches the search." : "There are no users yet."}
+                {search.trim() ? t("list.noMatch") : t("list.none")}
             </p>
         );
     } else {
         content = (
             <Table responsive hover className="align-middle">
-                <caption className="visually-hidden">Users</caption>
+                <caption className="visually-hidden">{t("common:titles.users")}</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">Highest license</th>
-                        <th scope="col">Contact</th>
-                        <th scope="col">Date of birth</th>
-                        <th scope="col">Address</th>
+                        <th scope="col">{t("list.name")}</th>
+                        <th scope="col">{t("list.license")}</th>
+                        <th scope="col">{t("list.contact")}</th>
+                        <th scope="col">{t("common:fields.dob")}</th>
+                        <th scope="col">{t("common:fields.address")}</th>
                         {actions && (
                             <th scope="col">
-                                <span className="visually-hidden">Actions</span>
+                                <span className="visually-hidden">{t("common:actions.actions")}</span>
                             </th>
                         )}
                     </tr>
@@ -169,9 +176,7 @@ function UserList() {
 
     return (
         <>
-            <p className="text-body-secondary">
-                Contact details, dates of birth and addresses are only shown if the user shares them on their profile.
-            </p>
+            <p className="text-body-secondary">{t("list.intro")}</p>
             <Form onSubmit={(e) => e.preventDefault()} role="search" className="mb-3">
                 <InputGroup>
                     <InputGroup.Text>
@@ -179,21 +184,21 @@ function UserList() {
                     </InputGroup.Text>
                     <Form.Control
                         type="search"
-                        placeholder="Search by name, license, e-mail, phone or address…"
-                        aria-label="Search users"
+                        placeholder={t("list.searchPlaceholder")}
+                        aria-label={t("list.searchLabel")}
                         value={search}
                         onChange={(e) => setSearch(e.target.value.trimStart())}
                     />
                     {search && (
                         <Button variant="outline-secondary" onClick={() => setSearch("")}>
-                            Clear
+                            {t("common:actions.clear")}
                         </Button>
                     )}
                 </InputGroup>
             </Form>
             {query.isSuccess && search.trim() && users.length > 0 && (
                 <p className="small text-body-secondary" role="status">
-                    {users.length} of {total} user{total === 1 ? "" : "s"} found.
+                    {t("list.found", { found: users.length, count: total })}
                 </p>
             )}
             {content}
