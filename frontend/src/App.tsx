@@ -13,6 +13,7 @@ import { UserContext } from "./layouts/UserContext";
 import { logout } from "./lib/allauth";
 import { clearTokens } from "./lib/auth";
 
+const CompetitionAttendance = lazy(() => import("./pages/CompetitionAttendance"));
 const CompetitionInvitation = lazy(() => import("./pages/CompetitionInvitation"));
 const ConfirmEmail = lazy(() => import("./pages/ConfirmEmail"));
 const EventOverview = lazy(() => import("./pages/EventOverview"));
@@ -116,6 +117,16 @@ function App() {
                             <Suspense fallback={<LoadingIndicator />}>
                                 <ProtectedRoute>
                                     <EventDetail />
+                                </ProtectedRoute>
+                            </Suspense>
+                        }
+                    />
+                    <Route
+                        path="competitions/:pk/attendance"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <ProtectedRoute>
+                                    <CompetitionAttendance />
                                 </ProtectedRoute>
                             </Suspense>
                         }

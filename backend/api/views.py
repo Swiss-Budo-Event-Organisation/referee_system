@@ -20,6 +20,7 @@ from rest_framework.views import APIView
 
 from api.serializers import ProfileSerializer
 from api.serializers import UserSerializer
+from competition import grades
 from competition.application_search import search_applications
 from competition.invitations import current_invitation
 from competition.invitations import email_text
@@ -44,6 +45,7 @@ from competition.permissions import managed_applications
 from competition.permissions import observed_competitions
 from competition.serializers import AccommodationSerializer
 from competition.serializers import ApplicationSerializer
+from competition.serializers import AttendanceFormSerializer
 from competition.serializers import CompetitionCategorySerializer
 from competition.serializers import CompetitionOverviewSerializer
 from competition.serializers import CompetitionSerializer
@@ -51,8 +53,10 @@ from competition.serializers import EventApplicationSerializer
 from competition.serializers import EventApplicationStatusSerializer
 from competition.serializers import EventFormSerializer
 from competition.serializers import EventSerializer
+from competition.serializers import GradeSerializer
 from competition.serializers import InvitationFormSerializer
 from competition.serializers import OwnApplicationSerializer
+from competition.serializers import attendance_overview
 from competition.serializers import invitation_overview
 from competition.serializers import received_invitation
 from helper.models import Address
@@ -757,3 +761,126 @@ class ListExaminationsView(generics.ListAPIView):
     def get_queryset(self):
         user = self.request.user
         return Examination.objects.filter(candidate=user.referee)
+
+
+class CanConfirmAttendance(BasePermission):
+    """The head referee of the competition or a staff member, once it started."""
+
+    message = (
+        "Only the head referee and staff members may confirm the attendance, "
+        "once the competition has started."
+    )
+
+    def has_object_permission(self, request, view, obj):
+        return grades.can_confirm_attendance(request.user, obj)
+
+
+class CompetitionAttendanceView(APIView):
+    """
+    The attendance of the referees invited to a competition and their grades
+    for the event. GET lists the referees of the invitation sent last; PUT
+    saves whether each attended and, for those who did, their grade and the
+    notes (see competition.grades), all or nothing.
+    """
+
+    permission_classes = [IsAuthenticated, CanConfirmAttendance]
+    http_method_names = ["get", "put", "options"]
+
+    def get_competition(self):
+        competition = get_object_or_404(
+            Competition.objects.select_related("event"), pk=self.kwargs["pk"]
+        )
+        self.check_object_permissions(self.request, competition)
+        return competition
+
+    def get(self, request, *args, **kwargs):
+        return Response(attendance_overview(self.get_competition(), request.user))
+
+    def put(self, request, *args, **kwargs):
+        competition = self.get_competition()
+        serializer = AttendanceFormSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            grades.save_attendance(
+                competition, serializer.validated_data["referees"], request.user
+            )
+        except grades.AttendanceError as error:
+            raise ValidationError({"referees": error.errors}) from error
+        return Response(attendance_overview(competition, request.user))
+
+
+class EventGradesView(generics.ListAPIView):
+    """The grades of an event, for every logged-in user (see GradeSerializer)."""
+
+    serializer_class = GradeSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+
+    def get_queryset(self):
+        event = get_object_or_404(Event, pk=self.kwargs["pk"])
+        return grades.visible_grades(self.request.user).filter(event=event)
+
+
+class OwnGradesView(generics.ListAPIView):
+    """The logged-in referee's own grades, with their personal notes."""
+
+    serializer_class = GradeSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return grades.visible_grades(self.request.user).filter(
+            referee__user=self.request.user
+        )
+
+
+# Who may change which field of a grade.
+GRADE_FIELD_RULES = {
+    "grade": lambda user, g: grades.can_grade(user, g.event, g.referee),
+    "feedback_note": lambda user, g: grades.can_grade(user, g.event, g.referee),
+    "admin_note": grades.can_see_admin_note,
+    "personal_note": grades.can_edit_personal_note,
+}
+
+
+class GradePermission(BasePermission):
+    """
+    Everyone logged in may read a grade. Changing it checks each field sent
+    against GRADE_FIELD_RULES; deleting it is for those who may grade.
+    """
+
+    message = "You may not change this grade."
+
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+        if request.method in SAFE_METHODS:
+            return True
+        if request.method == "DELETE":
+            return grades.can_grade(user, obj.event, obj.referee)
+        fields = GRADE_FIELD_RULES.keys() & request.data.keys()
+        allowed = {f for f, rule in GRADE_FIELD_RULES.items() if rule(user, obj)}
+        return bool(allowed) and fields <= allowed
+
+
+class GradeDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Read a grade, change the parts the user may change, or delete it. A new
+    grade value records the user as the one who entered it.
+    """
+
+    serializer_class = GradeSerializer
+    permission_classes = [IsAuthenticated, GradePermission]
+    http_method_names = ["get", "patch", "delete", "options"]
+
+    def get_queryset(self):
+        return grades.visible_grades(self.request.user)
+
+    def perform_update(self, serializer):
+        grade = serializer.instance
+        value = serializer.validated_data.get("grade", grade.grade)
+        if value != grade.grade:
+            problem = grades.grade_problem(grade.event, grade.referee)
+            if problem is not None:
+                raise ValidationError({"grade": [problem]})
+            serializer.save(entered_by=self.request.user)
+        else:
+            serializer.save()

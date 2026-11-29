@@ -422,3 +422,71 @@ class InvitedReferee(models.Model):
     @property
     def competition(self):
         return self.invitation.competition
+
+
+class Grade(models.Model):
+    """
+    The grade a referee got for their work at an event, entered by a head
+    referee of the event or a staff member once the referee's attendance
+    is confirmed. A referee gets at most one grade per event, however many
+    days it lasts, and not every referee gets one.
+
+    The notes are read by different people: the administrative note only
+    by the admins of the event's categories and staff members, the
+    feedback from the head referee by the referee, the head referees of
+    the event and staff members, and the personal note only by the referee,
+    who alone may change it.
+    """
+
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        related_name="grades",
+        verbose_name=_("Event"),
+    )
+    referee = models.ForeignKey(
+        Referee,
+        on_delete=models.CASCADE,
+        related_name="grades",
+        verbose_name=_("Referee"),
+    )
+    grade = models.DecimalField(
+        verbose_name=_("Grade"),
+        max_digits=4,
+        decimal_places=2,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+    )
+    entered_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Entered by"),
+    )
+    admin_note = models.TextField(verbose_name=_("Administrative note"), blank=True)
+    feedback_note = models.TextField(
+        verbose_name=_("Note from the head referee"), blank=True
+    )
+    personal_note = models.TextField(verbose_name=_("Personal note"), blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+    modified = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-event__start", "referee__user__last_name"]
+        verbose_name = _("Grade")
+        verbose_name_plural = _("Grades")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "referee"],
+                name="one_grade_per_event_and_referee",
+                violation_error_message=_("A referee gets only one grade per event."),
+            ),
+            models.CheckConstraint(
+                condition=models.Q(grade__gte=1) & models.Q(grade__lte=10),
+                name="grade_between_1_and_10",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.event}: {self.referee.name} ({self.grade})"

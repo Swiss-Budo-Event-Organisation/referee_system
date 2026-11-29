@@ -10,6 +10,7 @@ from accounts.views import RegisterView
 from accounts.views import SendConfirmationView
 from api.views import AddressView
 from api.views import CompetitionApplicationsView
+from api.views import CompetitionAttendanceView
 from api.views import CompetitionInvitationEmailView
 from api.views import CompetitionInvitationView
 from api.views import CreateAddressView
@@ -27,6 +28,8 @@ from api.views import DetailUserView
 from api.views import EditEventWithCompetitionsView
 from api.views import EventApplicationDetailView
 from api.views import EventApplicationsView
+from api.views import EventGradesView
+from api.views import GradeDetailView
 from api.views import ListCompetitionCategoriesView
 from api.views import ListEventsView
 from api.views import ListExaminationsView
@@ -38,6 +41,7 @@ from api.views import ListRefereesView
 from api.views import ManageApplicationView
 from api.views import MarkCompetitionInvitationSentView
 from api.views import OwnApplicationInvitationView
+from api.views import OwnGradesView
 from api.views import SendCompetitionInvitationView
 from api.views import UpdateUserView
 
@@ -89,7 +93,13 @@ urlpatterns = [
         EventApplicationDetailView.as_view(),
         name="event-application-detail",
     ),
+    path("events/<int:pk>/grades/", EventGradesView.as_view(), name="event-grades"),
     path("competition/", CreateCompetitionView.as_view(), name="competition-create"),
+    path(
+        "competition/<int:pk>/attendance/",
+        CompetitionAttendanceView.as_view(),
+        name="competition-attendance",
+    ),
     path(
         "competition/<int:pk>/applications/",
         CompetitionApplicationsView.as_view(),
@@ -148,6 +158,8 @@ urlpatterns = [
     ),
     path("address/", CreateAddressView.as_view(), name="address-create"),
     path("address/<int:pk>/", AddressView.as_view(), name="address-detail"),
+    path("grades/user/", OwnGradesView.as_view(), name="grades-user"),
+    path("grades/<int:pk>/", GradeDetailView.as_view(), name="grade-detail"),
     path("examinations/", CreateExaminationView.as_view(), name="examination-create"),
     path(
         "examinations/user/", ListExaminationsView.as_view(), name="examinations-user"

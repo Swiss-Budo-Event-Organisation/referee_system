@@ -45,6 +45,8 @@ export type CompetitionType = {
     modified: string;
     /** Whether the user may prepare the invitation (its invitor, staff). */
     can_invite?: boolean;
+    /** Whether the user may confirm the attendance and grade (head referee, staff). */
+    can_confirm_attendance?: boolean;
 };
 export type LicenseType = {
     id: number;

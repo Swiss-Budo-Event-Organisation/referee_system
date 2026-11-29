@@ -11,6 +11,7 @@ const TITLES: [RegExp, string][] = [
     [/^\/events\/\d+$/, "Event"],
     [/^\/events$/, "Upcoming events"],
     [/^\/competitions\/\d+\/invitation$/, "Invitation"],
+    [/^\/competitions\/\d+\/attendance$/, "Attendance and grades"],
     [/^\/profile$/, "Profile"],
     [/^\/applications$/, "My applications"],
     [/^\/security$/, "Security"],

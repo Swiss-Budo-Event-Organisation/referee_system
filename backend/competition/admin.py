@@ -6,6 +6,7 @@ from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
+from competition.models import Grade
 from competition.models import Invitation
 from competition.models import InvitedReferee
 from competition.permissions import can_assign_categories
@@ -144,3 +145,12 @@ class InvitedRefereeAdmin(CompetitionScopedAdmin):
 admin.site.register(Event)
 admin.site.register(CompetitionCategory)
 admin.site.register(Accommodation)
+
+
+@admin.register(Grade)
+class GradeAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "event", "referee", "grade", "entered_by"]
+    list_filter = ["event"]
+    raw_id_fields = ["event", "referee", "entered_by"]
+    # The personal note is for the graded referee only.
+    exclude = ["personal_note"]

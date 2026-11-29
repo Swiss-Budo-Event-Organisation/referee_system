@@ -7,6 +7,7 @@ import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
 import { canApproveAccounts, useProfileQuery } from "../hooks/useUserQueries";
 import ExaminationCard from "./ExaminationCard";
+import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
 import { FieldErrors, NOTIFICATION_CHOICES, updateUser } from "../../Accounts/utils/Accounts";
@@ -205,6 +206,7 @@ function ProfilePage({ pk }: { pk: number }) {
                     />
                 )}
                 <ExaminationCard user={data.id} />
+                <OwnGradesCard />
             </Stack>
         </>
     );
