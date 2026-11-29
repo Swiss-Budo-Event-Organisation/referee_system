@@ -12,6 +12,9 @@ import { APPLICATION_TABS, ApplicationTab, filterApplications } from "../utils/A
 import { HistoricSearchType } from "../utils/User";
 import HistoricSearchForm from "./HistoricSearchForm";
 import InvitationModal from "./InvitationModal";
+import ShowGrade from "../../Grades/components/GradeModal";
+import { useOwnGradesQuery } from "../../Grades/hooks/useGradeQueries";
+import { GradeType } from "../../Grades/utils/Grades";
 
 const BROWSE = (
     <Link to="/events" className="text-nowrap">
@@ -51,6 +54,12 @@ function ApplicationsList({ user }: { user: number }) {
     const pages = source.data?.pages;
     const loaded = useMemo(() => pages?.flatMap((page) => page.results) ?? [], [pages]);
     const shown = useMemo(() => filterApplications(loaded, tab, search), [loaded, tab, search]);
+    // The own grades by event; an application shows the grade of its event.
+    const gradesQuery = useOwnGradesQuery();
+    const gradeOf = useMemo(
+        () => new Map((gradesQuery.data ?? []).filter((g) => g.event !== null).map((g) => [g.event!, g])),
+        [gradesQuery.data],
+    );
     if (applicationQuery.isLoading) return <LoadingIndicator />;
     if (applicationQuery.data == null) {
         if (!applicationQuery.isError) return <></>;
@@ -126,7 +135,13 @@ function ApplicationsList({ user }: { user: number }) {
                         </p>
                     )
                 ) : (
-                    shown.map((elem) => <Application key={elem.id} app={elem} />)
+                    shown.map((elem) => (
+                        <Application
+                            key={elem.id}
+                            app={elem}
+                            grade={gradeOf.get(elem.competition_overview?.event.id ?? -1)}
+                        />
+                    ))
                 ))}
             {source.hasNextPage && (
                 <div className="d-flex flex-column align-items-center gap-1 mt-3">
@@ -146,7 +161,7 @@ function ApplicationsList({ user }: { user: number }) {
     );
 }
 
-function Application({ app }: { app: ApplicationType }) {
+function Application({ app, grade }: { app: ApplicationType; grade?: GradeType }) {
     const competition: CompetitionOverviewType | undefined = app.competition_overview;
     if (competition == null) return <></>;
     const description = applicationStatusInfo(app.status);
@@ -173,9 +188,10 @@ function Application({ app }: { app: ApplicationType }) {
                         {competition.info && <CardText className="mb-1">{competition.info}</CardText>}
                         {description && <CardText className="small mb-0">{description}</CardText>}
                     </div>
-                    {app.has_invitation && (
-                        <div className="ms-auto">
-                            <ShowInvitation application={app.id} />
+                    {(app.has_invitation || grade) && (
+                        <div className="ms-auto d-flex flex-wrap gap-2">
+                            {grade && <ShowGrade grade={grade} title={competition.event.name} />}
+                            {app.has_invitation && <ShowInvitation application={app.id} />}
                         </div>
                     )}
                 </CardBody>
