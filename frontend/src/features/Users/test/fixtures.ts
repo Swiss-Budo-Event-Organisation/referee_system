@@ -15,6 +15,8 @@ export function profile(id: number, name: string, changes: Partial<UserProfileTy
         mobile: null,
         dob: null,
         address: null,
+        can_change: false,
+        can_delete: false,
         ...changes,
     };
 }

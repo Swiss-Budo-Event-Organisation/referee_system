@@ -2,6 +2,8 @@ import { ReactNode, useMemo, useState } from "react";
 import { Alert, Button, Form, InputGroup, Table } from "react-bootstrap";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useUserProfilesQuery } from "../hooks/useUserProfilesQuery";
+import DeleteUserModal from "./DeleteUserModal";
+import EditUserModal from "./EditUserModal";
 import { formatAddress, formatBirthday, searchUsers, UserProfileType } from "../utils/Users";
 
 /** A piece of information, or a dash if the user does not share it. */
@@ -27,7 +29,43 @@ function PhoneLink({ label, icon, number }: { label: string; icon: string; numbe
     );
 }
 
-function UserRow({ user }: { user: UserProfileType }) {
+/** The buttons to edit and delete the user, those the logged-in user may use. */
+function UserActions({ user }: { user: UserProfileType }) {
+    const [editing, setEditing] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    return (
+        <div className="d-flex justify-content-end gap-2">
+            {user.can_change && (
+                <>
+                    <Button
+                        size="sm"
+                        variant="outline-primary"
+                        onClick={() => setEditing(true)}
+                        aria-label={`Edit ${user.name}`}
+                    >
+                        <i className="bi bi-pencil me-1" aria-hidden="true" /> Edit
+                    </Button>
+                    <EditUserModal user={user} show={editing} onHide={() => setEditing(false)} />
+                </>
+            )}
+            {user.can_delete && (
+                <>
+                    <Button
+                        size="sm"
+                        variant="outline-danger"
+                        onClick={() => setDeleting(true)}
+                        aria-label={`Delete ${user.name}`}
+                    >
+                        <i className="bi bi-trash me-1" aria-hidden="true" /> Delete
+                    </Button>
+                    <DeleteUserModal user={user} show={deleting} onHide={() => setDeleting(false)} />
+                </>
+            )}
+        </div>
+    );
+}
+
+function UserRow({ user, actions }: { user: UserProfileType; actions: boolean }) {
     const shared = Boolean(user.email || user.phone || user.mobile);
     return (
         <tr>
@@ -63,6 +101,11 @@ function UserRow({ user }: { user: UserProfileType }) {
             <td>
                 <Shared>{user.address && formatAddress(user.address)}</Shared>
             </td>
+            {actions && (
+                <td className="text-nowrap">
+                    <UserActions user={user} />
+                </td>
+            )}
         </tr>
     );
 }
@@ -76,6 +119,8 @@ function UserList() {
     const [search, setSearch] = useState("");
     const users = useMemo(() => searchUsers(query.data ?? [], search), [query.data, search]);
     const total = query.data?.length ?? 0;
+    // The actions column is only there if the logged-in user may manage anyone.
+    const actions = useMemo(() => (query.data ?? []).some((u) => u.can_change || u.can_delete), [query.data]);
 
     let content: ReactNode;
     if (query.isPending) {
@@ -106,11 +151,16 @@ function UserList() {
                         <th scope="col">Contact</th>
                         <th scope="col">Date of birth</th>
                         <th scope="col">Address</th>
+                        {actions && (
+                            <th scope="col">
+                                <span className="visually-hidden">Actions</span>
+                            </th>
+                        )}
                     </tr>
                 </thead>
                 <tbody>
                     {users.map((user) => (
-                        <UserRow key={user.id} user={user} />
+                        <UserRow key={user.id} user={user} actions={actions} />
                     ))}
                 </tbody>
             </Table>

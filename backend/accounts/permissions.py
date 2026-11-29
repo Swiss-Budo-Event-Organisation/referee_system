@@ -6,6 +6,10 @@ registrations, approve them with groups and examinations, delete them and
 subscribe to the e-mail about them. The view permission
 (accounts.view_account) only lets them see the registrations. Neither lets
 them edit other users' profiles.
+
+Who may manage other users from the user list: Django's change_user and
+delete_user permissions (auth.change_user, auth.delete_user), granted to a
+user directly or by a group. Only superusers may manage superusers.
 """
 
 from django.contrib.auth.models import Permission
@@ -40,4 +44,33 @@ def approvers():
             | Q(groups__permissions=permission)
         )
         .distinct()
+    )
+
+
+CHANGE_USERS = "auth.change_user"
+DELETE_USERS = "auth.delete_user"
+
+
+def _may_touch(user, other) -> bool:
+    """Only superusers may manage superusers."""
+    if not (user and user.is_authenticated and user.is_active):
+        return False
+    return user.is_superuser or not other.is_superuser
+
+
+def can_change_user(user, other) -> bool:
+    """
+    Whether the user may edit another user's name, username and contact
+    details from the user list (the change_user permission).
+    """
+    return _may_touch(user, other) and user.has_perm(CHANGE_USERS)
+
+
+def can_delete_user(user, other) -> bool:
+    """
+    Whether the user may delete another user (the delete_user permission).
+    Nobody deletes their own account this way.
+    """
+    return (
+        _may_touch(user, other) and user.pk != other.pk and user.has_perm(DELETE_USERS)
     )

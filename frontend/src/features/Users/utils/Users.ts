@@ -1,4 +1,4 @@
-import { getRequest } from "../../../lib/api";
+import api, { getRequest } from "../../../lib/api";
 import { AddressType } from "../../../lib/types";
 
 /**
@@ -18,10 +18,43 @@ export type UserProfileType = {
     mobile: string | null;
     dob: string | null;
     address: AddressType | null;
+    /** Whether the logged-in user may edit this user. */
+    can_change: boolean;
+    /** Whether the logged-in user may delete this user. */
+    can_delete: boolean;
 };
+
+/**
+ * What those who may change other users edit (api/users/<pk>/manage/),
+ * shared or not. Empty phone numbers are "", a missing date of birth null.
+ */
+export type ManagedUserType = {
+    id: number;
+    username: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    mobile: string;
+    dob: string | null;
+};
+
+export type ManagedUserData = Omit<ManagedUserType, "id">;
 
 export async function getUserProfiles(signal: AbortSignal): Promise<UserProfileType[]> {
     return getRequest("/api/profiles/", signal);
+}
+
+export async function getManagedUser(pk: number, signal: AbortSignal): Promise<ManagedUserType> {
+    return getRequest(`/api/users/${pk}/manage/`, signal);
+}
+
+export async function updateManagedUser(pk: number, data: ManagedUserData) {
+    return api.patch(`/api/users/${pk}/manage/`, data);
+}
+
+export async function deleteUser(pk: number) {
+    return api.delete(`/api/users/${pk}/manage/`);
 }
 
 /** The address on one line, e.g. "Main Street 1, 3000 Bern, Switzerland". */

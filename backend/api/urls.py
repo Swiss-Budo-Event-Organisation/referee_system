@@ -41,6 +41,7 @@ from api.views import ListPastEventsView
 from api.views import ListProfilesView
 from api.views import ListRefereesView
 from api.views import ManageApplicationView
+from api.views import ManageUserView
 from api.views import MarkCompetitionInvitationSentView
 from api.views import OwnApplicationInvitationView
 from api.views import OwnGradesView
@@ -71,6 +72,7 @@ urlpatterns = [
     path("user/<int:pk>/update/", UpdateUserView.as_view(), name="user"),
     path("profiles/", ListProfilesView.as_view(), name="profile-list"),
     path("profiles/<int:pk>/", DetailProfileView.as_view(), name="profile-detail"),
+    path("users/<int:pk>/manage/", ManageUserView.as_view(), name="user-manage"),
     path("auth/", include("rest_framework.urls", namespace="rest_framework")),
     path("events/", ListEventsView.as_view(), name="event-list"),
     path(
