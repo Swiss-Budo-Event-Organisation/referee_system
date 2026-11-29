@@ -35,6 +35,8 @@ from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
+from competition.past_events import past_events
+from competition.past_events import search_past_events
 from competition.permissions import administers_any
 from competition.permissions import can_apply
 from competition.permissions import can_assign_categories
@@ -58,6 +60,7 @@ from competition.serializers import GradeSerializer
 from competition.serializers import GradesFormSerializer
 from competition.serializers import InvitationFormSerializer
 from competition.serializers import OwnApplicationSerializer
+from competition.serializers import PastEventSerializer
 from competition.serializers import attendance_overview
 from competition.serializers import invitation_overview
 from competition.serializers import received_invitation
@@ -309,9 +312,37 @@ class ListEventsView(generics.ListAPIView):
 
 
 class ListFurtureEventsView(generics.ListAPIView):
-    queryset = Event.objects.filter(start__gte=timezone.now())
     serializer_class = EventSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # The time of the request, not the time the server started.
+        return Event.objects.filter(start__gte=timezone.now())
+
+
+class PastEventPagination(PageNumberPagination):
+    page_size = 20
+
+
+class ListPastEventsView(generics.ListAPIView):
+    """
+    The events that have started, the latest first and in pages
+    (`?page=2`), each with its competitions with open attendance data the
+    user may confirm. The list may be narrowed down as described in
+    `competition.past_events.search_past_events`.
+    """
+
+    serializer_class = PastEventSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = PastEventPagination
+
+    def get_queryset(self):
+        return past_events()
+
+    def filter_queryset(self, queryset):
+        return search_past_events(
+            queryset, self.request.user, self.request.query_params
+        )
 
 
 class DetailEventView(generics.RetrieveUpdateDestroyAPIView):

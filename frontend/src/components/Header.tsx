@@ -98,6 +98,7 @@ export function Header() {
     const canViewPending = useCanViewPendingAccounts();
     const loggedIn = Boolean(user.isAuthenticated);
     const creating = within(pathname, "/events/new");
+    const past = within(pathname, "/events/past");
     return (
         <Navbar expand="lg" className="bg-body-tertiary border-bottom shadow-sm" fixed="top" collapseOnSelect>
             <Container>
@@ -110,8 +111,11 @@ export function Header() {
                     <Nav className="me-auto">
                         {loggedIn && (
                             <>
-                                <NavItem to="/events" active={within(pathname, "/events") && !creating}>
+                                <NavItem to="/events" active={within(pathname, "/events") && !creating && !past}>
                                     Events
+                                </NavItem>
+                                <NavItem to="/events/past" active={past}>
+                                    Past events
                                 </NavItem>
                                 {canCreateEvents && (
                                     <NavItem to="/events/new" active={creating}>

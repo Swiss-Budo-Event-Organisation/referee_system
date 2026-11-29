@@ -24,6 +24,7 @@ const EventEdit = lazy(() => import("./pages/EventEdit"));
 const EventDetails = lazy(() => import("./pages/EventDetails"));
 const Login = lazy(() => import("./pages/Login"));
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
+const PastEvents = lazy(() => import("./pages/PastEvents"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const PendingAccounts = lazy(() => import("./pages/PendingAccounts"));
@@ -88,6 +89,16 @@ function App() {
                             <Suspense fallback={<LoadingIndicator />}>
                                 <ProtectedRoute>
                                     <EventCreate />
+                                </ProtectedRoute>
+                            </Suspense>
+                        }
+                    />
+                    <Route
+                        path="events/past"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <ProtectedRoute>
+                                    <PastEvents />
                                 </ProtectedRoute>
                             </Suspense>
                         }
