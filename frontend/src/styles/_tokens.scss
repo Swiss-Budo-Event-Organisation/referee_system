@@ -1,0 +1,32 @@
+/*
+ * Design tokens: the named values of the design, see frontend/DESIGN.md.
+ * Imported before Bootstrap, so the overrides here change its defaults.
+ */
+
+// Colour. The brand blue; Bootstrap derives $primary and its theme variables from it.
+$blue: rgba(0, 114, 188, 1);
+
+// Layout. The space the fixed navigation bar takes at the top of the page.
+$header-offset: 5rem;
+
+// Application cards.
+$status-card-radius: 0.5rem;
+$status-card-border-width: 3px;
+
+/*
+ * The colour of each application status, by the class of its card. It must
+ * match APPLICATION_STATUS in features/Events/utils/Application.ts.
+ */
+$application-statuses: (
+    participated: success,
+    invited: success,
+    selected: info,
+    applied: primary,
+    not-selected: secondary,
+    cancelled: secondary,
+    declined: warning,
+    no-show: danger,
+);
+
+// The order the colours are applied in; a later one wins where they meet.
+$application-status-variants: success, info, primary, warning, danger, secondary;
