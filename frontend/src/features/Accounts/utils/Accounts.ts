@@ -24,6 +24,8 @@ export type NotificationChoice = "never" | "immediate" | "daily" | "weekly";
 export type AccountStateType = {
     onboarded: boolean;
     email_confirmed: boolean;
+    /** The new address the user changes to, until they confirm it. */
+    pending_email?: string;
     /** Only staff members may subscribe. */
     approval_notifications: NotificationChoice;
     /** Of the interface and the e-mails; empty until the frontend saves the one shown. */

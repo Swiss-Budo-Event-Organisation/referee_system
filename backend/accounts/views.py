@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
+from accounts import email_change
 from accounts import emails
 from accounts import guard
 from accounts.guard import FormProblem
@@ -30,6 +31,7 @@ from accounts.serializers import PendingAccountSerializer
 from accounts.serializers import RegistrationSerializer
 from accounts.serializers import SetPasswordSerializer
 from accounts.serializers import TokenSerializer
+from accounts.tokens import check_email_change_token
 from accounts.tokens import check_registration_token
 from accounts.tokens import check_token
 from referee.models import RefereeLicense
@@ -210,7 +212,8 @@ class GroupListView(generics.ListAPIView):
 class ConfirmEmailView(APIView):
     """
     Confirm an e-mail address with the token from a link: of an active
-    user, or of a new registration, which then waits for approval.
+    user, the new address an active user changes to, or of a new
+    registration, which then waits for approval.
     """
 
     permission_classes = [AllowAny]
@@ -220,6 +223,20 @@ class ConfirmEmailView(APIView):
         serializer = TokenSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         token = serializer.validated_data["token"]
+        changing = check_email_change_token(token)
+        if changing is not None:
+            if not email_change.confirm_change(changing):
+                return Response(
+                    {"detail": _("This e-mail address is already in use.")},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            return Response(
+                {
+                    "detail": _(
+                        "Your new e-mail address is confirmed and replaces the old one."
+                    )
+                }
+            )
         user = check_token(token)
         registration = user is None
         if registration:

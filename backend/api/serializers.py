@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from accounts import email_change
 from accounts.models import Account
 from accounts.permissions import can_approve
 from accounts.permissions import can_change_user
@@ -46,10 +47,18 @@ class UserSerializer(serializers.ModelSerializer):
             "is_staff": {"read_only": True},
         }
 
+    def _own_profile(self) -> bool:
+        request = self.context.get("request")
+        return request is not None and request.user == self.instance
+
     def validate_email(self, email):
         if email and email_taken(email, exclude=self.instance):
             raise serializers.ValidationError(
                 _("This e-mail address is already in use.")
+            )
+        if not email and self._own_profile() and self.instance.email:
+            raise serializers.ValidationError(
+                _("You cannot remove your e-mail address, only replace it.")
             )
         return email
 
@@ -120,6 +129,10 @@ class UserSerializer(serializers.ModelSerializer):
         referee_data = validated_data.pop("referee", None)
         account_data = validated_data.pop("account", None)
         password = validated_data.pop("password", None)
+        if "email" in validated_data and self._own_profile():
+            # A confirmed address stays until the new one is confirmed.
+            if email_change.request_change(instance, validated_data["email"]):
+                validated_data.pop("email")
         for field, value in validated_data.items():
             setattr(instance, field, value)
         if password:

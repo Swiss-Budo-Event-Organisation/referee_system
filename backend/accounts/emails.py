@@ -20,17 +20,19 @@ from accounts.models import notified_approvers
 from accounts.models import pending_users
 from accounts.models import user_language
 from accounts.tokens import confirmation_url
+from accounts.tokens import email_change_url
 from accounts.tokens import registration_confirmation_url
 from accounts.tokens import set_password_url
 
 
-def _queue(template: str, subject: str, to: User, **context) -> None:
+def _queue(template: str, subject: str, to: User, address: str = "", **context) -> None:
+    """Queues the e-mail to the user, at their address unless another is given."""
     from accounts.tasks import send_plain_mail
 
     with translation.override(user_language(to)):
         subject = str(subject)
         body = render_to_string(f"accounts/{template}.txt", context)
-    address = to.email
+    address = address or to.email
     transaction.on_commit(lambda: send_plain_mail.delay(subject, body, [address]))
 
 
@@ -99,6 +101,19 @@ def confirm_email(user: User) -> None:
             name=_name(user),
             url=confirmation_url(user),
         )
+
+
+def confirm_email_change(user: User) -> None:
+    """The link to the new address, which replaces the current one once confirmed."""
+    _queue(
+        "confirm_email_change",
+        _("Please confirm your new e-mail address"),
+        user,
+        address=user.account.pending_email,
+        name=_name(user),
+        url=email_change_url(user),
+        current=user.email,
+    )
 
 
 def notify_staff(frequency: str) -> int:

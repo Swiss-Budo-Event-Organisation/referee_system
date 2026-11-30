@@ -125,9 +125,14 @@ function ProfilePage({ pk }: { pk: number }) {
         label: label("email"),
         type: "email",
         autoComplete: "email",
+        required: true,
         help: t("profile.emailHelp"),
         display: (value) => (
-            <EmailStatus email={String(value ?? "")} confirmed={Boolean(data.account?.email_confirmed)} />
+            <EmailStatus
+                email={String(value ?? "")}
+                confirmed={Boolean(data.account?.email_confirmed)}
+                pending={data.account?.pending_email}
+            />
         ),
     };
     /** What every section needs to take part in editing one at a time: the others wait meanwhile. */

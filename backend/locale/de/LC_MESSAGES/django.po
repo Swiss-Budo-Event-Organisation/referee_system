@@ -883,3 +883,28 @@ msgstr "Der Link kann einmal verwendet werden. Wenn du ihn nicht angefordert has
 
 msgid "The invitation was already sent. Ask the invitor to cancel your application."
 msgstr "Das Aufgebot wurde bereits verschickt. Bitte die einladende Person, dich abzumelden."
+
+msgid "New e-mail address"
+msgstr "Neue E-Mail-Adresse"
+
+msgid "Replaces the confirmed address once it is confirmed."
+msgstr "Ersetzt die bestätigte Adresse, sobald sie bestätigt ist."
+
+msgid "Link to the new address sent"
+msgstr "Link an die neue Adresse gesendet"
+
+msgid "Please confirm your new e-mail address"
+msgstr "Bitte bestätige deine neue E-Mail-Adresse"
+
+msgid "Please open this link to confirm your new e-mail address:"
+msgstr "Bitte öffne diesen Link, um deine neue E-Mail-Adresse zu bestätigen:"
+
+#, python-format
+msgid "Until then, your e-mails keep going to %(current)s."
+msgstr "Bis dahin gehen deine E-Mails weiterhin an %(current)s."
+
+msgid "Your new e-mail address is confirmed and replaces the old one."
+msgstr "Deine neue E-Mail-Adresse ist bestätigt und ersetzt die bisherige."
+
+msgid "You cannot remove your e-mail address, only replace it."
+msgstr "Du kannst deine E-Mail-Adresse nicht entfernen, nur ersetzen."

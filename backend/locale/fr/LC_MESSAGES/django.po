@@ -892,3 +892,28 @@ msgstr "Le lien ne peut être utilisé qu'une fois. Si vous ne l'avez pas demand
 
 msgid "The invitation was already sent. Ask the invitor to cancel your application."
 msgstr "La convocation a déjà été envoyée. Demandez à l'organisateur d'annuler votre inscription."
+
+msgid "New e-mail address"
+msgstr "Nouvelle adresse e-mail"
+
+msgid "Replaces the confirmed address once it is confirmed."
+msgstr "Remplace l'adresse confirmée dès qu'elle est confirmée."
+
+msgid "Link to the new address sent"
+msgstr "Lien envoyé à la nouvelle adresse"
+
+msgid "Please confirm your new e-mail address"
+msgstr "Veuillez confirmer votre nouvelle adresse e-mail"
+
+msgid "Please open this link to confirm your new e-mail address:"
+msgstr "Veuillez ouvrir ce lien pour confirmer votre nouvelle adresse e-mail :"
+
+#, python-format
+msgid "Until then, your e-mails keep going to %(current)s."
+msgstr "D'ici là, vos e-mails continuent d'être envoyés à %(current)s."
+
+msgid "Your new e-mail address is confirmed and replaces the old one."
+msgstr "Votre nouvelle adresse e-mail est confirmée et remplace l'ancienne."
+
+msgid "You cannot remove your e-mail address, only replace it."
+msgstr "Vous ne pouvez pas supprimer votre adresse e-mail, seulement la remplacer."

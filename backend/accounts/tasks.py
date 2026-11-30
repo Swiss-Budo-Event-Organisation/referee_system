@@ -24,6 +24,20 @@ def send_pending_digest(frequency: str) -> int:
 
 
 @shared_task
+def delete_expired_email_changes() -> int:
+    """
+    Forget the new addresses not confirmed before their link expired; the
+    users keep their current address.
+    """
+    from accounts.models import Account
+    from accounts.tokens import MAX_AGE
+
+    return Account.objects.filter(
+        pending_email_sent__lt=timezone.now() - MAX_AGE
+    ).update(pending_email="", pending_email_sent=None)
+
+
+@shared_task
 def delete_expired_registrations() -> int:
     """
     Delete registrations not approved within PENDING_DAYS days, and those

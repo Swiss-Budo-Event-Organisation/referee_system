@@ -41,6 +41,34 @@ def check_token(token: str) -> User | None:
     return user
 
 
+CHANGE_SALT = "accounts.change-email"
+
+
+def email_change_url(user: User) -> str:
+    """The link that confirms the new address the user is changing to."""
+    token = signing.dumps(
+        {"user": user.pk, "email": user.account.pending_email.lower()},
+        salt=CHANGE_SALT,
+    )
+    return f"{settings.FRONTEND_URL}/confirm-email?token={token}"
+
+
+def check_email_change_token(token: str) -> User | None:
+    """The active user whose new address the token confirms, else None."""
+    try:
+        data = signing.loads(token, salt=CHANGE_SALT, max_age=MAX_AGE)
+    except signing.BadSignature:
+        return None
+    user = (
+        User.objects.filter(pk=data.get("user"), is_active=True)
+        .select_related("account")
+        .first()
+    )
+    if user is None or user.account.pending_email.lower() != data.get("email"):
+        return None
+    return user
+
+
 REGISTRATION_SALT = "accounts.confirm-registration"
 
 

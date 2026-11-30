@@ -272,6 +272,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "accounts.tasks.delete_expired_registrations",
         "schedule": crontab(hour=3, minute=0),
     },
+    "delete-expired-email-changes": {
+        "task": "accounts.tasks.delete_expired_email_changes",
+        "schedule": crontab(hour=3, minute=10),
+    },
 }
 
 # Internationalization

@@ -24,7 +24,7 @@ const FIELDS: FieldProps[] = [
     { name: "first_name", md: 6 },
     { name: "last_name", md: 6 },
     { name: "username", required: true, md: 6 },
-    { name: "email", type: "email", md: 6 },
+    { name: "email", type: "email", required: true, md: 6 },
     { name: "phone", type: "tel", md: 6 },
     { name: "mobile", type: "tel", md: 6 },
     { name: "dob", type: "date", md: 6 },
@@ -55,8 +55,9 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
 
     function submit(e: FormEvent) {
         e.preventDefault();
-        setErrors({});
-        mutation.mutate();
+        const missing = FIELDS.filter(({ name, required }) => required && !String(data[name] ?? "").trim());
+        setErrors(Object.fromEntries(missing.map(({ name }) => [name, [t("common:form.fieldRequired")]])));
+        if (missing.length === 0) mutation.mutate();
     }
 
     const general = errors.general ?? [];

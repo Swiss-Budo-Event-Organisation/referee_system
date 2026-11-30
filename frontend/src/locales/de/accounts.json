@@ -21,7 +21,8 @@
     "sent": "Wir haben dir einen Link geschickt.",
     "confirmed": "Bestätigt",
     "notConfirmed": "Nicht bestätigt",
-    "send": "Bestätigungslink senden"
+    "send": "Bestätigungslink senden",
+    "pending": "{{email}} ersetzt sie, sobald du sie mit dem Link bestätigst, den wir dorthin geschickt haben."
   },
   "register": {
     "doneTitle": "Bitte bestätige deine E-Mail-Adresse",

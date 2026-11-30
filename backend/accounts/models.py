@@ -22,7 +22,9 @@ class Account(models.Model):
     their address with the link sent on registration. On their first login
     they complete their profile (onboarded). Their e-mail address counts as
     confirmed while it is the one they confirmed with a link
-    (confirmed_email), so a changed address starts unconfirmed.
+    (confirmed_email), so a changed address starts unconfirmed. Users who
+    replace their confirmed address keep it until they confirm the new one
+    (pending_email) with the link sent to it (see accounts.email_change).
 
     A link to set a password (an invitation, or one a staff member sends)
     works only while it is the last one sent (password_link_sent).
@@ -69,6 +71,14 @@ class Account(models.Model):
     )
     confirmed_email = models.EmailField(
         blank=True, verbose_name=_("Confirmed e-mail address")
+    )
+    pending_email = models.EmailField(
+        blank=True,
+        verbose_name=_("New e-mail address"),
+        help_text=_("Replaces the confirmed address once it is confirmed."),
+    )
+    pending_email_sent = models.DateTimeField(
+        null=True, blank=True, verbose_name=_("Link to the new address sent")
     )
     password_link_sent = models.DateTimeField(
         null=True,

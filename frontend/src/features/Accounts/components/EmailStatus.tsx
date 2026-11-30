@@ -4,8 +4,11 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { fieldErrors, sendConfirmation } from "../utils/Accounts";
 
-/** The user's e-mail address, whether it is confirmed, and a way to confirm it. */
-function EmailStatus({ email, confirmed }: { email: string; confirmed: boolean }) {
+/**
+ * The user's e-mail address, whether it is confirmed, and a way to confirm
+ * it; and the new address waiting for confirmation, if any.
+ */
+function EmailStatus({ email, confirmed, pending }: { email: string; confirmed: boolean; pending?: string }) {
     const { t } = useTranslation(["accounts", "common"]);
     const mutation = useMutation({
         mutationFn: sendConfirmation,
@@ -16,7 +19,7 @@ function EmailStatus({ email, confirmed }: { email: string; confirmed: boolean }
                 .forEach((m) => toast.error(m)),
     });
     if (!email) return <span className="text-body-secondary">{t("common:notGiven")}</span>;
-    return (
+    const status = (
         <span className="d-inline-flex flex-wrap align-items-center column-gap-2 row-gap-1">
             <span className="text-break">{email}</span>
             {confirmed ? (
@@ -37,6 +40,15 @@ function EmailStatus({ email, confirmed }: { email: string; confirmed: boolean }
                 </Button>
             )}
         </span>
+    );
+    if (!pending) return status;
+    return (
+        <>
+            {status}
+            <span className="d-block small text-body-secondary mt-1 text-break">
+                {t("emailStatus.pending", { email: pending })}
+            </span>
+        </>
     );
 }
 
