@@ -10,7 +10,7 @@ function UserProfile() {
     if (user.id === undefined) return <NotFound />;
     return (
         <>
-            <h1 className="mb-4">{t("titles.profile")}</h1>
+            <h1 className="mb-1">{t("titles.profile")}</h1>
             <ProfilePage pk={user.id} />
         </>
     );

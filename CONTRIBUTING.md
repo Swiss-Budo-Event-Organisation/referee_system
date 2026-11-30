@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping with the Referee System.
+Thanks for helping with SwissRef.
 
 > [!WARNING]
 > The project is a **work in progress**. Features, structure and setup can change at any time without prior notice. Before starting on something larger, open an issue to check that the area isn't about to change.

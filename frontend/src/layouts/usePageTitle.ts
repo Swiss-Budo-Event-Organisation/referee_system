@@ -23,12 +23,14 @@ const TITLES: [RegExp, string][] = [
     [/^\/users\/pending$/, "pendingAccounts"],
     [/^\/confirm-email$/, "confirmEmail"],
     [/^\/set-password$/, "setPassword"],
+    [/^\/forgot-password$/, "forgotPassword"],
+    [/^\/reset-password$/, "resetPassword"],
     [/^\/login$/, "login"],
     [/^\/logout$/, "logout"],
     [/^\/register$/, "register"],
 ];
 
-/** The title of the page at the path, e.g. "Profile – Referee Admin". */
+/** The title of the page at the path, e.g. "Profile – SwissRef". */
 export function pageTitle(pathname: string): string {
     const path = pathname.replace(/\/+$/, "") || "/";
     const key = TITLES.find(([pattern]) => pattern.test(path))?.[1];

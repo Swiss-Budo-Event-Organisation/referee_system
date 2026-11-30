@@ -175,6 +175,30 @@ describe("ProfilePage", () => {
         expect(contact.queryByRole("textbox")).not.toBeInTheDocument();
     });
 
+    it("can't remove the e-mail address, only replace it", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        const contact = await section("Contact");
+        await user.click(contact.getByRole("button", { name: "Edit Contact" }));
+        await user.clear(contact.getByLabelText(/E-mail address/));
+        await user.click(contact.getByRole("button", { name: "Save" }));
+
+        expect(await contact.findByText("This field is required.")).toBeInTheDocument();
+        expect(api.patch).not.toHaveBeenCalled();
+    });
+
+    it("shows the new address waiting for confirmation", async () => {
+        responses["/api/user/9"] = {
+            ...profile,
+            account: { ...profile.account, pending_email: "nina@new.example.com" },
+        };
+        renderPage();
+        expect(await screen.findByText("nina@example.com")).toBeInTheDocument();
+        expect(
+            screen.getByText("nina@new.example.com replaces it once you confirm it with the link we sent there."),
+        ).toBeInTheDocument();
+    });
+
     it("requires the name", async () => {
         const user = userEvent.setup();
         renderPage();

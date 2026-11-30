@@ -597,6 +597,7 @@ describe("App", () => {
                 { value: "observer", label: "Observer" },
                 { value: "referee", label: "Referee" },
                 { value: "exam_candidate", label: "Exam candidate" },
+                { value: "sport_commissioner", label: "Sport commissioner" },
                 { value: "candidate", label: "Candidate" },
             ],
             invitation: {
@@ -1178,13 +1179,16 @@ describe("App", () => {
         renderApp("/events/new");
         expect(await screen.findByText(/don't have the permission to create events/)).toBeInTheDocument();
         expect(screen.queryByRole("heading", { name: "New event" })).not.toBeInTheDocument();
-        expect(screen.queryByRole("link", { name: "New event" })).not.toBeInTheDocument();
+        await userEvent.setup().click(screen.getByRole("button", { name: "Events" }));
+        expect(await screen.findByRole("link", { name: "Past" })).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "New" })).not.toBeInTheDocument();
     });
 
     it("shows the New event link with the permission", async () => {
         logIn();
         renderApp("/events/");
-        expect(await screen.findByRole("link", { name: "New event" })).toBeInTheDocument();
+        await userEvent.setup().click(await screen.findByRole("button", { name: "Events" }));
+        expect(await screen.findByRole("link", { name: "New" })).toHaveAttribute("href", "/events/new");
     });
 
     it("asks for a new location when none exist yet", async () => {
@@ -1234,7 +1238,9 @@ describe("App", () => {
     it("shows the profile", async () => {
         logIn();
         renderApp("/profile");
-        expect(await screen.findByRole("heading", { name: "John Doe (john)" })).toBeInTheDocument();
+        expect(await screen.findByText("John Doe (john)")).toBeInTheDocument();
+        // The name is a subtitle, not a second heading.
+        expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["Profile"]);
         expect(await screen.findByText("Address", { selector: ".card-title" })).toBeInTheDocument();
         expect(await screen.findByText(/Regional \(2024-05-01\)/)).toBeInTheDocument();
         expect(screen.getByText(", passed")).toBeInTheDocument();

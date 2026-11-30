@@ -1,7 +1,7 @@
 from typing import Any
 
 from django.db import models
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _
 
 
 def _list_items_as_string(*args):
@@ -98,7 +98,7 @@ class Location(models.Model):
 
     def with_address(self):
         """
-        return string representation including the address, separedt by comma
+        return string representation including the address, separated by comma
         """
         return ", ".join(_list_items_as_string(self, self.address))
 
@@ -112,7 +112,7 @@ class Category(models.Model):
         related_name="children",
         null=True,
         blank=True,
-        verbose_name=_("next higher category"),
+        verbose_name=_("Next higher category"),
     )
 
     class Meta:

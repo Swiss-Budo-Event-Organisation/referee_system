@@ -121,6 +121,13 @@
     "apply": "Poser sa candidature",
     "forDay": "pour {{day}}"
   },
+  "withdraw": {
+    "button": "Retirer",
+    "title": "Retirer votre candidature pour {{day}} ?",
+    "body": "Vous ne pourrez plus poser votre candidature pour ce jour ensuite.",
+    "done": "Votre candidature a été retirée.",
+    "failed": "Votre candidature n'a pas pu être retirée."
+  },
   "filter": {
     "title": "Filtre avancé",
     "intro": "Affine les événements passés en plus de la recherche. Tous les champs sont facultatifs.",

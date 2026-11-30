@@ -2,7 +2,7 @@
   "profile": {
     "notifications": "E-mail me when accounts await approval",
     "notificationsHelp": "The e-mail only says how many accounts are waiting, without names.",
-    "emailHelp": "A new address needs to be confirmed again.",
+    "emailHelp": "A confirmed address stays until you confirm the new one with the link we send to it.",
     "personal": "Personal details",
     "contact": "Contact",
     "bank": "Bank details",

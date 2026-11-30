@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Dear {{ name }}{% endblocktranslate %}
+
+{% translate "Please open this link to confirm your new e-mail address:" %}
+
+{{ url }}
+
+{% blocktranslate trimmed %}Until then, your e-mails keep going to {{ current }}.{% endblocktranslate %}
+
+{% translate "The link is valid for 14 days. If you did not ask for it, you can ignore this e-mail." %}
+{% endautoescape %}

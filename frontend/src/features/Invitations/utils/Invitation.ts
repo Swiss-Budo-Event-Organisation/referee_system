@@ -16,7 +16,7 @@ export type InvitationApplicationType = {
 };
 
 /** InvitedReferee.Role in the backend. */
-export type Role = "referee" | "head_referee" | "observer" | "candidate" | "exam_candidate";
+export type Role = "referee" | "head_referee" | "observer" | "candidate" | "exam_candidate" | "sport_commissioner";
 
 export type RoleOption = { value: Role; label: string };
 
@@ -207,6 +207,12 @@ export const ROLE_GROUPS: { role: Role; label: string }[] = [
         role: "exam_candidate",
         get label() {
             return i18n.t("invitations:groups.exam_candidate");
+        },
+    },
+    {
+        role: "sport_commissioner",
+        get label() {
+            return i18n.t("invitations:groups.sport_commissioner");
         },
     },
     {

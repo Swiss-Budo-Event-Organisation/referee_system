@@ -434,14 +434,14 @@ class TestEmailConfirmation(APITestCase):
         self.assertEqual(self.confirm(token).status_code, 400)
 
     def test_changed_address_is_unconfirmed(self):
-        self.confirm(make_token(self.user))
+        """An unconfirmed address is replaced at once (see test_email_change)."""
         self.client.force_authenticate(self.user)
         url = reverse("user", args=[self.user.pk])
-        self.assertTrue(self.client.get(url).data["account"]["email_confirmed"])
 
         response = self.client.patch(url, {"email": "new@example.com"}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.data["email"], "new@example.com")
         self.assertFalse(response.data["account"]["email_confirmed"])
 
     def test_email_must_be_unused_on_change(self):
@@ -484,6 +484,7 @@ class TestProfileState(APITestCase):
             {
                 "onboarded": False,
                 "email_confirmed": False,
+                "pending_email": "",
                 "approval_notifications": "never",
                 "language": "",
                 "theme": "",
@@ -679,6 +680,7 @@ class TestScheduledTasks(TestCase):
             {
                 "accounts.tasks.send_pending_digest",
                 "accounts.tasks.delete_expired_registrations",
+                "accounts.tasks.delete_expired_email_changes",
             },
         )
         for task in tasks:

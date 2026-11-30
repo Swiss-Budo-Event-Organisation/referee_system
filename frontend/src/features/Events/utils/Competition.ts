@@ -25,8 +25,13 @@ export async function applyForCompetition(id: number) {
     return api.post("/api/applications/", { competition: id, user: getUser() });
 }
 
-/** What to tell the user when the application failed. */
-export function applyErrorMessages(error: unknown): string[] {
+/** Withdraws one of the logged-in user's applications. */
+export async function cancelOwnApplication(id: number) {
+    return api.post(`/api/applications/${id}/cancel/`);
+}
+
+/** What to tell the user when applying, or withdrawing with another fallback, failed. */
+export function applyErrorMessages(error: unknown, fallback = i18n.t("events:registration.failed")): string[] {
     if (isAxiosError(error)) {
         const data = error.response?.data;
         if (error.response?.status === 400 && data && typeof data === "object") {
@@ -37,7 +42,7 @@ export function applyErrorMessages(error: unknown): string[] {
         }
         if (error.response?.status === 403) return [data?.detail ?? i18n.t("events:registration.forbidden")];
     }
-    return [i18n.t("events:registration.failed")];
+    return [fallback];
 }
 
 export async function getCompetition(id: number, signal: AbortSignal) {

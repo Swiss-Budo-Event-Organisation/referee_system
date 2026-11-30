@@ -10,6 +10,8 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { applyErrorMessages, applyForCompetition, registrationClosedReason } from "../utils/Competition";
 import ListGroupItemIfLargerNumber from "./ListGroupItem";
+import StatusBadge from "./StatusBadge";
+import WithdrawButton from "./WithdrawButton";
 
 function LicenseItem({ competition }: { competition: CompetitionType }) {
     const { t } = useTranslation(["events", "common", "grades"]);
@@ -40,6 +42,7 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
     const queryClient = useQueryClient();
     const closedReason = registrationClosedReason(competition);
     const day = extractDay(competition.start);
+    const own = competition.own_application;
 
     const apply = useMutation({
         mutationFn: () => applyForCompetition(competition.id),
@@ -73,7 +76,12 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                             <LicenseItem competition={competition} />
                         </ListGroup>
                         <div className="d-flex flex-wrap align-items-center gap-2 mt-3">
-                            {closedReason ? (
+                            {own ? (
+                                <>
+                                    <StatusBadge status={own.status} className="fs-6 me-auto" />
+                                    {own.can_cancel && <WithdrawButton application={own.id} day={day} />}
+                                </>
+                            ) : closedReason ? (
                                 <p className="text-body-secondary mb-0 me-auto">{closedReason}</p>
                             ) : (
                                 <SubmitButton

@@ -112,17 +112,30 @@ describe("Managing users from the list", () => {
         });
     });
 
+    it("requires the e-mail address", async () => {
+        const user = userEvent.setup();
+        renderList();
+        await user.click(await screen.findByRole("button", { name: "Edit Beat Keller" }));
+        const dialog = within(await screen.findByRole("dialog"));
+        await user.clear(await dialog.findByLabelText(/E-mail address/));
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+
+        expect(await dialog.findByText("This field is required.")).toBeInTheDocument();
+        expect(dialog.getByLabelText(/E-mail address/)).toHaveAttribute("aria-invalid", "true");
+        expect(api.patch).not.toHaveBeenCalled();
+    });
+
     it("shows the errors of a refused edit at their fields", async () => {
         (api.patch as Mock).mockRejectedValue(apiError(400, { email: ["This e-mail address is already in use."] }));
         const user = userEvent.setup();
         renderList();
         await user.click(await screen.findByRole("button", { name: "Edit Beat Keller" }));
         const dialog = within(await screen.findByRole("dialog"));
-        await dialog.findByLabelText("E-mail address");
+        await dialog.findByLabelText(/E-mail address/);
         await user.click(dialog.getByRole("button", { name: "Save" }));
 
         expect(await dialog.findByText("This e-mail address is already in use.")).toBeInTheDocument();
-        expect(dialog.getByLabelText("E-mail address")).toHaveAttribute("aria-invalid", "true");
+        expect(dialog.getByLabelText(/E-mail address/)).toHaveAttribute("aria-invalid", "true");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
 

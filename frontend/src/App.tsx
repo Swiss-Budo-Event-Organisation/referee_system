@@ -36,6 +36,8 @@ const UserProfile = lazy(() => import("./pages/UserProfile"));
 const Users = lazy(() => import("./pages/Users"));
 const UserCreate = lazy(() => import("./pages/UserCreate"));
 const SetPassword = lazy(() => import("./pages/SetPassword"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 /**
  * Ends the session on the server, which also revokes the tokens, then
@@ -249,6 +251,22 @@ function App() {
                         element={
                             <Suspense fallback={<LoadingIndicator />}>
                                 <SetPassword />
+                            </Suspense>
+                        }
+                    />
+                    <Route
+                        path="forgot-password"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <ForgotPassword />
+                            </Suspense>
+                        }
+                    />
+                    <Route
+                        path="reset-password"
+                        element={
+                            <Suspense fallback={<LoadingIndicator />}>
+                                <ResetPassword />
                             </Suspense>
                         }
                     />

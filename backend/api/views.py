@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Prefetch
@@ -10,7 +8,6 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
 from rest_framework import status
 from rest_framework.exceptions import APIException
-from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.exceptions import ValidationError
@@ -32,6 +29,7 @@ from api.serializers import UserSerializer
 from competition import attendance
 from competition import grades
 from competition.application_search import search_applications
+from competition.invitations import cancel_application
 from competition.invitations import current_invitation
 from competition.invitations import email_text
 from competition.invitations import invitation_email_text
@@ -614,22 +612,33 @@ class ManageApplicationView(generics.RetrieveUpdateAPIView):
         serializer.save()
 
 
-class DeleteApplicationView(generics.DestroyAPIView):
-    serializer_class = ApplicationSerializer
+class CancelOwnApplicationView(APIView):
+    """
+    A referee withdraws their own application, until an invitation is sent.
+    Afterwards only a changed invitation can cancel it.
+    """
+
     permission_classes = [IsAuthenticated]
 
-    def get_queryset(self):
-        user = self.request.user
-        return Application.objects.filter(user=user).filter(
-            status=Application.Status.APPLIED
+    def post(self, request, *args, **kwargs):
+        application = get_object_or_404(
+            Application, pk=self.kwargs["pk"], user__user=request.user
         )
-
-    def perform_destroy(self, instance):
-        if timezone.now() - instance.created < timedelta(minutes=30):
-            return super().perform_destroy(instance)
-        instance.status = Application.Status.CANCELLED
-        instance.save()
-        raise MethodNotAllowed(instance)
+        if not application.can_be_cancelled():
+            raise ValidationError(
+                {
+                    "status": [
+                        _(
+                            "The invitation was already sent. Ask the invitor to "
+                            "cancel your application."
+                        )
+                    ]
+                }
+            )
+        cancel_application(application)
+        return Response(
+            OwnApplicationSerializer(application, context={"request": request}).data
+        )
 
 
 class CompetitionInvitationView(APIView):

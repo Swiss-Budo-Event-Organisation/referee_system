@@ -29,10 +29,10 @@
     "required": "Obligatoire",
     "fieldRequired": "Ce champ est obligatoire."
   },
-  "app": "Gestion des arbitres",
+  "app": "SwissRef",
   "skipToMain": "Aller au contenu principal",
   "footer": {
-    "copyright": "Copyright © {{year}} par <author>{{name}}</author>"
+    "copyright": "Copyright © 2025–{{year}} par <sbeo>SBEO</sbeo> et les <authors>auteurs</authors>"
   },
   "language": {
     "menu": "Langue : {{language}}"
@@ -57,8 +57,9 @@
     "accountsWaiting": "comptes en attente",
     "waiting": "en attente",
     "events": "Événements",
-    "pastEvents": "Événements passés",
-    "newEvent": "Nouvel événement"
+    "upcomingEvents": "À venir",
+    "pastEvents": "Passés",
+    "newEvent": "Nouveau"
   },
   "titles": {
     "newEvent": "Nouvel événement",
@@ -79,6 +80,8 @@
     "pendingAccounts": "Comptes en attente d'approbation",
     "confirmEmail": "Confirmez votre adresse e-mail",
     "setPassword": "Définissez votre mot de passe",
+    "forgotPassword": "Mot de passe oublié",
+    "resetPassword": "Réinitialiser votre mot de passe",
     "login": "Connexion",
     "logout": "Déconnexion",
     "register": "Inscription"

@@ -86,12 +86,14 @@ class OwnApplicationSerializer(ApplicationSerializer):
     """
 
     has_invitation = serializers.SerializerMethodField()
+    can_cancel = serializers.BooleanField(source="can_be_cancelled", read_only=True)
     competition_overview = serializers.SerializerMethodField()
 
     class Meta(ApplicationSerializer.Meta):
         fields = [
             *ApplicationSerializer.Meta.fields,
             "has_invitation",
+            "can_cancel",
             "competition_overview",
         ]
         read_only_fields = [
@@ -161,6 +163,7 @@ class EventApplicationStatusSerializer(serializers.ModelSerializer):
 class CompetitionSerializer(serializers.ModelSerializer):
     can_invite = serializers.SerializerMethodField()
     can_confirm_attendance = serializers.SerializerMethodField()
+    own_application = serializers.SerializerMethodField()
 
     class Meta:
         model = Competition
@@ -184,6 +187,7 @@ class CompetitionSerializer(serializers.ModelSerializer):
             "modified",
             "can_invite",
             "can_confirm_attendance",
+            "own_application",
         ]
         read_only_fields = ["created", "modified"]
 
@@ -201,6 +205,20 @@ class CompetitionSerializer(serializers.ModelSerializer):
         return request is not None and grades.can_confirm_attendance(
             request.user, competition
         )
+
+    def get_own_application(self, competition) -> dict | None:
+        """The requesting user's application for the competition, if any."""
+        request = self.context.get("request")
+        if request is None or not request.user.is_authenticated:
+            return None
+        application = competition.applications.filter(user__user=request.user).first()
+        if application is None:
+            return None
+        return {
+            "id": application.pk,
+            "status": application.status,
+            "can_cancel": application.can_be_cancelled(),
+        }
 
 
 class OpenAttendanceSerializer(serializers.ModelSerializer):

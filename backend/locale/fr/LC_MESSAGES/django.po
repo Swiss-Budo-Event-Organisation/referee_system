@@ -18,11 +18,11 @@ msgstr "Veuillez confirmer votre inscription"
 msgid "Your account has been approved"
 msgstr "Votre compte a été approuvé"
 
-msgid "You have been invited to the Referee Admin"
-msgstr "Invitation à Referee Admin"
+msgid "You have been invited to SwissRef"
+msgstr "Invitation à SwissRef"
 
-msgid "Set a new password for the Referee Admin"
-msgstr "Définir un nouveau mot de passe pour Referee Admin"
+msgid "Set a new password for SwissRef"
+msgstr "Définir un nouveau mot de passe pour SwissRef"
 
 msgid "Please confirm your e-mail address"
 msgstr "Veuillez confirmer votre adresse e-mail"
@@ -189,12 +189,8 @@ msgid "If you did not register, you can ignore this e-mail."
 msgstr "Si vous ne vous êtes pas inscrit, vous pouvez ignorer cet e-mail."
 
 #, python-format
-msgid ""
-"%(inviter)s has created an account for you in the Referee Admin. Please open "
-"this link to set your password:"
-msgstr ""
-"%(inviter)s vous a créé un compte dans Referee Admin. Veuillez ouvrir ce lien"
-" pour définir votre mot de passe :"
+msgid "%(inviter)s has created an account for you in SwissRef. Please open this link to set your password:"
+msgstr "%(inviter)s vous a créé un compte dans SwissRef. Veuillez ouvrir ce lien pour définir votre mot de passe :"
 
 #, python-format
 msgid ""
@@ -208,10 +204,8 @@ msgid "The link is valid for 14 days and can be used once."
 msgstr "Le lien est valable 14 jours et ne peut être utilisé qu'une fois."
 
 #, python-format
-msgid "%(sender)s sent you a link to set a new password for the Referee Admin:"
-msgstr ""
-"%(sender)s vous a envoyé un lien pour définir un nouveau mot de passe pour "
-"Referee Admin :"
+msgid "%(sender)s sent you a link to set a new password for SwissRef:"
+msgstr "%(sender)s vous a envoyé un lien pour définir un nouveau mot de passe pour SwissRef :"
 
 #, python-format
 msgid ""
@@ -479,6 +473,9 @@ msgstr "Arbitres"
 msgid "Exam candidates"
 msgstr "Candidats à l'examen"
 
+msgid "Sport commissioners"
+msgstr "Commissaires du sport"
+
 msgid "Candidates"
 msgstr "Candidats"
 
@@ -494,10 +491,10 @@ msgstr "Groupe des admins"
 msgid "Observer group"
 msgstr "Groupe des observateurs"
 
-msgid "Competition CAtegory"
+msgid "Competition category"
 msgstr "Catégorie de compétition"
 
-msgid "Competition Categories"
+msgid "Competition categories"
 msgstr "Catégories de compétition"
 
 msgid "Name"
@@ -521,19 +518,19 @@ msgstr "Laisser vide pour accepter aussi des candidats sans licence."
 msgid "Category"
 msgstr "Catégorie"
 
-msgid "Number of Referees"
+msgid "Number of referees"
 msgstr "Nombre d'arbitres"
 
-msgid "Number of Observers"
+msgid "Number of observers"
 msgstr "Nombre d'observateurs"
 
-msgid "Registration Open"
+msgid "Registration opens"
 msgstr "Ouverture des inscriptions"
 
-msgid "Registration Close"
+msgid "Registration closes"
 msgstr "Clôture des inscriptions"
 
-msgid "Allow Registration"
+msgid "Allow registration"
 msgstr "Autoriser les inscriptions"
 
 msgid "Competition"
@@ -560,16 +557,16 @@ msgstr "Chambre individuelle"
 msgid "Dorm"
 msgstr "Dortoir"
 
-msgid "Name of Accommodation"
+msgid "Name of accommodation"
 msgstr "Nom de l'hébergement"
 
-msgid "Earliest Check-in"
+msgid "Earliest check-in"
 msgstr "Arrivée au plus tôt"
 
-msgid "Lates Check-out"
+msgid "Latest check-out"
 msgstr "Départ au plus tard"
 
-msgid "Room Type"
+msgid "Room type"
 msgstr "Type de chambre"
 
 msgid "Accommodation"
@@ -577,9 +574,6 @@ msgstr "Hébergement"
 
 msgid "Accommodations"
 msgstr "Hébergements"
-
-msgid "No Show"
-msgstr "Absent"
 
 msgid "Declined"
 msgstr "Refusé"
@@ -599,10 +593,10 @@ msgstr "Convoqué"
 msgid "Participated"
 msgstr "Participé"
 
-msgid "Arrival Day"
+msgid "Arrival day"
 msgstr "Jour d'arrivée"
 
-msgid "Departure Day"
+msgid "Departure day"
 msgstr "Jour de départ"
 
 msgid "Application"
@@ -611,7 +605,7 @@ msgstr "Candidature"
 msgid "Applications"
 msgstr "Candidatures"
 
-msgid "previous invitation"
+msgid "Previous invitation"
 msgstr "convocation précédente"
 
 msgid "Further recipients (users)"
@@ -637,6 +631,9 @@ msgstr "Candidat"
 
 msgid "Exam candidate"
 msgstr "Candidat à l'examen"
+
+msgid "Sport commissioner"
+msgstr "Commissaire du sport"
 
 msgid "Invitation"
 msgstr "Convocation"
@@ -784,7 +781,7 @@ msgstr "Description"
 msgid "Locations"
 msgstr "Lieux"
 
-msgid "next higher category"
+msgid "Next higher category"
 msgstr "catégorie supérieure suivante"
 
 msgid "Categories"
@@ -793,7 +790,7 @@ msgstr "Catégories"
 msgid "This is a personal address."
 msgstr "Il s'agit d'une adresse personnelle."
 
-msgid "next higher license"
+msgid "Next higher license"
 msgstr "licence supérieure suivante"
 
 msgid "Examiner group"
@@ -809,7 +806,7 @@ msgstr "Licence d'arbitre"
 msgid "Referee licenses"
 msgstr "Licences d'arbitre"
 
-msgid "Date of Birth"
+msgid "Date of birth"
 msgstr "Date de naissance"
 
 msgid "IBAN"
@@ -851,16 +848,19 @@ msgstr "Partager l'adresse"
 msgid "Other users may see your personal address."
 msgstr "Les autres utilisateurs peuvent voir votre adresse personnelle."
 
-msgid "Referee Profile"
+msgid "Referee profile"
 msgstr "Profil d'arbitre"
+
+msgid "Referee profiles"
+msgstr "Profils d'arbitre"
 
 msgid "License"
 msgstr "Licence"
 
-msgid "Chief Examiner"
+msgid "Chief examiner"
 msgstr "Examinateur principal"
 
-msgid "Examination Date"
+msgid "Examination date"
 msgstr "Date de l'examen"
 
 msgid "The competition the exam was taken at, if any."
@@ -880,3 +880,40 @@ msgstr "échoué"
 
 msgid "The grade must belong to the candidate."
 msgstr "L'évaluation doit appartenir au candidat."
+
+msgid "Reset your password for SwissRef"
+msgstr "Réinitialisez votre mot de passe pour SwissRef"
+
+msgid "Someone asked to reset the password of your account for SwissRef. Open this link to set a new password:"
+msgstr "Quelqu'un a demandé la réinitialisation du mot de passe de votre compte pour SwissRef. Ouvrez ce lien pour définir un nouveau mot de passe :"
+
+msgid "The link can be used once. If you did not ask for it, you can ignore this e-mail."
+msgstr "Le lien ne peut être utilisé qu'une fois. Si vous ne l'avez pas demandé, vous pouvez ignorer cet e-mail."
+
+msgid "The invitation was already sent. Ask the invitor to cancel your application."
+msgstr "La convocation a déjà été envoyée. Demandez à l'organisateur d'annuler votre inscription."
+
+msgid "New e-mail address"
+msgstr "Nouvelle adresse e-mail"
+
+msgid "Replaces the confirmed address once it is confirmed."
+msgstr "Remplace l'adresse confirmée dès qu'elle est confirmée."
+
+msgid "Link to the new address sent"
+msgstr "Lien envoyé à la nouvelle adresse"
+
+msgid "Please confirm your new e-mail address"
+msgstr "Veuillez confirmer votre nouvelle adresse e-mail"
+
+msgid "Please open this link to confirm your new e-mail address:"
+msgstr "Veuillez ouvrir ce lien pour confirmer votre nouvelle adresse e-mail :"
+
+#, python-format
+msgid "Until then, your e-mails keep going to %(current)s."
+msgstr "D'ici là, vos e-mails continuent d'être envoyés à %(current)s."
+
+msgid "Your new e-mail address is confirmed and replaces the old one."
+msgstr "Votre nouvelle adresse e-mail est confirmée et remplace l'ancienne."
+
+msgid "You cannot remove your e-mail address, only replace it."
+msgstr "Vous ne pouvez pas supprimer votre adresse e-mail, seulement la remplacer."

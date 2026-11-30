@@ -29,10 +29,10 @@
     "required": "Pflichtfeld",
     "fieldRequired": "Dieses Feld ist erforderlich."
   },
-  "app": "Kampfrichter-Verwaltung",
+  "app": "SwissRef",
   "skipToMain": "Zum Hauptinhalt springen",
   "footer": {
-    "copyright": "Copyright © {{year}} von <author>{{name}}</author>"
+    "copyright": "Copyright © 2025–{{year}} von <sbeo>SBEO</sbeo> und <authors>Autoren</authors>"
   },
   "language": {
     "menu": "Sprache: {{language}}"
@@ -57,8 +57,9 @@
     "accountsWaiting": "Konten warten",
     "waiting": "wartend",
     "events": "Anlässe",
-    "pastEvents": "Vergangene Anlässe",
-    "newEvent": "Neuer Anlass"
+    "upcomingEvents": "Kommende",
+    "pastEvents": "Vergangene",
+    "newEvent": "Neu"
   },
   "titles": {
     "newEvent": "Neuer Anlass",
@@ -79,6 +80,8 @@
     "pendingAccounts": "Bestätigung ausstehend",
     "confirmEmail": "Bestätige deine E-Mail-Adresse",
     "setPassword": "Lege dein Passwort fest",
+    "forgotPassword": "Passwort vergessen",
+    "resetPassword": "Passwort zurücksetzen",
     "login": "Anmelden",
     "logout": "Abmelden",
     "register": "Registrieren"

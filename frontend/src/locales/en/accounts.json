@@ -21,7 +21,8 @@
     "sent": "We sent you a link.",
     "confirmed": "Confirmed",
     "notConfirmed": "Not confirmed",
-    "send": "Send confirmation link"
+    "send": "Send confirmation link",
+    "pending": "{{email}} replaces it once you confirm it with the link we sent there."
   },
   "register": {
     "doneTitle": "Please confirm your e-mail address",

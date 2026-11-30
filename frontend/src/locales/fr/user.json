@@ -2,7 +2,7 @@
   "profile": {
     "notifications": "M'envoyer un e-mail lorsque des comptes attendent une approbation",
     "notificationsHelp": "L'e-mail indique seulement combien de comptes sont en attente, sans noms.",
-    "emailHelp": "Une nouvelle adresse doit être confirmée à nouveau.",
+    "emailHelp": "Une adresse confirmée reste valable jusqu'à ce que vous confirmiez la nouvelle avec le lien que nous lui envoyons.",
     "personal": "Données personnelles",
     "contact": "Contact",
     "bank": "Coordonnées bancaires",

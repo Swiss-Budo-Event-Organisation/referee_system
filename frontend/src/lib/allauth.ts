@@ -232,3 +232,18 @@ export async function renameWebAuthn(id: number, name: string) {
 export async function deleteWebAuthn(ids: number[]) {
     return call("delete", "/account/authenticators/webauthn", { authenticators: ids });
 }
+
+// Password reset --------------------------------------------------------------
+
+/** Sends a link to reset the password to the address, if an account uses it. */
+export async function requestPasswordReset(email: string) {
+    return call("post", "/auth/password/request", { email }, { authenticated: false });
+}
+
+/**
+ * Sets a new password with the key from the link. Succeeds with a 401,
+ * since the user is not logged in afterwards.
+ */
+export async function resetPassword(key: string, password: string) {
+    return call("post", "/auth/password/reset", { key, password }, { authenticated: false });
+}

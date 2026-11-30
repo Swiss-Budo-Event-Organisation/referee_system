@@ -19,7 +19,7 @@ function page(results: unknown[], next: string | null = null, count = results.le
 }
 
 /** An own application for a competition starting the given number of days from now. */
-function application(id: number, name: string, days: number, has_invitation = false) {
+function application(id: number, name: string, days: number, has_invitation = false, can_cancel = !has_invitation) {
     const start = new Date(Date.now() + 1000 * 60 * 60 * 24 * days).toISOString();
     return {
         id,
@@ -27,6 +27,7 @@ function application(id: number, name: string, days: number, has_invitation = fa
         competition: id,
         status: has_invitation ? 2 : 0,
         has_invitation,
+        can_cancel,
         competition_overview: {
             id,
             start,
@@ -68,6 +69,23 @@ function renderPage() {
 }
 
 describe("ApplicationsList", () => {
+    it("withdraws an application until the invitation is sent", async () => {
+        responses["/api/applications/"] = page([
+            application(1, "Zurich Cup", 30),
+            application(2, "Swiss Open", 30, true),
+        ]);
+        (api.post as Mock).mockResolvedValue({ data: {} });
+        const user = userEvent.setup();
+        renderPage();
+
+        const open = (await screen.findByText(/Zurich Cup/)).closest(".card") as HTMLElement;
+        const invited = screen.getByText(/Swiss Open/).closest(".card") as HTMLElement;
+        expect(within(invited).queryByRole("button", { name: /^Withdraw/ })).not.toBeInTheDocument();
+        await user.click(within(open).getByRole("button", { name: /^Withdraw/ }));
+        await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Withdraw" }));
+        expect(api.post).toHaveBeenCalledWith("/api/applications/1/cancel/");
+    });
+
     it("filters the applications by tab and search", async () => {
         responses["/api/applications/"] = page([
             application(1, "Zurich Cup", 30),

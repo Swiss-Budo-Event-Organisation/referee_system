@@ -42,7 +42,7 @@
       "description": "You were not chosen when the invitation was sent."
     },
     "no_show": {
-      "label": "No Show",
+      "label": "No show",
       "description": "You were invited but did not attend."
     }
   },
@@ -117,6 +117,13 @@
     "applying": "Applying…",
     "apply": "Apply",
     "forDay": "for {{day}}"
+  },
+  "withdraw": {
+    "button": "Withdraw",
+    "title": "Withdraw your application for {{day}}?",
+    "body": "You cannot apply again for this day afterwards.",
+    "done": "Your application was withdrawn.",
+    "failed": "Your application could not be withdrawn."
   },
   "filter": {
     "title": "Advanced filter",

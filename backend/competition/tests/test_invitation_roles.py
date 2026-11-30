@@ -43,6 +43,7 @@ class InvitationRolesTestCase(TestCase):
         self.ben = referee("ben", "Ben", "Bein")
         self.cleo = referee("cleo", "Cleo", "Clinch")
         self.dan = referee("dan", "Dan", "Dojo")
+        self.eva = referee("eva", "Eva", "Erste")
 
     def save(self, *referees):
         return save_invitation(self.competition, referees, subject="Invitation")
@@ -102,6 +103,7 @@ class TestInvitedRefereeModel(InvitationRolesTestCase):
 class TestGroupedReferees(InvitationRolesTestCase):
     def test_groups_in_role_order_by_name(self):
         invitation = self.save(
+            (self.eva, Role.SPORT_COMMISSIONER),
             (self.dan, Role.EXAM_CANDIDATE),
             (self.cleo, Role.OBSERVER),
             self.ben,
@@ -116,11 +118,12 @@ class TestGroupedReferees(InvitationRolesTestCase):
                 ("observer", "Observers", [self.cleo]),
                 ("referee", "Referees", [self.anna, self.ben]),
                 ("exam_candidate", "Exam candidates", [self.dan]),
+                ("sport_commissioner", "Sport commissioners", [self.eva]),
             ],
         )
         self.assertEqual(
             invited_referees(invitation),
-            [self.invitor.referee, self.cleo, self.anna, self.ben, self.dan],
+            [self.invitor.referee, self.cleo, self.anna, self.ben, self.dan, self.eva],
         )
 
     def test_role_order_covers_every_role(self):

@@ -1,6 +1,6 @@
 {% load i18n %}{% autoescape off %}{% blocktranslate %}Dear {{ name }}{% endblocktranslate %}
 
-{% blocktranslate trimmed %}{{ inviter }} has created an account for you in the Referee Admin. Please open this link to set your password:{% endblocktranslate %}
+{% blocktranslate trimmed %}{{ inviter }} has created an account for you in SwissRef. Please open this link to set your password:{% endblocktranslate %}
 
 {{ url }}
 

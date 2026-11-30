@@ -33,7 +33,7 @@ PRODUCTION_ENV = {
     "SECRET_KEY": "x7Qp2LmZ9vR4tY8wK3nB6cF1hJ5dG0sA-uE_iO2pL9kM4nB7vC3xZ",
     "DOMAIN": "referee.example.ch",
     "EMAIL": "smtp+tls://mailer:pa%40ss@smtp.example.ch:587",
-    "DEFAULT_FROM_EMAIL": "Referee System <noreply@example.ch>",
+    "DEFAULT_FROM_EMAIL": "SwissRef <noreply@example.ch>",
     "DATABASE_URL": "sqlite:///:memory:",
     "ALTCHA_HMAC_KEY": "q8Wn3Ze5Rt7Yu1Io4Pa6Sd9Fg2Hj0Kl-Mn_Bv5Cx8Zq3Wr7Ty1Ui4Op",
 }

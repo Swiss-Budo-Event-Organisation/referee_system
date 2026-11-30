@@ -43,6 +43,7 @@ ROLE_ORDER = [
     Role.OBSERVER,
     Role.REFEREE,
     Role.EXAM_CANDIDATE,
+    Role.SPORT_COMMISSIONER,
     Role.CANDIDATE,
 ]
 ROLE_GROUP_LABELS = {
@@ -50,6 +51,7 @@ ROLE_GROUP_LABELS = {
     Role.OBSERVER: _("Observers"),
     Role.REFEREE: _("Referees"),
     Role.EXAM_CANDIDATE: _("Exam candidates"),
+    Role.SPORT_COMMISSIONER: _("Sport commissioners"),
     Role.CANDIDATE: _("Candidates"),
 }
 
@@ -255,6 +257,19 @@ def send_invitation(invitation: Invitation, sender=None, email=True) -> Invitati
 
         transaction.on_commit(lambda: send_invitation_mails.delay(invitation.pk))
     return invitation
+
+
+@transaction.atomic
+def cancel_application(application: Application) -> None:
+    """
+    The referee withdraws the application. It is also taken out of the
+    draft invitation, so that it is not invited when that is sent.
+    """
+    application.status = Status.CANCELLED
+    application.save(update_fields=["status", "modified"])
+    InvitedReferee.objects.filter(
+        application=application, invitation__sent__isnull=True
+    ).delete()
 
 
 def _name_key(referee: Referee):

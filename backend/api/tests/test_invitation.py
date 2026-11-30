@@ -110,6 +110,7 @@ class TestInvitationAccess(InvitationTestCase):
                 {"value": "observer", "label": "Observer"},
                 {"value": "referee", "label": "Referee"},
                 {"value": "exam_candidate", "label": "Exam candidate"},
+                {"value": "sport_commissioner", "label": "Sport commissioner"},
                 {"value": "candidate", "label": "Candidate"},
             ],
         )

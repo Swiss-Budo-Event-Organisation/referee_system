@@ -97,7 +97,7 @@ class TestCreatedUser(APITestCase):
     def test_language_given(self):
         user = self.create("de", language="fr")
         self.assertEqual(user.account.language, "fr")
-        self.assertEqual(mail.outbox[0].subject, "Invitation à Referee Admin")
+        self.assertEqual(mail.outbox[0].subject, "Invitation à SwissRef")
         self.assertIn("Votre nom d'utilisateur est", mail.outbox[0].body)
 
     def test_creators_language_by_default(self):
