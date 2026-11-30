@@ -15,7 +15,8 @@
     "usernameHelp": "Repris de l'adresse e-mail si laissé vide.",
     "examsHelp": "Facultatif. Ils sont enregistrés comme réussis, sans évaluation.",
     "creating": "Création…",
-    "submit": "Créer et inviter"
+    "submit": "Créer et inviter",
+    "languageHelp": "L'invitation est rédigée dans cette langue, de même que les e-mails suivants, jusqu'à ce que l'utilisateur en choisisse une autre."
   },
   "delete": {
     "done": "{{name}} a été supprimé·e.",
@@ -28,7 +29,9 @@
     "label": "Modifier l'utilisateur",
     "intro": "Ces données ne sont visibles par d'autres que si l'utilisateur les partage dans son profil.",
     "title": "Modifier {{name}}",
-    "loadFailed": "L'utilisateur n'a pas pu être chargé."
+    "loadFailed": "L'utilisateur n'a pas pu être chargé.",
+    "languageHelp": "Des e-mails que l'utilisateur reçoit. Elle change aussi lorsqu'il change lui-même de langue.",
+    "languageUnset": "Non définie (anglais)"
   },
   "security": {
     "intro": "Ces actions prennent effet immédiatement, sans enregistrement.",

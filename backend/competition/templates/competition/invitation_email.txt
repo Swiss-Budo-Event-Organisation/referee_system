@@ -1,12 +1,12 @@
-{% autoescape off %}{% if recipient %}Dear {{ recipient }}{% else %}Hello{% endif %}
+{% load i18n %}{% autoescape off %}{% if recipient %}{% blocktranslate %}Dear {{ recipient }}{% endblocktranslate %}{% else %}{% translate "Hello" %}{% endif %}
 {% if is_update %}
-This is an update of the invitation sent before. Only this invitation is valid.
+{% translate "This is an update of the invitation sent before. Only this invitation is valid." %}
 {% endif %}
 {% if message %}{{ message }}
 
 {% endif %}{{ event.name }}
-Date: {{ competition.start|date:"l, d.m.Y" }}, {{ competition.start|time:"H:i" }}–{{ end|time:"H:i" }}
-Location: {{ event.location.name }}, {{ event.location.address }}{% if competition.info %}
+{% translate "Date" %}: {{ competition.start|date:"l, d.m.Y" }}, {{ competition.start|time:"H:i" }}–{{ end|time:"H:i" }}
+{% translate "Location" %}: {{ event.location.name }}, {{ event.location.address }}{% if competition.info %}
 {{ competition.info }}{% endif %}
 {% for group in groups %}
 {{ group.label }} ({{ group.referees|length }}):

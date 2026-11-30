@@ -24,8 +24,10 @@ from django.core import mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
+from accounts.models import user_language
 from competition.models import Application
 from competition.models import Competition
 from competition.models import Invitation
@@ -264,7 +266,9 @@ def _name_key(referee: Referee):
 
 
 def _invited_with_roles(invitation: Invitation) -> list[tuple[Referee, str]]:
-    rows = invitation.invited_referees.select_related("application__user__user")
+    rows = invitation.invited_referees.select_related(
+        "application__user__user__account"
+    )
     return [(row.application.user, row.role) for row in rows.order_by()]
 
 
@@ -331,28 +335,30 @@ def _recipients(
     sender: User | None,
     copy_users: Iterable[User],
     copy_emails: Iterable[str],
-) -> list[tuple[str | None, str]]:
+) -> list[tuple[str | None, str, str]]:
     """
-    The name and address of everyone who gets the e-mail: the invited
-    referees, the sender and the further recipients, users or e-mail
-    addresses. Those without an address are left out, and nobody is listed
-    twice, ignoring case.
+    The name, address and language of everyone who gets the e-mail: the
+    invited referees, the sender and the further recipients, users or
+    e-mail addresses. Those without an address are left out, and nobody is
+    listed twice, ignoring case. Users get the e-mail in their language
+    (see accounts.models.user_language), further addresses in the sender's.
     """
-    candidates: list[tuple[str | None, str]] = [
-        (r.name, r.user.email) for r in referees
+    candidates: list[tuple[str | None, str, str]] = [
+        (r.name, r.user.email, user_language(r.user)) for r in referees
     ]
     users = list(copy_users)
     if sender is not None:
         users.insert(0, sender)
-    candidates += [(_user_name(u), u.email) for u in users]
-    candidates += [(None, email) for email in copy_emails]
+    candidates += [(_user_name(u), u.email, user_language(u)) for u in users]
+    sender_language = user_language(sender)
+    candidates += [(None, email, sender_language) for email in copy_emails]
 
     recipients = []
     seen = set()
-    for name, email in candidates:
+    for name, email, language in candidates:
         if email and email.lower() not in seen:
             seen.add(email.lower())
-            recipients.append((name, email))
+            recipients.append((name, email, language))
     return recipients
 
 
@@ -384,18 +390,23 @@ def _invitation_context(invitation: Invitation, recipient: str | None) -> dict:
     )
 
 
-def _mail(invitation, recipient, to, reply_to):
+def _mail(invitation, recipient, to, language, reply_to):
+    """
+    The e-mail to one recipient. The sender's subject and message stay as
+    written; the rest is in the recipient's language.
+    """
     context = _invitation_context(invitation, recipient)
+    with translation.override(language):
+        text = render_to_string("competition/invitation_email.txt", context)
+        html = render_to_string("competition/invitation_email.html", context)
     message = mail.EmailMultiAlternatives(
         subject=invitation.subject,
-        body=render_to_string("competition/invitation_email.txt", context),
+        body=text,
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[to],
         reply_to=reply_to,
     )
-    message.attach_alternative(
-        render_to_string("competition/invitation_email.html", context), "text/html"
-    )
+    message.attach_alternative(html, "text/html")
     return message
 
 
@@ -410,10 +421,13 @@ def invitation_mails(invitation: Invitation) -> list[mail.EmailMessage]:
     recipients = _recipients(
         invited_referees(invitation),
         sender,
-        invitation.send_copy.all(),
+        invitation.send_copy.select_related("account"),
         invitation.copy_emails,
     )
-    return [_mail(invitation, name, email, reply_to) for name, email in recipients]
+    return [
+        _mail(invitation, name, email, language, reply_to)
+        for name, email, language in recipients
+    ]
 
 
 def email_text(
@@ -446,7 +460,7 @@ def email_text(
     return {
         "subject": subject,
         "body": render_to_string("competition/invitation_email.txt", context),
-        "recipients": [email for _, email in recipients],
+        "recipients": [email for _name, email, _language in recipients],
         "missing_email": _missing(referees_in_order, copy_users),
     }
 

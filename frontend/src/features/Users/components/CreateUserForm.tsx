@@ -1,4 +1,5 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
+import { currentLanguage, type Language } from "../../../i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
@@ -11,12 +12,13 @@ import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { LicenseType } from "../../../lib/types";
 import HeldExamsFields from "../../Accounts/components/HeldExamsFields";
+import LanguageOptions from "./LanguageOptions";
 import { ExamRow, examsIncomplete, heldExaminations } from "../../Accounts/utils/HeldExams";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
 import { useHasPermission } from "../../User/hooks/useUserQueries";
 import { ADD_USERS, createUser, getCreateUserOptions, NewUserData } from "../utils/Users";
 
-type TextField = Exclude<keyof NewUserData, "examinations">;
+type TextField = Exclude<keyof NewUserData, "examinations" | "language">;
 
 const FIELDS: { name: TextField; type: string; required: boolean; help?: "emailHelp" | "usernameHelp" }[] = [
     { name: "first_name", type: "text", required: true },
@@ -30,7 +32,8 @@ const FIELDS: { name: TextField; type: string; required: boolean; help?: "emailH
  * users. The user is approved at once and gets an e-mail with a link to
  * set their password, then completes their profile on the first login.
  * Examinations they already passed may be recorded with them, for the
- * licenses the creator may record (see the API).
+ * licenses the creator may record (see the API). The e-mails are written
+ * in the language chosen, by default the one the creator sees.
  */
 function CreateUserForm() {
     const { t } = useTranslation(["users", "accounts", "common"]);
@@ -67,6 +70,7 @@ function CreateUserForm() {
         const data = {
             ...Object.fromEntries(FIELDS.map(({ name }) => [name, String(form.get(name) ?? "").trim()])),
             examinations: heldExaminations(exams),
+            language: String(form.get("language")) as Language,
         } as NewUserData;
         setSaving(true);
         setErrors({});
@@ -121,6 +125,21 @@ function CreateUserForm() {
                             />
                         </FormField>
                     ))}
+                    <FormField
+                        id="new-user-language"
+                        label={t("common:fields.language")}
+                        errors={errors.language}
+                        help={t("create.languageHelp")}
+                    >
+                        <Form.Select
+                            name="language"
+                            defaultValue={currentLanguage()}
+                            isInvalid={Boolean(errors.language)}
+                            disabled={saving}
+                        >
+                            <LanguageOptions />
+                        </Form.Select>
+                    </FormField>
                 </Row>
                 {showExams && (
                     <fieldset className="mb-4">

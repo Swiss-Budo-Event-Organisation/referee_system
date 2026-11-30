@@ -1,4 +1,4 @@
-import i18n, { locale } from "../../../i18n";
+import i18n, { locale, type Language } from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 import { AddressType } from "../../../lib/types";
 import { HeldExamination } from "../../Accounts/utils/Accounts";
@@ -46,6 +46,8 @@ export type ManagedUserType = {
     phone: string;
     mobile: string;
     dob: string | null;
+    /** Of the user's e-mails; empty until set. */
+    language: Language | "";
     /** Null unless the current user is a staff member who may reset it. */
     security: SecurityType | null;
 };
@@ -65,6 +67,8 @@ export type NewUserData = {
     email: string;
     username: string;
     examinations: HeldExamination[];
+    /** Of the invitation and later e-mails. */
+    language: Language;
 };
 
 /** What the form to create users may offer: the licenses one may record examinations for. */

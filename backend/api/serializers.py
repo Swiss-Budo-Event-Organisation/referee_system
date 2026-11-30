@@ -247,8 +247,8 @@ class ManagedUserSerializer(serializers.ModelSerializer):
     """
     What those who may change other users edit from the user list: the
     name, username, e-mail address, phone numbers and date of birth, shared
-    or not. The address, IBAN, sharing choices, password and permissions
-    stay with the user and the admin.
+    or not, and the language of their e-mails. The address, IBAN, sharing
+    choices, password and permissions stay with the user and the admin.
 
     Staff members also see which second factors the user set up (security),
     to reset them; for others it is null.
@@ -261,6 +261,12 @@ class ManagedUserSerializer(serializers.ModelSerializer):
         source="referee.mobile", max_length=25, allow_blank=True, required=False
     )
     dob = serializers.DateField(source="referee.dob", allow_null=True, required=False)
+    language = serializers.ChoiceField(
+        Account.Language.choices,
+        source="account.language",
+        allow_blank=True,
+        required=False,
+    )
     security = serializers.SerializerMethodField()
 
     class Meta:
@@ -274,6 +280,7 @@ class ManagedUserSerializer(serializers.ModelSerializer):
             "phone",
             "mobile",
             "dob",
+            "language",
             "security",
         ]
         read_only_fields = ["id"]
@@ -294,9 +301,13 @@ class ManagedUserSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         referee_data = validated_data.pop("referee", {})
+        account_data = validated_data.pop("account", {})
         for field, value in validated_data.items():
             setattr(instance, field, value)
         instance.save()
         if referee_data:
             UserSerializer._update_referee(instance, referee_data)
+        if "language" in account_data:
+            instance.account.language = account_data["language"]
+            instance.account.save(update_fields=["language"])
         return instance

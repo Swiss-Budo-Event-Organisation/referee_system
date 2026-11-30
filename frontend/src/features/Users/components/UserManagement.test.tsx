@@ -23,6 +23,7 @@ const MANAGED = {
     phone: "031 000 00 00",
     mobile: "",
     dob: null,
+    language: "" as "" | "en" | "de" | "fr",
     security: null as SecurityType | null,
 };
 
@@ -91,6 +92,11 @@ describe("Managing users from the list", () => {
         await user.clear(dialog.getByLabelText("First name"));
         await user.type(dialog.getByLabelText("First name"), "Beatrice");
         await user.type(dialog.getByLabelText("Mobile phone number"), "079 111 11 11");
+        // Without a language, the user gets English e-mails.
+        const language = dialog.getByLabelText("Language");
+        expect(language).toHaveDisplayValue("Not set (English)");
+        await user.selectOptions(language, "Français");
+        expect(dialog.queryByRole("option", { name: "Not set (English)" })).not.toBeInTheDocument();
         await user.click(dialog.getByRole("button", { name: "Save" }));
 
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -102,6 +108,7 @@ describe("Managing users from the list", () => {
             phone: "031 000 00 00",
             mobile: "079 111 11 11",
             dob: null,
+            language: "fr",
         });
     });
 

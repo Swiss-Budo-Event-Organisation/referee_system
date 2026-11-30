@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { Header } from "./Header";
-import { getRequest } from "../lib/api";
+import api, { getRequest } from "../lib/api";
+import i18n, { LANGUAGE_KEY } from "../i18n";
 import { UserContext } from "../layouts/UserContext";
 import { logInAs } from "../test/utils";
 
@@ -13,9 +14,9 @@ vi.mock("../lib/api", () => {
     return { default: api, api, getRequest: vi.fn() };
 });
 
-function renderHeader(permissions: string[], pending: unknown[], path = "/") {
+function renderHeader(permissions: string[], pending: unknown[], path = "/", account?: object) {
     (getRequest as Mock).mockImplementation(async (url: string) => {
-        if (url === "/api/user/7") return { id: 7, username: "john", first_name: "John", permissions };
+        if (url === "/api/user/7") return { id: 7, username: "john", first_name: "John", permissions, account };
         if (url === "/api/accounts/pending/") return pending;
         throw new Error(`Unexpected request ${url}`);
     });
@@ -39,7 +40,10 @@ function renderHeader(permissions: string[], pending: unknown[], path = "/") {
 }
 
 describe("Header", () => {
-    beforeEach(() => logInAs(7));
+    beforeEach(() => {
+        vi.clearAllMocks();
+        logInAs(7);
+    });
 
     /** Opens the users menu and returns it. */
     async function openUsersMenu(name: string | RegExp = "Users") {
@@ -97,5 +101,25 @@ describe("Header", () => {
         expect(menu.getByRole("link", { name: "All users" })).toBeInTheDocument();
         expect(menu.queryByRole("link", { name: /Pending accounts/ })).not.toBeInTheDocument();
         expect(getRequest).not.toHaveBeenCalledWith("/api/accounts/pending/", expect.anything());
+    });
+
+    describe("language", () => {
+        const account = { onboarded: true, email_confirmed: true, approval_notifications: "never" };
+
+        it("shows the language saved on the profile", async () => {
+            renderHeader([], [], "/", { ...account, language: "fr" });
+            expect(await screen.findByRole("button", { name: "Langue : Français" })).toBeInTheDocument();
+            expect(localStorage.getItem(LANGUAGE_KEY)).toBe("fr");
+            expect(api.patch).not.toHaveBeenCalled();
+        });
+
+        it("saves the language shown on a profile without one", async () => {
+            await i18n.changeLanguage("de");
+            renderHeader([], [], "/", { ...account, language: "" });
+            await waitFor(() =>
+                expect(api.patch).toHaveBeenCalledWith("/api/user/7/", { account: { language: "de" } }),
+            );
+            expect(screen.getByRole("button", { name: "Sprache: Deutsch" })).toBeInTheDocument();
+        });
     });
 });

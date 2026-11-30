@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from accounts.models import Account
+from accounts.models import request_language
 from accounts.models import unconfirmed_registrations
 from accounts.permissions import can_approve
 from accounts.tokens import check_password_token
@@ -30,18 +31,20 @@ class AccountSerializer(serializers.ModelSerializer):
     """
     The account state in the user's full profile: whether the e-mail address
     is confirmed (a changed address starts unconfirmed), whether the user
-    completed the onboarding, and, for staff members, how they want to hear
-    about accounts awaiting approval.
+    completed the onboarding, for staff members how they want to hear about
+    accounts awaiting approval, and the language of the interface and the
+    e-mails.
     """
 
     email_confirmed = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Account
-        fields = ["onboarded", "email_confirmed", "approval_notifications"]
+        fields = ["onboarded", "email_confirmed", "approval_notifications", "language"]
         extra_kwargs = {
             "onboarded": {"required": False},
             "approval_notifications": {"required": False},
+            "language": {"required": False},
         }
 
 
@@ -121,7 +124,11 @@ class RegistrationSerializer(serializers.ModelSerializer):
             Q(username__iexact=validated_data["username"])
             | Q(email__iexact=validated_data["email"])
         ).delete()
-        return User.objects.create_user(is_active=False, **validated_data)
+        user = User.objects.create_user(is_active=False, **validated_data)
+        # E-mails follow the language the person registered in.
+        user.account.language = request_language()
+        user.account.save(update_fields=["language"])
+        return user
 
 
 class PendingAccountSerializer(serializers.ModelSerializer):
@@ -211,7 +218,8 @@ class CreateUserSerializer(serializers.ModelSerializer):
     e-mail address are needed. The username is taken from the address
     unless one is given. The user is approved at once, has no password
     until they set one with the link in the invitation, and completes their
-    profile on the first login.
+    profile on the first login. The invitation is written in the language
+    given, or else in the creator's.
 
     Examinations the user already passed may be recorded with them, as on
     approval, without a grade. The creator must be able to record each of
@@ -224,10 +232,21 @@ class CreateUserSerializer(serializers.ModelSerializer):
     last_name = serializers.CharField(max_length=150)
     username = serializers.CharField(max_length=150, required=False, allow_blank=True)
     examinations = HeldExaminationSerializer(many=True, required=False, write_only=True)
+    language = serializers.ChoiceField(
+        Account.Language.choices, required=False, write_only=True
+    )
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "first_name", "last_name", "examinations"]
+        fields = [
+            "id",
+            "username",
+            "email",
+            "first_name",
+            "last_name",
+            "examinations",
+            "language",
+        ]
         read_only_fields = ["id"]
         # The username is checked below, so that it may be left empty.
         extra_kwargs = {"username": {"validators": []}}
@@ -274,6 +293,7 @@ class CreateUserSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         creator = self.context["request"].user
         examinations = validated_data.pop("examinations", [])
+        language = validated_data.pop("language", None) or request_language()
         if not validated_data.get("username"):
             validated_data["username"] = free_username(validated_data["email"])
         user = User.objects.create_user(password=None, **validated_data)
@@ -281,7 +301,8 @@ class CreateUserSerializer(serializers.ModelSerializer):
         account.approved_by = creator
         # Created active, so the signal counted the user as onboarded.
         account.onboarded = False
-        account.save(update_fields=["approved_by", "onboarded"])
+        account.language = language
+        account.save(update_fields=["approved_by", "onboarded", "language"])
         for exam in examinations:
             Examination.objects.create(candidate=user.referee, passed=True, **exam)
         return user

@@ -100,9 +100,30 @@ describe("CreateUserForm", () => {
             email: "nina.newbie@example.com",
             username: "",
             examinations: [],
+            // By default, the language the creator sees.
+            language: "en",
         });
         // Without licenses to record, there is no examination section.
         expect(screen.queryByRole("group", { name: "Examinations already passed" })).not.toBeInTheDocument();
+    });
+
+    it("writes the invitation in the language chosen", async () => {
+        withPermissions(["auth.add_user"]);
+        (api.post as Mock).mockResolvedValue({ data: { id: 12, username: "nina.newbie" } });
+        const user = userEvent.setup();
+        renderAt("/users/new", <CreateUserForm />);
+
+        await user.type(await screen.findByLabelText(/^First name/), "Nina");
+        await user.type(screen.getByLabelText(/^Last name/), "Newbie");
+        await user.type(screen.getByLabelText(/^E-mail address/), "nina.newbie@example.com");
+        const language = screen.getByLabelText("Language");
+        expect(language).toHaveValue("en");
+        expect(language).toHaveAccessibleDescription(/The invitation is written in this language/);
+        await user.selectOptions(language, "Deutsch");
+        await user.click(screen.getByRole("button", { name: "Create and invite" }));
+
+        expect(await screen.findByText("The user list")).toBeInTheDocument();
+        expect(api.post).toHaveBeenCalledWith("/api/accounts/users/", expect.objectContaining({ language: "de" }));
     });
 
     it("records examinations the user already passed", async () => {

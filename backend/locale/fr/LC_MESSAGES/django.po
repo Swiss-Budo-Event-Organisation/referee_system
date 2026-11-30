@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: referee_system\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 17:45+0100\n"
+"POT-Creation-Date: 2026-11-30 18:17+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -11,6 +11,24 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Please confirm your registration"
+msgstr "Veuillez confirmer votre inscription"
+
+msgid "Your account has been approved"
+msgstr "Votre compte a été approuvé"
+
+msgid "You have been invited to the Referee Admin"
+msgstr "Invitation à Referee Admin"
+
+msgid "Set a new password for the Referee Admin"
+msgstr "Définir un nouveau mot de passe pour Referee Admin"
+
+msgid "Please confirm your e-mail address"
+msgstr "Veuillez confirmer votre adresse e-mail"
+
+msgid "Accounts awaiting approval"
+msgstr "Comptes en attente d'approbation"
 
 msgid "The username and/or password you specified are not correct."
 msgstr "Le nom d'utilisateur et/ou le mot de passe ne sont pas corrects."
@@ -70,6 +88,13 @@ msgstr "E-mail sur les comptes en attente d'approbation"
 msgid "Only sent to members of the commission."
 msgstr "Envoyé uniquement aux membres de la commission."
 
+msgid "Language"
+msgstr "Langue"
+
+msgid "Of the interface and the e-mails. E-mails are English if unset."
+msgstr ""
+"De l'interface et des e-mails. Sans indication, les e-mails sont en anglais."
+
 msgid "Account"
 msgstr "Compte"
 
@@ -95,6 +120,116 @@ msgstr ""
 
 msgid "This link is invalid, has expired or was already used."
 msgstr "Ce lien est invalide, a expiré ou a déjà été utilisé."
+
+#, python-format
+msgid "Dear %(name)s"
+msgstr "Bonjour %(name)s"
+
+msgid ""
+"Your account has been approved. Please open this link to confirm your e-mail "
+"address and complete your profile:"
+msgstr ""
+"Votre compte a été approuvé. Veuillez ouvrir ce lien pour confirmer votre "
+"adresse e-mail et compléter votre profil :"
+
+msgid "The link is valid for 14 days."
+msgstr "Le lien est valable 14 jours."
+
+msgid ""
+"Your account has been approved. You can now log in and complete your profile:"
+msgstr ""
+"Votre compte a été approuvé. Vous pouvez maintenant vous connecter et "
+"compléter votre profil :"
+
+msgid "Please open this link to confirm your e-mail address:"
+msgstr "Veuillez ouvrir ce lien pour confirmer votre adresse e-mail :"
+
+msgid ""
+"The link is valid for 14 days. If you did not ask for it, you can ignore this"
+" e-mail."
+msgstr ""
+"Le lien est valable 14 jours. Si vous ne l'avez pas demandé, vous pouvez "
+"ignorer cet e-mail."
+
+msgid ""
+"Thank you for registering. Please open this link to confirm your e-mail "
+"address:"
+msgstr ""
+"Merci de votre inscription. Veuillez ouvrir ce lien pour confirmer votre "
+"adresse e-mail :"
+
+#, python-format
+msgid ""
+"The link is valid for %(hours)s hours; registrations that are not confirmed "
+"by then are deleted. Once you have confirmed your address, a member of the "
+"commission reviews your account. We will send you an e-mail as soon as it is "
+"approved; until then you cannot log in. Registrations that are not approved "
+"are deleted after %(days)s days."
+msgstr ""
+"Le lien est valable %(hours)s heures ; les inscriptions qui ne sont pas "
+"confirmées d'ici là sont supprimées. Une fois votre adresse confirmée, un "
+"membre de la commission examine votre compte. Nous vous enverrons un e-mail "
+"dès qu'il sera approuvé ; d'ici là, vous ne pouvez pas vous connecter. Les "
+"inscriptions qui ne sont pas approuvées sont supprimées après %(days)s jours."
+
+msgid "If you did not register, you can ignore this e-mail."
+msgstr "Si vous ne vous êtes pas inscrit, vous pouvez ignorer cet e-mail."
+
+#, python-format
+msgid ""
+"%(inviter)s has created an account for you in the Referee Admin. Please open "
+"this link to set your password:"
+msgstr ""
+"%(inviter)s vous a créé un compte dans Referee Admin. Veuillez ouvrir ce lien"
+" pour définir votre mot de passe :"
+
+#, python-format
+msgid ""
+"Your username is %(username)s. After setting your password you will be asked "
+"to complete your profile."
+msgstr ""
+"Votre nom d'utilisateur est %(username)s. Une fois votre mot de passe défini,"
+" il vous sera demandé de compléter votre profil."
+
+msgid "The link is valid for 14 days and can be used once."
+msgstr "Le lien est valable 14 jours et ne peut être utilisé qu'une fois."
+
+#, python-format
+msgid "%(sender)s sent you a link to set a new password for the Referee Admin:"
+msgstr ""
+"%(sender)s vous a envoyé un lien pour définir un nouveau mot de passe pour "
+"Referee Admin :"
+
+#, python-format
+msgid ""
+"Your username is %(username)s. Your current password keeps working until you "
+"set a new one."
+msgstr ""
+"Votre nom d'utilisateur est %(username)s. Votre mot de passe actuel reste "
+"valable jusqu'à ce que vous en définissiez un nouveau."
+
+msgid ""
+"The link is valid for 14 days and can be used once. It no longer works once "
+"another link is sent."
+msgstr ""
+"Le lien est valable 14 jours et ne peut être utilisé qu'une fois. Il ne "
+"fonctionne plus dès qu'un autre lien est envoyé."
+
+msgid "Hello"
+msgstr "Bonjour"
+
+#, python-format
+msgid "%(count)s account is awaiting approval:"
+msgid_plural "%(count)s accounts are awaiting approval:"
+msgstr[0] "%(count)s compte attend une approbation :"
+msgstr[1] "%(count)s comptes attendent une approbation :"
+
+msgid ""
+"You get this e-mail because you subscribed to it. You can change this on the "
+"page above."
+msgstr ""
+"Vous recevez cet e-mail parce que vous vous y êtes abonné. Vous pouvez "
+"modifier cela sur la page ci-dessus."
 
 msgid "You may not see the accounts awaiting approval."
 msgstr ""
@@ -592,6 +727,23 @@ msgstr "Un jour de compétition avec des candidatures ne peut pas être retiré.
 msgid "Each referee can be listed only once."
 msgstr "Chaque arbitre ne peut figurer qu'une fois."
 
+#, python-format
+msgid "Dear %(recipient)s"
+msgstr "Bonjour %(recipient)s"
+
+msgid ""
+"This is an update of the invitation sent before. Only this invitation is "
+"valid."
+msgstr ""
+"Ceci est une mise à jour de la convocation envoyée précédemment. Seule cette "
+"convocation est valable."
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Location"
+msgstr "Lieu"
+
 msgid "Street"
 msgstr "Rue"
 
@@ -615,9 +767,6 @@ msgstr "Adresses"
 
 msgid "Description"
 msgstr "Description"
-
-msgid "Location"
-msgstr "Lieu"
 
 msgid "Locations"
 msgstr "Lieux"

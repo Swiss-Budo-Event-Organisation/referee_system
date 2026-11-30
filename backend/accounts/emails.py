@@ -1,28 +1,37 @@
 """
 The e-mails about registrations. Mails to staff members only contain the
 number of accounts awaiting approval, never names or addresses.
+
+Each e-mail is written in the language of its recipient (see
+accounts.models.user_language).
 """
 
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.template.loader import render_to_string
+from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import PENDING_DAYS
 from accounts.models import UNCONFIRMED_HOURS
 from accounts.models import Account
 from accounts.models import notified_approvers
 from accounts.models import pending_users
+from accounts.models import user_language
 from accounts.tokens import confirmation_url
 from accounts.tokens import registration_confirmation_url
 from accounts.tokens import set_password_url
 
 
-def _queue(template: str, subject: str, to: str, **context) -> None:
+def _queue(template: str, subject: str, to: User, **context) -> None:
     from accounts.tasks import send_plain_mail
 
-    body = render_to_string(f"accounts/{template}.txt", context)
-    transaction.on_commit(lambda: send_plain_mail.delay(subject, body, [to]))
+    with translation.override(user_language(to)):
+        subject = str(subject)
+        body = render_to_string(f"accounts/{template}.txt", context)
+    address = to.email
+    transaction.on_commit(lambda: send_plain_mail.delay(subject, body, [address]))
 
 
 def _name(user: User) -> str:
@@ -33,8 +42,8 @@ def confirm_registration(user: User) -> None:
     """The link a new registration confirms its address with."""
     _queue(
         "confirm_registration",
-        "Please confirm your registration",
-        user.email,
+        _("Please confirm your registration"),
+        user,
         name=_name(user),
         url=registration_confirmation_url(user),
         hours=UNCONFIRMED_HOURS,
@@ -46,8 +55,8 @@ def account_approved(user: User) -> None:
     if user.email:
         _queue(
             "account_approved",
-            "Your account has been approved",
-            user.email,
+            _("Your account has been approved"),
+            user,
             name=_name(user),
             # Registrations confirmed their address already.
             url=None if user.account.email_confirmed else confirmation_url(user),
@@ -59,8 +68,8 @@ def invitation(user: User, inviter: User) -> None:
     """Invite a user someone created: they set a password, then log in."""
     _queue(
         "invitation",
-        "You have been invited to the Referee Admin",
-        user.email,
+        _("You have been invited to the Referee Admin"),
+        user,
         name=_name(user),
         inviter=_name(inviter),
         username=user.username,
@@ -72,8 +81,8 @@ def password_link(user: User, sender: User) -> None:
     """A staff member sent a user a link to set a new password."""
     _queue(
         "password_link",
-        "Set a new password for the Referee Admin",
-        user.email,
+        _("Set a new password for the Referee Admin"),
+        user,
         name=_name(user),
         sender=_name(sender),
         username=user.username,
@@ -85,8 +94,8 @@ def confirm_email(user: User) -> None:
     if user.email:
         _queue(
             "confirm_email",
-            "Please confirm your e-mail address",
-            user.email,
+            _("Please confirm your e-mail address"),
+            user,
             name=_name(user),
             url=confirmation_url(user),
         )
@@ -105,8 +114,8 @@ def notify_staff(frequency: str) -> int:
     for member in staff:
         _queue(
             "pending_accounts",
-            "Accounts awaiting approval",
-            member.email,
+            _("Accounts awaiting approval"),
+            member,
             count=count,
             url=f"{settings.FRONTEND_URL}/users/pending",
         )

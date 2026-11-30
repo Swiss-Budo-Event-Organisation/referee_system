@@ -9,6 +9,10 @@ from allauth.mfa.adapter import DefaultMFAAdapter
 from cryptography.fernet import Fernet
 from cryptography.fernet import MultiFernet
 from django.conf import settings
+from django.utils import translation
+from django.utils.translation import get_language
+
+from accounts.models import user_language
 
 
 class AccountAdapter(DefaultAccountAdapter):
@@ -18,6 +22,14 @@ class AccountAdapter(DefaultAccountAdapter):
         the account for approval, so allauth's own signup stays closed.
         """
         return False
+
+    def send_mail(self, template_prefix, email, context):
+        """
+        allauth's e-mails to a user, such as a password reset, are written
+        in their language, or else in the language of the request.
+        """
+        with translation.override(user_language(context.get("user"), get_language())):
+            super().send_mail(template_prefix, email, context)
 
 
 def fallback_key() -> str:
