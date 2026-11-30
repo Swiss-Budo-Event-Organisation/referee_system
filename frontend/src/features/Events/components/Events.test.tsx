@@ -161,6 +161,40 @@ describe("CompetitionDetail", () => {
         expect(screen.getByText("Mats: 4")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: /^Apply/ })).toBeInTheDocument();
     });
+
+    it("shows the own application instead of Apply, and withdraws it", async () => {
+        (api.post as Mock).mockResolvedValue({ data: {} });
+        const user = userEvent.setup();
+        renderAt(
+            <CompetitionDetail
+                competition={{ ...competition, own_application: { id: 8, status: 0, can_cancel: true } }}
+            />,
+            "/events/1",
+        );
+
+        expect(await screen.findByText("Applied")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Apply/ })).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: /^Withdraw/ }));
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog).toHaveTextContent("You cannot apply again for this day afterwards.");
+        await user.click(within(dialog).getByRole("button", { name: "Withdraw" }));
+
+        expect(api.post).toHaveBeenCalledWith("/api/applications/8/cancel/");
+        expect(await screen.findByText("Your application was withdrawn.")).toBeInTheDocument();
+    });
+
+    it("can't withdraw once the invitation is sent", async () => {
+        renderAt(
+            <CompetitionDetail
+                competition={{ ...competition, own_application: { id: 8, status: 2, can_cancel: false } }}
+            />,
+            "/events/1",
+        );
+
+        expect(await screen.findByText("Invited")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Withdraw/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Apply/ })).not.toBeInTheDocument();
+    });
 });
 
 describe("EventDetail", () => {

@@ -118,6 +118,13 @@
     "apply": "Apply",
     "forDay": "for {{day}}"
   },
+  "withdraw": {
+    "button": "Withdraw",
+    "title": "Withdraw your application for {{day}}?",
+    "body": "You cannot apply again for this day afterwards.",
+    "done": "Your application was withdrawn.",
+    "failed": "Your application could not be withdrawn."
+  },
   "filter": {
     "title": "Advanced filter",
     "intro": "Narrows down the past events together with the search. Every field is optional.",

@@ -259,6 +259,19 @@ def send_invitation(invitation: Invitation, sender=None, email=True) -> Invitati
     return invitation
 
 
+@transaction.atomic
+def cancel_application(application: Application) -> None:
+    """
+    The referee withdraws the application. It is also taken out of the
+    draft invitation, so that it is not invited when that is sent.
+    """
+    application.status = Status.CANCELLED
+    application.save(update_fields=["status", "modified"])
+    InvitedReferee.objects.filter(
+        application=application, invitation__sent__isnull=True
+    ).delete()
+
+
 def _name_key(referee: Referee):
     return (
         referee.user.last_name.lower(),

@@ -291,6 +291,17 @@ class Application(models.Model):
             f"({self.competition.start.date()}) by {self.user.name}"
         )
 
+    def can_be_cancelled(self) -> bool:
+        """
+        Whether the referee may still withdraw the application: until an
+        invitation is sent, which invites or declines it.
+        """
+        return self.status in (
+            self.Status.APPLIED,
+            self.Status.SELECTED,
+            self.Status.NOTSELECTED,
+        )
+
 
 class Invitation(models.Model):
     """

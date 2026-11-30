@@ -15,6 +15,7 @@ from accounts.views import SendConfirmationView
 from accounts.views import SendPasswordLinkView
 from accounts.views import SetPasswordView
 from api.views import AddressView
+from api.views import CancelOwnApplicationView
 from api.views import CompetitionApplicationsView
 from api.views import CompetitionAttendanceView
 from api.views import CompetitionGradesView
@@ -175,6 +176,11 @@ urlpatterns = [
         "applications/<int:pk>/",
         DetailOwnApplicationView.as_view(),
         name="application-detail",
+    ),
+    path(
+        "applications/<int:pk>/cancel/",
+        CancelOwnApplicationView.as_view(),
+        name="application-cancel",
     ),
     path(
         "applications/<int:pk>/invitation/",

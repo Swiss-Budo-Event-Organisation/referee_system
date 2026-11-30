@@ -886,3 +886,6 @@ msgstr "Jemand hat verlangt, das Passwort deines Kontos für den Referee Admin z
 
 msgid "The link can be used once. If you did not ask for it, you can ignore this e-mail."
 msgstr "Der Link kann einmal verwendet werden. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren."
+
+msgid "The invitation was already sent. Ask the invitor to cancel your application."
+msgstr "Das Aufgebot wurde bereits verschickt. Bitte die einladende Person, dich abzumelden."

@@ -118,6 +118,13 @@
     "apply": "Anmelden",
     "forDay": "für {{day}}"
   },
+  "withdraw": {
+    "button": "Abmelden",
+    "title": "Deine Anmeldung für {{day}} zurückziehen?",
+    "body": "Danach kannst du dich für diesen Tag nicht mehr anmelden.",
+    "done": "Deine Anmeldung wurde zurückgezogen.",
+    "failed": "Deine Anmeldung konnte nicht zurückgezogen werden."
+  },
   "filter": {
     "title": "Erweiterter Filter",
     "intro": "Schränkt die vergangenen Anlässe zusammen mit der Suche ein. Alle Felder sind freiwillig.",

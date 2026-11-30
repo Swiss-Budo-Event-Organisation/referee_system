@@ -4,10 +4,11 @@ import { Link } from "react-router-dom";
 import i18n from "../../../i18n";
 import { Alert, Button, Card, CardBody, CardHeader, CardText, CardTitle, Form, InputGroup, Nav } from "react-bootstrap";
 import { ApplicationType, CompetitionOverviewType } from "../../../lib/types";
-import { extractTime, formattedDateRange } from "../../../lib/helper";
+import { extractDay, extractTime, formattedDateRange } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { LocationAddress } from "../../../components/Location";
 import StatusBadge from "../../Events/components/StatusBadge";
+import WithdrawButton from "../../Events/components/WithdrawButton";
 import { applicationStatusClass, applicationStatusInfo } from "../../Events/utils/Application";
 import { useApplicationQuery } from "../hooks/useUserQueries";
 import { APPLICATION_TABS, ApplicationTab, filterApplications, tabTitle } from "../utils/Applications";
@@ -192,10 +193,13 @@ function Application({ app, grade }: { app: ApplicationType; grade?: GradeType }
                         {competition.info && <CardText className="mb-1">{competition.info}</CardText>}
                         {description && <CardText className="small mb-0">{description}</CardText>}
                     </div>
-                    {(app.has_invitation || grade) && (
+                    {(app.has_invitation || grade || app.can_cancel) && (
                         <div className="ms-auto d-flex flex-wrap gap-2">
                             {grade && <ShowGrade grade={grade} title={competition.event.name} />}
                             {app.has_invitation && <ShowInvitation application={app.id} />}
+                            {app.can_cancel && (
+                                <WithdrawButton application={app.id} day={extractDay(competition.start)} />
+                            )}
                         </div>
                     )}
                 </CardBody>

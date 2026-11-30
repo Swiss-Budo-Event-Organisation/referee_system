@@ -47,6 +47,14 @@ export type CompetitionType = {
     can_invite?: boolean;
     /** Whether the user may confirm the attendance and grade (head referee, staff). */
     can_confirm_attendance?: boolean;
+    /** The user's own application for the competition, if any. */
+    own_application?: OwnApplicationSummary | null;
+};
+export type OwnApplicationSummary = {
+    id: number;
+    status: number;
+    /** Whether the user may still withdraw it: until the invitation is sent. */
+    can_cancel: boolean;
 };
 export type LicenseType = {
     id: number;
@@ -67,6 +75,8 @@ export type ApplicationType = {
     status: number;
     /** Whether the invitation sent last invites this application. */
     has_invitation?: boolean;
+    /** Whether the user may still withdraw it: until the invitation is sent. */
+    can_cancel?: boolean;
     /** The competition applied for, in the user's own applications. */
     competition_overview?: CompetitionOverviewType;
 };
