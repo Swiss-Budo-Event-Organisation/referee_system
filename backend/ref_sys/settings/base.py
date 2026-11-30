@@ -160,6 +160,10 @@ ACCOUNT_SIGNUP_FIELDS = ["username*", "email", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
+# Users who forgot their password request a link by e-mail
+# (accounts/templates/account/email/password_reset_key_*). Its subject has no
+# prefix, like the other e-mails.
+ACCOUNT_EMAIL_SUBJECT_PREFIX = ""
 # allauth's built-in rate limits (login, failed logins, MFA codes) stay on.
 
 # django-allauth: headless API and JWTs

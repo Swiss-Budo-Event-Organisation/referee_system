@@ -79,6 +79,8 @@
     "pendingAccounts": "Bestätigung ausstehend",
     "confirmEmail": "Bestätige deine E-Mail-Adresse",
     "setPassword": "Lege dein Passwort fest",
+    "forgotPassword": "Passwort vergessen",
+    "resetPassword": "Passwort zurücksetzen",
     "login": "Anmelden",
     "logout": "Abmelden",
     "register": "Registrieren"

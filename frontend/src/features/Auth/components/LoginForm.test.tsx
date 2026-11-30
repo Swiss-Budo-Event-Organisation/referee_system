@@ -45,6 +45,11 @@ beforeEach(() => {
 });
 
 describe("LoginForm", () => {
+    it("links to the password reset", () => {
+        renderLogin();
+        expect(screen.getByRole("link", { name: "Forgot your password?" })).toHaveAttribute("href", "/forgot-password");
+    });
+
     it("sends the form token and the empty honeypot", async () => {
         (login as Mock).mockResolvedValue({ status: 200, meta: { access_token: makeToken(7) } });
         const user = userEvent.setup();

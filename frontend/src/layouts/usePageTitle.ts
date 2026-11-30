@@ -23,6 +23,8 @@ const TITLES: [RegExp, string][] = [
     [/^\/users\/pending$/, "pendingAccounts"],
     [/^\/confirm-email$/, "confirmEmail"],
     [/^\/set-password$/, "setPassword"],
+    [/^\/forgot-password$/, "forgotPassword"],
+    [/^\/reset-password$/, "resetPassword"],
     [/^\/login$/, "login"],
     [/^\/logout$/, "logout"],
     [/^\/register$/, "register"],

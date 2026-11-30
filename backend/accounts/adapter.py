@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+from urllib.parse import quote
 
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.core import context
@@ -30,6 +31,10 @@ class AccountAdapter(DefaultAccountAdapter):
         """
         with translation.override(user_language(context.get("user"), get_language())):
             super().send_mail(template_prefix, email, context)
+
+    def get_reset_password_from_key_url(self, key):
+        """The link of a password reset opens the frontend's reset page."""
+        return f"{settings.FRONTEND_URL}/reset-password?key={quote(key)}"
 
 
 def fallback_key() -> str:

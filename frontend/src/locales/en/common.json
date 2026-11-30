@@ -79,6 +79,8 @@
     "pendingAccounts": "Accounts awaiting approval",
     "confirmEmail": "Confirm your e-mail address",
     "setPassword": "Set your password",
+    "forgotPassword": "Forgot your password",
+    "resetPassword": "Reset your password",
     "login": "Log in",
     "logout": "Log out",
     "register": "Register"

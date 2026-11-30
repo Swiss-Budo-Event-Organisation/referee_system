@@ -218,7 +218,10 @@ function LoginForm({ next }: { next: string | null }) {
                         </Button>
                     )}
                 </div>
-                <p className="mt-4 mb-0">
+                <p className="mt-4 mb-2">
+                    <Link to="/forgot-password">{t("login.forgotPassword")}</Link>
+                </p>
+                <p className="mb-0">
                     {t("login.noAccount")} <Link to={"/register" + destination}>{t("login.register")}</Link>
                 </p>
             </Form>

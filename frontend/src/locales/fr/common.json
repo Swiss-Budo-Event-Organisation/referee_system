@@ -79,6 +79,8 @@
     "pendingAccounts": "Comptes en attente d'approbation",
     "confirmEmail": "Confirmez votre adresse e-mail",
     "setPassword": "Définissez votre mot de passe",
+    "forgotPassword": "Mot de passe oublié",
+    "resetPassword": "Réinitialiser votre mot de passe",
     "login": "Connexion",
     "logout": "Déconnexion",
     "register": "Inscription"
