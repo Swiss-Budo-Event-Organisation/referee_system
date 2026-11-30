@@ -18,13 +18,6 @@ const EXPIRY_MARGIN = 30;
 let accessToken: string | null = null;
 let refreshing: Promise<string | null> | null = null;
 
-/** The former login (djangorestframework-simplejwt) kept its tokens here. */
-export function removeLegacyTokens() {
-    localStorage.removeItem("access");
-    localStorage.removeItem("refresh");
-}
-removeLegacyTokens();
-
 type Claims = { sub?: string; exp?: number };
 
 function decode(token: string): Claims | null {

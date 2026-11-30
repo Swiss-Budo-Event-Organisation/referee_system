@@ -3,16 +3,10 @@ Roles of the invited referees: one head referee per invitation, the order
 in which the roles are listed and who is the head referee of a competition.
 """
 
-from datetime import timedelta
-
 from django.contrib.auth.models import AnonymousUser
 from django.db import IntegrityError
-from django.db import connection
 from django.db import transaction
-from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase
-from django.test import TransactionTestCase
-from django.utils import timezone
 
 from api.tests.helpers import make_competition
 from api.tests.helpers import make_event
@@ -213,89 +207,3 @@ class TestInvitationFormSerializer(InvitationRolesTestCase):
             [{"referee": self.anna.pk, "role": "head_referee"}], send=True
         )
         self.assertTrue(serializer.is_valid(), serializer.errors)
-
-
-class TestRolesMigration(TransactionTestCase):
-    """The invited referees and the head referee move into InvitedReferee."""
-
-    # Every migration test flushes the database afterwards; this restores
-    # the data of the data migrations (licenses, categories) beforehand.
-    serialized_rollback = True
-
-    before = [
-        ("competition", "0012_category_admins_address_permissions"),
-        ("referee", "0010_referee_optional_phone_mobile"),
-    ]
-    after = [
-        ("competition", "0013_invited_referee_roles"),
-        ("referee", "0010_referee_optional_phone_mobile"),
-    ]
-
-    def migrate(self, targets):
-        executor = MigrationExecutor(connection)
-        executor.loader.build_graph()
-        executor.migrate(targets)
-        return executor.loader.project_state(targets).apps
-
-    def tearDown(self):
-        executor = MigrationExecutor(connection)
-        executor.migrate(executor.loader.graph.leaf_nodes())
-        super().tearDown()
-
-    def test_copies_the_invited_and_the_head_referee(self):
-        apps = self.migrate(self.before)
-        User = apps.get_model("auth", "User")
-        Referee = apps.get_model("referee", "Referee")
-        RefereeLicense = apps.get_model("referee", "RefereeLicense")
-        Address = apps.get_model("helper", "Address")
-        Location = apps.get_model("helper", "Location")
-        Event = apps.get_model("competition", "Event")
-        Competition = apps.get_model("competition", "Competition")
-        Application = apps.get_model("competition", "Application")
-        Invitation = apps.get_model("competition", "Invitation")
-
-        referees = [
-            Referee.objects.create(user=User.objects.create(username=name))
-            for name in ("head", "other", "invitor")
-        ]
-        head, other, invitor = referees
-        location = Location.objects.create(
-            name="Dojo", address=Address.objects.create(street="Main", city="Bern")
-        )
-        now = timezone.now()
-        event = Event.objects.create(
-            name="Event", location=location, start=now, slug="event"
-        )
-        competition = Competition.objects.create(
-            event=event,
-            invitor=invitor,
-            desired_level=RefereeLicense.objects.first(),
-            start=now,
-            duration=timedelta(hours=8),
-            head_referee=head,
-        )
-        applications = [
-            Application.objects.create(user=r, competition=competition)
-            for r in (head, other)
-        ]
-        invitation = Invitation.objects.create(
-            competition=competition, subject="Invitation", head_referee=head
-        )
-        invitation.invited.add(*applications)
-
-        apps = self.migrate(self.after)
-        InvitedReferee = apps.get_model("competition", "InvitedReferee")
-        roles = dict(
-            InvitedReferee.objects.filter(invitation_id=invitation.pk).values_list(
-                "application__user_id", "role"
-            )
-        )
-        self.assertEqual(roles, {head.pk: "head_referee", other.pk: "referee"})
-        Invitation = apps.get_model("competition", "Invitation")
-        self.assertEqual(Invitation.objects.get(pk=invitation.pk).invited.count(), 2)
-
-        apps = self.migrate(self.before)
-        Invitation = apps.get_model("competition", "Invitation")
-        restored = Invitation.objects.get(pk=invitation.pk)
-        self.assertEqual(restored.head_referee_id, head.pk)
-        self.assertEqual(restored.invited.count(), 2)

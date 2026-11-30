@@ -1,16 +1,13 @@
 """The bot protection of registration and login (accounts.guard)."""
 
-import importlib
 import time
 
 import altcha
-from django.apps import apps
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.cache import cache
 from django.test import RequestFactory
 from django.test import SimpleTestCase
-from django.test import TestCase
 from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
@@ -19,7 +16,6 @@ from rest_framework.test import APITestCase
 from accounts import guard
 from accounts.guard import FormProblem
 from accounts.guard import Purpose
-from accounts.models import pending_users
 from api.tests.helpers import guard_fields
 from api.tests.helpers import login_data
 from api.tests.helpers import make_user
@@ -273,21 +269,3 @@ class TestLoginGuard(APITestCase):
         response = self.login()
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(response.json()["data"]["flows"][-1]["id"], "mfa_authenticate")
-
-
-class TestMigration(TestCase):
-    def test_waiting_registrations_stay_waiting(self):
-        migration = importlib.import_module(
-            "accounts.migrations.0005_confirm_waiting_registrations"
-        )
-        waiting = User.objects.create_user(
-            "waiting", email="waiting@example.com", is_active=False
-        )
-        member = make_user("member", email="member@example.com")
-        self.assertEqual(list(pending_users()), [])
-
-        migration.confirm_waiting(apps, None)
-
-        self.assertEqual(list(pending_users()), [waiting])
-        member.account.refresh_from_db()
-        self.assertEqual(member.account.confirmed_email, "")
