@@ -1235,7 +1235,9 @@ describe("App", () => {
     it("shows the profile", async () => {
         logIn();
         renderApp("/profile");
-        expect(await screen.findByRole("heading", { name: "John Doe (john)" })).toBeInTheDocument();
+        expect(await screen.findByText("John Doe (john)")).toBeInTheDocument();
+        // The name is a subtitle, not a second heading.
+        expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["Profile"]);
         expect(await screen.findByText("Address", { selector: ".card-title" })).toBeInTheDocument();
         expect(await screen.findByText(/Regional \(2024-05-01\)/)).toBeInTheDocument();
         expect(screen.getByText(", passed")).toBeInTheDocument();

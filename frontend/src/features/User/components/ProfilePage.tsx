@@ -157,9 +157,9 @@ function ProfilePage({ pk }: { pk: number }) {
 
     return (
         <>
-            <h2 className="text-break">
+            <p className="lead text-body-secondary text-break mb-4">
                 {data.first_name} {data.last_name} ({data.username})
-            </h2>
+            </p>
             <Stack gap={2}>
                 <ProfileSection
                     {...editable("personal")}
