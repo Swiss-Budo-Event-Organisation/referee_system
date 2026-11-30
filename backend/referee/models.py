@@ -1,7 +1,7 @@
 from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
 from django.db import models
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _
 
 from helper.models import Address
 from helper.models import Category
@@ -16,7 +16,7 @@ class RefereeLicense(Category):
         related_query_name="child",
         null=True,
         blank=True,
-        verbose_name=_("next higher license"),
+        verbose_name=_("Next higher license"),
     )
     examiners = models.ForeignKey(
         Group,
@@ -69,7 +69,7 @@ class Referee(models.Model):
         user (User): User this profile belongs to
         address (Address): Living address of the person, personal to them
             (see Address); it is deleted once the referee no longer uses it
-        dob (Date): Date of Birth of the person
+        dob (Date): Date of birth of the person
         share_email, share_phone, share_mobile, share_dob, share_address
             (bool): Whether other users may see that piece of information. The
             IBAN is never shared; only staff members and the invitors of the
@@ -86,7 +86,7 @@ class Referee(models.Model):
         related_query_name="domiciled",
     )
     dob = models.DateField(
-        verbose_name=_("Date of Birth"),
+        verbose_name=_("Date of birth"),
         blank=True,
         null=True,
     )
@@ -124,7 +124,8 @@ class Referee(models.Model):
     )
 
     class Meta:
-        verbose_name = _("Referee Profile")
+        verbose_name = _("Referee profile")
+        verbose_name_plural = _("Referee profiles")
         order_with_respect_to = "user"
 
     def __str__(self) -> str:
@@ -179,7 +180,7 @@ class Referee(models.Model):
 class Examination(models.Model):
     """
     Examination
-    Classe to store information on an examination
+    Class to store information on an examination
 
     Fields:
         candidate (Referee): Candidate who took the exam
@@ -215,9 +216,9 @@ class Examination(models.Model):
         related_name="examined",
         null=True,
         blank=True,
-        verbose_name=_("Chief Examiner"),
+        verbose_name=_("Chief examiner"),
     )
-    date = models.DateField(verbose_name=_("Examination Date"))
+    date = models.DateField(verbose_name=_("Examination date"))
     competition = models.ForeignKey(
         "competition.Competition",
         on_delete=models.SET_NULL,

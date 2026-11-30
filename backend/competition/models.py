@@ -50,8 +50,8 @@ class CompetitionCategory(Category):
     )
 
     class Meta:
-        verbose_name = _("Competition CAtegory")
-        verbose_name_plural = _("Competition Categories")
+        verbose_name = _("Competition category")
+        verbose_name_plural = _("Competition categories")
 
 
 class Event(models.Model):
@@ -137,25 +137,25 @@ class Competition(models.Model):
     category = models.ManyToManyField(CompetitionCategory, verbose_name=_("Category"))
     info = models.TextField(verbose_name=_("Information"), blank=True)
     referees = models.IntegerField(
-        verbose_name=_("Number of Referees"),
+        verbose_name=_("Number of referees"),
         validators=[MinValueValidator(1), MaxValueValidator(100)],
         blank=True,
         null=True,
     )
     observers = models.IntegerField(
-        verbose_name=_("Number of Observers"),
+        verbose_name=_("Number of observers"),
         validators=[MinValueValidator(1), MaxValueValidator(25)],
         blank=True,
         null=True,
     )
     application_open = models.DateTimeField(
-        verbose_name=_("Registration Open"), blank=True, null=True
+        verbose_name=_("Registration opens"), blank=True, null=True
     )
     application_close = models.DateTimeField(
-        verbose_name=_("Registration Close"), blank=True, null=True
+        verbose_name=_("Registration closes"), blank=True, null=True
     )
     application = models.BooleanField(
-        verbose_name=_("Allow Registration"), default=True
+        verbose_name=_("Allow registration"), default=True
     )
     created = models.DateTimeField(auto_now_add=True)
     modified = models.DateTimeField(auto_now=True)
@@ -218,20 +218,22 @@ class Accommodation(models.Model):
         PRIVATE = 0, _("Private")
         SINGLE_S = 1, _("Single room (surcharge)")
         DOUBLE = 2, _("Double room")
-        TIRPLE = 3, _("Triple room")
+        TRIPLE = 3, _("Triple room")
         SINGLE = 10, _("Single room")
         DORM = 11, _("Dorm")
 
     event = models.ForeignKey(
         Event, on_delete=models.CASCADE, related_name="accommodations"
     )
-    name = models.CharField(max_length=240, verbose_name=_("Name of Accommodation"))
+    name = models.CharField(max_length=240, verbose_name=_("Name of accommodation"))
     start = models.DateTimeField(
-        blank=True, null=True, verbose_name=_("Earliest Check-in")
+        blank=True, null=True, verbose_name=_("Earliest check-in")
     )
-    end = models.DateTimeField(blank=True, null=True, verbose_name=_("Lates Check-out"))
+    end = models.DateTimeField(
+        blank=True, null=True, verbose_name=_("Latest check-out")
+    )
     type = models.IntegerField(
-        verbose_name=_("Room Type"),
+        verbose_name=_("Room type"),
         choices=RoomType,
         default=RoomType.DOUBLE,
     )
@@ -249,7 +251,7 @@ class Accommodation(models.Model):
 
 class Application(models.Model):
     class Status(models.IntegerChoices):
-        NOSHOW = -4, _("No Show")
+        NOSHOW = -4, _("No show")
         DECLINED = -3, _("Declined")
         CANCELLED = -2, _("Cancelled")
         NOTSELECTED = -1, _("Not selected")
@@ -265,10 +267,10 @@ class Application(models.Model):
         Accommodation, on_delete=models.PROTECT, blank=True, null=True
     )
     accommodation_arrival = models.DateField(
-        verbose_name=_("Arrival Day"), blank=True, null=True
+        verbose_name=_("Arrival day"), blank=True, null=True
     )
     accommodation_departure = models.DateField(
-        verbose_name=_("Departure Day"), blank=True, null=True
+        verbose_name=_("Departure day"), blank=True, null=True
     )
     accommodation_remark = models.TextField(verbose_name=_("Information"), blank=True)
     competition = models.ForeignKey(
@@ -308,7 +310,7 @@ class Invitation(models.Model):
     previous_invitation = models.OneToOneField(
         "self",
         on_delete=models.SET_NULL,
-        verbose_name=_("previous invitation"),
+        verbose_name=_("Previous invitation"),
         blank=True,
         null=True,
         related_name="updated_invitation",

@@ -486,10 +486,10 @@ msgstr "Admin-Gruppe"
 msgid "Observer group"
 msgstr "Beobachtergruppe"
 
-msgid "Competition CAtegory"
+msgid "Competition category"
 msgstr "Wettkampfkategorie"
 
-msgid "Competition Categories"
+msgid "Competition categories"
 msgstr "Wettkampfkategorien"
 
 msgid "Name"
@@ -513,19 +513,19 @@ msgstr "Leer lassen, um auch Kandidaten ohne Lizenz zuzulassen."
 msgid "Category"
 msgstr "Kategorie"
 
-msgid "Number of Referees"
+msgid "Number of referees"
 msgstr "Anzahl Kampfrichter"
 
-msgid "Number of Observers"
+msgid "Number of observers"
 msgstr "Anzahl Beobachter"
 
-msgid "Registration Open"
+msgid "Registration opens"
 msgstr "Anmeldung ab"
 
-msgid "Registration Close"
+msgid "Registration closes"
 msgstr "Anmeldeschluss"
 
-msgid "Allow Registration"
+msgid "Allow registration"
 msgstr "Anmeldung erlauben"
 
 msgid "Competition"
@@ -552,16 +552,16 @@ msgstr "Einzelzimmer"
 msgid "Dorm"
 msgstr "Schlafsaal"
 
-msgid "Name of Accommodation"
+msgid "Name of accommodation"
 msgstr "Name der Unterkunft"
 
-msgid "Earliest Check-in"
+msgid "Earliest check-in"
 msgstr "Früheste Ankunft"
 
-msgid "Lates Check-out"
+msgid "Latest check-out"
 msgstr "Späteste Abreise"
 
-msgid "Room Type"
+msgid "Room type"
 msgstr "Zimmertyp"
 
 msgid "Accommodation"
@@ -569,9 +569,6 @@ msgstr "Unterkunft"
 
 msgid "Accommodations"
 msgstr "Unterkünfte"
-
-msgid "No Show"
-msgstr "Nicht erschienen"
 
 msgid "Declined"
 msgstr "Abgelehnt"
@@ -591,10 +588,10 @@ msgstr "Aufgeboten"
 msgid "Participated"
 msgstr "Teilgenommen"
 
-msgid "Arrival Day"
+msgid "Arrival day"
 msgstr "Anreisetag"
 
-msgid "Departure Day"
+msgid "Departure day"
 msgstr "Abreisetag"
 
 msgid "Application"
@@ -603,7 +600,7 @@ msgstr "Anmeldung"
 msgid "Applications"
 msgstr "Anmeldungen"
 
-msgid "previous invitation"
+msgid "Previous invitation"
 msgstr "vorheriges Aufgebot"
 
 msgid "Further recipients (users)"
@@ -776,7 +773,7 @@ msgstr "Beschreibung"
 msgid "Locations"
 msgstr "Orte"
 
-msgid "next higher category"
+msgid "Next higher category"
 msgstr "nächsthöhere Kategorie"
 
 msgid "Categories"
@@ -785,7 +782,7 @@ msgstr "Kategorien"
 msgid "This is a personal address."
 msgstr "Dies ist eine persönliche Adresse."
 
-msgid "next higher license"
+msgid "Next higher license"
 msgstr "nächsthöhere Lizenz"
 
 msgid "Examiner group"
@@ -800,7 +797,7 @@ msgstr "Kampfrichterlizenz"
 msgid "Referee licenses"
 msgstr "Kampfrichterlizenzen"
 
-msgid "Date of Birth"
+msgid "Date of birth"
 msgstr "Geburtsdatum"
 
 msgid "IBAN"
@@ -842,16 +839,19 @@ msgstr "Adresse teilen"
 msgid "Other users may see your personal address."
 msgstr "Andere Benutzer dürfen deine persönliche Adresse sehen."
 
-msgid "Referee Profile"
+msgid "Referee profile"
 msgstr "Kampfrichterprofil"
+
+msgid "Referee profiles"
+msgstr "Kampfrichterprofile"
 
 msgid "License"
 msgstr "Lizenz"
 
-msgid "Chief Examiner"
+msgid "Chief examiner"
 msgstr "Hauptprüfer"
 
-msgid "Examination Date"
+msgid "Examination date"
 msgstr "Prüfungsdatum"
 
 msgid "The competition the exam was taken at, if any."

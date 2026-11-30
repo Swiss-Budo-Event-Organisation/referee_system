@@ -42,7 +42,7 @@
       "description": "You were not chosen when the invitation was sent."
     },
     "no_show": {
-      "label": "No Show",
+      "label": "No show",
       "description": "You were invited but did not attend."
     }
   },

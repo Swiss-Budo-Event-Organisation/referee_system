@@ -14,6 +14,7 @@ from django.conf import settings
 from django.contrib.auth.models import Group
 from django.test import SimpleTestCase
 from django.urls import reverse
+from django.utils import translation
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -21,6 +22,8 @@ from api.tests.helpers import make_competition
 from api.tests.helpers import make_event
 from api.tests.helpers import make_user
 from competition.models import Application
+from helper.models import Address
+from referee.models import Referee
 
 PLACEHOLDER = re.compile(r"%\(\w+\)[sdr]")
 
@@ -102,6 +105,18 @@ class TestRequestLanguage(APITestCase):
         error = response.json()["errors"][0]
         self.assertEqual(error["code"], "form_expired")
         self.assertTrue(error["message"].startswith("Dieses Formular ist abgelaufen."))
+
+
+class TestModelLabels(SimpleTestCase):
+    def test_translated_in_active_language(self):
+        """The labels are looked up when shown, not when the models load."""
+        for model, field, german in (
+            (Referee, "dob", "Geburtsdatum"),
+            (Address, "street", "Strasse"),
+        ):
+            label = model._meta.get_field(field).verbose_name
+            with translation.override("de"):
+                self.assertEqual(str(label), german)
 
 
 def entries(path: Path):
