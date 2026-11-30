@@ -12,7 +12,8 @@ type StatusDefinition = {
 
 /**
  * Application.Status in the backend, furthest along first. The one place
- * that says how each status looks and what it means.
+ * that says how each status looks and what it means. The colours are
+ * repeated in $application-statuses in styles/_tokens.scss for the cards.
  */
 export const APPLICATION_STATUS: Record<number, StatusDefinition> = {
     3: {

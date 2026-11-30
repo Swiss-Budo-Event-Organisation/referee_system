@@ -44,6 +44,7 @@ uv run manage.py test       # tests, no other services needed
   ```sh
   cd frontend && npm run format && npm run lint
   ```
+- **Design:** follow the [design guideline](frontend/DESIGN.md): tokens, status colours, components, navigation within 5 clicks, Swiss conventions. Update it together with changes to the design.
 - **Accessibility:** the frontend tests run [axe](https://github.com/dequelabs/axe-core) on the main pages with `expectNoAxeViolations()` from `src/test/axe.ts`. Use it in tests of new pages. jsdom can't check colour contrast, so check new colours in both themes by hand.
 - **Texts and translations:** the interface is in English, German (Swiss spelling, "du") and French ("vous"). Content entered by users stays as written.
   - **Frontend:** texts are in `frontend/src/locales/<language>/<area>.json`. Add each new text to all three languages; a test fails if one is missing.

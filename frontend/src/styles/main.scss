@@ -1,9 +1,9 @@
-$blue: rgba(0, 114, 188, 1);
+@import "tokens";
 body {
-    padding-top: 5rem;
+    padding-top: $header-offset;
 }
 #root {
-    min-height: calc(100vh - 5rem);
+    min-height: calc(100vh - #{$header-offset});
     display: flex;
     flex-direction: column;
 }
@@ -28,49 +28,41 @@ main {
         color: var(--bs-#{$variant}-text-emphasis);
     }
 }
-.no-show,
-.declined,
-.cancelled,
-.not-selected,
-.applied,
-.selected,
-.invited,
-.participated {
-    border-radius: 0.5rem;
-    border-width: 3px;
+/* The classes of all application cards, and of those with the given colour. */
+@function status-cards($variant: null) {
+    $selectors: ();
+    @each $class, $colour in $application-statuses {
+        @if $variant == null or $colour == $variant {
+            $selectors: append($selectors, ".#{$class}", comma);
+        }
+    }
+    @return $selectors;
+}
+#{status-cards()} {
+    border-radius: $status-card-radius;
+    border-width: $status-card-border-width;
     overflow: hidden;
 }
-.participated,
-.invited {
-    @include application-status(success);
+@each $variant in $application-status-variants {
+    $cards: status-cards($variant);
+    @if length($cards) > 0 {
+        #{$cards} {
+            @include application-status($variant);
+        }
+    }
 }
-.selected {
-    @include application-status(info);
-}
-.applied {
-    @include application-status(primary);
-}
-.declined {
-    @include application-status(warning);
-}
-.no-show {
-    @include application-status(danger);
-}
-.not-selected,
-.cancelled {
-    @include application-status(secondary);
+#{status-cards(secondary)} {
     border-color: var(--bs-border-color);
     .card-body {
         color: var(--bs-secondary-color);
     }
 }
-.invited,
-.participated {
+#{status-cards(success)} {
     .card-body {
         background-color: var(--bs-success-bg-subtle);
     }
 }
-.no-show .card-body {
+#{status-cards(danger)} .card-body {
     background-color: var(--bs-danger-bg-subtle);
 }
 .cancelled .card-title {

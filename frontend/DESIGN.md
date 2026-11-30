@@ -1,0 +1,155 @@
+# Design guideline
+
+How the Referee System looks and behaves, and the rules that keep it that way. It describes the current design; new work follows it, and changes to the design change this file in the same pull request.
+
+**Contents:** [Principles](#principles) · [Tokens](#tokens) · [Colour and themes](#colour-and-themes) · [Status colours](#status-colours) · [Typography](#typography) · [Layout](#layout) · [Components](#components) · [Navigation and the 5-click rule](#navigation-and-the-5-click-rule) · [Fewer choices](#fewer-choices) · [Swiss conventions](#swiss-conventions) · [Checklist](#checklist) · [Changes](#changes)
+
+## Principles
+
+1. **Clear before clever.** Plain words, familiar controls, one way to do a thing.
+2. **One main action per view.** Everything else is secondary or out of sight until needed.
+3. **Shallow navigation.** Every option is reachable in at most 5 clicks, through at most one menu level.
+4. **The same in both themes.** Light and dark carry the same meaning with the same colours.
+5. **Precise and complete.** Three languages, keyboard and screen reader, every state (loading, empty, error) designed.
+
+## Tokens
+
+The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)). Our own values are named in [`src/styles/_tokens.scss`](src/styles/_tokens.scss); everything else is Bootstrap's.
+
+| Token                       | Value            | Use                                               |
+| --------------------------- | ---------------- | ------------------------------------------------- |
+| `$blue`                     | `rgb(0 114 188)` | Brand colour; Bootstrap derives `primary` from it |
+| `$header-offset`            | `5rem`           | Space for the fixed navigation bar                |
+| `$status-card-radius`       | `0.5rem`         | Corners of application cards                      |
+| `$status-card-border-width` | `3px`            | Coloured border of application cards              |
+| `$application-statuses`     | map              | Colour of each application status, see below      |
+
+- **Do** use Bootstrap utilities (`mb-3`, `gap-2`, `text-body-secondary`) and theme variables (`var(--bs-success-bg-subtle)`).
+- **Don't** write colours, sizes or spacing as raw values in components or `style={…}`. Add a token if Bootstrap has none.
+
+## Colour and themes
+
+- Two themes, light and dark, set with `data-bs-theme` on `<html>` ([`MainLayout.tsx`](src/layouts/MainLayout.tsx)). The default follows the system setting; the user's choice is kept in the browser and on the profile ([`ThemeToggle.tsx`](src/components/ThemeToggle.tsx)).
+- Use only Bootstrap's semantic colours (`primary`, `secondary`, `success`, `info`, `warning`, `danger`) and their theme variables (`-bg-subtle`, `-border-subtle`, `-text-emphasis`). They adapt to the theme by themselves ([Bootstrap colour modes](https://getbootstrap.com/docs/5.3/customize/color-modes/)).
+- Surfaces: page `bg-body`, bars and footer `bg-body-tertiary` with a border, cards with Bootstrap's default border.
+- Contrast meets [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/#contrast-minimum): 4.5:1 for text, 3:1 for icons and borders that carry meaning. jsdom can't test it, so check new colours by hand in both themes.
+
+## Status colours
+
+One meaning per colour, everywhere in the app. Same variant in light and dark; Bootstrap's theme variables adjust the shade.
+
+| Colour           | Meaning               | Used for                                                                              |
+| ---------------- | --------------------- | ------------------------------------------------------------------------------------- |
+| `success` green  | Done, confirmed       | Application _participated_, _invited_; attendance recorded; e-mail confirmed; approve |
+| `info` cyan      | Chosen, informational | Application _selected_; passkey; informational notes                                  |
+| `primary` blue   | Waiting, in progress  | Application _applied_; main actions                                                   |
+| `warning` yellow | Needs attention       | Application _declined_; attendance missing; e-mail unconfirmed                        |
+| `danger` red     | Problem, irreversible | Application _no-show_; errors; delete; count of accounts waiting for approval         |
+| `secondary` grey | Inactive, closed      | Application _not selected_, _cancelled_ (title struck through)                        |
+
+Rules:
+
+- **Colour is never the only signal.** Pair it with text and, for states, an icon (see `ATTENDANCE_STATE` in [`PastEvents.ts`](src/features/Events/utils/PastEvents.ts)).
+- **Badges on `warning` and `info` use dark text** (`text="dark"`), as [`StatusBadge.tsx`](src/features/Events/components/StatusBadge.tsx) does.
+- **A new application status** is added in `APPLICATION_STATUS` ([`Application.ts`](src/features/Events/utils/Application.ts)) and in `$application-statuses` ([`_tokens.scss`](src/styles/_tokens.scss)); the card styles follow from the map.
+- Don't introduce a seventh status colour. If a state fits none of the six, it probably needs text, not colour.
+
+## Typography
+
+- Bootstrap's system font stack; no web fonts.
+- One `h1` per page, the page title (the browser title comes from [`usePageTitle.ts`](src/layouts/usePageTitle.ts)), then `h2` for sections and card titles, `h3` for sub-sections. Don't skip levels.
+- Sentence case for titles, buttons and labels ("Add competition day", not "Add Competition Day"). No text in capitals, except language codes.
+- Emphasis with `fw-semibold`; secondary text with `text-body-secondary` or `small`.
+
+## Layout
+
+- Fixed navigation bar on top, content in a Bootstrap `container`, footer at the bottom ([`MainLayout.tsx`](src/layouts/MainLayout.tsx)).
+- Mobile first. The navigation collapses below `lg`; forms are one column on phones.
+- Spacing from Bootstrap's scale only (`1`–`5`): `gap-2` between buttons, `mb-3` between fields, `mb-4` / `mt-4` between sections.
+- Cards are the main container for a unit of content (an event, a competition, a profile section).
+
+## Components
+
+Use the existing component before writing a new one. At most 5 variants each.
+
+| Component                                                                                              | Purpose                                  | Variants / rules                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button                                                                                                 | Start an action                          | `primary` (the one main action), `outline-primary` (other actions), `outline-secondary` / `secondary` (cancel, back, reset), `outline-danger` → `danger` (delete, then confirm), `link` (in text)  |
+| [`SubmitButton`](src/components/SubmitButton.tsx)                                                      | Submit a form                            | Shows a spinner while busy and ignores further clicks; keeps focus                                                                                                                                 |
+| Badge / [`StatusBadge`](src/features/Events/components/StatusBadge.tsx)                                | Show a status or a count                 | Status colours above; counts as `rounded-pill`                                                                                                                                                     |
+| Alert                                                                                                  | Tell about the page's state              | `danger` errors, `warning` attention, `success` done, `info` / `secondary` notes. Form errors as a summary with `data-error-summary`, focused by [`useFocusOnError`](src/hooks/useFocusOnError.ts) |
+| Toast                                                                                                  | Confirm an action done in the background | `success`, `warning`; closes after 10 s ([`MainLayout.tsx`](src/layouts/MainLayout.tsx))                                                                                                           |
+| Card / [`CollapsibleCard`](src/components/CollapsibleCard.tsx)                                         | Group content                            | Collapsible for optional or long content                                                                                                                                                           |
+| Modal / [`ConfirmModal`](src/components/ConfirmModal.tsx) via [`useConfirm`](src/hooks/useConfirm.tsx) | Focused task or confirmation             | Cancel left (`secondary`), action right                                                                                                                                                            |
+| [`FormField`](src/features/Events/components/FormField.tsx)                                            | Label, input, help and error             | Required fields marked with `*`                                                                                                                                                                    |
+| Tabs                                                                                                   | Switch between views of one list         | At most 4 tabs                                                                                                                                                                                     |
+| [`LoadingIndicator`](src/components/LoadingIndicator.tsx)                                              | Data is loading                          | Every query shows loading, empty and error                                                                                                                                                         |
+| [`CopyButton`](src/components/CopyButton.tsx)                                                          | Copy a value                             | Confirms the copy                                                                                                                                                                                  |
+| Icons                                                                                                  | Support a label                          | [Bootstrap Icons](https://icons.getbootstrap.com/), `aria-hidden="true"`; an icon-only control has a `visually-hidden` label                                                                       |
+
+## Navigation and the 5-click rule
+
+**Rule:** from the start page, every screen and every control is reachable in at most **5 clicks**. The final _Save_ or _Confirm_ is not counted. On a phone, opening the collapsed menu adds one click.
+
+How the structure keeps it short:
+
+- The top bar has at most 5 entries, plus language, theme and the account menu ([`Header.tsx`](src/components/Header.tsx)).
+- At most one level of dropdown menus. No nested menus.
+- Actions on an item sit on the item's page or card, not in the top bar.
+- At most one modal at a time; the re-authentication modal is the only one that may open over another.
+- Destructive actions need exactly one confirmation.
+- The active page is marked in the bar (`aria-current="page"`).
+
+Click map (desktop, logged in, starting on _Events_):
+
+| Clicks | Where                                                | Path                                    |
+| ------ | ---------------------------------------------------- | --------------------------------------- |
+| 0      | Events                                               | Start page                              |
+| 1      | Past events · New event · Event                      | Bar · Bar · Event card                  |
+| 1–2    | Language · Theme                                     | Language menu → language · Theme button |
+| 2      | Edit event · Event details · Invitation · Attendance | Event → button                          |
+| 2      | Profile · Applications · Security · Log out          | Account menu → item                     |
+| 2      | All users · Add user · Pending accounts              | Users menu → item                       |
+| 3      | Change an application's status                       | Event → application menu → status       |
+| 3      | Grades (entered on the page)                         | Event → Attendance → Next               |
+| 3      | Edit or delete a user · Approve an account           | Users menu → page → button              |
+| 3      | Add a security key, a one-time-password app          | Account menu → Security → button        |
+| 4      | Notes on a grade                                     | Event → Attendance → Next → Notes       |
+| 4      | Attendance of a past event                           | Past events → Attendance                |
+
+The deepest path is 4 clicks on a desktop and 5 on a phone. A new screen that needs more is a sign to put it closer to where it is used.
+
+## Fewer choices
+
+- **Show only what the user may do.** Pages and actions without permission are left out, not disabled (as the _Users_ menu does).
+- **Show what's needed now, reveal the rest.** Optional details in collapsible cards, rarely used actions in the item's menu.
+- **Good defaults.** Pre-fill and pre-select what most users choose.
+- **One main button.** If two actions look equally important, one of them isn't.
+- **No settings for what the design can decide.**
+
+## Swiss conventions
+
+- **Languages:** English, German and French. Every text in all three ([`src/locales/`](src/locales/)). German in Swiss spelling, with "ss" instead of "ß" and "du"; French with "vous" ([Federal Chancellery, _Rechtschreibleitfaden_](https://www.bk.admin.ch/dam/bk/de/dokumente/sprachdienste/sprachdienst_de/rechtschreibleitfaden-2017.pdf.download.pdf/rechtschreibleitfaden-2017.pdf)). User content stays as written.
+- **Locales:** `de-CH`, `fr-CH`, `en-GB` ([`src/i18n/index.ts`](src/i18n/index.ts)). Format dates, times and numbers with `Intl` and `locale()`, never by hand.
+- **Dates:** through [`helper.ts`](src/lib/helper.ts) (`formatDate`, `formattedDateRange`, `extractDay`, `extractTime`). `de-CH` shows `30.11.2026`, times are 24-hour (`14:30`).
+- **Numbers and money:** `Intl.NumberFormat(locale())`; in `de-CH` thousands are grouped with an apostrophe (`1’250`, [CLDR](https://cldr.unicode.org/)). Amounts as `CHF 1’250.00`.
+- **Names:** first name then last name.
+
+## Checklist
+
+For every pull request that changes the interface:
+
+- [ ] Uses tokens, Bootstrap utilities and existing components; no raw colours or sizes.
+- [ ] Looks right and has enough contrast in the light and the dark theme.
+- [ ] Status colours follow the table, with text or an icon as well.
+- [ ] Works with the keyboard alone; focus visible; `expectNoAxeViolations()` in the page's test.
+- [ ] All texts in English, German and French.
+- [ ] Loading, empty and error states shown.
+- [ ] Every new option within 5 clicks, at most one menu level; the click map updated.
+- [ ] Works on a phone.
+
+## Changes
+
+The maintainers own this guideline. Change it in the same pull request as the code it describes.
+
+- **2026-11** — First version, written from the existing design; design tokens added in `_tokens.scss`.
