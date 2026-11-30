@@ -174,12 +174,14 @@ class TestRegistrationGuard(APITestCase):
     def test_needs_a_form_token(self):
         response = self.register(form_token="")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["code"], "form_expired")
         self.assertIn("expired", response.data["detail"])
         self.assertFalse(User.objects.filter(username="newbie").exists())
 
     def test_too_fast(self):
         response = self.register(form_token=guard.make_form_token(Purpose.REGISTER))
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["code"], "form_too_fast")
         self.assertFalse(User.objects.filter(username="newbie").exists())
 
     def test_needs_a_solved_challenge(self):
@@ -187,6 +189,7 @@ class TestRegistrationGuard(APITestCase):
             with self.subTest(payload=payload):
                 response = self.register(altcha=payload)
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(response.data["code"], "challenge_unsolved")
                 self.assertIn("automatic check", response.data["detail"])
         self.assertFalse(User.objects.filter(username="newbie").exists())
 
@@ -197,6 +200,7 @@ class TestRegistrationGuard(APITestCase):
             altcha=payload, username="other", email="other@example.com"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["code"], "challenge_unsolved")
         self.assertFalse(User.objects.filter(username="other").exists())
 
     def test_corrected_form_reuses_the_challenge(self):

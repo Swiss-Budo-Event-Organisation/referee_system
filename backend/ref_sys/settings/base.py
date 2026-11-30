@@ -59,6 +59,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -272,15 +273,26 @@ CELERY_BEAT_SCHEDULE = {
 # Internationalization
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
+# English is the default; the frontend sends the language the user picked in
+# Accept-Language ("en", "de" or "fr"), and LocaleMiddleware answers in the
+# variant below. The variants bring the British and Swiss date formats (the
+# frontend uses the same ones); the texts come from the "de" and "fr"
+# catalogues in LOCALE_PATHS.
 LANGUAGE_CODE = "en-gb"
+
+LANGUAGES = [
+    ("en-gb", "English"),
+    ("de-ch", "Deutsch"),
+    ("fr-ch", "Français"),
+]
+
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 # A canonical IANA name: legacy aliases such as "CET" are missing from
 # newer Linux tzdata (e.g. Ubuntu 26.04), and Django rejects them there.
 TIME_ZONE = "Europe/Zurich"
 
-USE_I18N = False
-
-USE_L10N = False
+USE_I18N = True
 
 USE_TZ = True
 

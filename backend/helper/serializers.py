@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from helper.models import Address
@@ -7,7 +8,7 @@ from helper.models import Location
 def public_address(address):
     """Validate that the address is not a referee's personal address."""
     if address is not None and address.is_personal:
-        raise serializers.ValidationError("This is a personal address.")
+        raise serializers.ValidationError(_("This is a personal address."))
     return address
 
 

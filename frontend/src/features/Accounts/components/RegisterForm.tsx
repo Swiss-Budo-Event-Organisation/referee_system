@@ -9,7 +9,7 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useFormGuard } from "../../../hooks/useFormGuard";
 import { guardFields } from "../../../lib/guard";
-import { FieldErrors, fieldErrors, passwordHelp, register, RegistrationData } from "../utils/Accounts";
+import { errorCode, FieldErrors, fieldErrors, passwordHelp, register, RegistrationData } from "../utils/Accounts";
 
 const FIELDS: { name: keyof RegistrationData; type: string; autoComplete: string }[] = [
     { name: "first_name", type: "text", autoComplete: "given-name" },
@@ -55,12 +55,11 @@ function RegisterForm() {
             await register(data, guardFields(form, token, solution));
             setDone(true);
         } catch (error) {
-            const found = fieldErrors(error);
-            const general = found.general?.join(" ") ?? "";
             // A form that expired, or a check that was not accepted, gets a fresh one.
-            if (general.includes("expired")) reload();
-            if (general.includes("automatic check")) setCheck((n) => n + 1);
-            setErrors(found);
+            const code = errorCode(error);
+            if (code === "form_expired") reload();
+            if (code === "challenge_unsolved") setCheck((n) => n + 1);
+            setErrors(fieldErrors(error));
         } finally {
             setSaving(false);
         }

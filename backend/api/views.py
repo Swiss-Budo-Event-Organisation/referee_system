@@ -6,6 +6,7 @@ from django.db.models import Prefetch
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
 from rest_framework import status
 from rest_framework.exceptions import APIException
@@ -107,17 +108,19 @@ def _check_categories(user, categories, current=()):
         return
     if user.is_staff:
         if not categories:
-            raise ValidationError({"category": ["Choose at least one category."]})
+            raise ValidationError({"category": [_("Choose at least one category.")]})
         return
     if not can_assign_categories(user, categories, current):
-        raise PermissionDenied(detail="You may only assign categories you administer.")
+        raise PermissionDenied(
+            detail=_("You may only assign categories you administer.")
+        )
 
 
 def _keep_fixed_fields(serializer, instance, *fields):
     for field in fields:
         value = serializer.validated_data.get(field, getattr(instance, field))
         if value != getattr(instance, field):
-            raise ValidationError({field: "This field cannot be changed."})
+            raise ValidationError({field: _("This field cannot be changed.")})
 
 
 def is_admin(user) -> bool:
@@ -198,7 +201,7 @@ class DetailProfileView(ProfileQuerysetMixin, generics.RetrieveAPIView):
 class MayManageUser(BasePermission):
     """Editing needs the change_user permission, deleting delete_user."""
 
-    message = "You may not manage this user."
+    message = _("You may not manage this user.")
 
     def has_permission(self, request, view):
         perm = DELETE_USERS if request.method == "DELETE" else CHANGE_USERS
@@ -207,7 +210,7 @@ class MayManageUser(BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.method == "DELETE":
             if obj.pk == request.user.pk:
-                self.message = "You cannot delete your own account here."
+                self.message = _("You cannot delete your own account here.")
             return can_delete_user(request.user, obj)
         return can_change_user(request.user, obj)
 
@@ -256,7 +259,7 @@ class CreateEventView(generics.CreateAPIView):
 
 
 class CanCreateEvents(BasePermission):
-    message = "You may not create events."
+    message = _("You may not create events.")
 
     def has_permission(self, request, view):
         return can_create_events(request.user)
@@ -280,7 +283,7 @@ class CreateEventWithCompetitionsView(generics.CreateAPIView):
         serializer.save(creator=self.request.user)
 
 
-NOT_CATEGORY_ADMIN = "You must be an admin of at least one of the categories."
+NOT_CATEGORY_ADMIN = _("You must be an admin of at least one of the categories.")
 
 
 def _form_categories(serializer):
@@ -294,7 +297,7 @@ def _form_categories(serializer):
 class CanChangeEvent(BasePermission):
     """The user may change the event, see competition.backends."""
 
-    message = "You may not edit this event."
+    message = _("You may not edit this event.")
 
     def has_object_permission(self, request, view, obj):
         return request.user.has_perm("competition.change_event", obj)
@@ -333,7 +336,7 @@ class EventApplicationsView(generics.ListCreateAPIView):
         event = get_object_or_404(Event, pk=self.kwargs["pk"])
         if self.request.method in SAFE_METHODS:
             if not self.request.user.has_perm("competition.view_event", event):
-                raise PermissionDenied(detail="You may not view this event.")
+                raise PermissionDenied(detail=_("You may not view this event."))
         elif not self.request.user.has_perm("competition.change_event", event):
             raise PermissionDenied(detail=CanChangeEvent.message)
         return event
@@ -372,8 +375,10 @@ class EventApplicationDetailView(EventApplicationsView, generics.UpdateAPIView):
     def delete(self, request, *args, **kwargs):
         if not (request.user.is_staff or request.user.is_superuser):
             raise PermissionDenied(
-                detail="Only staff members may delete applications. "
-                "Set the status to cancelled or declined instead."
+                detail=_(
+                    "Only members of the commission may delete applications. "
+                    "Set the status to cancelled or declined instead."
+                )
             )
         self.get_object().delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -529,24 +534,25 @@ class CreateListApplicationView(generics.ListCreateAPIView):
         if serializer.is_valid():
             if serializer.validated_data.get("user") != self.request.user.referee:
                 raise PermissionDenied(
-                    detail="You are not allowed to apply someone else."
+                    detail=_("You are not allowed to apply someone else.")
                 )
             competition = serializer.validated_data["competition"]
             if not can_apply(self.request.user, competition):
                 raise PermissionDenied(
-                    detail="Only members of one of the competition's categories "
-                    "may apply."
+                    detail=_(
+                        "Only members of one of the competition's categories may apply."
+                    )
                 )
             if not competition.registration_open():
                 raise ValidationError(
-                    {"competition": ["Registration for this competition is closed."]}
+                    {"competition": [_("Registration for this competition is closed.")]}
                 )
             if not competition.is_eligible(self.request.user.referee):
                 raise ValidationError(
                     {
                         "competition": [
-                            "You need at least the "
-                            f"{competition.minimum_level} license to apply."
+                            _("You need at least the %(level)s license to apply.")
+                            % {"level": competition.minimum_level}
                         ]
                     }
                 )
@@ -587,7 +593,7 @@ class OwnApplicationInvitationView(APIView):
         )
         invitation = current_invitation(application)
         if invitation is None:
-            raise NotFound(detail="You were not invited for this competition.")
+            raise NotFound(detail=_("You were not invited for this competition."))
         return Response(received_invitation(invitation, application))
 
 
@@ -645,7 +651,7 @@ class CompetitionInvitationView(APIView):
         )
         if not can_invite(self.request.user, competition):
             raise PermissionDenied(
-                detail="Only the invitor of the competition may invite referees."
+                detail=_("Only the invitor of the competition may invite referees.")
             )
         return competition
 
@@ -753,7 +759,7 @@ class CreateAddressView(generics.CreateAPIView):
         personal = serializer.validated_data.pop("personal")
         user = self.request.user
         if not personal and not may_manage_addresses(user, "add"):
-            raise PermissionDenied("You may only create your personal address.")
+            raise PermissionDenied(_("You may only create your personal address."))
         address = serializer.save()
         if personal:
             referee = Referee.objects.select_for_update().get(user=user)
@@ -787,10 +793,13 @@ class AddressView(generics.RetrieveUpdateDestroyAPIView):
         if not address.is_personal:
             if self.request.method in SAFE_METHODS:
                 return address
-            action = "delete" if self.request.method == "DELETE" else "change"
+            if self.request.method == "DELETE":
+                action, message = "delete", _("You may not delete public addresses.")
+            else:
+                action, message = "change", _("You may not change public addresses.")
             if may_manage_addresses(self.request.user, action):
                 return address
-            raise PermissionDenied(f"You may not {action} public addresses.")
+            raise PermissionDenied(message)
         if full_profile_users(self.request).filter(referee__address=address).exists():
             return address
         # Don't reveal that the address exists.
@@ -798,9 +807,9 @@ class AddressView(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_destroy(self, instance):
         if instance.is_personal:
-            raise PermissionDenied("Personal addresses can't be deleted.")
+            raise PermissionDenied(_("Personal addresses can't be deleted."))
         if instance.is_used():
-            raise ValidationError("This address is still in use.")
+            raise ValidationError(_("This address is still in use."))
         instance.delete()
 
 
@@ -852,7 +861,7 @@ class CreateExaminationView(generics.CreateAPIView):
     def perform_create(self, serializer):
         if not can_examine(self.request.user, serializer.validated_data["license"]):
             raise PermissionDenied(
-                detail="You may not record examinations for this license."
+                detail=_("You may not record examinations for this license.")
             )
         serializer.save()
 
@@ -873,9 +882,9 @@ class ListExaminationsView(generics.ListAPIView):
 class CanConfirmAttendance(BasePermission):
     """The head referee of the competition or a staff member, once it started."""
 
-    message = (
-        "Only the head referee and staff members may confirm the attendance, "
-        "once the competition has started."
+    message = _(
+        "Only the head referee and members of the commission may confirm the "
+        "attendance, once the competition has started."
     )
 
     def has_object_permission(self, request, view, obj):
@@ -982,7 +991,7 @@ class GradePermission(BasePermission):
     against GRADE_FIELD_RULES; deleting it is for those who may grade.
     """
 
-    message = "You may not change this grade."
+    message = _("You may not change this grade.")
 
     def has_object_permission(self, request, view, obj):
         user = request.user

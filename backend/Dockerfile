@@ -12,6 +12,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# gettext for makemessages and compilemessages (see CONTRIBUTING.md).
+RUN apk add --no-cache gettext
+
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-install-project
 

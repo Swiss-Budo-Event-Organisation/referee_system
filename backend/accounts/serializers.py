@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from accounts.models import Account
@@ -86,18 +87,20 @@ class RegistrationSerializer(serializers.ModelSerializer):
             except DjangoValidationError as error:
                 raise serializers.ValidationError(list(error.messages)) from error
         if self.others().filter(username__iexact=username).exists():
-            raise serializers.ValidationError("This username is already in use.")
+            raise serializers.ValidationError(_("This username is already in use."))
         return username
 
     def validate_email(self, email):
         if self.others().filter(email__iexact=email).exists():
-            raise serializers.ValidationError("This e-mail address is already in use.")
+            raise serializers.ValidationError(
+                _("This e-mail address is already in use.")
+            )
         return email
 
     def validate(self, attrs):
         if attrs["password"] != attrs.pop("password_repeat"):
             raise serializers.ValidationError(
-                {"password_repeat": ["The passwords do not match."]}
+                {"password_repeat": [_("The passwords do not match.")]}
             )
         candidate = User(
             username=attrs["username"],
@@ -231,7 +234,9 @@ class CreateUserSerializer(serializers.ModelSerializer):
 
     def validate_email(self, email):
         if email_taken(email):
-            raise serializers.ValidationError("This e-mail address is already in use.")
+            raise serializers.ValidationError(
+                _("This e-mail address is already in use.")
+            )
         return email
 
     def validate_username(self, username):
@@ -244,7 +249,7 @@ class CreateUserSerializer(serializers.ModelSerializer):
             except DjangoValidationError as error:
                 raise serializers.ValidationError(list(error.messages)) from error
         if User.objects.filter(username__iexact=username).exists():
-            raise serializers.ValidationError("This username is already in use.")
+            raise serializers.ValidationError(_("This username is already in use."))
         return username
 
     def validate_examinations(self, examinations):
@@ -260,7 +265,8 @@ class CreateUserSerializer(serializers.ModelSerializer):
         )
         if refused:
             raise serializers.ValidationError(
-                f"You may not record examinations for {', '.join(refused)}."
+                _("You may not record examinations for %(licenses)s.")
+                % {"licenses": ", ".join(refused)}
             )
         return examinations
 
@@ -298,11 +304,11 @@ class SetPasswordSerializer(serializers.Serializer):
         user = check_password_token(attrs["token"])
         if user is None:
             raise serializers.ValidationError(
-                {"token": ["This link is invalid, has expired or was already used."]}
+                {"token": [_("This link is invalid, has expired or was already used.")]}
             )
         if attrs["password"] != attrs["password_repeat"]:
             raise serializers.ValidationError(
-                {"password_repeat": ["The passwords do not match."]}
+                {"password_repeat": [_("The passwords do not match.")]}
             )
         try:
             password_validation.validate_password(attrs["password"], user)

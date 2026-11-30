@@ -6,6 +6,7 @@ optional, and an application has to meet all that are given.
 from django.db.models import Q
 from django.db.models import QuerySet
 from django.utils.dateparse import parse_date
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from competition.models import Application
@@ -49,7 +50,7 @@ def _date(params, name):
         return None
     date = parse_date(value)
     if date is None:
-        raise ValidationError({name: ["Enter a date as YYYY-MM-DD."]})
+        raise ValidationError({name: [_("Enter a date as YYYY-MM-DD.")]})
     return date
 
 
@@ -61,7 +62,9 @@ def _statuses(params) -> list[int]:
         except ValueError:
             status = None
         if status not in Application.Status.values:
-            raise ValidationError({"status": [f"Unknown status {value!r}."]})
+            raise ValidationError(
+                {"status": [_("Unknown status %(value)r.") % {"value": value}]}
+            )
         statuses.append(status)
     return statuses
 
@@ -81,7 +84,7 @@ def search_applications(applications: QuerySet, params) -> QuerySet:
     start_after = _date(params, "start_after")
     start_before = _date(params, "start_before")
     if start_after and start_before and start_after > start_before:
-        raise ValidationError({"start_before": ["The end lies before the start."]})
+        raise ValidationError({"start_before": [_("The end lies before the start.")]})
     if start_after:
         applications = applications.filter(competition__start__date__gte=start_after)
     if start_before:

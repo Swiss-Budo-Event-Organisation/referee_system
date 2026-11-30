@@ -233,7 +233,7 @@ def send_invitation(invitation: Invitation, sender=None, email=True) -> Invitati
     sends it from their own mail program.
     """
     if invitation.is_sent:
-        raise ValueError("This invitation was already sent.")
+        raise ValueError(_("This invitation was already sent."))
     competition = invitation.competition
     invitation.sent = timezone.now()
     invitation.sender = sender

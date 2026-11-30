@@ -16,6 +16,7 @@ from functools import wraps
 from allauth.headless.account.views import LoginView
 from allauth.headless.constants import Client
 from django.http import JsonResponse
+from django.utils.translation import gettext_lazy as _
 
 from accounts import guard
 from accounts.guard import FormProblem
@@ -23,9 +24,9 @@ from accounts.guard import Purpose
 
 allauth_login = LoginView.as_api_view(client=Client.APP)
 
-WRONG_LOGIN = "The username and/or password you specified are not correct."
-FORM_EXPIRED = "This form has expired. Reload the page and try again."
-CHALLENGE_REQUIRED = (
+WRONG_LOGIN = _("The username and/or password you specified are not correct.")
+FORM_EXPIRED = _("This form has expired. Reload the page and try again.")
+CHALLENGE_REQUIRED = _(
     "Too many failed attempts. Wait for the automatic check to finish, then "
     "log in again."
 )

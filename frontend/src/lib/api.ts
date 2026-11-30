@@ -1,4 +1,5 @@
 import axios from "axios";
+import { currentLanguage } from "../i18n";
 import { refreshToken, validToken } from "./auth";
 
 export const api = axios.create({
@@ -21,6 +22,8 @@ api.interceptors.request.use(
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
+        // The backend answers in the language shown, not the browser's.
+        config.headers["Accept-Language"] = currentLanguage();
         return config;
     },
     (error) => {

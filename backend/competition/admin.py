@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 
 from competition.models import Accommodation
 from competition.models import Application
@@ -42,7 +43,7 @@ class CompetitionAdminForm(forms.ModelForm):
         current = self.instance.category.all() if self.instance.pk else []
         if not can_assign_categories(self.user, categories, current):
             raise forms.ValidationError(
-                "You may only assign categories you administer."
+                _("You may only assign categories you administer.")
             )
         return categories
 

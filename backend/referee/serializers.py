@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from helper.serializers import public_address
@@ -21,7 +22,7 @@ class ExamGradeMixin:
         if grade is not None and candidate is not None:
             if grade.referee_id != candidate.pk:
                 raise serializers.ValidationError(
-                    {"grade": ["The grade must belong to the candidate."]}
+                    {"grade": [_("The grade must belong to the candidate.")]}
                 )
         return attrs
 
