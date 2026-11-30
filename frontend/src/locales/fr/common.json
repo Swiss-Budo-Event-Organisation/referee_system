@@ -32,7 +32,7 @@
   "app": "Gestion des arbitres",
   "skipToMain": "Aller au contenu principal",
   "footer": {
-    "copyright": "Copyright © {{year}} par <author>{{name}}</author>"
+    "copyright": "Copyright © 2025–{{year}} par <sbeo>SBEO</sbeo> et les <authors>auteurs</authors>"
   },
   "language": {
     "menu": "Langue : {{language}}"

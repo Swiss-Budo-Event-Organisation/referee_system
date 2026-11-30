@@ -1,0 +1,16 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { Footer } from "./Footer";
+
+describe("Footer", () => {
+    it("shows the copyright with links to SBEO and the authors", () => {
+        render(<Footer />);
+        const year = new Date().getFullYear();
+        expect(screen.getByRole("contentinfo")).toHaveTextContent(`Copyright © 2025–${year} by SBEO and authors`);
+        expect(screen.getByRole("link", { name: "SBEO" })).toHaveAttribute("href", "https://sbeo.ch");
+        expect(screen.getByRole("link", { name: "authors" })).toHaveAttribute(
+            "href",
+            "https://github.com/Swiss-Budo-Event-Organisation/referee_system/graphs/contributors",
+        );
+    });
+});

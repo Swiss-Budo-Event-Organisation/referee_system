@@ -32,7 +32,7 @@
   "app": "Referee Admin",
   "skipToMain": "Skip to main content",
   "footer": {
-    "copyright": "Copyright © {{year}} by <author>{{name}}</author>"
+    "copyright": "Copyright © 2025–{{year}} by <sbeo>SBEO</sbeo> and <authors>authors</authors>"
   },
   "language": {
     "menu": "Language: {{language}}"

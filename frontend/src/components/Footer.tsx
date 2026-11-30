@@ -1,19 +1,23 @@
 import { Trans } from "react-i18next";
 
+const LINK_CLASS = "link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover";
+
 export function Footer() {
     return (
         <footer className="bg-body-tertiary border-top text-body-secondary mt-5">
             <div className="container py-3 py-xl-4">
                 <Trans
                     i18nKey="footer.copyright"
-                    values={{ year: new Date().getFullYear(), name: "Florian Koch" }}
+                    values={{ year: new Date().getFullYear() }}
                     components={{
-                        author: (
-                            // The text comes from the translation.
+                        // The texts of the links come from the translation.
+                        // eslint-disable-next-line jsx-a11y-x/anchor-has-content
+                        sbeo: <a href="https://sbeo.ch" className={LINK_CLASS} />,
+                        authors: (
                             // eslint-disable-next-line jsx-a11y-x/anchor-has-content
                             <a
-                                href="mailto:florian.koch@sbeo.ch"
-                                className="link-body-emphasis link-underline-opacity-25 link-underline-opacity-100-hover"
+                                href="https://github.com/Swiss-Budo-Event-Organisation/referee_system/graphs/contributors"
+                                className={LINK_CLASS}
                             />
                         ),
                     }}
