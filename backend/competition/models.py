@@ -382,6 +382,7 @@ class InvitedReferee(models.Model):
         OBSERVER = "observer", _("Observer")
         CANDIDATE = "candidate", _("Candidate")
         EXAM_CANDIDATE = "exam_candidate", _("Exam candidate")
+        SPORT_COMMISSIONER = "sport_commissioner", _("Sport commissioner")
 
     invitation = models.ForeignKey(
         Invitation,

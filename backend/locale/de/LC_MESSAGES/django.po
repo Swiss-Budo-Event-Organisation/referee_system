@@ -471,6 +471,9 @@ msgstr "Kampfrichter"
 msgid "Exam candidates"
 msgstr "Prüfungskandidaten"
 
+msgid "Sport commissioners"
+msgstr "Sport-Funktionäre"
+
 msgid "Candidates"
 msgstr "Kandidaten"
 
@@ -626,6 +629,9 @@ msgstr "Kandidat"
 
 msgid "Exam candidate"
 msgstr "Prüfungskandidat"
+
+msgid "Sport commissioner"
+msgstr "Sport-Funktionär"
 
 msgid "Invitation"
 msgstr "Aufgebot"

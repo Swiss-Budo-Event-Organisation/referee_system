@@ -479,6 +479,9 @@ msgstr "Arbitres"
 msgid "Exam candidates"
 msgstr "Candidats à l'examen"
 
+msgid "Sport commissioners"
+msgstr "Commissaires du sport"
+
 msgid "Candidates"
 msgstr "Candidats"
 
@@ -634,6 +637,9 @@ msgstr "Candidat"
 
 msgid "Exam candidate"
 msgstr "Candidat à l'examen"
+
+msgid "Sport commissioner"
+msgstr "Commissaire du sport"
 
 msgid "Invitation"
 msgstr "Convocation"

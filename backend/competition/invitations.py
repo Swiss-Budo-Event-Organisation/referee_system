@@ -43,6 +43,7 @@ ROLE_ORDER = [
     Role.OBSERVER,
     Role.REFEREE,
     Role.EXAM_CANDIDATE,
+    Role.SPORT_COMMISSIONER,
     Role.CANDIDATE,
 ]
 ROLE_GROUP_LABELS = {
@@ -50,6 +51,7 @@ ROLE_GROUP_LABELS = {
     Role.OBSERVER: _("Observers"),
     Role.REFEREE: _("Referees"),
     Role.EXAM_CANDIDATE: _("Exam candidates"),
+    Role.SPORT_COMMISSIONER: _("Sport commissioners"),
     Role.CANDIDATE: _("Candidates"),
 }
 
