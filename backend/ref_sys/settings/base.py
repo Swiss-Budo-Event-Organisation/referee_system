@@ -193,7 +193,7 @@ HEADLESS_JWT_STATEFUL_VALIDATION_ENABLED = True
 # optional for now.
 MFA_SUPPORTED_TYPES = ["totp", "webauthn", "recovery_codes"]
 MFA_PASSKEY_LOGIN_ENABLED = True
-MFA_TOTP_ISSUER = "Referee System"
+MFA_TOTP_ISSUER = "SwissRef"
 # allauth only lets users with a verified address add a factor. Addresses
 # are confirmed by the accounts app instead, which allauth does not know of.
 MFA_ALLOW_UNVERIFIED_EMAIL = True

@@ -29,7 +29,7 @@
     "required": "Required",
     "fieldRequired": "This field is required."
   },
-  "app": "Referee Admin",
+  "app": "SwissRef",
   "skipToMain": "Skip to main content",
   "footer": {
     "copyright": "Copyright © 2025–{{year}} by <sbeo>SBEO</sbeo> and <authors>authors</authors>"

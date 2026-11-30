@@ -33,7 +33,7 @@ class TestPasswordReset(APITestCase):
         self.assertEqual(self.request_link().status_code, 200)
         message = mail.outbox[-1]
         self.assertEqual(message.to, ["jane@example.com"])
-        self.assertEqual(message.subject, "Reset your password for the Referee Admin")
+        self.assertEqual(message.subject, "Reset your password for SwissRef")
         self.assertIn("Dear Jane Roe", message.body)
         self.assertIn("Your username is jane.", message.body)
         self.assertIn("http://frontend.test/reset-password?key=", message.body)

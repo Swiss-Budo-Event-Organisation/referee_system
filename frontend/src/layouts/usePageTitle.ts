@@ -30,7 +30,7 @@ const TITLES: [RegExp, string][] = [
     [/^\/register$/, "register"],
 ];
 
-/** The title of the page at the path, e.g. "Profile – Referee Admin". */
+/** The title of the page at the path, e.g. "Profile – SwissRef". */
 export function pageTitle(pathname: string): string {
     const path = pathname.replace(/\/+$/, "") || "/";
     const key = TITLES.find(([pattern]) => pattern.test(path))?.[1];

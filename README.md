@@ -1,4 +1,4 @@
-# Referee System
+# SwissRef
 
 > [!WARNING]
 > **Work in progress.** This project is under active development and not yet stable. Features, structure and setup can change at any time, including breaking changes, without prior notice.

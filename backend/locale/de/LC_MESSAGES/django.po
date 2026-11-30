@@ -18,11 +18,11 @@ msgstr "Bitte bestätige deine Registrierung"
 msgid "Your account has been approved"
 msgstr "Dein Konto wurde freigegeben"
 
-msgid "You have been invited to the Referee Admin"
-msgstr "Du wurdest in den Referee Admin eingeladen"
+msgid "You have been invited to SwissRef"
+msgstr "Du wurdest zu SwissRef eingeladen"
 
-msgid "Set a new password for the Referee Admin"
-msgstr "Neues Passwort für den Referee Admin festlegen"
+msgid "Set a new password for SwissRef"
+msgstr "Neues Passwort für SwissRef festlegen"
 
 msgid "Please confirm your e-mail address"
 msgstr "Bitte bestätige deine E-Mail-Adresse"
@@ -189,12 +189,8 @@ msgstr ""
 "Wenn du dich nicht registriert hast, kannst du diese E-Mail ignorieren."
 
 #, python-format
-msgid ""
-"%(inviter)s has created an account for you in the Referee Admin. Please open "
-"this link to set your password:"
-msgstr ""
-"%(inviter)s hat dir ein Konto im Referee Admin erstellt. Bitte öffne diesen "
-"Link, um dein Passwort festzulegen:"
+msgid "%(inviter)s has created an account for you in SwissRef. Please open this link to set your password:"
+msgstr "%(inviter)s hat dir ein Konto in SwissRef erstellt. Bitte öffne diesen Link, um dein Passwort festzulegen:"
 
 #, python-format
 msgid ""
@@ -208,10 +204,8 @@ msgid "The link is valid for 14 days and can be used once."
 msgstr "Der Link ist 14 Tage gültig und kann einmal verwendet werden."
 
 #, python-format
-msgid "%(sender)s sent you a link to set a new password for the Referee Admin:"
-msgstr ""
-"%(sender)s hat dir einen Link geschickt, um ein neues Passwort für den "
-"Referee Admin festzulegen:"
+msgid "%(sender)s sent you a link to set a new password for SwissRef:"
+msgstr "%(sender)s hat dir einen Link geschickt, um ein neues Passwort für SwissRef festzulegen:"
 
 #, python-format
 msgid ""
@@ -878,11 +872,11 @@ msgstr "nicht bestanden"
 msgid "The grade must belong to the candidate."
 msgstr "Die Bewertung muss zum Kandidaten gehören."
 
-msgid "Reset your password for the Referee Admin"
-msgstr "Setze dein Passwort für den Referee Admin zurück"
+msgid "Reset your password for SwissRef"
+msgstr "Setze dein Passwort für SwissRef zurück"
 
-msgid "Someone asked to reset the password of your account for the Referee Admin. Open this link to set a new password:"
-msgstr "Jemand hat verlangt, das Passwort deines Kontos für den Referee Admin zurückzusetzen. Öffne diesen Link, um ein neues Passwort festzulegen:"
+msgid "Someone asked to reset the password of your account for SwissRef. Open this link to set a new password:"
+msgstr "Jemand hat verlangt, das Passwort deines Kontos für SwissRef zurückzusetzen. Öffne diesen Link, um ein neues Passwort festzulegen:"
 
 msgid "The link can be used once. If you did not ask for it, you can ignore this e-mail."
 msgstr "Der Link kann einmal verwendet werden. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren."

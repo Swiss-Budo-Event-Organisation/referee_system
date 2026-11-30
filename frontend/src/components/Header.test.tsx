@@ -118,6 +118,15 @@ describe("Header", () => {
             expect(api.patch).not.toHaveBeenCalled();
         });
 
+        it("names the app SwissRef in every language", async () => {
+            for (const language of ["en", "de", "fr"]) {
+                await i18n.changeLanguage(language);
+                const { unmount } = renderHeader([], [], "/", { ...account, language });
+                expect(screen.getByRole("link", { name: "SwissRef" })).toHaveAttribute("href", "/");
+                unmount();
+            }
+        });
+
         it("saves the language shown on a profile without one", async () => {
             await i18n.changeLanguage("de");
             renderHeader([], [], "/", { ...account, language: "" });

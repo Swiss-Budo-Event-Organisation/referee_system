@@ -68,7 +68,7 @@ def invitation(user: User, inviter: User) -> None:
     """Invite a user someone created: they set a password, then log in."""
     _queue(
         "invitation",
-        _("You have been invited to the Referee Admin"),
+        _("You have been invited to SwissRef"),
         user,
         name=_name(user),
         inviter=_name(inviter),
@@ -81,7 +81,7 @@ def password_link(user: User, sender: User) -> None:
     """A staff member sent a user a link to set a new password."""
     _queue(
         "password_link",
-        _("Set a new password for the Referee Admin"),
+        _("Set a new password for SwissRef"),
         user,
         name=_name(user),
         sender=_name(sender),

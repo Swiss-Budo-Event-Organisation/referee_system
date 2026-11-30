@@ -29,7 +29,7 @@
     "required": "Obligatoire",
     "fieldRequired": "Ce champ est obligatoire."
   },
-  "app": "Gestion des arbitres",
+  "app": "SwissRef",
   "skipToMain": "Aller au contenu principal",
   "footer": {
     "copyright": "Copyright © 2025–{{year}} par <sbeo>SBEO</sbeo> et les <authors>auteurs</authors>"
