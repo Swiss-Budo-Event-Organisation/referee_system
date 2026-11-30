@@ -4,10 +4,11 @@ Groups belonging to a competition category.
 Every category has three groups: one with the category's name for its
 members, one with the suffix "Admin" for those managing its competitions and
 one with the suffix "Observer" for those who may view them.
-
-The functions take the model classes as arguments so that migrations can
-pass their historical models.
 """
+
+from django.contrib.auth.models import Group
+from django.contrib.auth.models import Permission
+from django.db.models import Q
 
 ADMIN_SUFFIX = "Admin"
 OBSERVER_SUFFIX = "Observer"
@@ -44,65 +45,71 @@ def group_names(name: str) -> tuple[str, str, str]:
     return name, f"{name} {ADMIN_SUFFIX}", f"{name} {OBSERVER_SUFFIX}"
 
 
-def _permissions(Permission, models, actions, using):
-    return Permission.objects.using(using).filter(
-        content_type__app_label__in=models.keys(),
-        codename__in=[
-            f"{action}_{model}"
-            for model_list in models.values()
-            for model in model_list
-            for action in actions
-        ],
-    )
+def _codenames(models, actions):
+    return [
+        (app_label, f"{action}_{model}")
+        for app_label, model_list in models.items()
+        for model in model_list
+        for action in actions
+    ]
 
 
-def admin_permissions(Permission, using="default"):
-    managed = _permissions(
-        Permission, MANAGED_MODELS, ["add", "change", "delete", "view"], using
-    ).exclude(codename__in=CATEGORY_PERMISSIONS)
-    view_only = _permissions(Permission, VIEW_ONLY_MODELS, ["view"], using)
-    return list(managed) + list(view_only)
+def admin_codenames() -> list[tuple[str, str]]:
+    """App label and codename of each permission of an admin group."""
+    managed = _codenames(MANAGED_MODELS, ["add", "change", "delete", "view"])
+    return [
+        (app_label, codename)
+        for app_label, codename in managed
+        if codename not in CATEGORY_PERMISSIONS
+    ] + _codenames(VIEW_ONLY_MODELS, ["view"])
 
 
-def observer_permissions(Permission, using="default"):
-    return list(_permissions(Permission, MANAGED_MODELS, ["view"], using)) + list(
-        _permissions(Permission, VIEW_ONLY_MODELS, ["view"], using)
-    )
+def observer_codenames() -> list[tuple[str, str]]:
+    """App label and codename of each permission of an observer group."""
+    return _codenames(MANAGED_MODELS, ["view"]) + _codenames(VIEW_ONLY_MODELS, ["view"])
 
 
-def create_category_groups(category, Group, Permission, using="default"):
+def permissions_query(codenames: list[tuple[str, str]]) -> Q:
+    """Filter for the permissions given as (app label, codename)."""
+    query = Q(pk__in=[])
+    for app_label, codename in codenames:
+        query |= Q(content_type__app_label=app_label, codename=codename)
+    return query
+
+
+def create_category_groups(category):
     """
     Create the three groups of a category and link them to it, unless the
     category already has groups assigned.
     """
-    groups = Group.objects.using(using)
     member_name, admin_name, observer_name = group_names(category.name)
 
     changes = {}
-    # Migrations before competition.0008 don't know the member link yet.
-    if not hasattr(category, "members_id"):
-        groups.get_or_create(name=member_name)
-    elif category.members_id is None:
-        changes["members"], _ = groups.get_or_create(name=member_name)
+    if category.members_id is None:
+        changes["members"], _ = Group.objects.get_or_create(name=member_name)
     if category.admins_id is None:
-        admin, created = groups.get_or_create(name=admin_name)
+        admin, created = Group.objects.get_or_create(name=admin_name)
         if created:
-            admin.permissions.add(*admin_permissions(Permission, using))
+            admin.permissions.add(
+                *Permission.objects.filter(permissions_query(admin_codenames()))
+            )
         changes["admins"] = admin
     if category.observers_id is None:
-        observer, created = groups.get_or_create(name=observer_name)
+        observer, created = Group.objects.get_or_create(name=observer_name)
         if created:
-            observer.permissions.add(*observer_permissions(Permission, using))
+            observer.permissions.add(
+                *Permission.objects.filter(permissions_query(observer_codenames()))
+            )
         changes["observers"] = observer
 
     if changes:
         # update() instead of save() so that post_save is not sent again.
-        type(category).objects.using(using).filter(pk=category.pk).update(**changes)
+        type(category).objects.filter(pk=category.pk).update(**changes)
         for field, group in changes.items():
             setattr(category, field, group)
 
 
-def rename_category_groups(category, old_name, Group, using="default"):
+def rename_category_groups(category, old_name):
     """
     Rename the groups of a category after the category was renamed.
 
@@ -111,11 +118,10 @@ def rename_category_groups(category, old_name, Group, using="default"):
     names. A group is also left alone if a group with the new name exists
     already.
     """
-    groups = Group.objects.using(using)
     old_names = group_names(old_name)
     new_names = group_names(category.name)
     linked = [category.members_id, category.admins_id, category.observers_id]
     for old, new, linked_id in zip(old_names, new_names, linked, strict=True):
-        if linked_id is None or groups.filter(name=new).exists():
+        if linked_id is None or Group.objects.filter(name=new).exists():
             continue
-        groups.filter(name=old, pk=linked_id).update(name=new)
+        Group.objects.filter(name=old, pk=linked_id).update(name=new)

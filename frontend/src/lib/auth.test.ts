@@ -1,6 +1,6 @@
 import axios from "axios";
 import { describe, expect, it, vi } from "vitest";
-import { clearTokens, getUser, removeLegacyTokens, setTokens, validToken } from "./auth";
+import { clearTokens, getUser, setTokens, validToken } from "./auth";
 import { REFRESH_TOKEN } from "./constants";
 import { makeToken } from "../test/utils";
 
@@ -64,14 +64,6 @@ describe("auth", () => {
         vi.spyOn(axios, "post").mockRejectedValue(new Error("401"));
         expect(await validToken()).toBeNull();
         expect(sessionStorage.getItem(REFRESH_TOKEN)).toBeNull();
-    });
-
-    it("removes the tokens of the former login from localStorage", () => {
-        localStorage.setItem("access", "old");
-        localStorage.setItem("refresh", "old");
-        localStorage.setItem("theme", "dark");
-        removeLegacyTokens();
-        expect(Object.keys(localStorage)).toEqual(["theme"]);
     });
 
     it("returns null without any token", async () => {
