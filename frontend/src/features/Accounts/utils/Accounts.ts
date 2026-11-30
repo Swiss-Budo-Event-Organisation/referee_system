@@ -1,5 +1,5 @@
 import { isAxiosError } from "axios";
-import i18n from "../../../i18n";
+import i18n, { type Language } from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 import type { GuardFields } from "../../../lib/guard";
 
@@ -25,6 +25,8 @@ export type AccountStateType = {
     email_confirmed: boolean;
     /** Only staff members may subscribe. */
     approval_notifications: NotificationChoice;
+    /** Of the interface and the e-mails; empty until the frontend saves the one shown. */
+    language: Language | "";
 };
 
 const NOTIFICATIONS: NotificationChoice[] = ["never", "immediate", "daily", "weekly"];

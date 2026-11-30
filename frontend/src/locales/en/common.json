@@ -117,7 +117,8 @@
     "share_phone": "My phone number",
     "share_mobile": "My mobile phone number",
     "share_dob": "My date of birth",
-    "share_address": "My address"
+    "share_address": "My address",
+    "language": "Language"
   },
   "yes": "Yes",
   "no": "No",

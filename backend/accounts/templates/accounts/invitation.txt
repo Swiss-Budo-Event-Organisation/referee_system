@@ -1,10 +1,10 @@
-{% autoescape off %}Dear {{ name }}
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Dear {{ name }}{% endblocktranslate %}
 
-{{ inviter }} has created an account for you in the Referee Admin. Please open this link to set your password:
+{% blocktranslate trimmed %}{{ inviter }} has created an account for you in the Referee Admin. Please open this link to set your password:{% endblocktranslate %}
 
 {{ url }}
 
-Your username is {{ username }}. After setting your password you will be asked to complete your profile.
+{% blocktranslate trimmed %}Your username is {{ username }}. After setting your password you will be asked to complete your profile.{% endblocktranslate %}
 
-The link is valid for 14 days and can be used once.
+{% translate "The link is valid for 14 days and can be used once." %}
 {% endautoescape %}

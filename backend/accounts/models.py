@@ -1,8 +1,10 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import F
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
 # Registrations not approved within this time are deleted.
@@ -26,7 +28,16 @@ class Account(models.Model):
     works only while it is the last one sent (password_link_sent).
 
     Staff members may subscribe to an e-mail when accounts await approval.
+
+    E-mails to the user are written in their language, which the frontend
+    keeps in step with the language it shows them.
     """
+
+    class Language(models.TextChoices):
+        # The codes of the frontend; locale_of gives Django's.
+        ENGLISH = "en", "English"
+        GERMAN = "de", "Deutsch"
+        FRENCH = "fr", "Français"
 
     class Notifications(models.TextChoices):
         NEVER = "never", _("Never")
@@ -69,6 +80,13 @@ class Account(models.Model):
         verbose_name=_("E-mail about accounts awaiting approval"),
         help_text=_("Only sent to members of the commission."),
     )
+    language = models.CharField(
+        max_length=2,
+        choices=Language,
+        blank=True,
+        verbose_name=_("Language"),
+        help_text=_("Of the interface and the e-mails. E-mails are English if unset."),
+    )
 
     class Meta:
         verbose_name = _("Account")
@@ -91,6 +109,34 @@ class Account(models.Model):
     def expires(self):
         """When a pending registration is deleted."""
         return self.user.date_joined + timedelta(days=PENDING_DAYS)
+
+
+def locale_of(language: str) -> str:
+    """
+    Django's language for one of Account.Language, e.g. "de-ch", and the
+    default language for an empty one.
+    """
+    for code, _name in settings.LANGUAGES:
+        if language and code.split("-")[0] == language:
+            return code
+    return settings.LANGUAGE_CODE
+
+
+def request_language() -> str:
+    """The Account.Language of the active language, e.g. a request's."""
+    language = (translation.get_language() or "").split("-")[0]
+    return language if language in Account.Language.values else ""
+
+
+def user_language(user: User | None, default: str | None = None) -> str:
+    """
+    Django's language for e-mails to the user (see locale_of): their own, or
+    else the given default or LANGUAGE_CODE.
+    """
+    account = getattr(user, "account", None) if user is not None else None
+    if account is not None and account.language:
+        return locale_of(account.language)
+    return default or settings.LANGUAGE_CODE
 
 
 def registrations():

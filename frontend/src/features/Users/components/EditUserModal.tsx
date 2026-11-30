@@ -2,17 +2,19 @@ import { FormEvent, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Col, Form, Modal, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
+import type { Language } from "../../../i18n";
 import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
 import { useManagedUserQuery } from "../hooks/useUserProfilesQuery";
+import LanguageOptions from "./LanguageOptions";
 import SecuritySection from "./SecuritySection";
 import { ManagedUserData, ManagedUserType, updateManagedUser, UserProfileType } from "../utils/Users";
 
 type FieldProps = {
-    name: keyof ManagedUserData;
+    name: Exclude<keyof ManagedUserData, "language">;
     type?: string;
     required?: boolean;
     md?: number;
@@ -29,8 +31,8 @@ const FIELDS: FieldProps[] = [
 ];
 
 function initial(user: ManagedUserType): ManagedUserData {
-    const { username, first_name, last_name, email, phone, mobile, dob } = user;
-    return { username, first_name, last_name, email, phone, mobile, dob };
+    const { username, first_name, last_name, email, phone, mobile, dob, language } = user;
+    return { username, first_name, last_name, email, phone, mobile, dob, language: language ?? "" };
 }
 
 function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => void }) {
@@ -92,6 +94,23 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
                             </Form.Group>
                         );
                     })}
+                    <Form.Group as={Col} md={6} controlId={`edit-user-${user.id}-language`}>
+                        <Form.Label>{t("common:fields.language")}</Form.Label>
+                        <Form.Select
+                            value={data.language}
+                            isInvalid={(errors.language ?? []).length > 0}
+                            aria-describedby={`edit-user-${user.id}-language-help`}
+                            onChange={(e) =>
+                                setData((current) => ({ ...current, language: e.target.value as Language }))
+                            }
+                        >
+                            <LanguageOptions unset={data.language === "" ? t("edit.languageUnset") : undefined} />
+                        </Form.Select>
+                        <Form.Text id={`edit-user-${user.id}-language-help`}>{t("edit.languageHelp")}</Form.Text>
+                        <Form.Control.Feedback type="invalid">
+                            {(errors.language ?? []).join(" ")}
+                        </Form.Control.Feedback>
+                    </Form.Group>
                 </Row>
                 {user.security && <SecuritySection user={user} security={user.security} />}
             </Modal.Body>

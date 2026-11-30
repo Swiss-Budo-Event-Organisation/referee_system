@@ -14,7 +14,8 @@
     "usernameHelp": "Wird aus der E-Mail-Adresse übernommen, wenn leer.",
     "examsHelp": "Optional. Sie werden als bestanden erfasst, ohne Bewertung.",
     "creating": "Wird erstellt…",
-    "submit": "Erstellen und einladen"
+    "submit": "Erstellen und einladen",
+    "languageHelp": "Die Einladung ist in dieser Sprache geschrieben, ebenso spätere E-Mails, bis die Person eine andere wählt."
   },
   "delete": {
     "done": "{{name}} wurde gelöscht.",
@@ -27,7 +28,9 @@
     "label": "Benutzer bearbeiten",
     "intro": "Diese Angaben sehen andere nur, wenn der Benutzer sie in seinem Profil freigibt.",
     "title": "{{name}} bearbeiten",
-    "loadFailed": "Der Benutzer konnte nicht geladen werden."
+    "loadFailed": "Der Benutzer konnte nicht geladen werden.",
+    "languageHelp": "Der E-Mails, die die Person erhält. Sie ändert sich auch, wenn sie die Sprache selbst wechselt.",
+    "languageUnset": "Nicht festgelegt (Englisch)"
   },
   "security": {
     "intro": "Diese Aktionen wirken sofort, ohne Speichern.",

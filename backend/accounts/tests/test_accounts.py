@@ -485,8 +485,24 @@ class TestProfileState(APITestCase):
                 "onboarded": False,
                 "email_confirmed": False,
                 "approval_notifications": "never",
+                "language": "",
             },
         )
+
+    def test_language(self):
+        response = self.client.patch(
+            self.url, {"account": {"language": "fr"}}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["account"]["language"], "fr")
+        self.user.account.refresh_from_db()
+        self.assertEqual(self.user.account.language, "fr")
+
+        response = self.client.patch(
+            self.url, {"account": {"language": "it"}}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("language", response.data["account"])
 
     def test_email_confirmed_is_read_only(self):
         response = self.client.patch(

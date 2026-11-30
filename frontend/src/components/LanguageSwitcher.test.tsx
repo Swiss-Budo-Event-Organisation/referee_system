@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Nav } from "react-bootstrap";
@@ -5,16 +6,27 @@ import { useTranslation } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import LanguageSwitcher from "./LanguageSwitcher";
 import i18n, { LANGUAGE_KEY } from "../i18n";
+import api from "../lib/api";
+import { logInAs } from "../test/utils";
+
+vi.mock("../lib/api", () => {
+    const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
+    return { default: api, api, getRequest: vi.fn() };
+});
+
+function Text() {
+    const { t } = useTranslation();
+    return <p>{t("nav.login")}</p>;
+}
 
 function Page() {
-    const { t } = useTranslation();
     return (
-        <>
+        <QueryClientProvider client={new QueryClient()}>
             <Nav>
                 <LanguageSwitcher />
             </Nav>
-            <p>{t("nav.login")}</p>
-        </>
+            <Text />
+        </QueryClientProvider>
     );
 }
 
@@ -64,6 +76,18 @@ describe("LanguageSwitcher", () => {
         await user.click(screen.getByRole("button", { name: "Langue : Français" }));
         expect(screen.getByRole("button", { name: "Français" })).toHaveAttribute("aria-current", "true");
         expect(screen.getByRole("button", { name: "Deutsch" })).toHaveAttribute("lang", "de");
+        // Logged out, nothing is saved on a profile.
+        expect(api.patch).not.toHaveBeenCalled();
+    });
+
+    it("saves the choice on the profile when logged in", async () => {
+        logInAs(7);
+        const user = userEvent.setup();
+        render(<Page />);
+        await user.click(screen.getByRole("button", { name: "Language: English" }));
+        await user.click(screen.getByRole("button", { name: "Deutsch" }));
+        expect(screen.getByText("Anmelden")).toBeInTheDocument();
+        expect(api.patch).toHaveBeenCalledWith("/api/user/7/", { account: { language: "de" } });
     });
 
     it("prefers the language picked before over the browser's", async () => {

@@ -1,8 +1,8 @@
-{% autoescape off %}Hello
+{% load i18n %}{% autoescape off %}{% translate "Hello" %}
 
-{% if count == 1 %}1 account is{% else %}{{ count }} accounts are{% endif %} awaiting approval:
+{% blocktranslate count count=count %}{{ count }} account is awaiting approval:{% plural %}{{ count }} accounts are awaiting approval:{% endblocktranslate %}
 
 {{ url }}
 
-You get this e-mail because you subscribed to it. You can change this on the page above.
+{% translate "You get this e-mail because you subscribed to it. You can change this on the page above." %}
 {% endautoescape %}

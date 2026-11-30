@@ -105,7 +105,10 @@ class TestRequestLanguage(APITestCase):
 
 
 def entries(path: Path):
-    """The entries of a .po file: msgid, msgstr and flags."""
+    """
+    The entries of a .po file: msgid, msgid_plural ("" unless plural), the
+    translations (one, or one per plural form) and the flags.
+    """
     for block in path.read_text(encoding="utf-8").split("\n\n"):
         fields, flags, key = {}, set(), None
         for line in block.splitlines():
@@ -119,7 +122,21 @@ def entries(path: Path):
                 key, value = line.split(" ", 1)
                 fields[key] = ast.literal_eval(value)
         if fields.get("msgid"):
-            yield fields["msgid"], fields.get("msgstr", ""), flags
+            plural = fields.get("msgid_plural", "")
+            if plural:
+                forms = [
+                    v for k, v in sorted(fields.items()) if k.startswith("msgstr[")
+                ]
+            else:
+                forms = [fields.get("msgstr", "")]
+            yield fields["msgid"], plural, forms, flags
+
+
+def compiled_form(msgid, plural, forms):
+    """The entry as gettext.GNUTranslations keys it."""
+    if plural:
+        return {(msgid, n): form for n, form in enumerate(forms)}
+    return {msgid: forms[0]}
 
 
 def catalogue(language, suffix):
@@ -139,10 +156,11 @@ class TestCatalogues(SimpleTestCase):
                 with catalogue(language, ".mo").open("rb") as f:
                     compiled = gettext.GNUTranslations(f)._catalog
                 compiled = {k: v for k, v in compiled.items() if k}
+                expected = {}
+                for msgid, plural, forms, _flags in entries(catalogue(language, ".po")):
+                    expected.update(compiled_form(msgid, plural, forms))
                 self.assertEqual(
-                    compiled,
-                    {i: s for i, s, _ in entries(catalogue(language, ".po"))},
-                    "The .mo file is outdated: run compilemessages.",
+                    compiled, expected, "The .mo file is outdated: run compilemessages."
                 )
 
     def test_complete(self):
@@ -150,11 +168,12 @@ class TestCatalogues(SimpleTestCase):
             path = catalogue(language, ".po")
             found = list(entries(path))
             self.assertGreater(len(found), 100, path)
-            for msgid, msgstr, flags in found:
+            for msgid, plural, forms, flags in found:
                 with self.subTest(language=language, msgid=msgid):
-                    self.assertTrue(msgstr, "not translated")
+                    self.assertTrue(all(forms), "not translated")
                     self.assertNotIn("fuzzy", flags)
-                    self.assertEqual(
-                        sorted(PLACEHOLDER.findall(msgid)),
-                        sorted(PLACEHOLDER.findall(msgstr)),
-                    )
+                    for form in forms:
+                        self.assertEqual(
+                            sorted(PLACEHOLDER.findall(plural or msgid)),
+                            sorted(PLACEHOLDER.findall(form)),
+                        )

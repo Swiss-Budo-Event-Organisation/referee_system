@@ -14,7 +14,8 @@
     "usernameHelp": "Taken from the e-mail address if left empty.",
     "examsHelp": "Optional. They are recorded as passed, without a grade.",
     "creating": "Creating…",
-    "submit": "Create and invite"
+    "submit": "Create and invite",
+    "languageHelp": "The invitation is written in this language, and so are later e-mails until the user picks another."
   },
   "delete": {
     "done": "{{name}} was deleted.",
@@ -27,7 +28,9 @@
     "label": "Edit user",
     "intro": "These details are shown to others only if the user shares them on their profile.",
     "title": "Edit {{name}}",
-    "loadFailed": "The user could not be loaded."
+    "loadFailed": "The user could not be loaded.",
+    "languageHelp": "Of the e-mails the user gets. It also changes when they switch the language themselves.",
+    "languageUnset": "Not set (English)"
   },
   "security": {
     "intro": "These actions take effect at once, without saving.",

@@ -52,7 +52,7 @@
     "login": "Anmelden",
     "allUsers": "Alle Benutzer",
     "addUser": "Benutzer hinzufügen",
-    "pendingAccounts": "Offene Konten",
+    "pendingAccounts": "Bestätigung ausstehend",
     "users": "Benutzer",
     "accountsWaiting": "Konten warten",
     "waiting": "wartend",
@@ -76,7 +76,7 @@
     "applications": "Meine Anmeldungen",
     "security": "Sicherheit",
     "welcome": "Willkommen",
-    "pendingAccounts": "Konten zur Freigabe",
+    "pendingAccounts": "Bestätigung ausstehend",
     "confirmEmail": "Bestätige deine E-Mail-Adresse",
     "setPassword": "Lege dein Passwort fest",
     "login": "Anmelden",
@@ -117,7 +117,8 @@
     "share_phone": "Meine Telefonnummer",
     "share_mobile": "Meine Handynummer",
     "share_dob": "Mein Geburtsdatum",
-    "share_address": "Meine Adresse"
+    "share_address": "Meine Adresse",
+    "language": "Sprache"
   },
   "yes": "Ja",
   "no": "Nein",

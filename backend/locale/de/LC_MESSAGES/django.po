@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: referee_system\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 17:45+0100\n"
+"POT-Creation-Date: 2026-11-30 18:17+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -11,6 +11,24 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Please confirm your registration"
+msgstr "Bitte bestätige deine Registrierung"
+
+msgid "Your account has been approved"
+msgstr "Dein Konto wurde freigegeben"
+
+msgid "You have been invited to the Referee Admin"
+msgstr "Du wurdest in den Referee Admin eingeladen"
+
+msgid "Set a new password for the Referee Admin"
+msgstr "Neues Passwort für den Referee Admin festlegen"
+
+msgid "Please confirm your e-mail address"
+msgstr "Bitte bestätige deine E-Mail-Adresse"
+
+msgid "Accounts awaiting approval"
+msgstr "Konten, die auf Freigabe warten"
 
 msgid "The username and/or password you specified are not correct."
 msgstr "Benutzername und/oder Passwort sind nicht korrekt."
@@ -71,6 +89,12 @@ msgstr "E-Mail zu Konten, die auf Freigabe warten"
 msgid "Only sent to members of the commission."
 msgstr "Wird nur an Mitglieder der Kommission gesendet."
 
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Of the interface and the e-mails. E-mails are English if unset."
+msgstr "Der Oberfläche und der E-Mails. Ohne Angabe sind die E-Mails englisch."
+
 msgid "Account"
 msgstr "Konto"
 
@@ -95,6 +119,118 @@ msgstr "Du darfst keine Prüfungen für %(licenses)s erfassen."
 
 msgid "This link is invalid, has expired or was already used."
 msgstr "Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet."
+
+#, python-format
+msgid "Dear %(name)s"
+msgstr "Hallo %(name)s"
+
+msgid ""
+"Your account has been approved. Please open this link to confirm your e-mail "
+"address and complete your profile:"
+msgstr ""
+"Dein Konto wurde freigegeben. Bitte öffne diesen Link, um deine E-Mail-"
+"Adresse zu bestätigen und dein Profil zu vervollständigen:"
+
+msgid "The link is valid for 14 days."
+msgstr "Der Link ist 14 Tage gültig."
+
+msgid ""
+"Your account has been approved. You can now log in and complete your profile:"
+msgstr ""
+"Dein Konto wurde freigegeben. Du kannst dich jetzt anmelden und dein Profil "
+"vervollständigen:"
+
+msgid "Please open this link to confirm your e-mail address:"
+msgstr "Bitte öffne diesen Link, um deine E-Mail-Adresse zu bestätigen:"
+
+msgid ""
+"The link is valid for 14 days. If you did not ask for it, you can ignore this"
+" e-mail."
+msgstr ""
+"Der Link ist 14 Tage gültig. Wenn du ihn nicht angefordert hast, kannst du "
+"diese E-Mail ignorieren."
+
+msgid ""
+"Thank you for registering. Please open this link to confirm your e-mail "
+"address:"
+msgstr ""
+"Danke für deine Registrierung. Bitte öffne diesen Link, um deine E-Mail-"
+"Adresse zu bestätigen:"
+
+#, python-format
+msgid ""
+"The link is valid for %(hours)s hours; registrations that are not confirmed "
+"by then are deleted. Once you have confirmed your address, a member of the "
+"commission reviews your account. We will send you an e-mail as soon as it is "
+"approved; until then you cannot log in. Registrations that are not approved "
+"are deleted after %(days)s days."
+msgstr ""
+"Der Link ist %(hours)s Stunden gültig; Registrierungen, die bis dann nicht "
+"bestätigt sind, werden gelöscht. Sobald du deine Adresse bestätigt hast, "
+"prüft ein Mitglied der Kommission dein Konto. Wir schicken dir eine E-Mail, "
+"sobald es freigegeben ist; bis dahin kannst du dich nicht anmelden. "
+"Registrierungen, die nicht freigegeben werden, werden nach %(days)s Tagen "
+"gelöscht."
+
+msgid "If you did not register, you can ignore this e-mail."
+msgstr ""
+"Wenn du dich nicht registriert hast, kannst du diese E-Mail ignorieren."
+
+#, python-format
+msgid ""
+"%(inviter)s has created an account for you in the Referee Admin. Please open "
+"this link to set your password:"
+msgstr ""
+"%(inviter)s hat dir ein Konto im Referee Admin erstellt. Bitte öffne diesen "
+"Link, um dein Passwort festzulegen:"
+
+#, python-format
+msgid ""
+"Your username is %(username)s. After setting your password you will be asked "
+"to complete your profile."
+msgstr ""
+"Dein Benutzername ist %(username)s. Nachdem du dein Passwort festgelegt hast,"
+" wirst du gebeten, dein Profil zu vervollständigen."
+
+msgid "The link is valid for 14 days and can be used once."
+msgstr "Der Link ist 14 Tage gültig und kann einmal verwendet werden."
+
+#, python-format
+msgid "%(sender)s sent you a link to set a new password for the Referee Admin:"
+msgstr ""
+"%(sender)s hat dir einen Link geschickt, um ein neues Passwort für den "
+"Referee Admin festzulegen:"
+
+#, python-format
+msgid ""
+"Your username is %(username)s. Your current password keeps working until you "
+"set a new one."
+msgstr ""
+"Dein Benutzername ist %(username)s. Dein bisheriges Passwort funktioniert "
+"weiter, bis du ein neues festlegst."
+
+msgid ""
+"The link is valid for 14 days and can be used once. It no longer works once "
+"another link is sent."
+msgstr ""
+"Der Link ist 14 Tage gültig und kann einmal verwendet werden. Er funktioniert"
+" nicht mehr, sobald ein weiterer Link geschickt wird."
+
+msgid "Hello"
+msgstr "Hallo"
+
+#, python-format
+msgid "%(count)s account is awaiting approval:"
+msgid_plural "%(count)s accounts are awaiting approval:"
+msgstr[0] "%(count)s Konto wartet auf Freigabe:"
+msgstr[1] "%(count)s Konten warten auf Freigabe:"
+
+msgid ""
+"You get this e-mail because you subscribed to it. You can change this on the "
+"page above."
+msgstr ""
+"Du erhältst diese E-Mail, weil du sie abonniert hast. Du kannst das auf der "
+"Seite oben ändern."
 
 msgid "You may not see the accounts awaiting approval."
 msgstr "Du darfst die Konten zur Freigabe nicht sehen."
@@ -584,6 +720,23 @@ msgstr "Ein Wettkampftag mit Anmeldungen kann nicht entfernt werden."
 msgid "Each referee can be listed only once."
 msgstr "Jeder Kampfrichter kann nur einmal aufgeführt werden."
 
+#, python-format
+msgid "Dear %(recipient)s"
+msgstr "Hallo %(recipient)s"
+
+msgid ""
+"This is an update of the invitation sent before. Only this invitation is "
+"valid."
+msgstr ""
+"Dies ist eine Aktualisierung des zuvor verschickten Aufgebots. Nur dieses "
+"Aufgebot ist gültig."
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Location"
+msgstr "Ort"
+
 msgid "Street"
 msgstr "Strasse"
 
@@ -607,9 +760,6 @@ msgstr "Adressen"
 
 msgid "Description"
 msgstr "Beschreibung"
-
-msgid "Location"
-msgstr "Ort"
 
 msgid "Locations"
 msgstr "Orte"

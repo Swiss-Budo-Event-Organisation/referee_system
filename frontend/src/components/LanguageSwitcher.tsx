@@ -1,14 +1,17 @@
 import { NavDropdown } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import { changeLanguage, currentLanguage, LANGUAGE_NAMES, LANGUAGES } from "../i18n";
+import { currentLanguage, LANGUAGE_NAMES, LANGUAGES } from "../i18n";
+import { useChangeLanguage } from "../features/User/hooks/useProfileLanguage";
 
 /**
  * The menu to pick the language of the interface. Its title shows the
  * language in use; each language is named in itself, so users find their
- * own even when they do not understand the current one.
+ * own even when they do not understand the current one. A logged-in user's
+ * choice is saved on their profile.
  */
 function LanguageSwitcher() {
     const { t } = useTranslation();
+    const changeLanguage = useChangeLanguage();
     const current = currentLanguage();
     const title = (
         <>
