@@ -33,7 +33,7 @@ function renderAt(path: string, element: React.ReactNode, route = path.split("?"
     return render(
         <QueryClientProvider client={client}>
             <UserContext.Provider
-                value={{ user: { id: 7, isAuthenticated: true }, setUser, theme: "light", toggleTheme: () => {} }}
+                value={{ user: { id: 7, isAuthenticated: true }, setUser, theme: "light", setTheme: () => {} }}
             >
                 <MemoryRouter initialEntries={[path]}>
                     <main>

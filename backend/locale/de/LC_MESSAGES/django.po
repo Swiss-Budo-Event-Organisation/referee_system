@@ -44,6 +44,12 @@ msgstr ""
 "Zu viele fehlgeschlagene Versuche. Warte, bis die automatische Prüfung "
 "abgeschlossen ist, und melde dich dann nochmals an."
 
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
 msgid "Never"
 msgstr "Nie"
 
@@ -94,6 +100,12 @@ msgstr "Sprache"
 
 msgid "Of the interface and the e-mails. E-mails are English if unset."
 msgstr "Der Oberfläche und der E-Mails. Ohne Angabe sind die E-Mails englisch."
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "Of the interface. Unset, it follows the browser's setting."
+msgstr "Der Oberfläche. Ohne Angabe folgt es der Einstellung des Browsers."
 
 msgid "Account"
 msgstr "Konto"

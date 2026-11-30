@@ -7,6 +7,7 @@ import ThemeToggle from "./ThemeToggle";
 import { UserContext } from "../layouts/UserContext";
 import { useCanViewPendingAccounts, useHasPermission, useProfileQuery } from "../features/User/hooks/useUserQueries";
 import { useProfileLanguage } from "../features/User/hooks/useProfileLanguage";
+import { useProfileTheme } from "../features/User/hooks/useProfileTheme";
 import { ADD_USERS } from "../features/Users/utils/Users";
 import { usePendingAccountsQuery } from "../features/Accounts/hooks/useAccountQueries";
 
@@ -28,11 +29,12 @@ function NavItem({ to, active, children }: { to: string; active: boolean; childr
 /**
  * The account menu on the right: profile, applications, security settings
  * and logout. It is there while the user is logged in, so it also keeps the
- * language shown in step with their profile.
+ * language and the theme shown in step with their profile.
  */
 function AccountMenu({ pk }: { pk: number }) {
     const { t } = useTranslation();
     useProfileLanguage(pk);
+    useProfileTheme(pk);
     const { pathname } = useLocation();
     const profile = useProfileQuery(pk).data;
     const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");

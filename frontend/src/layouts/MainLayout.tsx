@@ -12,28 +12,24 @@ import { Footer } from "../components/Footer";
 function MainLayout() {
     const { t } = useTranslation();
     const preferesDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const defaultTheme = preferesDarkMode ? "dark" : "light";
-    let selectedTheme = localStorage.getItem("theme");
-    if (!selectedTheme) {
-        localStorage.setItem("theme", defaultTheme);
-        selectedTheme = defaultTheme;
-    }
-    document.documentElement.setAttribute("data-bs-theme", selectedTheme || defaultTheme);
+    const defaultTheme: ThemeLiteral = preferesDarkMode ? "dark" : "light";
+    const stored = localStorage.getItem("theme");
+    const selectedTheme: ThemeLiteral = stored === "light" || stored === "dark" ? stored : defaultTheme;
+    if (stored !== selectedTheme) localStorage.setItem("theme", selectedTheme);
+    document.documentElement.setAttribute("data-bs-theme", selectedTheme);
     const id = getUser();
     const [user, setUser] = useState<UserType>({ id, isAuthenticated: id !== undefined });
-    const [theme, setTheme] = useState<string>(selectedTheme || defaultTheme);
+    const [theme, setThemeState] = useState<ThemeLiteral>(selectedTheme);
     const main = useRef<HTMLElement>(null);
     usePageTitle(main);
-    function toggleTheme(): void {
-        setTheme((prev) => {
-            const next: ThemeLiteral = prev === "light" ? "dark" : "light";
-            document.documentElement.setAttribute("data-bs-theme", next);
-            localStorage.setItem("theme", next);
-            return next;
-        });
+    /** Shows the theme and remembers it in this browser. */
+    function setTheme(next: ThemeLiteral): void {
+        document.documentElement.setAttribute("data-bs-theme", next);
+        localStorage.setItem("theme", next);
+        setThemeState(next);
     }
     return (
-        <UserContext.Provider value={{ user, setUser, theme, toggleTheme }}>
+        <UserContext.Provider value={{ user, setUser, theme, setTheme }}>
             <a
                 href="#main"
                 className="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-body border rounded shadow"

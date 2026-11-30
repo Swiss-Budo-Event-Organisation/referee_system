@@ -32,19 +32,26 @@ class AccountSerializer(serializers.ModelSerializer):
     The account state in the user's full profile: whether the e-mail address
     is confirmed (a changed address starts unconfirmed), whether the user
     completed the onboarding, for staff members how they want to hear about
-    accounts awaiting approval, and the language of the interface and the
-    e-mails.
+    accounts awaiting approval, the language of the interface and the
+    e-mails, and the theme of the interface.
     """
 
     email_confirmed = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Account
-        fields = ["onboarded", "email_confirmed", "approval_notifications", "language"]
+        fields = [
+            "onboarded",
+            "email_confirmed",
+            "approval_notifications",
+            "language",
+            "theme",
+        ]
         extra_kwargs = {
             "onboarded": {"required": False},
             "approval_notifications": {"required": False},
             "language": {"required": False},
+            "theme": {"required": False},
         }
 
 

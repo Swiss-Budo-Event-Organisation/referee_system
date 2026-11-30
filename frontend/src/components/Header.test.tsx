@@ -1,18 +1,30 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { Header } from "./Header";
 import api, { getRequest } from "../lib/api";
 import i18n, { LANGUAGE_KEY } from "../i18n";
 import { UserContext } from "../layouts/UserContext";
+import type { ThemeLiteral } from "../lib/types";
 import { logInAs } from "../test/utils";
 
 vi.mock("../lib/api", () => {
     const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
     return { default: api, api, getRequest: vi.fn() };
 });
+
+/** The logged-in user's context, with a theme that can be changed as in MainLayout. */
+function ThemeProvider({ children }: { children: React.ReactNode }) {
+    const [theme, setTheme] = useState<ThemeLiteral>("light");
+    return (
+        <UserContext.Provider value={{ user: { id: 7, isAuthenticated: true }, setUser: () => {}, theme, setTheme }}>
+            {children}
+        </UserContext.Provider>
+    );
+}
 
 function renderHeader(permissions: string[], pending: unknown[], path = "/", account?: object) {
     (getRequest as Mock).mockImplementation(async (url: string) => {
@@ -23,18 +35,11 @@ function renderHeader(permissions: string[], pending: unknown[], path = "/", acc
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(
         <QueryClientProvider client={queryClient}>
-            <UserContext.Provider
-                value={{
-                    user: { id: 7, isAuthenticated: true },
-                    setUser: () => {},
-                    theme: "light",
-                    toggleTheme: () => {},
-                }}
-            >
+            <ThemeProvider>
                 <MemoryRouter initialEntries={[path]}>
                     <Header />
                 </MemoryRouter>
-            </UserContext.Provider>
+            </ThemeProvider>
         </QueryClientProvider>,
     );
 }
@@ -104,7 +109,7 @@ describe("Header", () => {
     });
 
     describe("language", () => {
-        const account = { onboarded: true, email_confirmed: true, approval_notifications: "never" };
+        const account = { onboarded: true, email_confirmed: true, approval_notifications: "never", theme: "light" };
 
         it("shows the language saved on the profile", async () => {
             renderHeader([], [], "/", { ...account, language: "fr" });
@@ -120,6 +125,33 @@ describe("Header", () => {
                 expect(api.patch).toHaveBeenCalledWith("/api/user/7/", { account: { language: "de" } }),
             );
             expect(screen.getByRole("button", { name: "Sprache: Deutsch" })).toBeInTheDocument();
+        });
+    });
+
+    describe("theme", () => {
+        const account = { onboarded: true, email_confirmed: true, approval_notifications: "never", language: "en" };
+
+        it("shows the theme saved on the profile", async () => {
+            renderHeader([], [], "/", { ...account, theme: "dark" });
+            expect(await screen.findByRole("button", { name: "Switch to the light theme" })).toBeInTheDocument();
+            expect(api.patch).not.toHaveBeenCalled();
+        });
+
+        it("saves the theme shown on a profile without one", async () => {
+            renderHeader([], [], "/", { ...account, theme: "" });
+            await waitFor(() =>
+                expect(api.patch).toHaveBeenCalledWith("/api/user/7/", { account: { theme: "light" } }),
+            );
+            expect(screen.getByRole("button", { name: "Switch to the dark theme" })).toBeInTheDocument();
+        });
+
+        it("saves the theme picked on the profile", async () => {
+            const user = userEvent.setup();
+            renderHeader([], [], "/", { ...account, theme: "light" });
+            await screen.findByRole("button", { name: "John" });
+            await user.click(screen.getByRole("button", { name: "Switch to the dark theme" }));
+            expect(api.patch).toHaveBeenCalledWith("/api/user/7/", { account: { theme: "dark" } });
+            expect(screen.getByRole("button", { name: "Switch to the light theme" })).toBeInTheDocument();
         });
     });
 });

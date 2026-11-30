@@ -2,11 +2,16 @@ import { useContext } from "react";
 import { Nav } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { UserContext } from "../layouts/UserContext";
+import { useChangeTheme } from "../features/User/hooks/useProfileTheme";
 
-/** Switches between the light and the dark theme; the icon shows the theme it switches to. */
+/**
+ * Switches between the light and the dark theme; the icon shows the theme it
+ * switches to. A logged-in user's choice is saved on their profile.
+ */
 function ThemeToggle() {
     const { t } = useTranslation();
-    const { theme, toggleTheme } = useContext(UserContext);
+    const { theme } = useContext(UserContext);
+    const changeTheme = useChangeTheme();
     const next = theme === "dark" ? "light" : "dark";
     const label = next === "dark" ? t("theme.switchToDark") : t("theme.switchToLight");
     return (
@@ -14,7 +19,7 @@ function ThemeToggle() {
             as="button"
             type="button"
             className="btn btn-link border-0 text-start"
-            onClick={() => toggleTheme()}
+            onClick={() => changeTheme(next)}
             title={label}
         >
             <i className={next === "dark" ? "bi bi-moon-stars" : "bi bi-sun"} aria-hidden="true" />

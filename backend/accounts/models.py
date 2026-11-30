@@ -30,7 +30,8 @@ class Account(models.Model):
     Staff members may subscribe to an e-mail when accounts await approval.
 
     E-mails to the user are written in their language, which the frontend
-    keeps in step with the language it shows them.
+    keeps in step with the language it shows them. The frontend does the same
+    with the theme.
     """
 
     class Language(models.TextChoices):
@@ -38,6 +39,10 @@ class Account(models.Model):
         ENGLISH = "en", "English"
         GERMAN = "de", "Deutsch"
         FRENCH = "fr", "Français"
+
+    class Theme(models.TextChoices):
+        LIGHT = "light", _("Light")
+        DARK = "dark", _("Dark")
 
     class Notifications(models.TextChoices):
         NEVER = "never", _("Never")
@@ -86,6 +91,13 @@ class Account(models.Model):
         blank=True,
         verbose_name=_("Language"),
         help_text=_("Of the interface and the e-mails. E-mails are English if unset."),
+    )
+    theme = models.CharField(
+        max_length=5,
+        choices=Theme,
+        blank=True,
+        verbose_name=_("Theme"),
+        help_text=_("Of the interface. Unset, it follows the browser's setting."),
     )
 
     class Meta:

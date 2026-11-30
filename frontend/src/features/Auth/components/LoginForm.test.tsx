@@ -22,7 +22,7 @@ const WRONG = { status: 400, errors: [{ code: "invalid_login", message: "The use
 
 function renderLogin(setUser = vi.fn<(value: unknown) => void>()) {
     render(
-        <UserContext.Provider value={{ user: {}, setUser, theme: "light", toggleTheme: () => {} }}>
+        <UserContext.Provider value={{ user: {}, setUser, theme: "light", setTheme: () => {} }}>
             <MemoryRouter>
                 <LoginForm next={null} />
             </MemoryRouter>
