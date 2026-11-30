@@ -161,8 +161,9 @@ describe("RegisterForm", () => {
     });
 
     it("fetches a new form token when the form expired", async () => {
+        // The message comes translated, so the form goes by the code.
         (api.post as Mock).mockRejectedValue(
-            axiosError({ detail: "This form has expired. Reload the page and try again." }),
+            axiosError({ detail: "Dieses Formular ist abgelaufen.", code: "form_expired" }),
         );
         const user = userEvent.setup();
         renderWith(<RegisterForm />);
@@ -170,7 +171,8 @@ describe("RegisterForm", () => {
         solveBotCheck();
         await user.click(screen.getByRole("button", { name: "Register" }));
 
-        expect(await screen.findByText(/This form has expired/)).toBeInTheDocument();
+        expect(await screen.findByText("Dieses Formular ist abgelaufen.")).toBeInTheDocument();
+        expect(screen.queryByText("form_expired")).not.toBeInTheDocument();
         const guardCalls = (api.get as Mock).mock.calls.filter(([url]) => url === "/api/user/form-guard/");
         expect(guardCalls).toHaveLength(2);
     });

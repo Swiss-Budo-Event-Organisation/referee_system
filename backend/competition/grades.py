@@ -29,6 +29,7 @@ from decimal import Decimal
 
 from django.db.models import QuerySet
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from competition.invitations import head_referee
 from competition.models import Application
@@ -116,7 +117,7 @@ def can_change_grade(user, grade: Grade) -> bool:
 def grade_problem(event: Event, referee: Referee) -> str | None:
     """Why the referee can't get a grade for the event, or None if they can."""
     if not attended(referee, event):
-        return "Only referees who attended the event can get a grade."
+        return _("Only referees who attended the event can get a grade.")
     return None
 
 

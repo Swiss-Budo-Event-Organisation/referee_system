@@ -25,6 +25,7 @@ from django.db.models import Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.exceptions import ValidationError
 
@@ -143,7 +144,7 @@ def _date(params, name):
         return None
     date = parse_date(value)
     if date is None:
-        raise ValidationError({name: ["Enter a date as YYYY-MM-DD."]})
+        raise ValidationError({name: [_("Enter a date as YYYY-MM-DD.")]})
     return date
 
 
@@ -154,14 +155,16 @@ def _categories(params) -> list[int]:
             ids.append(int(value))
         except ValueError:
             raise ValidationError(
-                {"category": [f"Unknown category {value!r}."]}
+                {"category": [_("Unknown category %(value)r.") % {"value": value}]}
             ) from None
     known = set(
         CompetitionCategory.objects.filter(pk__in=ids).values_list("pk", flat=True)
     )
     unknown = [pk for pk in ids if pk not in known]
     if unknown:
-        raise ValidationError({"category": [f"Unknown category {unknown[0]!r}."]})
+        raise ValidationError(
+            {"category": [_("Unknown category %(value)r.") % {"value": unknown[0]}]}
+        )
     return ids
 
 
@@ -172,9 +175,13 @@ def attendance_mode(user, params) -> str | None:
     """
     mode = params.get("attendance", "").strip() or None
     if mode not in (None, MINE, ALL):
-        raise ValidationError({"attendance": [f"Unknown value {mode!r}."]})
+        raise ValidationError(
+            {"attendance": [_("Unknown value %(value)r.") % {"value": mode}]}
+        )
     if mode == ALL and not is_staff(user):
-        raise PermissionDenied("Only staff members may see the attendance of all.")
+        raise PermissionDenied(
+            _("Only members of the commission may see the attendance of all.")
+        )
     return mode
 
 
@@ -202,7 +209,7 @@ def search_past_events(events: QuerySet[Event], user, params) -> QuerySet[Event]
     start_after = _date(params, "start_after")
     start_before = _date(params, "start_before")
     if start_after and start_before and start_after > start_before:
-        raise ValidationError({"start_before": ["The end lies before the start."]})
+        raise ValidationError({"start_before": [_("The end lies before the start.")]})
     if start_after:
         events = events.filter(start__date__gte=start_after)
     if start_before:

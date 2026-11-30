@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
@@ -39,7 +40,7 @@ class AccommodationSerializer(serializers.ModelSerializer):
             UniqueTogetherValidator(
                 Accommodation.objects.all(),
                 fields=["name", "event"],
-                message="The accommodation name must be unique for each event.",
+                message=_("The accommodation name must be unique for each event."),
             )
         ]
 
@@ -67,8 +68,10 @@ class ApplicationSerializer(serializers.ModelSerializer):
             UniqueTogetherValidator(
                 queryset=Application.objects.all(),
                 fields=["user", "competition"],
-                message="There must not be more than one application for an event per "
-                "referee.",
+                message=_(
+                    "There must not be more than one application for an event per "
+                    "referee."
+                ),
             )
         ]
 
@@ -130,7 +133,7 @@ class EventApplicationSerializer(ApplicationSerializer):
         event = self.context["event"]
         if competition.event_id != event.pk:
             raise serializers.ValidationError(
-                "This competition does not belong to the event."
+                _("This competition does not belong to the event.")
             )
         return competition
 
@@ -317,7 +320,7 @@ class EventSerializer(serializers.ModelSerializer):
                 clashes = clashes.exclude(pk=self.instance.pk)
             if clashes.exists():
                 raise serializers.ValidationError(
-                    {"slug": "Slug must be unique for each calendar year."}
+                    {"slug": _("Slug must be unique for each calendar year.")}
                 )
         return attrs
 
@@ -387,10 +390,14 @@ class InvitationFormSerializer(serializers.Serializer):
     def validate_referees(self, entries):
         referees = [entry["referee"] for entry in entries]
         if len(set(referees)) != len(referees):
-            raise serializers.ValidationError("Each referee can be selected only once.")
+            raise serializers.ValidationError(
+                _("Each referee can be selected only once.")
+            )
         heads = [e for e in entries if e["role"] == InvitedReferee.Role.HEAD_REFEREE]
         if len(heads) > 1:
-            raise serializers.ValidationError("Only one head referee can be selected.")
+            raise serializers.ValidationError(
+                _("Only one head referee can be selected.")
+            )
         return [(entry["referee"], entry["role"]) for entry in entries]
 
     def validate(self, attrs):
@@ -403,18 +410,23 @@ class InvitationFormSerializer(serializers.Serializer):
         if locked:
             names = ", ".join(sorted(r.name for r in locked))
             raise serializers.ValidationError(
-                {"referees": [f"These referees can't be invited: {names}."]}
+                {
+                    "referees": [
+                        _("These referees can't be invited: %(names)s.")
+                        % {"names": names}
+                    ]
+                }
             )
         if self.context.get("send"):
             if not referees:
                 raise serializers.ValidationError(
-                    {"referees": ["Select at least one referee."]}
+                    {"referees": [_("Select at least one referee.")]}
                 )
             if not any(
                 role == InvitedReferee.Role.HEAD_REFEREE for _, role in referees
             ):
                 raise serializers.ValidationError(
-                    {"head_referee": ["Select the head referee."]}
+                    {"head_referee": [_("Select the head referee.")]}
                 )
         return attrs
 
@@ -612,15 +624,15 @@ class NestedCompetitionSerializer(serializers.ModelSerializer):
         closes = attrs.get("application_close")
         if opens is not None and closes is not None and opens > closes:
             raise serializers.ValidationError(
-                {"application_close": "Registration must close after it opens."}
+                {"application_close": _("Registration must close after it opens.")}
             )
         if closes is not None and closes > attrs["start"]:
             raise serializers.ValidationError(
-                {"application_close": "Registration must close before the start."}
+                {"application_close": _("Registration must close before the start.")}
             )
         if attrs["duration"].total_seconds() <= 0:
             raise serializers.ValidationError(
-                {"duration": "The duration must be positive."}
+                {"duration": _("The duration must be positive.")}
             )
         return attrs
 
@@ -666,7 +678,7 @@ class EventFormSerializer(serializers.ModelSerializer):
         has_new = attrs.get("new_location") is not None
         if has_existing == has_new:
             raise serializers.ValidationError(
-                {"location": "Choose an existing location or enter a new one."}
+                {"location": _("Choose an existing location or enter a new one.")}
             )
         return attrs
 
@@ -706,14 +718,18 @@ class EventFormSerializer(serializers.ModelSerializer):
         ids = [c.get("id") for c in competitions if c.get("id") is not None]
         if any(pk not in existing for pk in ids) or len(ids) != len(set(ids)):
             raise serializers.ValidationError(
-                {"competitions": ["A competition day does not belong to this event."]}
+                {
+                    "competitions": [
+                        _("A competition day does not belong to this event.")
+                    ]
+                }
             )
         removed = [c for pk, c in existing.items() if pk not in ids]
         if any(c.applications.exists() for c in removed):
             raise serializers.ValidationError(
                 {
                     "competitions": [
-                        "A competition day with applications cannot be removed."
+                        _("A competition day with applications cannot be removed.")
                     ]
                 }
             )
@@ -859,7 +875,7 @@ class AttendanceEntrySerializer(serializers.Serializer):
 def _unique_applications(entries):
     ids = [entry["application"] for entry in entries]
     if len(set(ids)) != len(ids):
-        raise serializers.ValidationError("Each referee can be listed only once.")
+        raise serializers.ValidationError(_("Each referee can be listed only once."))
     return entries
 
 

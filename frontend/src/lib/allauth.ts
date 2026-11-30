@@ -12,7 +12,7 @@
  * and needsReauthentication).
  */
 import axios from "axios";
-import i18n from "../i18n";
+import i18n, { currentLanguage } from "../i18n";
 import { ALLAUTH_URL, clearTokens, setTokens, validToken } from "./auth";
 import type { GuardFields } from "./guard";
 import { getCredential } from "./webauthn";
@@ -62,7 +62,8 @@ async function call<T = Data>(
     data?: unknown,
     { authenticated = true }: Options = {},
 ): Promise<AllauthResponse<T>> {
-    const headers: Record<string, string> = {};
+    // allauth's messages come in the language shown, not the browser's.
+    const headers: Record<string, string> = { "Accept-Language": currentLanguage() };
     if (authenticated) {
         const token = await validToken();
         if (token) headers.Authorization = `Bearer ${token}`;

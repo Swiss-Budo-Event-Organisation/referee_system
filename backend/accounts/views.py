@@ -3,6 +3,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -36,21 +37,21 @@ from referee.permissions import examinable_licenses
 
 
 class MayViewPendingAccounts(BasePermission):
-    message = "You may not see the accounts awaiting approval."
+    message = _("You may not see the accounts awaiting approval.")
 
     def has_permission(self, request, view):
         return can_view_pending(request.user)
 
 
 class MayApproveAccounts(BasePermission):
-    message = "You may not approve accounts."
+    message = _("You may not approve accounts.")
 
     def has_permission(self, request, view):
         return can_approve(request.user)
 
 
 class MayAddUsers(BasePermission):
-    message = "You may not create users."
+    message = _("You may not create users.")
 
     def has_permission(self, request, view):
         return can_add_users(request.user)
@@ -83,7 +84,7 @@ class FormGuardView(APIView):
             purpose = Purpose(request.query_params.get("purpose", ""))
         except ValueError:
             return Response(
-                {"detail": "Unknown form."}, status=status.HTTP_400_BAD_REQUEST
+                {"detail": _("Unknown form.")}, status=status.HTTP_400_BAD_REQUEST
             )
         return Response({"token": guard.make_form_token(purpose)})
 
@@ -99,16 +100,30 @@ class ChallengeView(APIView):
         return Response(guard.new_challenge())
 
 
-REGISTERED = "Your registration has been received. Please confirm your e-mail address."
+REGISTERED = _(
+    "Your registration has been received. Please confirm your e-mail address."
+)
 
+# The code tells the form what to do (fetch a new form token or a new
+# challenge) without reading the message, which is translated.
+FORM_EXPIRED = _("This form has expired. Reload the page and try again.")
 FORM_PROBLEMS = {
-    FormProblem.MISSING: "This form has expired. Reload the page and try again.",
-    FormProblem.EXPIRED: "This form has expired. Reload the page and try again.",
-    FormProblem.TOO_FAST: "Please check your entries and submit again.",
+    FormProblem.MISSING: ("form_expired", FORM_EXPIRED),
+    FormProblem.EXPIRED: ("form_expired", FORM_EXPIRED),
+    FormProblem.TOO_FAST: (
+        "form_too_fast",
+        _("Please check your entries and submit again."),
+    ),
 }
-CHALLENGE_UNSOLVED = (
+CHALLENGE_UNSOLVED = _(
     "The automatic check did not finish. Wait a moment and submit again."
 )
+
+
+def guard_error(code, message):
+    return Response(
+        {"detail": message, "code": code}, status=status.HTTP_400_BAD_REQUEST
+    )
 
 
 class RegisterView(generics.CreateAPIView):
@@ -133,20 +148,14 @@ class RegisterView(generics.CreateAPIView):
         if problem == FormProblem.HONEYPOT:
             return Response({"detail": REGISTERED}, status=status.HTTP_201_CREATED)
         if problem is not None:
-            return Response(
-                {"detail": FORM_PROBLEMS[problem]}, status=status.HTTP_400_BAD_REQUEST
-            )
+            return guard_error(*FORM_PROBLEMS[problem])
         solution = request.data.get("altcha")
         if not guard.verify_challenge(solution, consume=False):
-            return Response(
-                {"detail": CHALLENGE_UNSOLVED}, status=status.HTTP_400_BAD_REQUEST
-            )
+            return guard_error("challenge_unsolved", CHALLENGE_UNSOLVED)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         if not guard.use_challenge(solution):
-            return Response(
-                {"detail": CHALLENGE_UNSOLVED}, status=status.HTTP_400_BAD_REQUEST
-            )
+            return guard_error("challenge_unsolved", CHALLENGE_UNSOLVED)
         user = serializer.save()
         emails.confirm_registration(user)
         return Response({"detail": REGISTERED}, status=status.HTTP_201_CREATED)
@@ -187,7 +196,7 @@ class ApproveAccountView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.approve(user, request.user)
         emails.account_approved(user)
-        return Response({"detail": "The account has been approved."})
+        return Response({"detail": _("The account has been approved.")})
 
 
 class GroupListView(generics.ListAPIView):
@@ -217,7 +226,7 @@ class ConfirmEmailView(APIView):
             user = check_registration_token(token)
         if user is None:
             return Response(
-                {"detail": "This link is invalid or has expired."},
+                {"detail": _("This link is invalid or has expired.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         account = user.account
@@ -225,14 +234,16 @@ class ConfirmEmailView(APIView):
         account.confirmed_email = user.email
         account.save(update_fields=["confirmed_email"])
         if not registration:
-            return Response({"detail": "Your e-mail address is confirmed."})
+            return Response({"detail": _("Your e-mail address is confirmed.")})
         if newly_confirmed:
             emails.notify_staff_now()
         return Response(
             {
-                "detail": "Your e-mail address is confirmed. A staff member will "
-                "now review your registration; we will send you an e-mail once "
-                "it is approved.",
+                "detail": _(
+                    "Your e-mail address is confirmed. A member of the commission "
+                    "will now review your registration; we will send you an "
+                    "e-mail once it is approved."
+                ),
                 "registration": True,
             }
         )
@@ -247,13 +258,13 @@ class SendConfirmationView(APIView):
         user = request.user
         if not user.email:
             return Response(
-                {"detail": "Enter an e-mail address first."},
+                {"detail": _("Enter an e-mail address first.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if user.account.email_confirmed:
-            return Response({"detail": "Your e-mail address is already confirmed."})
+            return Response({"detail": _("Your e-mail address is already confirmed.")})
         emails.confirm_email(user)
-        return Response({"detail": "We sent you a link to confirm your address."})
+        return Response({"detail": _("We sent you a link to confirm your address.")})
 
 
 class CreateUserView(generics.CreateAPIView):
@@ -303,7 +314,7 @@ class SetPasswordView(APIView):
         user = serializer.save()
         return Response(
             {
-                "detail": "Your password is set.",
+                "detail": _("Your password is set."),
                 "username": user.username,
                 "onboarded": user.account.onboarded,
             }
@@ -311,14 +322,16 @@ class SetPasswordView(APIView):
 
 
 class MayResetSecurity(BasePermission):
-    message = "Only staff members may reset the login security of other users."
+    message = _(
+        "Only members of the commission may reset the login security of other users."
+    )
 
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_staff)
 
     def has_object_permission(self, request, view, obj):
         if obj.pk == request.user.pk:
-            self.message = "Change your own login security in your account settings."
+            self.message = _("Change your own login security in your account settings.")
         return can_reset_security(request.user, obj)
 
 
@@ -338,11 +351,15 @@ class RemoveSecondFactorsView(SecurityView):
         user = self.get_object()
         removed = remove_second_factors(user)
         if not removed:
-            return Response({"detail": "The user had no second factor.", "removed": 0})
+            return Response(
+                {"detail": _("The user had no second factor."), "removed": 0}
+            )
         return Response(
             {
-                "detail": "The second factors were removed. "
-                "The user now logs in with the password alone.",
+                "detail": _(
+                    "The second factors were removed. "
+                    "The user now logs in with the password alone."
+                ),
                 "removed": removed,
             }
         )
@@ -360,10 +377,13 @@ class SendPasswordLinkView(SecurityView):
         user = self.get_object()
         if not user.email:
             return Response(
-                {"detail": "The user has no e-mail address to send the link to."},
+                {"detail": _("The user has no e-mail address to send the link to.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         emails.password_link(user, request.user)
         return Response(
-            {"detail": f"A link to set a new password was sent to {user.email}."}
+            {
+                "detail": _("A link to set a new password was sent to %(email)s.")
+                % {"email": user.email}
+            }
         )

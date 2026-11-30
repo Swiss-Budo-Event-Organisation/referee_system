@@ -53,13 +53,26 @@ export type ApprovalData = { groups: number[]; examinations: HeldExamination[] }
 export type FieldErrors = Record<string, string[]>;
 
 /**
+ * The code the backend adds to some errors, e.g. "form_expired". The message
+ * is translated, so forms act on the code instead.
+ */
+export function errorCode(error: unknown): string | undefined {
+    const data = isAxiosError(error) ? error.response?.data : undefined;
+    const code = data && typeof data === "object" ? (data as Record<string, unknown>).code : undefined;
+    return typeof code === "string" ? code : undefined;
+}
+
+/**
  * The errors of a DRF response by field. Nested errors such as
  * {"referee": {"phone": [...]}} are listed under the inner field.
  */
 export function fieldErrors(error: unknown): FieldErrors {
     const data = isAxiosError(error) ? error.response?.data : undefined;
     if (!data || typeof data !== "object") return { general: [i18n.t("errors.tryAgain")] };
-    return errorsByField(data as Record<string, unknown>);
+    const errors = { ...(data as Record<string, unknown>) };
+    // The code next to a detail is for errorCode, not a field.
+    if ("detail" in errors && typeof errors.code === "string") delete errors.code;
+    return errorsByField(errors);
 }
 
 function errorsByField(data: Record<string, unknown>): FieldErrors {

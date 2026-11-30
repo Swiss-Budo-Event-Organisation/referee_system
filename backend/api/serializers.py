@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from accounts.models import Account
@@ -47,7 +48,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def validate_email(self, email):
         if email and email_taken(email, exclude=self.instance):
-            raise serializers.ValidationError("This e-mail address is already in use.")
+            raise serializers.ValidationError(
+                _("This e-mail address is already in use.")
+            )
         return email
 
     def _value(self, attrs, field):
@@ -59,7 +62,7 @@ class UserSerializer(serializers.ModelSerializer):
         account = attrs.get("account", {})
         if account.get("onboarded"):
             missing = {
-                field: ["This field is required."]
+                field: [_("This field is required.")]
                 for field in ("first_name", "last_name")
                 if not str(self._value(attrs, field)).strip()
             }
@@ -74,7 +77,7 @@ class UserSerializer(serializers.ModelSerializer):
                 {
                     "account": {
                         "approval_notifications": [
-                            "Only those who may approve accounts get these e-mails."
+                            _("Only those who may approve accounts get these e-mails.")
                         ]
                     }
                 }
@@ -87,7 +90,7 @@ class UserSerializer(serializers.ModelSerializer):
         referee = getattr(self.instance, "referee", None)
         if address is not None and address.is_used(except_referee=referee):
             raise serializers.ValidationError(
-                {"referee": {"address": ["This address is used elsewhere."]}}
+                {"referee": {"address": [_("This address is used elsewhere.")]}}
             )
         return attrs
 
@@ -283,7 +286,9 @@ class ManagedUserSerializer(serializers.ModelSerializer):
 
     def validate_email(self, email):
         if email and email_taken(email, exclude=self.instance):
-            raise serializers.ValidationError("This e-mail address is already in use.")
+            raise serializers.ValidationError(
+                _("This e-mail address is already in use.")
+            )
         return email
 
     @transaction.atomic

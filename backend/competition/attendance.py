@@ -23,6 +23,8 @@ from dataclasses import dataclass
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from competition.grades import attended
 from competition.grades import can_edit_admin_note
@@ -46,9 +48,9 @@ ATTENDED = "attended"
 NO_SHOW = "no_show"
 CANCELLED = "cancelled"
 CHOICES = [
-    (ATTENDED, "Attended"),
-    (NO_SHOW, "No show"),
-    (CANCELLED, "Cancelled"),
+    (ATTENDED, gettext_lazy("Attended")),
+    (NO_SHOW, gettext_lazy("No show")),
+    (CANCELLED, gettext_lazy("Cancelled")),
 ]
 STATUS_OF = {
     ATTENDED: Status.PARTICIPATED,
@@ -147,7 +149,7 @@ def save_attendance(
     for entry in entries:
         row = rows.get(entry["application"])
         if row is None:
-            raise AttendanceError(["A referee is not on the attendance list."])
+            raise AttendanceError([_("A referee is not on the attendance list.")])
         status = STATUS_OF[entry["attendance"]]
         if row.application.status != status:
             row.application.status = status
@@ -208,7 +210,7 @@ def save_grades(competition: Competition, entries: list[dict], user) -> None:
     for entry in entries:
         row = rows.get(entry["application"])
         if row is None:
-            raise AttendanceError(["A referee is not on the attendance list."])
+            raise AttendanceError([_("A referee is not on the attendance list.")])
         referee = row.referee
         if row.application.status != Status.PARTICIPATED:
             errors.append(f"{referee.name}: Only referees who attended get a grade.")
@@ -265,14 +267,16 @@ def _save_exam(competition, row, data, user) -> str | None:
     referee = row.referee
     exam = competition_exam(competition, referee)
     if row.role != Role.EXAM_CANDIDATE:
-        return "Only exam candidates get an exam result." if data else None
+        return _("Only exam candidates get an exam result.") if data else None
     if (data is None and exam is None) or (data is not None and _unchanged(exam, data)):
         return None
     if referee.user_id == user.pk:
-        return "You can't record your own exam."
+        return _("You can't record your own exam.")
     for license in {exam.license if exam else None, data["license"] if data else None}:
         if license is not None and not can_examine(user, license):
-            return f"Only examiners of the {license} license may record this exam."
+            return _(
+                "Only examiners of the %(license)s license may record this exam."
+            ) % {"license": license}
     if data is None:
         exam.delete()
         return None
@@ -313,9 +317,9 @@ def save_grade(event, referee, entry, user, may_admin) -> str | None:
     if not (new_value or new_feedback or new_admin_note):
         return None
     if (new_value or new_feedback) and not can_grade(user, event, referee):
-        return "You may not grade this referee."
+        return _("You may not grade this referee.")
     if new_admin_note and not may_admin:
-        return "You may not write the administrative note."
+        return _("You may not write the administrative note.")
 
     if value is None and not feedback.strip() and not admin_note.strip():
         if grade is not None:

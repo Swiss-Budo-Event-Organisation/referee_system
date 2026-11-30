@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import F
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _
 
 # Registrations not approved within this time are deleted.
 PENDING_DAYS = 30
@@ -67,7 +67,7 @@ class Account(models.Model):
         choices=Notifications,
         default=Notifications.NEVER,
         verbose_name=_("E-mail about accounts awaiting approval"),
-        help_text=_("Only sent to staff members."),
+        help_text=_("Only sent to members of the commission."),
     )
 
     class Meta:

@@ -1,0 +1,711 @@
+# German texts of the backend: Swiss spelling, informal "du".
+msgid ""
+msgstr ""
+"Project-Id-Version: referee_system\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 17:45+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The username and/or password you specified are not correct."
+msgstr "Benutzername und/oder Passwort sind nicht korrekt."
+
+msgid "This form has expired. Reload the page and try again."
+msgstr ""
+"Dieses Formular ist abgelaufen. Lade die Seite neu und versuche es nochmals."
+
+msgid ""
+"Too many failed attempts. Wait for the automatic check to finish, then log in"
+" again."
+msgstr ""
+"Zu viele fehlgeschlagene Versuche. Warte, bis die automatische Prüfung "
+"abgeschlossen ist, und melde dich dann nochmals an."
+
+msgid "Never"
+msgstr "Nie"
+
+msgid "Immediately"
+msgstr "Sofort"
+
+msgid "Daily digest"
+msgstr "Tägliche Zusammenfassung"
+
+msgid "Weekly digest"
+msgstr "Wöchentliche Zusammenfassung"
+
+msgid "User"
+msgstr "Benutzer"
+
+msgid "Approved"
+msgstr "Freigegeben"
+
+msgid "Approved by"
+msgstr "Freigegeben von"
+
+msgid "Profile completed"
+msgstr "Profil vervollständigt"
+
+msgid "Whether the user went through the onboarding."
+msgstr "Ob die Person die Einführung abgeschlossen hat."
+
+msgid "Confirmed e-mail address"
+msgstr "Bestätigte E-Mail-Adresse"
+
+msgid "Password link sent"
+msgstr "Passwort-Link gesendet"
+
+msgid ""
+"When the last link to set a password was sent. Older links no longer work."
+msgstr ""
+"Wann der letzte Link zum Setzen eines Passworts gesendet wurde. Ältere Links "
+"funktionieren nicht mehr."
+
+msgid "E-mail about accounts awaiting approval"
+msgstr "E-Mail zu Konten, die auf Freigabe warten"
+
+msgid "Only sent to members of the commission."
+msgstr "Wird nur an Mitglieder der Kommission gesendet."
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Accounts"
+msgstr "Konten"
+
+msgid "Can approve accounts"
+msgstr "Darf Konten freigeben"
+
+msgid "This username is already in use."
+msgstr "Dieser Benutzername wird bereits verwendet."
+
+msgid "This e-mail address is already in use."
+msgstr "Diese E-Mail-Adresse wird bereits verwendet."
+
+msgid "The passwords do not match."
+msgstr "Die Passwörter stimmen nicht überein."
+
+#, python-format
+msgid "You may not record examinations for %(licenses)s."
+msgstr "Du darfst keine Prüfungen für %(licenses)s erfassen."
+
+msgid "This link is invalid, has expired or was already used."
+msgstr "Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet."
+
+msgid "You may not see the accounts awaiting approval."
+msgstr "Du darfst die Konten zur Freigabe nicht sehen."
+
+msgid "You may not approve accounts."
+msgstr "Du darfst keine Konten freigeben."
+
+msgid "You may not create users."
+msgstr "Du darfst keine Benutzer erstellen."
+
+msgid "Unknown form."
+msgstr "Unbekanntes Formular."
+
+msgid ""
+"Your registration has been received. Please confirm your e-mail address."
+msgstr ""
+"Deine Registrierung ist eingegangen. Bitte bestätige deine E-Mail-Adresse."
+
+msgid "Please check your entries and submit again."
+msgstr "Bitte prüfe deine Angaben und sende das Formular nochmals ab."
+
+msgid "The automatic check did not finish. Wait a moment and submit again."
+msgstr ""
+"Die automatische Prüfung ist nicht abgeschlossen. Warte einen Moment und "
+"sende das Formular nochmals ab."
+
+msgid "The account has been approved."
+msgstr "Das Konto wurde freigegeben."
+
+msgid "This link is invalid or has expired."
+msgstr "Dieser Link ist ungültig oder abgelaufen."
+
+msgid "Your e-mail address is confirmed."
+msgstr "Deine E-Mail-Adresse ist bestätigt."
+
+msgid ""
+"Your e-mail address is confirmed. A member of the commission will now review "
+"your registration; we will send you an e-mail once it is approved."
+msgstr ""
+"Deine E-Mail-Adresse ist bestätigt. Ein Mitglied der Kommission prüft nun "
+"deine Registrierung; wir schicken dir eine E-Mail, sobald sie freigegeben "
+"ist."
+
+msgid "Enter an e-mail address first."
+msgstr "Gib zuerst eine E-Mail-Adresse ein."
+
+msgid "Your e-mail address is already confirmed."
+msgstr "Deine E-Mail-Adresse ist bereits bestätigt."
+
+msgid "We sent you a link to confirm your address."
+msgstr "Wir haben dir einen Link geschickt, um deine Adresse zu bestätigen."
+
+msgid "Your password is set."
+msgstr "Dein Passwort ist gesetzt."
+
+msgid ""
+"Only members of the commission may reset the login security of other users."
+msgstr ""
+"Nur Mitglieder der Kommission dürfen die Anmeldesicherheit anderer Benutzer "
+"zurücksetzen."
+
+msgid "Change your own login security in your account settings."
+msgstr "Ändere deine eigene Anmeldesicherheit in deinen Kontoeinstellungen."
+
+msgid "The user had no second factor."
+msgstr "Die Person hatte keinen zweiten Faktor."
+
+msgid ""
+"The second factors were removed. The user now logs in with the password "
+"alone."
+msgstr ""
+"Die zweiten Faktoren wurden entfernt. Die Person meldet sich nun nur mit dem "
+"Passwort an."
+
+msgid "The user has no e-mail address to send the link to."
+msgstr ""
+"Die Person hat keine E-Mail-Adresse, an die der Link gesendet werden kann."
+
+#, python-format
+msgid "A link to set a new password was sent to %(email)s."
+msgstr "Ein Link zum Setzen eines neuen Passworts wurde an %(email)s gesendet."
+
+msgid "This field is required."
+msgstr "Dieses Feld ist erforderlich."
+
+msgid "Only those who may approve accounts get these e-mails."
+msgstr "Nur wer Konten freigeben darf, bekommt diese E-Mails."
+
+msgid "This address is used elsewhere."
+msgstr "Diese Adresse wird anderswo verwendet."
+
+msgid "Choose at least one category."
+msgstr "Wähle mindestens eine Kategorie."
+
+msgid "You may only assign categories you administer."
+msgstr "Du darfst nur Kategorien zuweisen, die du verwaltest."
+
+msgid "This field cannot be changed."
+msgstr "Dieses Feld kann nicht geändert werden."
+
+msgid "You may not manage this user."
+msgstr "Du darfst diesen Benutzer nicht verwalten."
+
+msgid "You cannot delete your own account here."
+msgstr "Du kannst dein eigenes Konto hier nicht löschen."
+
+msgid "You may not create events."
+msgstr "Du darfst keine Anlässe erstellen."
+
+msgid "You must be an admin of at least one of the categories."
+msgstr "Du musst Admin von mindestens einer der Kategorien sein."
+
+msgid "You may not edit this event."
+msgstr "Du darfst diesen Anlass nicht bearbeiten."
+
+msgid "You may not view this event."
+msgstr "Du darfst diesen Anlass nicht ansehen."
+
+msgid ""
+"Only members of the commission may delete applications. Set the status to "
+"cancelled or declined instead."
+msgstr ""
+"Nur Mitglieder der Kommission dürfen Anmeldungen löschen. Setze den Status "
+"stattdessen auf «Abgemeldet» oder «Abgelehnt»."
+
+msgid "You are not allowed to apply someone else."
+msgstr "Du darfst niemand anderen anmelden."
+
+msgid "Only members of one of the competition's categories may apply."
+msgstr ""
+"Nur Mitglieder einer der Kategorien des Wettkampfs dürfen sich anmelden."
+
+msgid "Registration for this competition is closed."
+msgstr "Die Anmeldung für diesen Wettkampf ist geschlossen."
+
+#, python-format
+msgid "You need at least the %(level)s license to apply."
+msgstr "Für die Anmeldung brauchst du mindestens die Lizenz %(level)s."
+
+msgid "You were not invited for this competition."
+msgstr "Du wurdest für diesen Wettkampf nicht aufgeboten."
+
+msgid "Only the invitor of the competition may invite referees."
+msgstr "Nur die einladende Person des Wettkampfs darf Kampfrichter aufbieten."
+
+msgid "You may only create your personal address."
+msgstr "Du darfst nur deine persönliche Adresse erstellen."
+
+msgid "You may not delete public addresses."
+msgstr "Du darfst keine öffentlichen Adressen löschen."
+
+msgid "You may not change public addresses."
+msgstr "Du darfst keine öffentlichen Adressen ändern."
+
+msgid "Personal addresses can't be deleted."
+msgstr "Persönliche Adressen können nicht gelöscht werden."
+
+msgid "This address is still in use."
+msgstr "Diese Adresse wird noch verwendet."
+
+msgid "You may not record examinations for this license."
+msgstr "Du darfst für diese Lizenz keine Prüfungen erfassen."
+
+msgid ""
+"Only the head referee and members of the commission may confirm the "
+"attendance, once the competition has started."
+msgstr ""
+"Nur der Hauptkampfrichter und Mitglieder der Kommission dürfen die "
+"Anwesenheit bestätigen, sobald der Wettkampf begonnen hat."
+
+msgid "You may not change this grade."
+msgstr "Du darfst diese Bewertung nicht ändern."
+
+msgid "Enter a date as YYYY-MM-DD."
+msgstr "Gib ein Datum im Format JJJJ-MM-TT ein."
+
+#, python-format
+msgid "Unknown status %(value)r."
+msgstr "Unbekannter Status %(value)r."
+
+msgid "The end lies before the start."
+msgstr "Das Ende liegt vor dem Beginn."
+
+msgid "Attended"
+msgstr "Anwesend"
+
+msgid "No show"
+msgstr "Nicht erschienen"
+
+msgid "Cancelled"
+msgstr "Abgemeldet"
+
+msgid "A referee is not on the attendance list."
+msgstr "Ein Kampfrichter steht nicht auf der Anwesenheitsliste."
+
+msgid "Only exam candidates get an exam result."
+msgstr "Nur Prüfungskandidaten bekommen ein Prüfungsresultat."
+
+msgid "You can't record your own exam."
+msgstr "Du kannst deine eigene Prüfung nicht erfassen."
+
+#, python-format
+msgid "Only examiners of the %(license)s license may record this exam."
+msgstr "Nur Prüfer der Lizenz %(license)s dürfen diese Prüfung erfassen."
+
+msgid "You may not grade this referee."
+msgstr "Du darfst diesen Kampfrichter nicht bewerten."
+
+msgid "You may not write the administrative note."
+msgstr "Du darfst die administrative Notiz nicht schreiben."
+
+msgid "Only referees who attended the event can get a grade."
+msgstr ""
+"Nur Kampfrichter, die am Anlass anwesend waren, können eine Bewertung "
+"bekommen."
+
+msgid "Head referee"
+msgstr "Hauptkampfrichter"
+
+msgid "Observers"
+msgstr "Beobachter"
+
+msgid "Referees"
+msgstr "Kampfrichter"
+
+msgid "Exam candidates"
+msgstr "Prüfungskandidaten"
+
+msgid "Candidates"
+msgstr "Kandidaten"
+
+msgid "This invitation was already sent."
+msgstr "Dieses Aufgebot wurde bereits verschickt."
+
+msgid "Member group"
+msgstr "Mitgliedergruppe"
+
+msgid "Admin group"
+msgstr "Admin-Gruppe"
+
+msgid "Observer group"
+msgstr "Beobachtergruppe"
+
+msgid "Competition CAtegory"
+msgstr "Wettkampfkategorie"
+
+msgid "Competition Categories"
+msgstr "Wettkampfkategorien"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Information"
+msgstr "Informationen"
+
+msgid "Event"
+msgstr "Anlass"
+
+msgid "Events"
+msgstr "Anlässe"
+
+msgid "Minimum license"
+msgstr "Mindestlizenz"
+
+msgid "Leave empty to also accept candidates without a license."
+msgstr "Leer lassen, um auch Kandidaten ohne Lizenz zuzulassen."
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Number of Referees"
+msgstr "Anzahl Kampfrichter"
+
+msgid "Number of Observers"
+msgstr "Anzahl Beobachter"
+
+msgid "Registration Open"
+msgstr "Anmeldung ab"
+
+msgid "Registration Close"
+msgstr "Anmeldeschluss"
+
+msgid "Allow Registration"
+msgstr "Anmeldung erlauben"
+
+msgid "Competition"
+msgstr "Wettkampf"
+
+msgid "Competitions"
+msgstr "Wettkämpfe"
+
+msgid "Private"
+msgstr "Privat"
+
+msgid "Single room (surcharge)"
+msgstr "Einzelzimmer (Zuschlag)"
+
+msgid "Double room"
+msgstr "Doppelzimmer"
+
+msgid "Triple room"
+msgstr "Dreibettzimmer"
+
+msgid "Single room"
+msgstr "Einzelzimmer"
+
+msgid "Dorm"
+msgstr "Schlafsaal"
+
+msgid "Name of Accommodation"
+msgstr "Name der Unterkunft"
+
+msgid "Earliest Check-in"
+msgstr "Früheste Ankunft"
+
+msgid "Lates Check-out"
+msgstr "Späteste Abreise"
+
+msgid "Room Type"
+msgstr "Zimmertyp"
+
+msgid "Accommodation"
+msgstr "Unterkunft"
+
+msgid "Accommodations"
+msgstr "Unterkünfte"
+
+msgid "No Show"
+msgstr "Nicht erschienen"
+
+msgid "Declined"
+msgstr "Abgelehnt"
+
+msgid "Not selected"
+msgstr "Nicht ausgewählt"
+
+msgid "Applied"
+msgstr "Angemeldet"
+
+msgid "Selected"
+msgstr "Ausgewählt"
+
+msgid "Invited"
+msgstr "Aufgeboten"
+
+msgid "Participated"
+msgstr "Teilgenommen"
+
+msgid "Arrival Day"
+msgstr "Anreisetag"
+
+msgid "Departure Day"
+msgstr "Abreisetag"
+
+msgid "Application"
+msgstr "Anmeldung"
+
+msgid "Applications"
+msgstr "Anmeldungen"
+
+msgid "previous invitation"
+msgstr "vorheriges Aufgebot"
+
+msgid "Further recipients (users)"
+msgstr "Weitere Empfänger (Benutzer)"
+
+msgid "Further recipients (e-mail addresses)"
+msgstr "Weitere Empfänger (E-Mail-Adressen)"
+
+msgid "Sent by"
+msgstr "Gesendet von"
+
+msgid "Sent by e-mail"
+msgstr "Per E-Mail gesendet"
+
+msgid "Referee"
+msgstr "Kampfrichter"
+
+msgid "Observer"
+msgstr "Beobachter"
+
+msgid "Candidate"
+msgstr "Kandidat"
+
+msgid "Exam candidate"
+msgstr "Prüfungskandidat"
+
+msgid "Invitation"
+msgstr "Aufgebot"
+
+msgid "Role"
+msgstr "Rolle"
+
+msgid "Invited referee"
+msgstr "Aufgebotener Kampfrichter"
+
+msgid "Invited referees"
+msgstr "Aufgebotene Kampfrichter"
+
+msgid "Only one head referee can be selected."
+msgstr "Es kann nur ein Hauptkampfrichter ausgewählt werden."
+
+msgid "Empty for the grade of an exam held outside an event."
+msgstr "Leer für die Bewertung einer Prüfung ausserhalb eines Anlasses."
+
+msgid "Grade"
+msgstr "Bewertung"
+
+msgid "Empty for a grade that holds only notes."
+msgstr "Leer für eine Bewertung, die nur Notizen enthält."
+
+msgid "Entered by"
+msgstr "Erfasst von"
+
+msgid "Administrative note"
+msgstr "Administrative Notiz"
+
+msgid "Note from the head referee"
+msgstr "Notiz des Hauptkampfrichters"
+
+msgid "Personal note"
+msgstr "Persönliche Notiz"
+
+msgid "Grades"
+msgstr "Bewertungen"
+
+msgid "A referee gets only one grade per event."
+msgstr "Ein Kampfrichter bekommt nur eine Bewertung pro Anlass."
+
+msgid "Examination"
+msgstr "Prüfung"
+
+#, python-format
+msgid "Unknown category %(value)r."
+msgstr "Unbekannte Kategorie %(value)r."
+
+#, python-format
+msgid "Unknown value %(value)r."
+msgstr "Unbekannter Wert %(value)r."
+
+msgid "Only members of the commission may see the attendance of all."
+msgstr "Nur Mitglieder der Kommission dürfen die Anwesenheit aller sehen."
+
+msgid "The accommodation name must be unique for each event."
+msgstr "Der Name der Unterkunft muss pro Anlass eindeutig sein."
+
+msgid "There must not be more than one application for an event per referee."
+msgstr "Pro Kampfrichter darf es nur eine Anmeldung für einen Anlass geben."
+
+msgid "This competition does not belong to the event."
+msgstr "Dieser Wettkampf gehört nicht zum Anlass."
+
+msgid "Slug must be unique for each calendar year."
+msgstr "Der Kurzname muss pro Kalenderjahr eindeutig sein."
+
+msgid "Each referee can be selected only once."
+msgstr "Jeder Kampfrichter kann nur einmal ausgewählt werden."
+
+#, python-format
+msgid "These referees can't be invited: %(names)s."
+msgstr "Diese Kampfrichter können nicht aufgeboten werden: %(names)s."
+
+msgid "Select at least one referee."
+msgstr "Wähle mindestens einen Kampfrichter."
+
+msgid "Select the head referee."
+msgstr "Wähle den Hauptkampfrichter."
+
+msgid "Registration must close after it opens."
+msgstr "Der Anmeldeschluss muss nach dem Anmeldebeginn liegen."
+
+msgid "Registration must close before the start."
+msgstr "Der Anmeldeschluss muss vor dem Beginn liegen."
+
+msgid "The duration must be positive."
+msgstr "Die Dauer muss positiv sein."
+
+msgid "Choose an existing location or enter a new one."
+msgstr "Wähle einen bestehenden Ort oder gib einen neuen ein."
+
+msgid "A competition day does not belong to this event."
+msgstr "Ein Wettkampftag gehört nicht zu diesem Anlass."
+
+msgid "A competition day with applications cannot be removed."
+msgstr "Ein Wettkampftag mit Anmeldungen kann nicht entfernt werden."
+
+msgid "Each referee can be listed only once."
+msgstr "Jeder Kampfrichter kann nur einmal aufgeführt werden."
+
+msgid "Street"
+msgstr "Strasse"
+
+msgid "House number"
+msgstr "Hausnummer"
+
+msgid "Postal code"
+msgstr "Postleitzahl"
+
+msgid "City"
+msgstr "Ort"
+
+msgid "Country"
+msgstr "Land"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Addresses"
+msgstr "Adressen"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Location"
+msgstr "Ort"
+
+msgid "Locations"
+msgstr "Orte"
+
+msgid "next higher category"
+msgstr "nächsthöhere Kategorie"
+
+msgid "Categories"
+msgstr "Kategorien"
+
+msgid "This is a personal address."
+msgstr "Dies ist eine persönliche Adresse."
+
+msgid "next higher license"
+msgstr "nächsthöhere Lizenz"
+
+msgid "Examiner group"
+msgstr "Prüfergruppe"
+
+msgid "Members of this group may record examinations for this license."
+msgstr "Mitglieder dieser Gruppe dürfen Prüfungen für diese Lizenz erfassen."
+
+msgid "Referee license"
+msgstr "Kampfrichterlizenz"
+
+msgid "Referee licenses"
+msgstr "Kampfrichterlizenzen"
+
+msgid "Date of Birth"
+msgstr "Geburtsdatum"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Phone number"
+msgstr "Telefonnummer"
+
+msgid "Mobile phone number"
+msgstr "Mobiltelefonnummer"
+
+msgid "Share e-mail address"
+msgstr "E-Mail-Adresse teilen"
+
+msgid "Other users may see your e-mail address."
+msgstr "Andere Benutzer dürfen deine E-Mail-Adresse sehen."
+
+msgid "Share phone number"
+msgstr "Telefonnummer teilen"
+
+msgid "Other users may see your phone number."
+msgstr "Andere Benutzer dürfen deine Telefonnummer sehen."
+
+msgid "Share mobile phone number"
+msgstr "Mobiltelefonnummer teilen"
+
+msgid "Other users may see your mobile phone number."
+msgstr "Andere Benutzer dürfen deine Mobiltelefonnummer sehen."
+
+msgid "Share date of birth"
+msgstr "Geburtsdatum teilen"
+
+msgid "Other users may see your date of birth."
+msgstr "Andere Benutzer dürfen dein Geburtsdatum sehen."
+
+msgid "Share address"
+msgstr "Adresse teilen"
+
+msgid "Other users may see your personal address."
+msgstr "Andere Benutzer dürfen deine persönliche Adresse sehen."
+
+msgid "Referee Profile"
+msgstr "Kampfrichterprofil"
+
+msgid "License"
+msgstr "Lizenz"
+
+msgid "Chief Examiner"
+msgstr "Hauptprüfer"
+
+msgid "Examination Date"
+msgstr "Prüfungsdatum"
+
+msgid "The competition the exam was taken at, if any."
+msgstr "Der Wettkampf, an dem die Prüfung abgelegt wurde, falls vorhanden."
+
+msgid "Passed"
+msgstr "Bestanden"
+
+msgid "Examinations"
+msgstr "Prüfungen"
+
+msgid "passed"
+msgstr "bestanden"
+
+msgid "failed"
+msgstr "nicht bestanden"
+
+msgid "The grade must belong to the candidate."
+msgstr "Die Bewertung muss zum Kandidaten gehören."
