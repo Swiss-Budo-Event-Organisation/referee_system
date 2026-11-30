@@ -2,27 +2,19 @@ import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 import { changeLanguage, currentLanguage, LANGUAGES, type Language } from "../../../i18n";
 import { getUser } from "../../../lib/auth";
-import { updateUser } from "../../Accounts/utils/Accounts";
+import { saveAccountSetting } from "./saveAccountSetting";
 import { useProfileQuery } from "./useUserQueries";
 
 function isLanguage(value: unknown): value is Language {
     return (LANGUAGES as readonly unknown[]).includes(value);
 }
 
-type Profile = { account?: { language?: string } } & Record<string, unknown>;
-
 /**
- * Saves the language on the user's profile, so it follows them to other
- * browsers and the backend writes their e-mails in it. The cached profile
- * is updated first, so useProfileLanguage does not switch back.
+ * Saves the language on the user's profile, so the backend also writes their
+ * e-mails in it.
  */
 function saveLanguage(queryClient: QueryClient, pk: number, language: Language) {
-    queryClient.setQueryData<Profile>(["profile", pk], (profile) =>
-        profile?.account ? { ...profile, account: { ...profile.account, language } } : profile,
-    );
-    Promise.resolve(updateUser(pk, { account: { language } })).catch(() =>
-        queryClient.invalidateQueries({ queryKey: ["profile", pk] }),
-    );
+    saveAccountSetting(queryClient, pk, { language });
 }
 
 /**

@@ -1,15 +1,16 @@
 import { createContext } from "react";
-import { UserType } from "../lib/types";
+import { ThemeLiteral, UserType } from "../lib/types";
 
 type ContextProp = {
     user: UserType;
     setUser: CallableFunction;
-    theme: string;
-    toggleTheme: CallableFunction;
+    theme: ThemeLiteral;
+    /** Shows the theme and remembers it in this browser; see useChangeTheme to also save it on the profile. */
+    setTheme: (theme: ThemeLiteral) => void;
 };
 export const UserContext = createContext<ContextProp>({
     user: {},
     setUser: () => {},
     theme: "light",
-    toggleTheme: () => {},
+    setTheme: () => {},
 });

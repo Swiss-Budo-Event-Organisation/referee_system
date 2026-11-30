@@ -43,6 +43,12 @@ msgstr ""
 "Trop de tentatives échouées. Attendez la fin de la vérification automatique, "
 "puis reconnectez-vous."
 
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dark"
+msgstr "Sombre"
+
 msgid "Never"
 msgstr "Jamais"
 
@@ -94,6 +100,13 @@ msgstr "Langue"
 msgid "Of the interface and the e-mails. E-mails are English if unset."
 msgstr ""
 "De l'interface et des e-mails. Sans indication, les e-mails sont en anglais."
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Of the interface. Unset, it follows the browser's setting."
+msgstr ""
+"De l'interface. Sans indication, il suit le réglage du navigateur."
 
 msgid "Account"
 msgstr "Compte"

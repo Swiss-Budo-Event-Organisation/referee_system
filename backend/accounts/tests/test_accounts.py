@@ -486,6 +486,7 @@ class TestProfileState(APITestCase):
                 "email_confirmed": False,
                 "approval_notifications": "never",
                 "language": "",
+                "theme": "",
             },
         )
 
@@ -503,6 +504,21 @@ class TestProfileState(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("language", response.data["account"])
+
+    def test_theme(self):
+        response = self.client.patch(
+            self.url, {"account": {"theme": "dark"}}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["account"]["theme"], "dark")
+        self.user.account.refresh_from_db()
+        self.assertEqual(self.user.account.theme, "dark")
+
+        response = self.client.patch(
+            self.url, {"account": {"theme": "blue"}}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("theme", response.data["account"])
 
     def test_email_confirmed_is_read_only(self):
         response = self.client.patch(

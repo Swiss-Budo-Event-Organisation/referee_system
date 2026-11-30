@@ -1340,6 +1340,20 @@ describe("App", () => {
         expect(localStorage.getItem("theme")).toBe("dark");
     });
 
+    it("shows the theme saved on the profile after login", async () => {
+        logIn();
+        const previous = responses["/api/user/7"] as object;
+        responses["/api/user/7"] = { ...previous, account: { onboarded: true, language: "en", theme: "dark" } };
+        try {
+            renderApp("/");
+            expect(await screen.findByRole("button", { name: "Switch to the light theme" })).toBeInTheDocument();
+            expect(document.documentElement).toHaveAttribute("data-bs-theme", "dark");
+            expect(localStorage.getItem("theme")).toBe("dark");
+        } finally {
+            responses["/api/user/7"] = previous;
+        }
+    });
+
     it("logs out", async () => {
         logIn();
         (logout as Mock).mockImplementation(async () => clearTokens());

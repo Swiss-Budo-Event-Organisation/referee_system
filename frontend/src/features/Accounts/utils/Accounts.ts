@@ -2,6 +2,7 @@ import { isAxiosError } from "axios";
 import i18n, { type Language } from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 import type { GuardFields } from "../../../lib/guard";
+import type { ThemeLiteral } from "../../../lib/types";
 
 /** A registration waiting for a staff member's approval. */
 export type PendingAccountType = {
@@ -27,6 +28,8 @@ export type AccountStateType = {
     approval_notifications: NotificationChoice;
     /** Of the interface and the e-mails; empty until the frontend saves the one shown. */
     language: Language | "";
+    /** Of the interface; empty until the frontend saves the one shown. */
+    theme: ThemeLiteral | "";
 };
 
 const NOTIFICATIONS: NotificationChoice[] = ["never", "immediate", "daily", "weekly"];
