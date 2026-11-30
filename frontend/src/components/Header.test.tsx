@@ -56,6 +56,26 @@ describe("Header", () => {
         return within(document.getElementById("users-menu")!.nextElementSibling as HTMLElement);
     }
 
+    it("groups the event pages in one menu, marking the page shown", async () => {
+        renderHeader(["competition.add_event"], [], "/events/12");
+        await userEvent.setup().click(await screen.findByRole("button", { name: "Events" }));
+        const menu = within(document.getElementById("events-menu")!.nextElementSibling as HTMLElement);
+        expect(menu.getByRole("link", { name: "Upcoming" })).toHaveAttribute("href", "/events");
+        expect(menu.getByRole("link", { name: "Upcoming" })).toHaveAttribute("aria-current", "page");
+        expect(menu.getByRole("link", { name: "Past" })).toHaveAttribute("href", "/events/past");
+        expect(menu.getByRole("link", { name: "New" })).toHaveAttribute("href", "/events/new");
+        expect(menu.getByRole("link", { name: "Past" })).not.toHaveAttribute("aria-current");
+    });
+
+    it("marks only the most specific event page", async () => {
+        renderHeader([], [], "/events/past");
+        await userEvent.setup().click(await screen.findByRole("button", { name: "Events" }));
+        const menu = within(document.getElementById("events-menu")!.nextElementSibling as HTMLElement);
+        expect(menu.getByRole("link", { name: "Past" })).toHaveAttribute("aria-current", "page");
+        expect(menu.getByRole("link", { name: "Upcoming" })).not.toHaveAttribute("aria-current");
+        expect(menu.queryByRole("link", { name: "New" })).not.toBeInTheDocument();
+    });
+
     it("combines the user list and the pending accounts in one menu", async () => {
         renderHeader(["accounts.view_account"], []);
         const menu = await openUsersMenu();

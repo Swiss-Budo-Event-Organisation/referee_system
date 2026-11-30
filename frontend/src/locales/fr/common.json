@@ -57,8 +57,9 @@
     "accountsWaiting": "comptes en attente",
     "waiting": "en attente",
     "events": "Événements",
-    "pastEvents": "Événements passés",
-    "newEvent": "Nouvel événement"
+    "upcomingEvents": "À venir",
+    "pastEvents": "Passés",
+    "newEvent": "Nouveau"
   },
   "titles": {
     "newEvent": "Nouvel événement",

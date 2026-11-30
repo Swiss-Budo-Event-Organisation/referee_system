@@ -98,37 +98,24 @@ function CountBadge({ count, label }: { count: number; label: string }) {
     );
 }
 
+/** A page of a menu; left out unless shown. */
+type MenuPage = { to: string; icon: string; title: string; show: boolean; badge?: ReactNode };
+
 /**
- * The menu of the user pages: the list of all users for every logged-in
- * user, adding a user for those who may, and the accounts awaiting
- * approval, with how many are waiting, for those who may see them. It is
- * left out if it would have no page.
+ * A menu of pages, marked while one of them is shown. Of nested pages only
+ * the most specific one is marked: "All users" is not marked on /users/new.
+ * It is left out if it would have no page.
  */
-function UsersMenu() {
-    const { t } = useTranslation();
+function PageMenu({ id, title, pages }: { id: string; title: ReactNode; pages: MenuPage[] }) {
     const { pathname } = useLocation();
-    const canViewPending = useCanViewPendingAccounts() === true;
-    const canAdd = useHasPermission(ADD_USERS) === true;
-    const count = usePendingAccountsQuery(canViewPending).data?.length ?? 0;
-    const pages = [
-        { to: "/users", icon: "bi-people", title: t("nav.allUsers"), show: true },
-        { to: "/users/new", icon: "bi-person-plus", title: t("nav.addUser"), show: canAdd },
-        { to: "/users/pending", icon: "bi-person-check", title: t("nav.pendingAccounts"), show: canViewPending },
-    ].filter((page) => page.show);
-    if (pages.length === 0) return null;
-    const title = (
-        <>
-            {t("nav.users")}
-            <CountBadge count={count} label={t("nav.accountsWaiting")} />
-        </>
-    );
+    const shown = pages.filter((page) => page.show);
+    if (shown.length === 0) return null;
     return (
-        <NavDropdown title={title} id="users-menu" active={pages.some((page) => within(pathname, page.to))}>
-            {pages.map((page) => {
-                // The most specific page only: "All users" is not marked on /users/new.
+        <NavDropdown title={title} id={id} active={shown.some((page) => within(pathname, page.to))}>
+            {shown.map((page) => {
                 const active =
                     within(pathname, page.to) &&
-                    !pages.some((other) => other.to.startsWith(page.to + "/") && within(pathname, other.to));
+                    !shown.some((other) => other.to.startsWith(page.to + "/") && within(pathname, other.to));
                 return (
                     <NavDropdown.Item
                         key={page.to}
@@ -140,7 +127,7 @@ function UsersMenu() {
                     >
                         <i className={`bi ${page.icon} me-2`} aria-hidden="true" />
                         {page.title}
-                        {page.to === "/users/pending" && <CountBadge count={count} label={t("nav.waiting")} />}
+                        {page.badge}
                     </NavDropdown.Item>
                 );
             })}
@@ -148,14 +135,53 @@ function UsersMenu() {
     );
 }
 
+/** The menu of the events: upcoming and past ones, and creating one for those who may. */
+function EventsMenu() {
+    const { t } = useTranslation();
+    const canCreate = useHasPermission("competition.add_event") === true;
+    const pages = [
+        { to: "/events", icon: "bi-calendar-event", title: t("nav.upcomingEvents"), show: true },
+        { to: "/events/past", icon: "bi-clock-history", title: t("nav.pastEvents"), show: true },
+        { to: "/events/new", icon: "bi-calendar-plus", title: t("nav.newEvent"), show: canCreate },
+    ];
+    return <PageMenu id="events-menu" title={t("nav.events")} pages={pages} />;
+}
+
+/**
+ * The menu of the user pages: the list of all users for every logged-in
+ * user, adding a user for those who may, and the accounts awaiting
+ * approval, with how many are waiting, for those who may see them.
+ */
+function UsersMenu() {
+    const { t } = useTranslation();
+    const canViewPending = useCanViewPendingAccounts() === true;
+    const canAdd = useHasPermission(ADD_USERS) === true;
+    const count = usePendingAccountsQuery(canViewPending).data?.length ?? 0;
+    const pages = [
+        { to: "/users", icon: "bi-people", title: t("nav.allUsers"), show: true },
+        { to: "/users/new", icon: "bi-person-plus", title: t("nav.addUser"), show: canAdd },
+        {
+            to: "/users/pending",
+            icon: "bi-person-check",
+            title: t("nav.pendingAccounts"),
+            show: canViewPending,
+            badge: <CountBadge count={count} label={t("nav.waiting")} />,
+        },
+    ];
+    const title = (
+        <>
+            {t("nav.users")}
+            <CountBadge count={count} label={t("nav.accountsWaiting")} />
+        </>
+    );
+    return <PageMenu id="users-menu" title={title} pages={pages} />;
+}
+
 export function Header() {
     const { t } = useTranslation();
     const { user } = useContext(UserContext);
     const { pathname } = useLocation();
-    const canCreateEvents = useHasPermission("competition.add_event");
     const loggedIn = Boolean(user.isAuthenticated);
-    const creating = within(pathname, "/events/new");
-    const past = within(pathname, "/events/past");
     return (
         <Navbar expand="lg" className="bg-body-tertiary border-bottom shadow-sm" fixed="top" collapseOnSelect>
             <Container>
@@ -168,17 +194,7 @@ export function Header() {
                     <Nav className="me-auto">
                         {loggedIn && (
                             <>
-                                <NavItem to="/events" active={within(pathname, "/events") && !creating && !past}>
-                                    {t("nav.events")}
-                                </NavItem>
-                                <NavItem to="/events/past" active={past}>
-                                    {t("nav.pastEvents")}
-                                </NavItem>
-                                {canCreateEvents && (
-                                    <NavItem to="/events/new" active={creating}>
-                                        {t("nav.newEvent")}
-                                    </NavItem>
-                                )}
+                                <EventsMenu />
                                 <UsersMenu />
                             </>
                         )}

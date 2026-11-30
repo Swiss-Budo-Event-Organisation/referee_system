@@ -57,8 +57,9 @@
     "accountsWaiting": "accounts waiting",
     "waiting": "waiting",
     "events": "Events",
-    "pastEvents": "Past events",
-    "newEvent": "New event"
+    "upcomingEvents": "Upcoming",
+    "pastEvents": "Past",
+    "newEvent": "New"
   },
   "titles": {
     "newEvent": "New event",
