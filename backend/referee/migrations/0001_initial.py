@@ -2,11 +2,11 @@
 
 import django.db.models.deletion
 from django.conf import settings
-from django.db import migrations, models
+from django.db import migrations
+from django.db import models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -143,7 +143,7 @@ class Migration(migrations.Migration):
                     "examiners",
                     models.ForeignKey(
                         blank=True,
-                        help_text="Members of this group may record examinations for this license.",
+                        help_text="Members of this group may record examinations for this license.",  # noqa: E501
                         null=True,
                         on_delete=django.db.models.deletion.SET_NULL,
                         related_name="examined_licenses",

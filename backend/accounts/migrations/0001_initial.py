@@ -2,11 +2,11 @@
 
 import django.db.models.deletion
 from django.conf import settings
-from django.db import migrations, models
+from django.db import migrations
+from django.db import models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -52,7 +52,7 @@ class Migration(migrations.Migration):
                     "pending_email",
                     models.EmailField(
                         blank=True,
-                        help_text="Replaces the confirmed address once it is confirmed.",
+                        help_text="Replaces the confirmed address once it is confirmed.",  # noqa: E501
                         max_length=254,
                         verbose_name="New e-mail address",
                     ),
@@ -69,7 +69,7 @@ class Migration(migrations.Migration):
                     "password_link_sent",
                     models.DateTimeField(
                         blank=True,
-                        help_text="When the last link to set a password was sent. Older links no longer work.",
+                        help_text="When the last link to set a password was sent. Older links no longer work.",  # noqa: E501
                         null=True,
                         verbose_name="Password link sent",
                     ),
@@ -98,7 +98,7 @@ class Migration(migrations.Migration):
                             ("de", "Deutsch"),
                             ("fr", "Français"),
                         ],
-                        help_text="Of the interface and the e-mails. E-mails are English if unset.",
+                        help_text="Of the interface and the e-mails. E-mails are English if unset.",  # noqa: E501
                         max_length=2,
                         verbose_name="Language",
                     ),
@@ -108,7 +108,7 @@ class Migration(migrations.Migration):
                     models.CharField(
                         blank=True,
                         choices=[("light", "Light"), ("dark", "Dark")],
-                        help_text="Of the interface. Unset, it follows the browser's setting.",
+                        help_text="Of the interface. Unset, it follows the browser's setting.",  # noqa: E501
                         max_length=5,
                         verbose_name="Theme",
                     ),
