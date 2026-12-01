@@ -22,6 +22,10 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.core import mail
 from django.db import transaction
+from django.db.models import Exists
+from django.db.models import OuterRef
+from django.db.models import QuerySet
+from django.db.models import Subquery
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils import translation
@@ -81,6 +85,28 @@ def invitable_statuses(user=None) -> frozenset:
 
 def latest_sent(competition: Competition) -> Invitation | None:
     return competition.invitations.filter(sent__isnull=False).order_by("-sent").first()
+
+
+def with_has_invitation(applications: QuerySet[Application]) -> QuerySet[Application]:
+    """
+    Annotate `has_invitation`: whether the invitation sent last for the
+    competition invites the application (see current_invitation), in the
+    same query.
+    """
+    latest = (
+        Invitation.objects.filter(
+            competition=OuterRef(OuterRef("competition")), sent__isnull=False
+        )
+        .order_by("-sent")
+        .values("pk")[:1]
+    )
+    return applications.annotate(
+        has_invitation=Exists(
+            InvitedReferee.objects.filter(
+                invitation=Subquery(latest), application=OuterRef("pk")
+            )
+        )
+    )
 
 
 def current_invitation(application: Application) -> Invitation | None:

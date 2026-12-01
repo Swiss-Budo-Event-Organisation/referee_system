@@ -41,6 +41,7 @@ from competition.invitations import missing_emails
 from competition.invitations import received_invitation
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
+from competition.invitations import with_has_invitation
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
@@ -70,6 +71,7 @@ from competition.serializers import GradesFormSerializer
 from competition.serializers import InvitationFormSerializer
 from competition.serializers import OwnApplicationSerializer
 from competition.serializers import PastEventSerializer
+from competition.serializers import events_for_list
 from helper.models import Address
 from helper.models import Location
 from helper.permissions import may_manage_addresses
@@ -351,9 +353,11 @@ class EventApplicationDetailView(EventApplicationsView, generics.UpdateAPIView):
 
 
 class ListEventsView(generics.ListAPIView):
-    queryset = Event.objects.all()
     serializer_class = EventSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return events_for_list(Event.objects.all(), self.request.user)
 
 
 class ListFutureEventsView(generics.ListAPIView):
@@ -362,7 +366,8 @@ class ListFutureEventsView(generics.ListAPIView):
 
     def get_queryset(self):
         # The time of the request, not the time the server started.
-        return Event.objects.filter(start__gte=timezone.now())
+        events = Event.objects.filter(start__gte=timezone.now())
+        return events_for_list(events, self.request.user)
 
 
 class PastEventPagination(PageNumberPagination):
@@ -480,7 +485,7 @@ class CreateListApplicationView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user.referee
-        return (
+        return with_has_invitation(
             Application.objects.filter(user=user)
             .select_related("competition__event__location")
             .order_by("-competition__start", "-pk")
@@ -819,7 +824,9 @@ class ListExaminationsView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return Examination.objects.filter(candidate=user.referee)
+        return Examination.objects.filter(candidate=user.referee).select_related(
+            "grade__referee", "grade__event"
+        )
 
 
 class CanConfirmAttendance(BasePermission):

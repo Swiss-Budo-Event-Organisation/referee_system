@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Prefetch
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
@@ -95,6 +96,9 @@ class OwnApplicationSerializer(ApplicationSerializer):
         ]
 
     def get_has_invitation(self, application) -> bool:
+        if hasattr(application, "has_invitation"):
+            # Annotated by competition.invitations.with_has_invitation.
+            return application.has_invitation
         return current_invitation(application) is not None
 
     def get_competition_overview(self, application) -> dict:
@@ -200,11 +204,20 @@ class CompetitionSerializer(serializers.ModelSerializer):
         )
 
     def get_own_application(self, competition) -> dict | None:
-        """The requesting user's application for the competition, if any."""
+        """
+        The requesting user's application for the competition, if any. Lists
+        prefetch it as `own_applications` (see events_for_list).
+        """
         request = self.context.get("request")
         if request is None or not request.user.is_authenticated:
             return None
-        application = competition.applications.filter(user__user=request.user).first()
+        if hasattr(competition, "own_applications"):
+            own = competition.own_applications
+            application = own[0] if own else None
+        else:
+            application = competition.applications.filter(
+                user__user=request.user
+            ).first()
         if application is None:
             return None
         return {
@@ -825,3 +838,24 @@ class GradesFormSerializer(serializers.Serializer):
 
     def validate_referees(self, entries):
         return _unique_applications(entries)
+
+
+def events_for_list(events, user):
+    """
+    The events with what EventSerializer shows of them loaded in a few
+    queries, whatever their number: the location, the accommodations and
+    the competitions with their categories, invitor and the user's own
+    application.
+    """
+    return events.select_related("location").prefetch_related(
+        "accommodations",
+        Prefetch(
+            "competitions", queryset=Competition.objects.select_related("invitor")
+        ),
+        "competitions__category",
+        Prefetch(
+            "competitions__applications",
+            queryset=Application.objects.filter(user__user=user),
+            to_attr="own_applications",
+        ),
+    )
