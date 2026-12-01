@@ -570,7 +570,34 @@ class EventFormSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"location": _("Choose an existing location or enter a new one.")}
             )
+        if self.instance is not None:
+            self._validate_days(attrs["competitions"])
         return attrs
+
+    def _validate_days(self, competitions):
+        """
+        When editing, the days sent with an id must be days of this event,
+        each once, and the days left out must have no applications.
+        """
+        existing = {c.pk: c for c in self.instance.competitions.all()}
+        ids = [c.get("id") for c in competitions if c.get("id") is not None]
+        if any(pk not in existing for pk in ids) or len(ids) != len(set(ids)):
+            raise serializers.ValidationError(
+                {
+                    "competitions": [
+                        _("A competition day does not belong to this event.")
+                    ]
+                }
+            )
+        removed = [c for pk, c in existing.items() if pk not in ids]
+        if any(c.applications.exists() for c in removed):
+            raise serializers.ValidationError(
+                {
+                    "competitions": [
+                        _("A competition day with applications cannot be removed.")
+                    ]
+                }
+            )
 
     @staticmethod
     def _location(validated_data):
@@ -604,25 +631,10 @@ class EventFormSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         competitions = validated_data.pop("competitions")
         self._location(validated_data)
+        # The days were checked in validate().
         existing = {c.pk: c for c in instance.competitions.all()}
-        ids = [c.get("id") for c in competitions if c.get("id") is not None]
-        if any(pk not in existing for pk in ids) or len(ids) != len(set(ids)):
-            raise serializers.ValidationError(
-                {
-                    "competitions": [
-                        _("A competition day does not belong to this event.")
-                    ]
-                }
-            )
+        ids = {c.get("id") for c in competitions}
         removed = [c for pk, c in existing.items() if pk not in ids]
-        if any(c.applications.exists() for c in removed):
-            raise serializers.ValidationError(
-                {
-                    "competitions": [
-                        _("A competition day with applications cannot be removed.")
-                    ]
-                }
-            )
 
         # The slug stays, so links to the event keep working.
         for field in ("name", "info", "location"):
