@@ -159,6 +159,7 @@ function AuthenticatorApp({
     const [error, setError] = useState<string | null>(null);
     const [starting, setStarting] = useState(false);
     const [activating, setActivating] = useState(false);
+    const [removing, setRemoving] = useState(false);
 
     async function start() {
         setStarting(true);
@@ -207,12 +208,17 @@ function AuthenticatorApp({
             }))
         )
             return;
-        const res = await withReauth(() => deactivateTOTP());
-        if (res.status === 200) {
-            toast.success(t("security.app.removed"));
-            reload();
-        } else {
-            toast.error(errorMessage(res));
+        setRemoving(true);
+        try {
+            const res = await withReauth(() => deactivateTOTP());
+            if (res.status === 200) {
+                toast.success(t("security.app.removed"));
+                reload();
+            } else {
+                toast.error(errorMessage(res));
+            }
+        } finally {
+            setRemoving(false);
         }
     }
 
@@ -230,9 +236,15 @@ function AuthenticatorApp({
                                 used: date(active.last_used_at),
                             })}
                         </p>
-                        <Button variant="outline-danger" onClick={deactivate}>
+                        <SubmitButton
+                            type="button"
+                            variant="outline-danger"
+                            busy={removing}
+                            busyLabel={t("security.removing")}
+                            onClick={deactivate}
+                        >
                             {t("security.remove")}
-                        </Button>
+                        </SubmitButton>
                     </>
                 ) : setup ? (
                     <Form onSubmit={activate}>
@@ -313,16 +325,23 @@ function SecurityKey({
 }) {
     const { t } = useTranslation(["auth", "common"]);
     const [editing, setEditing] = useState(false);
+    const [busy, setBusy] = useState<"renaming" | "removing" | null>(null);
 
     async function rename(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-        const res = await withReauth(() => renameWebAuthn(authenticator.id!, name));
-        if (res.status === 200) {
-            setEditing(false);
-            reload();
-        } else {
-            toast.error(errorMessage(res));
+        setBusy("renaming");
+        try {
+            const res = await withReauth(() => renameWebAuthn(authenticator.id!, name));
+            if (res.status === 200) {
+                setEditing(false);
+                toast.success(t("security.keys.renamed", { name }));
+                reload();
+            } else {
+                toast.error(errorMessage(res));
+            }
+        } finally {
+            setBusy(null);
         }
     }
 
@@ -335,12 +354,17 @@ function SecurityKey({
             }))
         )
             return;
-        const res = await withReauth(() => deleteWebAuthn([authenticator.id!]));
-        if (res.status === 200) {
-            toast.success(t("security.keys.removed", { name: authenticator.name }));
-            reload();
-        } else {
-            toast.error(errorMessage(res));
+        setBusy("removing");
+        try {
+            const res = await withReauth(() => deleteWebAuthn([authenticator.id!]));
+            if (res.status === 200) {
+                toast.success(t("security.keys.removed", { name: authenticator.name }));
+                reload();
+            } else {
+                toast.error(errorMessage(res));
+            }
+        } finally {
+            setBusy(null);
         }
     }
 
@@ -355,16 +379,21 @@ function SecurityKey({
                             defaultValue={authenticator.name}
                             maxLength={100}
                             required
+                            disabled={busy !== null}
                             // Replaces the Rename button that had the focus.
                             // eslint-disable-next-line jsx-a11y-x/no-autofocus
                             autoFocus
                         />
-                        <Button variant="secondary" onClick={() => setEditing(false)}>
+                        <Button variant="secondary" onClick={() => setEditing(false)} disabled={busy !== null}>
                             {t("common:actions.cancel")}
                         </Button>
-                        <Button type="submit" variant="outline-primary">
+                        <SubmitButton
+                            variant="outline-primary"
+                            busy={busy === "renaming"}
+                            busyLabel={t("common:saving")}
+                        >
                             {t("common:actions.save")}
-                        </Button>
+                        </SubmitButton>
                     </InputGroup>
                 </Form>
             ) : (
@@ -391,14 +420,17 @@ function SecurityKey({
                     >
                         {t("security.keys.rename")}
                     </Button>
-                    <Button
+                    <SubmitButton
+                        type="button"
                         size="sm"
                         variant="outline-danger"
+                        busy={busy === "removing"}
+                        busyLabel={t("security.removing")}
                         onClick={remove}
                         aria-label={t("security.keys.removeName", { name: authenticator.name })}
                     >
                         {t("security.remove")}
-                    </Button>
+                    </SubmitButton>
                 </div>
             )}
         </ListGroup.Item>

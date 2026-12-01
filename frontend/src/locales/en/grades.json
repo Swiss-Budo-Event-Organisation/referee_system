@@ -85,7 +85,7 @@
     "help": "Grade those who attended, from {{min}} to {{max}} with up to two decimal places. Not every referee needs a grade.",
     "helpDays_one": "The event lasts {{count}} day, but each referee gets only one grade for all of it.",
     "helpDays_other": "The event lasts {{count}} days, but each referee gets only one grade for all of it.",
-    "helpKeys": "Tab moves from field to field; the notes are optional, open them with the button or Alt+N.",
+    "helpKeys": "Tab moves through the fields and the notes. The notes are optional; open them with the button or with Alt+N in a field of the row.",
     "referees": "Referees",
     "candidates": "Exam candidates",
     "licensesFailed": "The licenses could not be loaded. Their names are missing, and the license of an exam can't be changed now.",

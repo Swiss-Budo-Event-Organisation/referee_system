@@ -87,7 +87,7 @@
     "helpDays_one": "L'événement dure {{count}} jour, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",
     "helpDays_other": "L'événement dure {{count}} jours, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",
     "helpDays_many": "L'événement dure {{count}} jours, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",
-    "helpKeys": "Tab passe d'un champ à l'autre ; les notes sont facultatives, ouvrez-les avec le bouton ou Alt+N.",
+    "helpKeys": "La touche Tab parcourt les champs et les notes. Les notes sont facultatives ; ouvrez-les avec le bouton ou avec Alt+N dans un champ de la ligne.",
     "referees": "Arbitres",
     "candidates": "Candidats à l'examen",
     "licensesFailed": "Les licences n'ont pas pu être chargées. Leurs noms manquent et la licence d'un examen ne peut pas être modifiée pour le moment.",

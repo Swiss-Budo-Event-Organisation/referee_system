@@ -11,6 +11,7 @@ import {
     reauthenticate,
     renameWebAuthn,
 } from "../../../lib/allauth";
+import { ToastContainer } from "react-toastify";
 import SecuritySettings from "./SecuritySettings";
 
 vi.mock("../../../lib/allauth", async (importOriginal) => {
@@ -173,10 +174,16 @@ describe("SecuritySettings", () => {
     });
 
     it("renames and removes a key", async () => {
-        (renameWebAuthn as Mock).mockResolvedValue({ status: 200 });
+        let renamed: (value: { status: number }) => void = () => {};
+        (renameWebAuthn as Mock).mockReturnValue(new Promise((resolve) => (renamed = resolve)));
         (deleteWebAuthn as Mock).mockResolvedValue({ status: 200 });
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        render(
+            <>
+                <SecuritySettings />
+                <ToastContainer />
+            </>,
+        );
 
         await user.click(await screen.findByRole("button", { name: "Rename Laptop" }));
         const name = screen.getByLabelText("New name of Laptop");
@@ -184,6 +191,10 @@ describe("SecuritySettings", () => {
         await user.type(name, "Phone");
         await user.click(screen.getByRole("button", { name: "Save" }));
         expect(renameWebAuthn).toHaveBeenCalledWith(3, "Phone");
+        // Busy until the server answers, then confirmed.
+        expect(screen.getByRole("button", { name: "Saving…" })).toHaveAttribute("aria-busy", "true");
+        renamed({ status: 200 });
+        expect(await screen.findByText("The key was renamed to “Phone”.")).toBeInTheDocument();
 
         await user.click(await screen.findByRole("button", { name: "Remove Laptop" }));
         // Nothing is removed before it is confirmed in the dialog.

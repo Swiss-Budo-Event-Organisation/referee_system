@@ -139,7 +139,7 @@ describe("grades step", () => {
         expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     });
 
-    it("lists exam candidates apart and tabs from field to field", async () => {
+    it("lists exam candidates apart and tabs through the fields and the notes", async () => {
         const user = userEvent.setup();
         renderAt("/competitions/3/attendance/grades");
         const referees = within(await screen.findByRole("region", { name: "Referees" }));
@@ -149,6 +149,12 @@ describe("grades step", () => {
         expect(candidates.getByText("Eva Exam")).toBeInTheDocument();
 
         await user.click(screen.getByLabelText("Grade of Anna Arm"));
+        // The notes are reached with the keyboard as well (WCAG 2.1.1).
+        await user.tab();
+        expect(screen.getByRole("button", { name: "Notes for Anna Arm" })).toHaveFocus();
+        // The next row only has its notes, the user can't grade themselves.
+        await user.tab();
+        expect(document.activeElement).toHaveAccessibleName(/^Notes for/);
         await user.tab();
         expect(screen.getByLabelText("Grade of Eva Exam")).toHaveFocus();
         await user.tab();

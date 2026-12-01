@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../i18n";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { useConfirm } from "../../../hooks/useConfirm";
 import { useAddressQuery } from "../../../hooks/useQueries";
 import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
@@ -13,6 +14,7 @@ import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
 import { FieldErrors, notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
+import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
 
 /** The label of a profile field, e.g. "First name". */
 const label = (name: string) => i18n.t(`common:fields.${name}` as "common:fields.first_name");
@@ -74,6 +76,10 @@ function ProfilePage({ pk }: { pk: number }) {
     const profileQuery = useProfileQuery(pk);
     // The section being edited: one at a time.
     const [editing, setEditing] = useState<string | null>(null);
+    // Whether the section being edited was changed; the page asks before leaving it.
+    const [dirty, setDirty] = useState(false);
+    const { confirm, dialog } = useConfirm();
+    useUnsavedChangesGuard(editing !== null && dirty, confirm);
     const addressId: number | undefined = profileQuery.data?.referee?.address ?? undefined;
     const addressQuery = useAddressQuery(addressId as number, addressId != null);
     if (profileQuery.isError || addressQuery.isError) {
@@ -150,7 +156,11 @@ function ProfilePage({ pk }: { pk: number }) {
             editing: editing === section,
             blockedBy: editing !== null && editing !== section ? titles[editing as keyof typeof titles] : null,
             onEdit: () => setEditing(section),
-            onDone: () => setEditing(null),
+            onChange: () => setDirty(true),
+            onDone: () => {
+                setEditing(null);
+                setDirty(false);
+            },
         };
     }
 
@@ -223,6 +233,7 @@ function ProfilePage({ pk }: { pk: number }) {
                 <ExaminationCard user={data.id} />
                 <OwnGradesCard />
             </Stack>
+            {dialog}
         </>
     );
 }

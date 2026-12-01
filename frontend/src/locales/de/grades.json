@@ -85,7 +85,7 @@
     "help": "Bewerte die Anwesenden von {{min}} bis {{max}} mit höchstens zwei Nachkommastellen. Nicht jeder Kampfrichter braucht eine Bewertung.",
     "helpDays_one": "Der Anlass dauert {{count}} Tag, aber jeder Kampfrichter bekommt nur eine Bewertung für alles.",
     "helpDays_other": "Der Anlass dauert {{count}} Tage, aber jeder Kampfrichter bekommt nur eine Bewertung für alles.",
-    "helpKeys": "Mit Tab springst du von Feld zu Feld; die Notizen sind freiwillig, öffne sie mit dem Button oder Alt+N.",
+    "helpKeys": "Mit Tab springst du durch die Felder und die Notizen. Die Notizen sind freiwillig; öffne sie mit dem Button oder mit Alt+N in einem Feld der Zeile.",
     "referees": "Kampfrichter",
     "candidates": "Prüfungskandidaten",
     "licensesFailed": "Die Lizenzen konnten nicht geladen werden. Deshalb fehlen ihre Namen, und die Lizenz einer Prüfung lässt sich jetzt nicht ändern.",

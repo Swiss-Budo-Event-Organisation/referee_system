@@ -22,6 +22,7 @@
     "confirmed": "Confirmed",
     "notConfirmed": "Not confirmed",
     "send": "Send confirmation link",
+    "sending": "Sending…",
     "pending": "{{email}} replaces it once you confirm it with the link we sent there."
   },
   "register": {
@@ -76,6 +77,7 @@
   },
   "pending": {
     "deleted": "The registration of {{name}} was deleted.",
+    "deleting": "Deleting…",
     "deleteName": "Delete the registration of {{name}}",
     "deleteTitle": "Delete the registration?",
     "deleteBody": "The registration of {{name}} ({{email}}) will be deleted. This cannot be undone.",

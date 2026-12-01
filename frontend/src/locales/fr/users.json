@@ -43,6 +43,8 @@
     "linkHelp": "Envoie à {{name}} un e-mail avec un lien pour définir un nouveau mot de passe. Les liens envoyés auparavant ne fonctionnent plus ; le mot de passe actuel reste valable jusqu'à ce qu'un nouveau soit défini.",
     "sending": "Envoi…",
     "sendLink": "Envoyer le lien de mot de passe",
+    "linkConfirm": "Envoyer un lien pour définir un nouveau mot de passe à {{email}} ? Les liens envoyés auparavant à {{name}} ne fonctionneront plus.",
+    "send": "Envoyer",
     "noEmail": "{{name}} n'a pas d'adresse e-mail."
   },
   "list": {

@@ -10,6 +10,7 @@ import {
     webauthnReauthenticate,
 } from "../../../lib/allauth";
 import { webauthnSupported } from "../../../lib/webauthn";
+import SubmitButton from "../../../components/SubmitButton";
 
 type Props = {
     flows: Flow[];
@@ -23,7 +24,9 @@ type Props = {
 function ReauthModal({ flows, onDone }: Props) {
     const { t } = useTranslation(["auth", "common"]);
     const [error, setError] = useState<string | null>(null);
-    const [busy, setBusy] = useState(false);
+    // The way of confirming that is being checked.
+    const [checking, setChecking] = useState<"password" | "code" | "key" | null>(null);
+    const busy = checking !== null;
     const byPassword = flows.some((flow) => flow.id === "reauthenticate");
     const mfaTypes = flows.find((flow) => flow.id === "mfa_reauthenticate")?.types ?? [];
     const byCode = mfaTypes.includes("totp") || mfaTypes.includes("recovery_codes");
@@ -38,8 +41,8 @@ function ReauthModal({ flows, onDone }: Props) {
           : t("code.recovery");
     const byKey = mfaTypes.includes("webauthn") && webauthnSupported();
 
-    async function confirm(action: () => Promise<AllauthResponse>, fallback: string) {
-        setBusy(true);
+    async function confirm(way: "password" | "code" | "key", action: () => Promise<AllauthResponse>, fallback: string) {
+        setChecking(way);
         setError(null);
         try {
             const res = await action();
@@ -48,7 +51,7 @@ function ReauthModal({ flows, onDone }: Props) {
         } catch {
             setError(fallback);
         } finally {
-            setBusy(false);
+            setChecking(null);
         }
     }
 
@@ -68,7 +71,7 @@ function ReauthModal({ flows, onDone }: Props) {
                     <Form
                         onSubmit={(e) => {
                             const value = field(e, "password");
-                            confirm(() => reauthenticate(value), t("errors.password"));
+                            confirm("password", () => reauthenticate(value), t("errors.password"));
                         }}
                     >
                         <Form.Group className="mb-3">
@@ -84,9 +87,13 @@ function ReauthModal({ flows, onDone }: Props) {
                                 autoFocus
                             />
                         </Form.Group>
-                        <Button type="submit" disabled={busy}>
+                        <SubmitButton
+                            busy={checking === "password"}
+                            busyLabel={t("reauth.checking")}
+                            disabled={busy && checking !== "password"}
+                        >
                             {t("reauth.confirm")}
-                        </Button>
+                        </SubmitButton>
                     </Form>
                 )}
                 {byCode && (
@@ -94,7 +101,7 @@ function ReauthModal({ flows, onDone }: Props) {
                         className={byPassword ? "mt-4" : ""}
                         onSubmit={(e) => {
                             const value = field(e, "code").trim();
-                            confirm(() => mfaReauthenticate(value), t("errors.code"));
+                            confirm("code", () => mfaReauthenticate(value), t("errors.code"));
                         }}
                     >
                         <Form.Group className="mb-3">
@@ -107,20 +114,28 @@ function ReauthModal({ flows, onDone }: Props) {
                                 disabled={busy}
                             />
                         </Form.Group>
-                        <Button type="submit" variant="outline-primary" disabled={busy}>
+                        <SubmitButton
+                            variant="outline-primary"
+                            busy={checking === "code"}
+                            busyLabel={t("reauth.checking")}
+                            disabled={busy && checking !== "code"}
+                        >
                             {t("reauth.confirmWithCode")}
-                        </Button>
+                        </SubmitButton>
                     </Form>
                 )}
                 {byKey && (
-                    <Button
+                    <SubmitButton
+                        type="button"
                         variant="outline-primary"
                         className="mt-4"
-                        disabled={busy}
-                        onClick={() => confirm(webauthnReauthenticate, t("errors.securityKey"))}
+                        busy={checking === "key"}
+                        busyLabel={t("reauth.checking")}
+                        disabled={busy && checking !== "key"}
+                        onClick={() => confirm("key", webauthnReauthenticate, t("errors.securityKey"))}
                     >
                         {t("useKey")}
-                    </Button>
+                    </SubmitButton>
                 )}
             </Modal.Body>
             <Modal.Footer>

@@ -1,6 +1,7 @@
 import { ReactNode, useId, useRef } from "react";
 import { Button, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
+import SubmitButton from "./SubmitButton";
 
 export type ConfirmOptions = {
     title: string;
@@ -20,8 +21,10 @@ type ConfirmModalProps = ConfirmOptions & {
     onCancel: () => void;
     /** Runs the further action of extraLabel. */
     onExtra?: () => void;
-    /** Disables the buttons while the action runs. */
+    /** While the action runs: the button that confirmed shows it, the others are disabled. */
     busy?: boolean;
+    /** Shown on that button while busy, e.g. "Deleting…". */
+    busyLabel?: string;
 };
 
 /** Asks before an action that is hard to undo. Cancel has the focus, so Enter does not go ahead by mistake. */
@@ -33,6 +36,7 @@ export function ConfirmModal({
     variant = "danger",
     extraLabel,
     busy = false,
+    busyLabel,
     onConfirm,
     onCancel,
     onExtra,
@@ -50,9 +54,15 @@ export function ConfirmModal({
                 <Button ref={cancel} variant="secondary" onClick={onCancel} disabled={busy}>
                     {t("actions.cancel")}
                 </Button>
-                <Button variant={extraLabel ? `outline-${variant}` : variant} onClick={onConfirm} disabled={busy}>
+                <SubmitButton
+                    type="button"
+                    variant={extraLabel ? `outline-${variant}` : variant}
+                    busy={busy}
+                    busyLabel={busyLabel}
+                    onClick={onConfirm}
+                >
                     {confirmLabel}
-                </Button>
+                </SubmitButton>
                 {extraLabel && onExtra && (
                     <Button variant="primary" onClick={onExtra} disabled={busy}>
                         {extraLabel}

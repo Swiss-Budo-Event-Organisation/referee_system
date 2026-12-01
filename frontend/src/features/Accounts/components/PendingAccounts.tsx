@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Modal, Table } from "react-bootstrap";
+import { Alert, Button, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import ConfirmModal from "../../../components/ConfirmModal";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
@@ -59,26 +60,20 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
                         <i className="bi bi-trash me-1" aria-hidden="true" /> {t("common:actions.delete")}
                     </Button>
                     <ApproveModal account={account} show={approving} onHide={() => setApproving(false)} />
-                    <Modal
+                    <ConfirmModal
                         show={deleting}
-                        onHide={() => setDeleting(false)}
-                        aria-labelledby={`delete-title-${account.id}`}
-                    >
-                        <Modal.Header closeButton>
-                            <Modal.Title id={`delete-title-${account.id}`}>{t("pending.deleteTitle")}</Modal.Title>
-                        </Modal.Header>
-                        <Modal.Body className="text-start text-break">
-                            {t("pending.deleteBody", { name, email: account.email })}
-                        </Modal.Body>
-                        <Modal.Footer>
-                            <Button variant="secondary" onClick={() => setDeleting(false)}>
-                                {t("common:actions.cancel")}
-                            </Button>
-                            <Button variant="danger" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
-                                {t("common:actions.delete")}
-                            </Button>
-                        </Modal.Footer>
-                    </Modal>
+                        title={t("pending.deleteTitle")}
+                        body={
+                            <span className="text-break">
+                                {t("pending.deleteBody", { name, email: account.email })}
+                            </span>
+                        }
+                        confirmLabel={t("common:actions.delete")}
+                        busy={mutation.isPending}
+                        busyLabel={t("pending.deleting")}
+                        onConfirm={() => mutation.mutate()}
+                        onCancel={() => setDeleting(false)}
+                    />
                 </td>
             )}
         </tr>

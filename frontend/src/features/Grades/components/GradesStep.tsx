@@ -96,11 +96,10 @@ function NotesCell({ row, entry, onNotes }: RowProps) {
     const count = noteCount(entry);
     return (
         <td className="text-end">
-            {/* Out of the tab order so Tab moves from grade to grade; Alt+N opens it. */}
+            {/* In the tab order, so the keyboard reaches it; Alt+N in the row's fields opens it too. */}
             <Button
                 variant="outline-primary"
                 size="sm"
-                tabIndex={-1}
                 onClick={onNotes}
                 aria-label={t("step.notesFor", { name: row.name })}
             >

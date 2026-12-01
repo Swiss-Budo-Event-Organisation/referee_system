@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { Badge, Button } from "react-bootstrap";
+import { Badge } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import SubmitButton from "../../../components/SubmitButton";
 import { fieldErrors, sendConfirmation } from "../utils/Accounts";
 
 /**
@@ -32,14 +33,16 @@ function EmailStatus({ email, confirmed, pending }: { email: string; confirmed: 
                 </Badge>
             )}
             {!confirmed && (
-                <Button
+                <SubmitButton
+                    type="button"
                     variant="outline-primary"
                     size="sm"
-                    disabled={mutation.isPending}
+                    busy={mutation.isPending}
+                    busyLabel={t("emailStatus.sending")}
                     onClick={() => mutation.mutate()}
                 >
                     <i className="bi bi-envelope me-1" aria-hidden="true" /> {t("emailStatus.send")}
-                </Button>
+                </SubmitButton>
             )}
         </span>
     );

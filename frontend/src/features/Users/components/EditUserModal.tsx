@@ -6,8 +6,10 @@ import type { Language } from "../../../i18n";
 import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
+import { useConfirm } from "../../../hooks/useConfirm";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
+import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
 import { useManagedUserQuery } from "../hooks/useUserProfilesQuery";
 import LanguageOptions from "./LanguageOptions";
 import SecuritySection from "./SecuritySection";
@@ -42,6 +44,9 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
     const formRef = useRef<HTMLFormElement>(null);
     useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
     const queryClient = useQueryClient();
+    // Asks before leaving the page, e.g. with the browser's back button, with changes.
+    const { confirm, dialog } = useConfirm();
+    useUnsavedChangesGuard(JSON.stringify(data) !== JSON.stringify(initial(user)), confirm);
     const mutation = useMutation({
         mutationFn: () => updateManagedUser(user.id, { ...data, dob: data.dob || null }),
         onSuccess: () => {
@@ -114,6 +119,7 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
                     </Form.Group>
                 </Row>
                 {user.security && <SecuritySection user={user} security={user.security} />}
+                {dialog}
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onDone}>

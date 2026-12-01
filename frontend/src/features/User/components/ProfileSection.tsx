@@ -1,6 +1,7 @@
 import { FormEvent, Fragment, ReactNode, useId, useRef, useState } from "react";
 import { Alert, Button, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import i18n from "../../../i18n";
 import FormField from "../../Events/components/FormField";
 import CollapsibleCard from "../../../components/CollapsibleCard";
@@ -46,6 +47,8 @@ type ProfileSectionProps = {
     onEdit: () => void;
     /** The title of another section being edited, which has to be saved or cancelled first. */
     blockedBy?: string | null;
+    /** A field of the form was changed. */
+    onChange?: () => void;
     /** The section was saved or the editing cancelled. */
     onDone: () => void;
 };
@@ -73,6 +76,7 @@ function ProfileSection({
     defaultOpen = false,
     editing,
     onEdit,
+    onChange,
     onDone,
     blockedBy = null,
 }: ProfileSectionProps) {
@@ -122,6 +126,7 @@ function ProfileSection({
         setSaving(true);
         try {
             await onSave(data);
+            toast.success(t("profile.saved", { section: title }));
             stopEditing();
         } catch (error) {
             setErrors(fieldErrors(error));
@@ -156,7 +161,14 @@ function ProfileSection({
     return (
         <CollapsibleCard title={title} open={open || editing} onToggle={setOpen} actions={pen}>
             {editing ? (
-                <Form ref={formRef} onSubmit={handleSubmit} noValidate aria-label={title} data-profile-form={title}>
+                <Form
+                    ref={formRef}
+                    onSubmit={handleSubmit}
+                    onChange={onChange}
+                    noValidate
+                    aria-label={title}
+                    data-profile-form={title}
+                >
                     {errors.general?.map((message) => (
                         <Alert key={message} variant="danger" tabIndex={-1} data-error-summary>
                             {message}

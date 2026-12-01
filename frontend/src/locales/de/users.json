@@ -42,6 +42,8 @@
     "linkHelp": "Schickt {{name}} eine E-Mail mit einem Link, um ein neues Passwort festzulegen. Früher verschickte Links funktionieren nicht mehr; das aktuelle Passwort funktioniert, bis ein neues festgelegt ist.",
     "sending": "Wird gesendet…",
     "sendLink": "Passwort-Link senden",
+    "linkConfirm": "Einen Link für ein neues Passwort an {{email}} senden? Früher an {{name}} verschickte Links funktionieren dann nicht mehr.",
+    "send": "Senden",
     "noEmail": "{{name}} hat keine E-Mail-Adresse."
   },
   "list": {

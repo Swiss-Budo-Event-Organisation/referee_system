@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { login } from "../../../lib/allauth";
@@ -30,21 +30,22 @@ const setUser = vi.fn();
 
 function renderAt(path: string, element: React.ReactNode, route = path.split("?")[0]) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // A data router, as in the app: the forms ask before leaving with changes.
+    const router = createMemoryRouter(
+        [
+            { path: route, element },
+            { path: "/users", element: <p>The user list</p> },
+            { path: "/onboarding", element: <p>The onboarding</p> },
+            { path: "/", element: <p>The start page</p> },
+        ].map((r) => ({ ...r, element: <main>{r.element}</main> })),
+        { initialEntries: [path] },
+    );
     return render(
         <QueryClientProvider client={client}>
             <UserContext.Provider
                 value={{ user: { id: 7, isAuthenticated: true }, setUser, theme: "light", setTheme: () => {} }}
             >
-                <MemoryRouter initialEntries={[path]}>
-                    <main>
-                        <Routes>
-                            <Route path={route} element={element} />
-                            <Route path="/users" element={<p>The user list</p>} />
-                            <Route path="/onboarding" element={<p>The onboarding</p>} />
-                            <Route path="/" element={<p>The start page</p>} />
-                        </Routes>
-                    </main>
-                </MemoryRouter>
+                <RouterProvider router={router} />
             </UserContext.Provider>
         </QueryClientProvider>,
     );
@@ -105,6 +106,22 @@ describe("CreateUserForm", () => {
         });
         // Without licenses to record, there is no examination section.
         expect(screen.queryByRole("group", { name: "Examinations already passed" })).not.toBeInTheDocument();
+    });
+
+    it("asks before cancelling with entries", async () => {
+        withPermissions(["auth.add_user"]);
+        const user = userEvent.setup();
+        renderAt("/users/new", <CreateUserForm />);
+        await user.type(await screen.findByLabelText(/^First name/), "Nina");
+        await user.click(screen.getByRole("link", { name: "Cancel" }));
+
+        const dialog = await screen.findByRole("dialog", { name: "Leave without saving?" });
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        expect(screen.getByLabelText(/^First name/)).toHaveValue("Nina");
+
+        await user.click(screen.getByRole("link", { name: "Cancel" }));
+        await user.click(await screen.findByRole("button", { name: "Discard changes" }));
+        expect(await screen.findByText("The user list")).toBeInTheDocument();
     });
 
     it("writes the invitation in the language chosen", async () => {
