@@ -144,6 +144,18 @@ describe("CompetitionDetail", () => {
         await waitFor(() => expect(screen.getByRole("button", { name: /^Apply/ })).not.toHaveAttribute("aria-busy"));
     });
 
+    it("reloads the event after applying, so the own application replaces Apply", async () => {
+        (api.post as Mock).mockResolvedValue({ data: {} });
+        const invalidate = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+        const user = userEvent.setup();
+        renderAt(<CompetitionDetail competition={competition} />, "/events/1");
+
+        await user.click(await screen.findByRole("button", { name: /^Apply/ }));
+
+        await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["event", competition.event] }));
+        invalidate.mockRestore();
+    });
+
     it("shows the server's reasons when the application is refused", async () => {
         (api.post as Mock).mockRejectedValue(httpError(400, { non_field_errors: ["You have already applied."] }));
         const user = userEvent.setup();
@@ -202,7 +214,7 @@ describe("EventDetail", () => {
         renderAt(<EventDetailRender pk={1} />, "/events/1");
 
         expect(await screen.findByRole("heading", { level: 1, name: "Swiss Open" })).toBeInTheDocument();
-        expect(screen.getByText(/1 Dec 2030 - 2 Dec 2030/)).toBeInTheDocument();
+        expect(screen.getByText(/1 – 2 Dec 2030/)).toBeInTheDocument();
         expect(screen.getByText("Annual tournament")).toBeInTheDocument();
         expect(await screen.findByText(/Main Street 1/)).toBeInTheDocument();
         await expectNoAxeViolations();

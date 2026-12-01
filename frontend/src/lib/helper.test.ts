@@ -10,7 +10,12 @@ describe("helper", () => {
     it("formats date ranges", () => {
         expect(formattedDateRange("2024-12-01T10:00")).toBe("1 Dec 2024");
         expect(formattedDateRange("2024-12-01T10:00", "2024-12-01T18:00")).toBe("1 Dec 2024");
-        expect(formattedDateRange("2024-12-01T10:00", "2024-12-02T18:00")).toBe("1 Dec 2024 - 2 Dec 2024");
+        expect(formattedDateRange("2024-12-01T10:00", "2024-12-02T18:00")).toBe("1\u2009–\u20092 Dec 2024");
+    });
+
+    it("tells apart the same day of different months and years", () => {
+        expect(formattedDateRange("2025-01-05T10:00", "2025-02-05T18:00")).toBe("5 Jan\u2009–\u20095 Feb 2025");
+        expect(formattedDateRange("2024-12-05T10:00", "2025-12-05T18:00")).toBe("5 Dec 2024\u2009–\u20095 Dec 2025");
     });
 
     it("extracts day and time", () => {

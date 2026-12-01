@@ -31,6 +31,7 @@ from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from accounts.permissions import is_privileged
 from competition.invitations import head_referee
 from competition.models import Application
 from competition.models import Competition
@@ -50,7 +51,8 @@ def _active(user) -> bool:
 
 
 def is_staff(user) -> bool:
-    return _active(user) and (user.is_staff or user.is_superuser)
+    """Kept for the callers here; see ``accounts.permissions.is_privileged``."""
+    return is_privileged(user)
 
 
 def head_referee_competitions(user, event: Event) -> list[Competition]:

@@ -2,6 +2,7 @@ from datetime import date
 from datetime import timedelta
 
 from django.contrib.auth.models import Group
+from django.contrib.auth.models import Permission
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.utils import timezone
@@ -227,6 +228,27 @@ class TestApplicationApi(PermissionTestCase):
 
         url = reverse("application-manage", args=[app2.pk])
         self.assertEqual(self.client.patch(url, data).status_code, 404)
+
+    def test_commission_manages_applications_of_every_category(self):
+        # A staff member with the model permission isn't limited to the
+        # categories of their groups (it was a 404 before).
+        application = Application.objects.create(
+            user=self.referee.referee, competition=self.comp2
+        )
+        staff = _user("staff")
+        staff.is_staff = True
+        staff.save()
+        staff.user_permissions.add(
+            Permission.objects.get(codename="change_application")
+        )
+        self.client.force_authenticate(staff)
+
+        url = reverse("application-manage", args=[application.pk])
+        response = self.client.patch(url, {"status": Application.Status.SELECTED})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        application.refresh_from_db()
+        self.assertEqual(application.status, Application.Status.SELECTED)
 
     def test_observer_cannot_manage_applications(self):
         application = Application.objects.create(

@@ -5,14 +5,16 @@ export function formatDate(date: Date): string {
     return date.toLocaleDateString(locale(), { dateStyle: "medium" });
 }
 
+/**
+ * The days from the first date to the second, shortened as the language does
+ * it ("1–2 Dec 2024"); a single day if both fall on the same calendar day.
+ */
 export function formattedDateRange(d1: string, d2: string | null = null): string {
-    const D1 = new Date(d1);
-    if (d2 === null) return formatDate(D1);
-    const D2 = new Date(d2);
-    if (D1.getDate() != D2.getDate()) {
-        return formatDate(D1) + " - " + formatDate(D2);
-    }
-    return formatDate(D1);
+    const start = new Date(d1);
+    if (d2 === null) return formatDate(start);
+    const end = new Date(d2);
+    if (start.toDateString() === end.toDateString()) return formatDate(start);
+    return new Intl.DateTimeFormat(locale(), { dateStyle: "medium" }).formatRange(start, end);
 }
 
 export function extractDay(date: string): string {

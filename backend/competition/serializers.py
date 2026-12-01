@@ -776,8 +776,9 @@ class EventFormSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
+        # With the context, or the fields that depend on the user are empty.
         data["competitions"] = CompetitionSerializer(
-            instance.competitions.all(), many=True
+            instance.competitions.all(), many=True, context=self.context
         ).data
         return data
 
