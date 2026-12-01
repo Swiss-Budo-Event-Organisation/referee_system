@@ -28,7 +28,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
 
 function renderHeader(permissions: string[], pending: unknown[], path = "/", account?: object) {
     (getRequest as Mock).mockImplementation(async (url: string) => {
-        if (url === "/api/user/7") return { id: 7, username: "john", first_name: "John", permissions, account };
+        if (url === "/api/user/7/") return { id: 7, username: "john", first_name: "John", permissions, account };
         if (url === "/api/accounts/pending/") return pending;
         throw new Error(`Unexpected request ${url}`);
     });

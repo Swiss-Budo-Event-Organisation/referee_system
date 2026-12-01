@@ -1,7 +1,7 @@
 import { ChangeEvent } from "react";
 import { Button, ButtonGroup, Card, Form, InputGroup, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import { LicenseType } from "../../../lib/types";
+import { LicenseType, RefereeOptionType } from "../../../lib/types";
 import { extractDay } from "../../../lib/helper";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 import { useConfirm } from "../../../hooks/useConfirm";
@@ -12,9 +12,8 @@ import {
     dayHasContent,
     FieldErrors,
     nowLocal,
-    RefereeOptionType,
 } from "../utils/EventForm";
-import FormField from "./FormField";
+import FormField from "../../../components/FormField";
 
 type Options = {
     categories: CategoryType[];

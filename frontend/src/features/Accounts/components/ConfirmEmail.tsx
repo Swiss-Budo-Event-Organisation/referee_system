@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Alert } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import { confirmEmail, fieldErrors } from "../utils/Accounts";
+import { confirmEmail } from "../utils/Accounts";
+import { fieldErrors } from "../../../lib/errors";
 
 type State =
     | { status: "loading" }

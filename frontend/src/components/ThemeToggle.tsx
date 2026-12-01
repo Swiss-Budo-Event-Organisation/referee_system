@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { Nav } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { UserContext } from "../layouts/UserContext";
-import { useChangeTheme } from "../features/User/hooks/useProfileTheme";
+import { useChangeTheme } from "../features/Profile/hooks/useProfileTheme";
 
 /**
  * Switches between the light and the dark theme; the icon shows the theme it

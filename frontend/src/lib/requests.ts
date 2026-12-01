@@ -1,7 +1,7 @@
 import api, { getRequest } from "./api";
-import { AddressType } from "./types";
+import { AddressType, LicenseType, RefereeOptionType } from "./types";
 
-export async function getAddress(pk: number, signal: AbortSignal) {
+export async function getAddress(pk: number, signal: AbortSignal): Promise<AddressType> {
     return getRequest(`/api/address/${pk}/`, signal);
 }
 
@@ -14,6 +14,10 @@ export async function updateAddress(pk: number, data: Partial<AddressType>) {
     return api.patch(`/api/address/${pk}/`, data);
 }
 
-export async function getLicenses(signal: AbortSignal) {
-    return getRequest("api/licenses/", signal);
+export async function getLicenses(signal: AbortSignal): Promise<LicenseType[]> {
+    return getRequest("/api/licenses/", signal);
+}
+
+export async function getReferees(signal: AbortSignal): Promise<RefereeOptionType[]> {
+    return getRequest("/api/referees/", signal);
 }

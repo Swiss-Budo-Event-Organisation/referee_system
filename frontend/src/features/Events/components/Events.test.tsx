@@ -11,7 +11,7 @@ import { logInAs } from "../../../test/utils";
 import { expectNoAxeViolations } from "../../../test/axe";
 import CompetitionDetail from "./CompetitionDetail";
 import EventApplications from "./EventApplications";
-import EventDetailRender from "./EventDetail";
+import EventDetail from "./EventDetail";
 import EventForm from "./EventForm";
 
 vi.mock("../../../lib/api", () => {
@@ -62,7 +62,7 @@ function httpError(status: number, data: unknown = {}) {
 beforeEach(() => {
     vi.clearAllMocks();
     responses = {
-        "/api/events/1": event,
+        "/api/events/1/": event,
         "/api/events/1/grades/": [],
         "/api/address/5/": {
             street: "Main Street",
@@ -71,11 +71,11 @@ beforeEach(() => {
             city: "Bern",
             country: "Switzerland",
         },
-        "api/licenses/": [
+        "/api/licenses/": [
             { id: 1, name: "Regional" },
             { id: 2, name: "National B" },
         ],
-        "/api/user/7": { id: 7, username: "john", first_name: "John", last_name: "Doe", permissions: [] },
+        "/api/user/7/": { id: 7, username: "john", first_name: "John", last_name: "Doe", permissions: [] },
         "/api/events/1/applications/": [
             {
                 id: 9,
@@ -167,7 +167,7 @@ describe("CompetitionDetail", () => {
     });
 
     it("still shows the competition when the licenses can't be loaded", async () => {
-        responses["api/licenses/"] = new Error("Network error");
+        responses["/api/licenses/"] = new Error("Network error");
         renderAt(<CompetitionDetail competition={competition} />, "/events/1");
 
         expect(await screen.findByText("License could not be loaded")).toBeInTheDocument();
@@ -212,7 +212,7 @@ describe("CompetitionDetail", () => {
 
 describe("EventDetail", () => {
     it("shows the dates and information of the event", async () => {
-        renderAt(<EventDetailRender pk={1} />, "/events/1");
+        renderAt(<EventDetail pk={1} />, "/events/1");
 
         expect(await screen.findByRole("heading", { level: 1, name: "Swiss Open" })).toBeInTheDocument();
         expect(screen.getByText(/1 – 2 Dec 2030/)).toBeInTheDocument();
@@ -222,27 +222,27 @@ describe("EventDetail", () => {
     });
 
     it("says when no competition days are published", async () => {
-        responses["/api/events/1"] = { ...event, competitions: [] };
-        renderAt(<EventDetailRender pk={1} />, "/events/1");
+        responses["/api/events/1/"] = { ...event, competitions: [] };
+        renderAt(<EventDetail pk={1} />, "/events/1");
 
         expect(await screen.findByText("No competition days have been published yet.")).toBeInTheDocument();
     });
 
     it("shows the not found page for a missing event", async () => {
-        responses["/api/events/1"] = httpError(404);
-        renderAt(<EventDetailRender pk={1} />, "/events/1");
+        responses["/api/events/1/"] = httpError(404);
+        renderAt(<EventDetail pk={1} />, "/events/1");
 
         expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
     });
 
     it("keeps the title when the event fails to load and offers to try again", async () => {
-        responses["/api/events/1"] = httpError(500);
+        responses["/api/events/1/"] = httpError(500);
         const user = userEvent.setup();
-        renderAt(<EventDetailRender pk={1} />, "/events/1");
+        renderAt(<EventDetail pk={1} />, "/events/1");
 
         expect(await screen.findByRole("heading", { level: 1, name: "Event" })).toBeInTheDocument();
         expect(screen.getByText("The event could not be loaded.").closest(".alert")).toHaveClass("alert-danger");
-        responses["/api/events/1"] = event;
+        responses["/api/events/1/"] = event;
         await user.click(screen.getByRole("button", { name: "Try again" }));
         expect(await screen.findByRole("heading", { level: 1, name: "Swiss Open" })).toBeInTheDocument();
     });
@@ -250,7 +250,7 @@ describe("EventDetail", () => {
     it("says when the grades fail to load and offers to try again", async () => {
         responses["/api/events/1/grades/"] = httpError(500);
         const user = userEvent.setup();
-        renderAt(<EventDetailRender pk={1} />, "/events/1");
+        renderAt(<EventDetail pk={1} />, "/events/1");
 
         expect(await screen.findByText("The grades of the event could not be loaded.")).toBeInTheDocument();
         responses["/api/events/1/grades/"] = [];

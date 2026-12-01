@@ -82,14 +82,14 @@ function axiosError(data: object) {
 
 beforeEach(() => {
     responses = {
-        "/api/user/7": staff,
-        "/api/user/9": newcomer,
+        "/api/user/7/": staff,
+        "/api/user/9/": newcomer,
         "/api/accounts/pending/": pending,
         "/api/accounts/groups/": [
             { id: 1, name: "Region 1" },
             { id: 2, name: "Region 1 Admin" },
         ],
-        "api/licenses/": [
+        "/api/licenses/": [
             { id: 3, name: "Regional" },
             { id: 4, name: "National" },
         ],
@@ -208,12 +208,12 @@ describe("RegisterForm", () => {
 describe("OnboardingForm", () => {
     it("offers to try again when the profile could not be loaded", async () => {
         const user = userEvent.setup();
-        const loaded = responses["/api/user/9"];
-        delete responses["/api/user/9"];
+        const loaded = responses["/api/user/9/"];
+        delete responses["/api/user/9/"];
         renderWith(<OnboardingForm pk={9} />, "/onboarding");
 
         expect(await screen.findByText("Your profile could not be loaded.")).toBeInTheDocument();
-        responses["/api/user/9"] = loaded;
+        responses["/api/user/9/"] = loaded;
         await user.click(screen.getByRole("button", { name: "Try again" }));
         expect(await screen.findByLabelText(/First name/)).toHaveValue("Nina");
     });
@@ -301,7 +301,7 @@ describe("OnboardingForm", () => {
     });
 
     it("updates an address the user already has", async () => {
-        responses["/api/user/9"] = { ...newcomer, referee: { ...newcomer.referee, address: 12 } };
+        responses["/api/user/9/"] = { ...newcomer, referee: { ...newcomer.referee, address: 12 } };
         responses["/api/address/12/"] = {
             id: 12,
             street: "Old Street",
@@ -336,7 +336,7 @@ describe("PendingAccounts", () => {
     beforeEach(() => logInAs(7));
 
     it("refuses users without the permission, staff or not", async () => {
-        responses["/api/user/7"] = { ...staff, permissions: [] };
+        responses["/api/user/7/"] = { ...staff, permissions: [] };
         renderWith(<PendingAccounts />);
         expect(await screen.findByText("You may not see the accounts awaiting approval.")).toBeInTheDocument();
         expect(screen.getByRole("heading", { level: 1, name: "Accounts awaiting approval" })).toBeInTheDocument();
@@ -357,7 +357,7 @@ describe("PendingAccounts", () => {
 
     it("only shows the accounts to those who may view but not approve them", async () => {
         logInAs(9);
-        responses["/api/user/9"] = { ...newcomer, permissions: ["accounts.view_account"] };
+        responses["/api/user/9/"] = { ...newcomer, permissions: ["accounts.view_account"] };
         renderWith(<PendingAccounts />);
         const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
         expect(within(row).queryByRole("button", { name: /^Approve/ })).not.toBeInTheDocument();
@@ -401,7 +401,7 @@ describe("PendingAccounts", () => {
 
     it("warns when the groups and licenses could not be loaded", async () => {
         delete responses["/api/accounts/groups/"];
-        delete responses["api/licenses/"];
+        delete responses["/api/licenses/"];
         const user = userEvent.setup();
         renderWith(<PendingAccounts />);
 

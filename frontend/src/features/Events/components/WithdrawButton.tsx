@@ -1,23 +1,17 @@
 import { useState } from "react";
 import { Button } from "react-bootstrap";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import ConfirmModal from "../../../components/ConfirmModal";
-import { applyErrorMessages, cancelOwnApplication } from "../utils/Competition";
+import { useWithdrawMutation } from "../hooks/useEventsQueries";
+import { applyErrorMessages } from "../utils/Competition";
 
 /** Withdraws the user's own application for the day, after asking. */
 function WithdrawButton({ application, day }: { application: number; day: string }) {
     const { t } = useTranslation("events");
-    const queryClient = useQueryClient();
     const [asking, setAsking] = useState(false);
-    const withdraw = useMutation({
-        mutationFn: () => cancelOwnApplication(application),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["registrations"] });
-            queryClient.invalidateQueries({ queryKey: ["event"] });
-            toast.success(t("withdraw.done"));
-        },
+    const withdraw = useWithdrawMutation(application, {
+        onSuccess: () => toast.success(t("withdraw.done")),
         onError: (error) => applyErrorMessages(error, t("withdraw.failed")).forEach((message) => toast.error(message)),
         onSettled: () => setAsking(false),
     });

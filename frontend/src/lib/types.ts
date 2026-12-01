@@ -122,3 +122,6 @@ export type ExamType = {
 };
 
 export type ThemeLiteral = "light" | "dark";
+
+/** A referee as offered in a form (api/referees/). */
+export type RefereeOptionType = { id: number; name: string; /** Id of the referee's user. */ user?: number };

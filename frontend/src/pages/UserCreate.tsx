@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import CreateUserForm from "../features/Users/components/CreateUserForm";
+import CreateUserForm from "../features/UserAdmin/components/CreateUserForm";
 
 function UserCreate() {
     const { t } = useTranslation();

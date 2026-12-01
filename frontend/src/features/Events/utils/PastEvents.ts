@@ -131,14 +131,3 @@ export async function getPastEvents(
 ): Promise<PastEventPageType> {
     return getRequest(`/api/events/past/${pastEventsQuery(page, tab, search, filter)}`, signal);
 }
-
-/** The messages of a refused request, e.g. {"start_after": ["Enter a date…"]}. */
-export function errorMessages(error: unknown): string {
-    const data = (error as { response?: { data?: unknown } })?.response?.data;
-    if (data && typeof data === "object") {
-        return Object.values(data as Record<string, unknown>)
-            .flat()
-            .join(" ");
-    }
-    return i18n.t("events:past.loadFailed");
-}

@@ -1,6 +1,5 @@
 import { Card, Col, ListGroup, ListGroupItem } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { type CompetitionType } from "../../../lib/types";
@@ -8,9 +7,10 @@ import { extractDay, license } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { applyErrorMessages, applyForCompetition, registrationClosedReason } from "../utils/Competition";
-import ListGroupItemIfLargerNumber from "./ListGroupItem";
-import StatusBadge from "./StatusBadge";
+import { useApplyMutation } from "../hooks/useEventsQueries";
+import { applyErrorMessages, registrationClosedReason } from "../utils/Competition";
+import ListGroupItemIfLargerNumber from "./ListGroupItemIfLargerNumber";
+import StatusBadge from "../../../components/StatusBadge";
 import WithdrawButton from "./WithdrawButton";
 
 function LicenseItem({ competition }: { competition: CompetitionType }) {
@@ -39,19 +39,12 @@ function LicenseItem({ competition }: { competition: CompetitionType }) {
 
 function CompetitionDetail({ competition }: { competition: CompetitionType }) {
     const { t } = useTranslation(["events", "common", "grades"]);
-    const queryClient = useQueryClient();
     const closedReason = registrationClosedReason(competition);
     const day = extractDay(competition.start);
     const own = competition.own_application;
 
-    const apply = useMutation({
-        mutationFn: () => applyForCompetition(competition.id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["registrations"] });
-            // Also the event itself, whose competitions carry the own application.
-            queryClient.invalidateQueries({ queryKey: ["event", competition.event] });
-            toast.success(t("competition.applied"));
-        },
+    const apply = useApplyMutation(competition.id, competition.event, {
+        onSuccess: () => toast.success(t("competition.applied")),
         onError: (error) => applyErrorMessages(error).forEach((message) => toast.error(message)),
     });
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useContext, useEffect } from "react";
+import { ComponentType, lazy, useContext, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
     Route,
@@ -21,11 +21,11 @@ const EventOverview = lazy(() => import("./pages/EventOverview"));
 const EventCreate = lazy(() => import("./pages/EventCreate"));
 const EventDetail = lazy(() => import("./pages/EventDetail"));
 const EventEdit = lazy(() => import("./pages/EventEdit"));
-const EventDetails = lazy(() => import("./pages/EventDetails"));
+const EventApplicationsOverview = lazy(() => import("./pages/EventApplicationsOverview"));
 const Login = lazy(() => import("./pages/Login"));
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const PastEvents = lazy(() => import("./pages/PastEvents"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const NotFound = lazy(() => import("./components/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const PendingAccounts = lazy(() => import("./pages/PendingAccounts"));
 const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
@@ -65,241 +65,62 @@ function Logout() {
 /** Registering is for new users, so whoever is logged in is logged out. */
 function RegisterandLogout() {
     const { user, setUser } = useContext(UserContext);
-    clearTokens();
+    // Before the form renders: its first requests must not carry the old user's token.
+    useState(() => clearTokens());
     useEffect(() => {
         if (user.isAuthenticated) setUser({ id: undefined, isAuthenticated: false });
     }, [user.isAuthenticated, setUser]);
     return <Register />;
 }
 
-function App() {
-    const router = createBrowserRouter(
-        createRoutesFromElements(
-            <>
-                <Route path="/" element={<MainLayout />}>
-                    <Route index element={<Navigate to="/events/" />} />
-                    <Route
-                        path="events/"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <EventOverview />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="events/new"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <EventCreate />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="events/past"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <PastEvents />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="events/:pk/details"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <EventDetails />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="events/:pk/edit"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <EventEdit />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="events/:pk"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <EventDetail />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="competitions/:pk/attendance/grades"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <CompetitionGrades />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="competitions/:pk/attendance"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <CompetitionAttendance />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="competitions/:pk/invitation"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <CompetitionInvitation />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="users"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <Users />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="users/new"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <UserCreate />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="profile"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <UserProfile />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="applications"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <UserApplications />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="security"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <Security />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="onboarding"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <Onboarding />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="users/pending"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ProtectedRoute>
-                                    <PendingAccounts />
-                                </ProtectedRoute>
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="confirm-email"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ConfirmEmail />
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="set-password"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <SetPassword />
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="forgot-password"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ForgotPassword />
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="reset-password"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <ResetPassword />
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="login"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <Login />
-                            </Suspense>
-                        }
-                    />
-                    <Route path="logout" element={<Logout />} />
-                    <Route
-                        path="register"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <RegisterandLogout />
-                            </Suspense>
-                        }
-                    />
-                    <Route
-                        path="*"
-                        element={
-                            <Suspense fallback={<LoadingIndicator />}>
-                                <NotFound />
-                            </Suspense>
-                        }
-                    />
-                </Route>
-            </>,
-        ),
+/** A page for logged-in users; see ProtectedRoute. */
+function protectedRoute(path: string, Page: ComponentType) {
+    return (
+        <Route
+            path={path}
+            element={
+                <ProtectedRoute>
+                    <Page />
+                </ProtectedRoute>
+            }
+        />
     );
+}
 
+/** The pages; MainLayout shows a loading indicator while one is loaded. */
+const routes = createRoutesFromElements(
+    <Route path="/" element={<MainLayout />}>
+        <Route index element={<Navigate to="/events/" />} />
+        {protectedRoute("events/", EventOverview)}
+        {protectedRoute("events/new", EventCreate)}
+        {protectedRoute("events/past", PastEvents)}
+        {protectedRoute("events/:pk/details", EventApplicationsOverview)}
+        {protectedRoute("events/:pk/edit", EventEdit)}
+        {protectedRoute("events/:pk", EventDetail)}
+        {protectedRoute("competitions/:pk/attendance/grades", CompetitionGrades)}
+        {protectedRoute("competitions/:pk/attendance", CompetitionAttendance)}
+        {protectedRoute("competitions/:pk/invitation", CompetitionInvitation)}
+        {protectedRoute("users", Users)}
+        {protectedRoute("users/new", UserCreate)}
+        {protectedRoute("profile", UserProfile)}
+        {protectedRoute("applications", UserApplications)}
+        {protectedRoute("security", Security)}
+        {protectedRoute("onboarding", Onboarding)}
+        {protectedRoute("users/pending", PendingAccounts)}
+        <Route path="confirm-email" element={<ConfirmEmail />} />
+        <Route path="set-password" element={<SetPassword />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="reset-password" element={<ResetPassword />} />
+        <Route path="login" element={<Login />} />
+        <Route path="logout" element={<Logout />} />
+        <Route path="register" element={<RegisterandLogout />} />
+        <Route path="*" element={<NotFound />} />
+    </Route>,
+);
+
+function App() {
+    // Created once: a new router on every render would lose the navigation state.
+    const [router] = useState(() => createBrowserRouter(routes));
     return <RouterProvider router={router} />;
 }
 

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -7,8 +6,9 @@ import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { useGroupsQuery } from "../hooks/useAccountQueries";
-import { approveAccount, fieldErrors, PendingAccountType } from "../utils/Accounts";
+import { useApproveAccountMutation, useGroupsQuery } from "../hooks/useAccountQueries";
+import { PendingAccountType } from "../utils/Accounts";
+import { fieldErrors } from "../../../lib/errors";
 import { ExamRow, examsIncomplete, heldExaminations } from "../utils/HeldExams";
 import HeldExamsFields from "./HeldExamsFields";
 
@@ -22,20 +22,13 @@ function ApproveModal({ account, show, onHide }: Props) {
     const { t } = useTranslation(["accounts", "common"]);
     const groups = useGroupsQuery(show);
     const licenses = useLicenseQuery();
-    const queryClient = useQueryClient();
     const [selectedGroups, setSelectedGroups] = useState<number[]>([]);
     const [rows, setRows] = useState<ExamRow[]>([]);
     const [errors, setErrors] = useState<string[]>([]);
     const name = `${account.first_name} ${account.last_name}`.trim() || account.username;
 
-    const mutation = useMutation({
-        mutationFn: () =>
-            approveAccount(account.id, {
-                groups: selectedGroups,
-                examinations: heldExaminations(rows),
-            }),
+    const mutation = useApproveAccountMutation(account.id, {
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["accounts", "pending"] });
             toast.success(t("approve.done", { name }));
             onHide();
         },
@@ -100,7 +93,7 @@ function ApproveModal({ account, show, onHide }: Props) {
                     disabled={incomplete}
                     busy={mutation.isPending}
                     busyLabel={t("approve.approving")}
-                    onClick={() => mutation.mutate()}
+                    onClick={() => mutation.mutate({ groups: selectedGroups, examinations: heldExaminations(rows) })}
                     aria-describedby={incomplete ? `approve-hint-${account.id}` : undefined}
                 >
                     <i className="bi bi-check-lg me-1" aria-hidden="true" /> {t("approve.submit")}

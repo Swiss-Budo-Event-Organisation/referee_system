@@ -15,19 +15,25 @@ import axios from "axios";
 import i18n, { currentLanguage } from "../i18n";
 import { ALLAUTH_URL, clearTokens, setTokens, validToken } from "./auth";
 import type { GuardFields } from "./guard";
-import { getCredential } from "./webauthn";
+import { getCredential, type JSONOptions } from "./webauthn";
 
 export type Flow = { id: string; is_pending?: boolean; types?: string[] };
 
 export type AllauthError = { message: string; code: string; param?: string };
 
-/** The data of a response; its shape depends on the endpoint. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Data = any;
+/**
+ * The data of a response: its shape depends on the endpoint, and with a
+ * 401 allauth lists the flows, the steps it waits for.
+ */
+type Data<T> = T & { flows?: Flow[] };
 
-export type AllauthResponse<T = Data> = {
+/** The WebAuthn options allauth sends before a passkey is used or added. */
+type RequestOptions = { request_options: JSONOptions };
+type CreationOptions = { creation_options: JSONOptions };
+
+export type AllauthResponse<T = unknown> = {
     status: number;
-    data?: T;
+    data?: Data<T>;
     meta?: {
         is_authenticated?: boolean;
         session_token?: string;
@@ -56,7 +62,7 @@ let sessionToken: string | null = null;
 
 type Options = { authenticated?: boolean };
 
-async function call<T = Data>(
+async function call<T = unknown>(
     method: "get" | "post" | "put" | "delete",
     path: string,
     data?: unknown,
@@ -83,15 +89,13 @@ async function call<T = Data>(
 
 /** The step allauth waits for, e.g. "mfa_authenticate". */
 export function pendingFlow(res: AllauthResponse): Flow | undefined {
-    return res.data?.flows?.find((flow: Flow) => flow.is_pending);
+    return res.data?.flows?.find((flow) => flow.is_pending);
 }
 
 /** The ways to confirm a sensitive change, when allauth asks for one. */
 export function needsReauthentication(res: AllauthResponse): Flow[] | null {
     if (res.status !== 401 || !res.meta?.is_authenticated) return null;
-    const flows: Flow[] = (res.data?.flows ?? []).filter((flow: Flow) =>
-        ["reauthenticate", "mfa_reauthenticate"].includes(flow.id),
-    );
+    const flows = (res.data?.flows ?? []).filter((flow) => ["reauthenticate", "mfa_reauthenticate"].includes(flow.id));
     return flows.length ? flows : null;
 }
 
@@ -101,6 +105,20 @@ export function isLoggedIn(res: AllauthResponse): boolean {
 
 export function errorMessage(res: AllauthResponse, fallback = i18n.t("errors.generic")): string {
     return res.errors?.map((error) => error.message).join(" ") || fallback;
+}
+
+/** The options to use a passkey with; without them it fails like any other error. */
+function requestOptions(res: AllauthResponse<RequestOptions>): JSONOptions {
+    const options = res.data?.request_options;
+    if (!options) throw new Error(errorMessage(res));
+    return options;
+}
+
+/** The options to add a passkey or security key with, from getWebAuthnCreationOptions. */
+export function creationOptions(res: AllauthResponse<CreationOptions>): JSONOptions {
+    const options = res.data?.creation_options;
+    if (!options) throw new Error(errorMessage(res));
+    return options;
 }
 
 // Login -----------------------------------------------------------------------
@@ -132,10 +150,10 @@ export async function mfaAuthenticate(code: string) {
 
 /** The second factor with a passkey or security key. */
 export async function mfaAuthenticateWebAuthn() {
-    const options = await call("get", "/auth/webauthn/authenticate", undefined, {
+    const options = await call<RequestOptions>("get", "/auth/webauthn/authenticate", undefined, {
         authenticated: false,
     });
-    const credential = await getCredential(options.data.request_options);
+    const credential = await getCredential(requestOptions(options));
     return call("post", "/auth/webauthn/authenticate", { credential }, { authenticated: false });
 }
 
@@ -145,8 +163,8 @@ export async function mfaAuthenticateWebAuthn() {
  */
 export async function passkeyLogin(extra: { mediation?: CredentialMediationRequirement; signal?: AbortSignal } = {}) {
     sessionToken = null;
-    const options = await call("get", "/auth/webauthn/login", undefined, { authenticated: false });
-    const credential = await getCredential(options.data.request_options, extra);
+    const options = await call<RequestOptions>("get", "/auth/webauthn/login", undefined, { authenticated: false });
+    const credential = await getCredential(requestOptions(options), extra);
     return call("post", "/auth/webauthn/login", { credential }, { authenticated: false });
 }
 
@@ -171,8 +189,8 @@ export async function mfaReauthenticate(code: string) {
 }
 
 export async function webauthnReauthenticate() {
-    const options = await call("get", "/auth/webauthn/reauthenticate");
-    const credential = await getCredential(options.data.request_options);
+    const options = await call<RequestOptions>("get", "/auth/webauthn/reauthenticate");
+    const credential = await getCredential(requestOptions(options));
     return call("post", "/auth/webauthn/reauthenticate", { credential });
 }
 
@@ -218,7 +236,7 @@ export async function regenerateRecoveryCodes() {
 
 export async function getWebAuthnCreationOptions(passwordless: boolean) {
     const query = passwordless ? "?passwordless" : "";
-    return call("get", `/account/authenticators/webauthn${query}`);
+    return call<CreationOptions>("get", `/account/authenticators/webauthn${query}`);
 }
 
 export async function addWebAuthn(name: string, credential: unknown) {

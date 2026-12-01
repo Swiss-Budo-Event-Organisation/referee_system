@@ -1,0 +1,55 @@
+/**
+ * The keys of the react-query cache, in one place. A shorter key is the
+ * prefix of the longer ones and invalidates them too, e.g. event(1) also
+ * invalidates eventApplications(1).
+ */
+import type { HistoricSearchType } from "../features/Profile/utils/User";
+import type { PastEventsFilterType, PastEventsTab } from "../features/Events/utils/PastEvents";
+
+export const queryKeys = {
+    // Lookups shared by the forms.
+    licenses: () => ["licenses"] as const,
+    referees: () => ["referees"] as const,
+    locations: () => ["locations"] as const,
+    categories: () => ["categories"] as const,
+    addresses: () => ["address"] as const,
+    address: (pk: number) => ["address", pk] as const,
+
+    // Users: the full profile (the user's own, or for those who may see it),
+    // the redacted profiles of everyone, and the user administration.
+    fullProfiles: () => ["profile"] as const,
+    fullProfile: (pk: number | undefined) => ["profile", pk] as const,
+    profiles: () => ["profiles"] as const,
+    managedUser: (pk: number) => ["users", pk, "manage"] as const,
+    createUserOptions: () => ["users", "create", "options"] as const,
+    pendingAccounts: () => ["accounts", "pending"] as const,
+    groups: () => ["accounts", "groups"] as const,
+    authenticators: () => ["authenticators"] as const,
+
+    // Events: the upcoming ones, also the prefix of the past ones.
+    events: () => ["events"] as const,
+    pastEvents: () => ["events", "past"] as const,
+    pastEventsPage: (tab: PastEventsTab, search: string, filter: PastEventsFilterType) =>
+        ["events", "past", tab, search, filter] as const,
+    allEvents: () => ["event"] as const,
+    event: (pk: number) => ["event", pk] as const,
+    editableEvent: (pk: number) => ["event", pk, "edit"] as const,
+    eventApplications: (pk: number) => ["event", pk, "applications"] as const,
+    eventGrades: (pk: number | null) => ["event", pk, "grades"] as const,
+
+    // Competitions.
+    invitation: (competition: number) => ["competition", competition, "invitation"] as const,
+    attendance: (competition: number) => ["competition", competition, "attendance"] as const,
+
+    // The user's own applications, grades and exams.
+    applications: () => ["applications"] as const,
+    /** Without criteria all of them, with criteria (null while there are none yet) a search. */
+    ownApplications: (user: number, criteria?: HistoricSearchType | null) =>
+        criteria === undefined
+            ? (["applications", "user", user] as const)
+            : (["applications", "user", user, criteria] as const),
+    receivedInvitation: (application: number) => ["application", application, "invitation"] as const,
+    grades: () => ["grades"] as const,
+    ownGrades: () => ["grades", "own"] as const,
+    ownExaminations: (user: number) => ["examination", "user", user] as const,
+};

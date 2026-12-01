@@ -3,15 +3,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
 import { Trans, useTranslation } from "react-i18next";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { useFormGuard } from "../../../hooks/useFormGuard";
+import { useFormToken } from "../../../hooks/useFormToken";
 import { UserContext } from "../../../layouts/UserContext";
 import { isLoggedIn, login } from "../../../lib/allauth";
 import { getUser } from "../../../lib/auth";
 import { guardFields } from "../../../lib/guard";
-import { FieldErrors, fieldErrors, passwordHelp, setPassword } from "../utils/Accounts";
+import { passwordHelp, setPassword } from "../utils/Accounts";
+import { FieldErrors, fieldErrors } from "../../../lib/errors";
 
 type State = { name: "form" } | { name: "login"; username: string; onboarded: boolean };
 
@@ -31,7 +32,7 @@ function SetPasswordForm({ token }: { token: string | null }) {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     // The login right after the password is set is guarded like the login form.
-    const { token: formToken } = useFormGuard("login");
+    const { token: formToken } = useFormToken("login");
 
     if (!token) {
         return (

@@ -1,17 +1,20 @@
+import type { RefereeProfileType } from "../../Profile/utils/User";
 import { FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { useProfileQuery } from "../../User/hooks/useUserQueries";
+import { useProfileQuery } from "../../Profile/hooks/useUserQueries";
 import { useAddressQuery } from "../../../hooks/useQueries";
 import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
-import { FieldErrors, fieldErrors, updateUser } from "../utils/Accounts";
+import { updateUser } from "../utils/Accounts";
+import { FieldErrors, fieldErrors } from "../../../lib/errors";
+import { queryKeys } from "../../../lib/queryKeys";
 
 type OptionalField = {
     name: "phone" | "mobile" | "dob" | "iban";
@@ -70,7 +73,7 @@ function OnboardingForm({ pk }: { pk: number }) {
     }
     if (profile.isLoading || profile.data == null || address.isLoading) return <LoadingIndicator />;
     const data = profile.data;
-    const referee = data.referee ?? {};
+    const referee: Partial<RefereeProfileType> = data.referee ?? {};
     const current: Partial<AddressType> = address.data ?? {};
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -102,8 +105,8 @@ function OnboardingForm({ pk }: { pk: number }) {
                 else await createPersonalAddress(addressData);
             }
             await updateUser(pk, { ...required, referee: refereeData, account: { onboarded: true } });
-            await queryClient.invalidateQueries({ queryKey: ["profile"] });
-            await queryClient.invalidateQueries({ queryKey: ["address"] });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.fullProfiles() });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.addresses() });
             navigate("/events");
         } catch (error) {
             setErrors(fieldErrors(error));

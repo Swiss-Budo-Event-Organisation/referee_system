@@ -2,17 +2,11 @@ import { ReactNode, useMemo, useState } from "react";
 import { Alert, Button, Form, InputGroup, Nav } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { errorMessages } from "../../../lib/errors";
 import { useDebounce } from "../../../hooks/useDebounce";
-import { useIsStaff } from "../../User/hooks/useUserQueries";
+import { useIsStaff } from "../../../hooks/usePermissions";
 import { usePastEventsQuery } from "../hooks/useEventsQueries";
-import {
-    ATTENDANCE_STATE,
-    errorMessages,
-    NO_FILTER,
-    PAST_EVENT_TABS,
-    PastEventsFilterType,
-    PastEventsTab,
-} from "../utils/PastEvents";
+import { ATTENDANCE_STATE, NO_FILTER, PAST_EVENT_TABS, PastEventsFilterType, PastEventsTab } from "../utils/PastEvents";
 import PastEventCard from "./PastEventCard";
 import PastEventFilterForm from "./PastEventFilterForm";
 
@@ -86,7 +80,7 @@ function PastEventList() {
     } else if (query.isError) {
         content = (
             <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
-                <span className="me-auto">{errorMessages(query.error)}</span>
+                <span className="me-auto">{errorMessages(query.error, t("events:past.loadFailed")).join(" ")}</span>
                 <Button variant="outline-danger" size="sm" onClick={() => query.refetch()}>
                     {t("common:actions.tryAgain")}
                 </Button>

@@ -1,18 +1,11 @@
-import { useParams } from "react-router-dom";
-import NotFound from "./NotFound";
-import EventDetailRender from "../features/Events/components/EventDetail";
+import NotFound from "../components/NotFound";
+import { usePkParam } from "../hooks/usePkParam";
+import EventDetail from "../features/Events/components/EventDetail";
 
 function EventPage() {
-    const { pk } = useParams();
-    if (pk === undefined || Number.isNaN(parseInt(pk))) {
-        return <NotFound />;
-    }
-
-    return (
-        <>
-            <EventDetailRender pk={parseInt(pk)} />
-        </>
-    );
+    const id = usePkParam();
+    if (id === undefined) return <NotFound />;
+    return <EventDetail pk={id} />;
 }
 
 export default EventPage;

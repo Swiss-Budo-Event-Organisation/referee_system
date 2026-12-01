@@ -1,4 +1,3 @@
-import { isAxiosError } from "axios";
 import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
 
@@ -115,19 +114,6 @@ export function gradeError(value: string): string | null {
         return i18n.t("grades:grades.range", { min: MIN_GRADE, max: MAX_GRADE });
     }
     return null;
-}
-
-export function errorMessages(error: unknown, fallback: string): string[] {
-    if (isAxiosError(error) && error.response?.data && typeof error.response.data === "object") {
-        return flatten(error.response.data);
-    }
-    return [fallback];
-}
-
-function flatten(value: unknown): string[] {
-    if (Array.isArray(value)) return value.flatMap(flatten);
-    if (value && typeof value === "object") return Object.values(value).flatMap(flatten);
-    return [String(value)];
 }
 
 export function attendanceUrl(competition: number) {

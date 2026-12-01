@@ -22,7 +22,7 @@ beforeEach(() => {
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (url === "/api/competition/3/attendance/") return data;
         if (url === "/api/referees/") return [{ id: 20, user: 30, name: "Dora Dan" }];
-        if (url === "api/licenses/") return [{ id: 2, name: "Regional" }];
+        if (url === "/api/licenses/") return [{ id: 2, name: "Regional" }];
         throw new Error(`Unexpected request ${url}`);
     });
     (api.put as Mock).mockReset();
@@ -131,7 +131,7 @@ describe("grades step", () => {
     it("warns when the licenses could not be loaded", async () => {
         const original = (getRequest as Mock).getMockImplementation()!;
         (getRequest as Mock).mockImplementation(async (url: string) => {
-            if (url === "api/licenses/") throw new Error("Network error");
+            if (url === "/api/licenses/") throw new Error("Network error");
             return original(url);
         });
         renderAt("/competitions/3/attendance/grades");

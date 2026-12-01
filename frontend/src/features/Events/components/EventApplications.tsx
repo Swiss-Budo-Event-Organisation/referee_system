@@ -1,32 +1,25 @@
 import { FormEvent, useState } from "react";
 import { Alert, Badge, Button, Card, Dropdown, Form, InputGroup, Table } from "react-bootstrap";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import i18n from "../../../i18n";
-import api from "../../../lib/api";
+import { errorMessages } from "../../../lib/errors";
 import { extractDay } from "../../../lib/helper";
-import { CompetitionType } from "../../../lib/types";
+import { CompetitionType, RefereeOptionType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { ConfirmModal } from "../../../components/ConfirmModal";
 import { useConfirm } from "../../../hooks/useConfirm";
-import { useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
-import { EventApplicationType, RefereeOptionType } from "../utils/EventForm";
-import { useIsStaff } from "../../User/hooks/useUserQueries";
-import StatusBadge from "./StatusBadge";
+import {
+    useAddApplicationMutation,
+    useChangeApplicationMutation,
+    useEventApplicationsQuery,
+} from "../hooks/useEventFormQueries";
+import { useRefereesQuery } from "../../../hooks/useQueries";
+import { EventApplicationType } from "../utils/EventForm";
+import { useIsStaff } from "../../../hooks/usePermissions";
+import StatusBadge from "../../../components/StatusBadge";
+import { CANCELLED, DECLINED } from "../utils/Application";
 
-function errorMessages(error: unknown, fallback = i18n.t("events:applications.addFailed")): string[] {
-    if (isAxiosError(error) && error.response?.data && typeof error.response.data === "object") {
-        const data = error.response.data as Record<string, unknown>;
-        return Object.values(data).flatMap((value) => (Array.isArray(value) ? value.map(String) : [String(value)]));
-    }
-    return [fallback];
-}
-
-/** Application.Status in the backend. */
-const CANCELLED = -2;
-const DECLINED = -3;
+/** Statuses an admin sets to take an application out. */
 const REMOVED = [CANCELLED, DECLINED];
 
 type RemoveProps = { eventId: number; application: EventApplicationType };
@@ -39,13 +32,8 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
     const { t } = useTranslation(["events", "common", "invitations"]);
     const isStaff = useIsStaff();
     const [deleting, setDeleting] = useState(false);
-    const queryClient = useQueryClient();
-    const url = `/api/events/${eventId}/applications/${application.id}/`;
-
-    const mutation = useMutation({
-        mutationFn: (status: number | null) => (status === null ? api.delete(url) : api.patch(url, { status })),
-        onSuccess: (_data, status) => {
-            queryClient.invalidateQueries({ queryKey: ["event", eventId, "applications"] });
+    const mutation = useChangeApplicationMutation(eventId, application.id, {
+        onSuccess: (status) => {
             const done = status === null ? "deleted" : status === CANCELLED ? "cancelled" : "declined";
             toast.success(t(`applications.done.${done}`, { name: application.name }));
         },
@@ -134,21 +122,18 @@ type DayProps = {
 function CompetitionApplications({ eventId, competition, applications, referees }: DayProps) {
     const { t } = useTranslation(["events", "common", "invitations"]);
     const [referee, setReferee] = useState("");
-    const queryClient = useQueryClient();
     const applied = new Set(applications.map((a) => a.user));
     const available = referees.filter((r) => !applied.has(r.id));
     const title = `${extractDay(competition.start)}${competition.info ? ` – ${competition.info}` : ""}`;
 
-    const mutation = useMutation({
-        mutationFn: (user: number) =>
-            api.post(`/api/events/${eventId}/applications/`, { user, competition: competition.id }),
+    const mutation = useAddApplicationMutation(eventId, competition.id, {
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["event", eventId, "applications"] });
             const name = referees.find((r) => r.id === Number(referee))?.name ?? t("applications.theReferee");
             toast.success(t("applications.added", { name }));
             setReferee("");
         },
-        onError: (error) => errorMessages(error).forEach((message) => toast.error(message)),
+        onError: (error) =>
+            errorMessages(error, t("applications.addFailed")).forEach((message) => toast.error(message)),
     });
 
     function handleSubmit(e: FormEvent) {
@@ -251,7 +236,7 @@ function EventApplications({ eventId, competitions }: Props) {
                     eventId={eventId}
                     competition={competition}
                     applications={(applications.data ?? []).filter((a) => a.competition === competition.id)}
-                    referees={referees.data as RefereeOptionType[]}
+                    referees={referees.data ?? []}
                 />
             ))}
         </>

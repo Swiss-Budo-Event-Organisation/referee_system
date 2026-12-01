@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useContext } from "react";
-import NotFound from "./NotFound";
-import ApplicationsList from "../features/User/components/ApplicationsCard";
+import NotFound from "../components/NotFound";
+import ApplicationsList from "../features/Profile/components/ApplicationsList";
 import { UserContext } from "../layouts/UserContext";
 
 function UserApplications() {

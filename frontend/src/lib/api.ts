@@ -37,8 +37,8 @@ api.interceptors.response.use(
     },
 );
 
-export async function getRequest(url: string, signal: AbortSignal) {
-    return api.get(url, { signal }).then((res) => res.data);
+export async function getRequest<T>(url: string, signal: AbortSignal): Promise<T> {
+    return (await api.get<T>(url, { signal })).data;
 }
 
 export default api;

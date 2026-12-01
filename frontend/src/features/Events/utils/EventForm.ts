@@ -1,6 +1,6 @@
 import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
-import { CompetitionType } from "../../../lib/types";
+import { CompetitionType, LocationType } from "../../../lib/types";
 
 export type CompetitionDayForm = {
     /** Id of a saved competition day, null for a new one. */
@@ -52,7 +52,6 @@ export type EventFormErrors = {
 };
 
 export type CategoryType = { id: number; name: string; parent: number | null };
-export type RefereeOptionType = { id: number; name: string; /** Id of the referee's user. */ user?: number };
 
 let nextKey = 1;
 
@@ -428,16 +427,12 @@ export function parseServerErrors(data: unknown): EventFormErrors {
     return errors;
 }
 
-export async function getLocations(signal: AbortSignal) {
+export async function getLocations(signal: AbortSignal): Promise<LocationType[]> {
     return getRequest("/api/locations/", signal);
 }
 
-export async function getCategories(signal: AbortSignal) {
+export async function getCategories(signal: AbortSignal): Promise<CategoryType[]> {
     return getRequest("/api/categories/", signal);
-}
-
-export async function getReferees(signal: AbortSignal) {
-    return getRequest("/api/referees/", signal);
 }
 
 export async function getEditableEvent(pk: number, signal: AbortSignal): Promise<EditableEventType> {

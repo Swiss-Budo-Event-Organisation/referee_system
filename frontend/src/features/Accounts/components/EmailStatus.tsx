@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
 import { Badge } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
-import { fieldErrors, sendConfirmation } from "../utils/Accounts";
+import { useSendConfirmationMutation } from "../hooks/useAccountQueries";
+import { fieldErrors } from "../../../lib/errors";
 
 /**
  * The user's e-mail address, whether it is confirmed, and a way to confirm
@@ -11,8 +11,7 @@ import { fieldErrors, sendConfirmation } from "../utils/Accounts";
  */
 function EmailStatus({ email, confirmed, pending }: { email: string; confirmed: boolean; pending?: string }) {
     const { t } = useTranslation(["accounts", "common"]);
-    const mutation = useMutation({
-        mutationFn: sendConfirmation,
+    const mutation = useSendConfirmationMutation({
         onSuccess: (res) => toast.success(res.data?.detail ?? t("emailStatus.sent")),
         onError: (error) =>
             Object.values(fieldErrors(error))

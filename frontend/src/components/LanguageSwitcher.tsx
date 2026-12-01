@@ -1,7 +1,7 @@
 import { NavDropdown } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { currentLanguage, LANGUAGE_NAMES, LANGUAGES } from "../i18n";
-import { useChangeLanguage } from "../features/User/hooks/useProfileLanguage";
+import { useChangeLanguage } from "../features/Profile/hooks/useProfileLanguage";
 
 /**
  * The menu to pick the language of the interface. Its title shows the

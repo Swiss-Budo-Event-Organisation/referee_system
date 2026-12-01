@@ -1,12 +1,11 @@
-import { useParams } from "react-router-dom";
+import { usePkParam } from "../hooks/usePkParam";
 import GradesStep from "../features/Grades/components/GradesStep";
-import NotFound from "./NotFound";
+import NotFound from "../components/NotFound";
 
 /** Step 2 of the attendance of a competition: the grades and exam results. */
 function CompetitionGrades() {
-    const { pk } = useParams();
-    const id = Number(pk);
-    if (!pk || !Number.isInteger(id)) return <NotFound />;
+    const id = usePkParam();
+    if (id === undefined) return <NotFound />;
     return <GradesStep key={id} pk={id} />;
 }
 

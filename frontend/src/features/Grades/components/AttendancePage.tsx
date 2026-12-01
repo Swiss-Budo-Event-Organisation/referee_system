@@ -1,12 +1,8 @@
 import { ReactNode } from "react";
-import { Alert } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { isAxiosError } from "axios";
 import { extractDay } from "../../../lib/helper";
-import LoadError from "../../../components/LoadError";
-import LoadingIndicator from "../../../components/LoadingIndicator";
-import NotFound from "../../../pages/NotFound";
+import QueryStatus from "../../../components/QueryStatus";
 import { useAttendanceQuery } from "../hooks/useGradeQueries";
 import { Step, STEPS, stepPath } from "../utils/Attendance";
 import { AttendanceOverviewType } from "../utils/Grades";
@@ -45,34 +41,27 @@ type Props = {
 function AttendancePage({ pk, step, children }: Props) {
     const { t } = useTranslation("grades");
     const query = useAttendanceQuery(pk);
-    if (query.isLoading) return <LoadingIndicator />;
-    if (query.isError || !query.data) {
-        const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
-        if (status === 404) return <NotFound />;
-        return (
-            <>
-                <h1>{t("page.title")}</h1>
-                {status === 403 ? (
-                    <Alert variant="warning">{t("page.forbidden")}</Alert>
-                ) : (
-                    <LoadError message={t("page.loadFailed")} onRetry={() => query.refetch()} />
-                )}
-            </>
-        );
-    }
-    const competition = query.data.competition;
     return (
-        <>
-            <Link to={`/events/${competition.event}`} className="d-inline-block mb-2">
-                <i className="bi bi-arrow-left" aria-hidden="true" /> {t("page.back")}
-            </Link>
-            <h1 className="mb-1">{t("page.title")}</h1>
-            <p className="mb-3">
-                {competition.event_name}, {extractDay(competition.start)}
-            </p>
-            <Steps competition={competition.id} current={step} />
-            {children(query.data)}
-        </>
+        <QueryStatus
+            query={query}
+            title={t("page.title")}
+            loadError={t("page.loadFailed")}
+            forbidden={t("page.forbidden")}
+        >
+            {(data) => (
+                <>
+                    <Link to={`/events/${data.competition.event}`} className="d-inline-block mb-2">
+                        <i className="bi bi-arrow-left" aria-hidden="true" /> {t("page.back")}
+                    </Link>
+                    <h1 className="mb-1">{t("page.title")}</h1>
+                    <p className="mb-3">
+                        {data.competition.event_name}, {extractDay(data.competition.start)}
+                    </p>
+                    <Steps competition={data.competition.id} current={step} />
+                    {children(data)}
+                </>
+            )}
+        </QueryStatus>
     );
 }
 
