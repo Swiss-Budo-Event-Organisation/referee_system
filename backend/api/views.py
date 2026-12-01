@@ -31,6 +31,7 @@ from accounts.serializers import UserSerializer
 from competition import attendance
 from competition import grades
 from competition.application_search import search_applications
+from competition.applications import check_application
 from competition.invitations import cancel_application
 from competition.invitations import current_invitation
 from competition.invitations import email_text
@@ -48,7 +49,6 @@ from competition.models import Event
 from competition.past_events import past_events
 from competition.past_events import search_past_events
 from competition.permissions import administers_any
-from competition.permissions import can_apply
 from competition.permissions import can_assign_categories
 from competition.permissions import can_create_event
 from competition.permissions import can_create_events
@@ -508,31 +508,11 @@ class CreateListApplicationView(generics.ListCreateAPIView):
         return search_applications(queryset, self.request.query_params)
 
     def perform_create(self, serializer):
-        # perform_create only runs once the serializer is valid.
-        if serializer.validated_data.get("user") != self.request.user.referee:
-            raise PermissionDenied(
-                detail=_("You are not allowed to apply someone else.")
-            )
-        competition = serializer.validated_data["competition"]
-        if not can_apply(self.request.user, competition):
-            raise PermissionDenied(
-                detail=_(
-                    "Only members of one of the competition's categories may apply."
-                )
-            )
-        if not competition.registration_open():
-            raise ValidationError(
-                {"competition": [_("Registration for this competition is closed.")]}
-            )
-        if not competition.is_eligible(self.request.user.referee):
-            raise ValidationError(
-                {
-                    "competition": [
-                        _("You need at least the %(level)s license to apply.")
-                        % {"level": competition.minimum_level}
-                    ]
-                }
-            )
+        check_application(
+            self.request.user,
+            serializer.validated_data.get("user"),
+            serializer.validated_data["competition"],
+        )
         serializer.save(user=self.request.user.referee)
 
 
