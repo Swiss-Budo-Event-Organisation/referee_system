@@ -105,22 +105,22 @@ How the structure keeps it short:
 
 Click map (desktop, logged in, starting on _Upcoming events_). Paths use the labels of the interface ([`src/locales/en/`](src/locales/en/)); a button on the event page is there only for those who may use it.
 
-| Clicks | Where                                           | Path                                                                          |
-| ------ | ----------------------------------------------- | ----------------------------------------------------------------------------- |
-| 0      | Upcoming events                                 | Start page                                                                    |
-| 1      | Event                                           | Event card → _Open event_                                                     |
-| 1–2    | Language · Theme                                | Language menu → language · Theme button                                       |
-| 2      | Past events · New event                         | _Events_ menu → _Past_ · _New_                                                |
-| 2      | Profile · My applications · Security · Log out  | Account menu → item                                                           |
-| 2      | All users · Add user · Pending accounts         | _Users_ menu → item                                                           |
-| 2      | Applications overview · Edit event · Invitation | Event → button (_Invitation_ per competition day)                             |
-| 3      | Attendance and grades                           | _Events_ menu → _Past_ → _Confirm attendance_                                 |
-| 3      | Event that has started                          | _Events_ menu → _Past_ → _Open event_                                         |
-| 3      | Edit or delete a user · Approve an account      | _Users_ menu → page → button                                                  |
-| 3      | Add a key · Set up an authenticator app         | Account menu → _Security_ → _Add key_ · _Set up_                              |
-| 4      | Change an application's status                  | Event → _Edit_ → _Remove_ → _Set to cancelled_ · _Set to declined_            |
-| 4      | Grades                                          | _Events_ menu → _Past_ → _Confirm attendance_ → _Save and continue to grades_ |
-| 5      | Notes on a grade                                | … → _Save and continue to grades_ → _Notes_                                   |
+| Clicks | Where                                           | Path                                                                             |
+| ------ | ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| 0      | Upcoming events                                 | Start page                                                                       |
+| 1      | Event                                           | Event card → _Open event_                                                        |
+| 1–2    | Language · Theme                                | Language menu → language · Theme button                                          |
+| 2      | Past events · New event                         | _Events_ menu → _Past_ · _New_                                                   |
+| 2      | Profile · My applications · Security · Log out  | Account menu → item                                                              |
+| 2      | All users · Add user · Pending accounts         | _Users_ menu → item                                                              |
+| 2      | Applications overview · Edit event · Invitation | Event → button (_Invitation_ per competition day)                                |
+| 3      | Attendance and grades                           | _Events_ menu → _Past_ → _Attendance and grades_                                 |
+| 3      | Event that has started                          | _Events_ menu → _Past_ → _Open event_                                            |
+| 3      | Edit or delete a user · Approve an account      | _Users_ menu → page → button                                                     |
+| 3      | Add a key · Set up an authenticator app         | Account menu → _Security_ → _Add key_ · _Set up_                                 |
+| 4      | Change an application's status                  | Event → _Edit_ → _Remove_ → _Set to cancelled_ · _Set to declined_               |
+| 4      | Grades                                          | _Events_ menu → _Past_ → _Attendance and grades_ → _Save and continue to grades_ |
+| 5      | Notes on a grade                                | … → _Save and continue to grades_ → _Notes_                                      |
 
 An event leaves _Upcoming events_ when it starts, so the attendance and the grades are reached through _Past events_. _Past events_ opens on _My open attendance_ when the user has any; another tab adds one click.
 
@@ -131,7 +131,7 @@ The deepest path is 5 clicks on a desktop (notes on a grade) and 6 on a phone. O
 - **Show only what the user may do.** Pages and actions without permission are left out, not disabled (as the _Users_ menu does).
 - **Show what's needed now, reveal the rest.** Optional details in collapsible cards, rarely used actions in the item's menu.
 - **Good defaults.** Pre-fill and pre-select what most users choose.
-- **One main button.** If two actions look equally important, one of them isn't. In a list of cards, it applies per card: each competition day has its own _Apply_, each past competition its own _Confirm attendance_.
+- **One main button.** If two actions look equally important, one of them isn't. In a list of cards, it applies per card: each competition day has its own _Apply_, each past competition its own _Attendance and grades_.
 - **Button order.** Cancel or back on the left, the main action on the right; everywhere, not only in modals.
 - **Every save confirms visibly,** with a toast or a visible change of state, such as a new status badge.
 - **No settings for what the design can decide.**
