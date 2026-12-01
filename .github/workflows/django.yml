@@ -6,13 +6,17 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+  # Weekly, for the experimental Python version below.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
 
-# A newer push to the same branch or PR cancels the older run.
+# A newer push to the same branch or PR cancels the older run. The weekly
+# run on main doesn't cancel a push to main, or the other way round.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -49,10 +53,9 @@ jobs:
         # 3.12 to 3.14, and the project requires at least 3.13.
         python-version: ["3.13", "3.14"]
         experimental: [false]
-        include:
-          # Not yet supported by Django 6.0; a failure here doesn't fail CI.
-          - python-version: "3.15"
-            experimental: true
+        # Not yet supported by Django 6.0, so only in the weekly run and when
+        # started by hand; a failure here doesn't fail CI.
+        include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"python-version":"3.15","experimental":true}]' || '[]') }}
     continue-on-error: ${{ matrix.experimental }}
     steps:
       - uses: actions/checkout@v7
