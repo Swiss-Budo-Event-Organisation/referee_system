@@ -1,9 +1,11 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Alert, Badge, Button, Form, InputGroup, Table } from "react-bootstrap";
+import { Alert, Badge, Button, Form, Table } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import RefereePicker from "../../../components/RefereePicker";
 import SubmitButton from "../../../components/SubmitButton";
+import { useDirtyState } from "../../../hooks/useDirtyState";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useRefereesQuery } from "../../../hooks/useQueries";
 import { RefereeOptionType } from "../../../lib/types";
@@ -34,41 +36,19 @@ function AddReferee({
 }) {
     const { t } = useTranslation(["grades", "common"]);
     const query = useRefereesQuery();
-    const [selected, setSelected] = useState("");
-    const options = ((query.data ?? []) as RefereeOptionType[]).filter((r) => !listed.has(r.id));
-
-    function add() {
-        const referee = options.find((r) => String(r.id) === selected);
-        if (!referee) return;
-        onAdd(referee);
-        setSelected("");
-    }
-
+    const options = (query.data ?? []).filter((r: RefereeOptionType) => !listed.has(r.id));
     return (
-        <Form.Group controlId="attendance-add" className="mb-3 form-narrow">
-            <Form.Label>{t("attendanceStep.add")}</Form.Label>
-            <InputGroup>
-                <Form.Select
-                    value={selected}
-                    disabled={disabled || query.isLoading}
-                    onChange={(e) => setSelected(e.target.value)}
-                    aria-describedby="attendance-add-help"
-                >
-                    <option value="">
-                        {query.isError ? t("attendanceStep.refereesFailed") : t("common:select.choose")}
-                    </option>
-                    {options.map((r) => (
-                        <option key={r.id} value={r.id}>
-                            {r.name}
-                        </option>
-                    ))}
-                </Form.Select>
-                <Button variant="outline-primary" onClick={add} disabled={disabled || !selected}>
-                    {t("attendanceStep.addAsAttended")}
-                </Button>
-            </InputGroup>
-            <Form.Text id="attendance-add-help">{t("attendanceStep.addHelp")}</Form.Text>
-        </Form.Group>
+        <RefereePicker
+            id="attendance-add"
+            className="mb-3 form-narrow"
+            label={t("attendanceStep.add")}
+            placeholder={query.isError ? t("attendanceStep.refereesFailed") : t("common:select.choose")}
+            addLabel={t("attendanceStep.addAsAttended")}
+            help={t("attendanceStep.addHelp")}
+            options={options}
+            disabled={disabled || query.isLoading}
+            onAdd={onAdd}
+        />
     );
 }
 
@@ -82,9 +62,7 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
     // Marks the referees without a choice once saving was tried.
     const [showMissing, setShowMissing] = useState(false);
     const { confirm, choose, dialog } = useConfirm();
-    const snapshot = (value: AttendanceForm) => JSON.stringify(attendancePayload(data, value));
-    const [saved, setSaved] = useState(() => snapshot(form));
-    const dirty = snapshot(form) !== saved;
+    const { dirty, markSaved } = useDirtyState(attendancePayload(data, form));
     const mutation = useSaveAttendanceMutation(competition.id, competition.event);
     useUnsavedChangesGuard(dirty, confirm, {
         choose,
@@ -132,7 +110,7 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
             setErrors([]);
             const fresh = attendanceForm(result);
             setForm(fresh);
-            setSaved(JSON.stringify(attendancePayload(result, fresh)));
+            markSaved(attendancePayload(result, fresh));
             toast.success(t("attendanceStep.saved"));
             if (result.removed_grades?.length) {
                 toast.info(t("attendanceStep.removed", { names: result.removed_grades.join(", ") }));

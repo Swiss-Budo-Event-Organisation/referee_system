@@ -2,14 +2,13 @@ import { FormEvent, useState } from "react";
 import { Alert, Badge, Button, ButtonGroup, Card, Col, Dropdown, Form, InputGroup, Row, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import api from "../../../lib/api";
 import { extractDay, formatDateTime, formatTimeRange } from "../../../lib/helper";
-import LoadError from "../../../components/LoadError";
-import LoadingIndicator from "../../../components/LoadingIndicator";
-import NotFound from "../../../components/NotFound";
+import QueryStatus from "../../../components/QueryStatus";
+import RefereePicker from "../../../components/RefereePicker";
+import { useDirtyState } from "../../../hooks/useDirtyState";
 import { useConfirm } from "../../../hooks/useConfirm";
 import FormField from "../../../components/FormField";
 import StatusBadge from "../../../components/StatusBadge";
@@ -152,42 +151,6 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                 })}
             </tbody>
         </Table>
-    );
-}
-
-type AddProps = { options: RefereeOptionType[]; onAdd: (referee: number) => void; disabled: boolean };
-
-/** Add a referee who did not apply. */
-function AddReferee({ options, onAdd, disabled }: AddProps) {
-    const { t } = useTranslation(["invitations", "common", "grades"]);
-    const [referee, setReferee] = useState("");
-    function add() {
-        if (!referee) return;
-        onAdd(Number(referee));
-        setReferee("");
-    }
-    return (
-        <Form.Group>
-            <Form.Label htmlFor="add-referee">{t("add.label")}</Form.Label>
-            <InputGroup>
-                <Form.Select
-                    id="add-referee"
-                    value={referee}
-                    onChange={(e) => setReferee(e.target.value)}
-                    disabled={disabled}
-                >
-                    <option value="">{t("add.choose")}</option>
-                    {options.map((r) => (
-                        <option key={r.id} value={r.id}>
-                            {r.name}
-                        </option>
-                    ))}
-                </Form.Select>
-                <Button variant="outline-primary" onClick={add} disabled={disabled || !referee}>
-                    <i className="bi bi-person-plus" aria-hidden="true" /> {t("add.add")}
-                </Button>
-            </InputGroup>
-        </Form.Group>
     );
 }
 
@@ -357,8 +320,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
     const [errors, setErrors] = useState<string[]>([]);
     const { confirm, dialog } = useConfirm();
     // What was loaded or last saved, to ask before leaving with changes.
-    const [saved, setSaved] = useState(() => payloadSnapshot(invitationPayload(form)));
-    const dirty = payloadSnapshot(invitationPayload(form)) !== saved;
+    const { dirty, markSaved } = useDirtyState(invitationPayload(form), payloadSnapshot);
     useUnsavedChangesGuard(dirty, confirm);
     const competition = data.competition;
     const applied = new Set(data.applications.map((a) => a.user));
@@ -384,7 +346,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
         },
         onSuccess: (result, { send, payload }) => {
             setErrors([]);
-            setSaved(payloadSnapshot(payload));
+            markSaved(payload);
             queryClient.setQueryData(["competition", competition.id, "invitation"], result);
             queryClient.invalidateQueries({ queryKey: ["event", competition.event] });
             // The new data gives the form a new key, so it starts from what was saved.
@@ -433,7 +395,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
         });
         if (!confirmed) return;
         const payload = invitationPayload(form);
-        markSent.mutate(payload, { onSuccess: () => setSaved(payloadSnapshot(payload)) });
+        markSent.mutate(payload, { onSuccess: () => markSaved(payload) });
     }
 
     const selected = invitationPayload(form).referees.length;
@@ -487,12 +449,20 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                                     if (isInvited(form, r)) setForm(toggleReferee(form, r));
                                 }}
                             />
-                            <AddReferee
+                            <RefereePicker
+                                id="add-referee"
+                                label={t("add.label")}
+                                placeholder={t("add.choose")}
+                                addLabel={
+                                    <>
+                                        <i className="bi bi-person-plus" aria-hidden="true" /> {t("add.add")}
+                                    </>
+                                }
                                 options={options}
                                 disabled={disabled}
-                                onAdd={(r) => {
-                                    setAdded([...added, r]);
-                                    if (!isInvited(form, r)) setForm(toggleReferee(form, r));
+                                onAdd={({ id }) => {
+                                    setAdded([...added, id]);
+                                    if (!isInvited(form, id)) setForm(toggleReferee(form, id));
                                 }}
                             />
                             <Form.Text className="d-block mb-1">{t("view.rolesHelp")}</Form.Text>
@@ -604,25 +574,37 @@ function InvitationView({ pk }: { pk: number }) {
         });
     }
 
-    if (query.isLoading || referees.isLoading) return <LoadingIndicator />;
-    if (query.isError || !query.data || referees.isError) {
-        const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
-        if (status === 404) return <NotFound />;
-        return (
-            <>
-                <h1>{t("common:titles.invitation")}</h1>
-                {status === 403 ? (
-                    <Alert variant="warning">{t("view.forbidden")}</Alert>
-                ) : query.isError || !query.data ? (
-                    <LoadError message={t("view.loadFailed")} onRetry={() => query.refetch()} />
-                ) : (
-                    <LoadError message={t("view.refereesFailed")} onRetry={() => referees.refetch()} />
-                )}
-            </>
-        );
-    }
-    const { competition } = query.data;
+    const title = t("common:titles.invitation");
+    return (
+        <QueryStatus query={query} title={title} loadError={t("view.loadFailed")} forbidden={t("view.forbidden")}>
+            {(data) => (
+                <QueryStatus query={referees} title={title} loadError={t("view.refereesFailed")}>
+                    {(options) => (
+                        <InvitationPage
+                            data={data}
+                            referees={options}
+                            email={email}
+                            onCopyEmail={copyEmail}
+                            onShowEmail={setEmail}
+                        />
+                    )}
+                </QueryStatus>
+            )}
+        </QueryStatus>
+    );
+}
 
+type PageProps = {
+    data: InvitationOverviewType;
+    referees: RefereeOptionType[];
+    email: EmailState | null;
+    onCopyEmail: (payload: InvitationPayload) => void;
+    onShowEmail: (state: EmailState | null) => void;
+};
+
+function InvitationPage({ data, referees, email, onCopyEmail, onShowEmail }: PageProps) {
+    const { t } = useTranslation(["invitations", "common", "grades"]);
+    const { competition } = data;
     return (
         <div className="mb-5">
             <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
@@ -655,13 +637,13 @@ function InvitationView({ pk }: { pk: number }) {
             </div>
             {/* A new key starts the form from what was saved. */}
             <InvitationContent
-                key={`${query.data.invitation.id}-${query.data.invitation.modified}-${query.data.last_sent?.sent}`}
-                data={query.data}
-                referees={referees.data as RefereeOptionType[]}
-                onCopyEmail={copyEmail}
-                onShowEmail={setEmail}
+                key={`${data.invitation.id}-${data.invitation.modified}-${data.last_sent?.sent}`}
+                data={data}
+                referees={referees}
+                onCopyEmail={onCopyEmail}
+                onShowEmail={onShowEmail}
             />
-            <EmailModal state={email} onHide={() => setEmail(null)} />
+            <EmailModal state={email} onHide={() => onShowEmail(null)} />
         </div>
     );
 }

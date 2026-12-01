@@ -1,14 +1,11 @@
 import { ReactNode } from "react";
 import { Container, Row } from "react-bootstrap";
-import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import CompetitionDetail from "./CompetitionDetail";
-import { CompetitionType } from "../../../lib/types";
-import LoadError from "../../../components/LoadError";
-import LoadingIndicator from "../../../components/LoadingIndicator";
+import { CompetitionType, EventType } from "../../../lib/types";
+import QueryStatus from "../../../components/QueryStatus";
 import { useEventQuery } from "../hooks/useEventsQueries";
-import NotFound from "../../../components/NotFound";
 import EventSummary from "./EventSummary";
 import EventGrades from "../../Grades/components/EventGrades";
 
@@ -25,22 +22,8 @@ function Structure({ count, children }: { count: number; children: ReactNode }) 
     );
 }
 
-function EventDetail({ pk }: { pk: number }) {
+function EventContent({ event }: { event: EventType }) {
     const { t } = useTranslation(["events", "common"]);
-    const eventQuery = useEventQuery(pk);
-
-    if (eventQuery.isLoading) return <LoadingIndicator />;
-    if (eventQuery.isError || !eventQuery.data) {
-        const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
-        if (status === 404) return <NotFound />;
-        return (
-            <>
-                <h1>{t("common:titles.event")}</h1>
-                <LoadError message={t("edit.loadError")} onRetry={() => eventQuery.refetch()} />
-            </>
-        );
-    }
-    const event = eventQuery.data;
     const competitions = event.competitions ?? [];
     return (
         <>
@@ -51,13 +34,13 @@ function EventDetail({ pk }: { pk: number }) {
                 </div>
                 <div className="d-flex flex-wrap gap-2">
                     {event.can_view_details && (
-                        <Link to={`/events/${pk}/details`} className="btn btn-outline-primary">
+                        <Link to={`/events/${event.id}/details`} className="btn btn-outline-primary">
                             <i className="bi bi-list-check" aria-hidden="true" />{" "}
                             {t("common:titles.applicationsOverview")}
                         </Link>
                     )}
                     {event.can_edit && (
-                        <Link to={`/events/${pk}/edit`} className="btn btn-outline-primary">
+                        <Link to={`/events/${event.id}/edit`} className="btn btn-outline-primary">
                             <i className="bi bi-pencil" aria-hidden="true" /> {t("common:actions.edit")}
                         </Link>
                     )}
@@ -74,8 +57,18 @@ function EventDetail({ pk }: { pk: number }) {
                     ))}
                 </Structure>
             )}
-            <EventGrades event={pk} />
+            <EventGrades event={event.id} />
         </>
+    );
+}
+
+function EventDetail({ pk }: { pk: number }) {
+    const { t } = useTranslation(["events", "common"]);
+    const eventQuery = useEventQuery(pk);
+    return (
+        <QueryStatus query={eventQuery} title={t("common:titles.event")} loadError={t("edit.loadError")}>
+            {(event) => <EventContent event={event} />}
+        </QueryStatus>
     );
 }
 

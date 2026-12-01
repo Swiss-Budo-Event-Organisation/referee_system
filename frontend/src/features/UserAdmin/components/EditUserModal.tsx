@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
+import { useDirtyState } from "../../../hooks/useDirtyState";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
@@ -47,7 +48,8 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
     const queryClient = useQueryClient();
     // Asks before leaving the page, e.g. with the browser's back button, with changes.
     const { confirm, dialog } = useConfirm();
-    useUnsavedChangesGuard(JSON.stringify(data) !== JSON.stringify(initial(user)), confirm);
+    const { dirty } = useDirtyState(data);
+    useUnsavedChangesGuard(dirty, confirm);
     const mutation = useMutation({
         mutationFn: () => updateManagedUser(user.id, { ...data, dob: data.dob || null }),
         onSuccess: () => {

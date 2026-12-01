@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
+import { useDirtyState } from "../../../hooks/useDirtyState";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { license } from "../../../lib/helper";
@@ -182,9 +183,7 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
     const [errors, setErrors] = useState<string[]>([]);
     const [notesFor, setNotesFor] = useState<number | null>(null);
     const { confirm, choose, dialog } = useConfirm();
-    const snapshot = (rows: GradeFormRow[]) => JSON.stringify(gradesPayload(data, rows));
-    const [saved, setSaved] = useState(() => snapshot(form));
-    const dirty = snapshot(form) !== saved;
+    const { dirty, markSaved } = useDirtyState(gradesPayload(data, form));
     const mutation = useSaveGradesMutation(competition.id, competition.event);
     useUnsavedChangesGuard(dirty, confirm, {
         choose,
@@ -234,7 +233,7 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
             setErrors([]);
             const fresh = gradesForm(result);
             setForm(fresh);
-            setSaved(JSON.stringify(gradesPayload(result, fresh)));
+            markSaved(gradesPayload(result, fresh));
             toast.success(t("step.saved"));
             return true;
         } catch (error) {

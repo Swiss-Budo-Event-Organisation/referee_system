@@ -3,8 +3,8 @@ import { Alert, Badge, Button, Card, Col, Form, InputGroup, Row, Table } from "r
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import i18n from "../../../i18n/index";
-import { isAxiosError } from "axios";
 import LoadError from "../../../components/LoadError";
+import QueryStatus from "../../../components/QueryStatus";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery, useRefereesQuery } from "../../../hooks/useQueries";
 import { extractDay, formatDateTime, formatTimeRange, license } from "../../../lib/helper";
@@ -13,7 +13,6 @@ import { useCategoriesQuery, useEventApplicationsQuery } from "../hooks/useEvent
 import { useEventQuery } from "../hooks/useEventsQueries";
 import { registrationClosedReason } from "../utils/Competition";
 import { CategoryType, durationMinutes, EventApplicationType } from "../utils/EventForm";
-import NotFound from "../../../components/NotFound";
 import EventSummary from "./EventSummary";
 import StatusBadge from "../../../components/StatusBadge";
 import { isActiveStatus } from "../utils/Application";
@@ -289,23 +288,8 @@ function EventDetailsContent({ event }: { event: EventType }) {
     );
 }
 
-/** All details of an event with its applications, without editing. */
-function EventApplicationsOverview({ pk }: { pk: number }) {
+function OverviewPage({ event }: { event: EventType }) {
     const { t } = useTranslation(["events", "common", "grades", "invitations"]);
-    const eventQuery = useEventQuery(pk);
-
-    if (eventQuery.isLoading) return <LoadingIndicator />;
-    if (eventQuery.isError || !eventQuery.data) {
-        const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
-        if (status === 404) return <NotFound />;
-        return (
-            <>
-                <h1>{t("common:titles.applicationsOverview")}</h1>
-                <LoadError message={t("edit.loadError")} onRetry={() => eventQuery.refetch()} />
-            </>
-        );
-    }
-    const event = eventQuery.data as EventType;
     if (!event.can_view_details) {
         return (
             <>
@@ -335,6 +319,17 @@ function EventApplicationsOverview({ pk }: { pk: number }) {
             </div>
             <EventDetailsContent event={event} />
         </div>
+    );
+}
+
+/** All details of an event with its applications, without editing. */
+function EventApplicationsOverview({ pk }: { pk: number }) {
+    const { t } = useTranslation(["events", "common", "grades", "invitations"]);
+    const eventQuery = useEventQuery(pk);
+    return (
+        <QueryStatus query={eventQuery} title={t("common:titles.applicationsOverview")} loadError={t("edit.loadError")}>
+            {(event) => <OverviewPage event={event} />}
+        </QueryStatus>
     );
 }
 
