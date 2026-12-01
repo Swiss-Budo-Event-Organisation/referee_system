@@ -139,6 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       COMPOSE_FILE: docker-compose.production.yml
+      COMPOSE_ENV_FILES: .env.prod
     steps:
       - uses: actions/checkout@v7
       - name: Write a throwaway .env.prod
@@ -157,6 +158,9 @@ jobs:
             echo "EMAIL=consolemail://"
             echo "DEFAULT_FROM_EMAIL=noreply@localhost"
           } > .env.prod
+          # Compose reads the values of postgres and caddy from it (see the
+          # top of docker-compose.production.yml); so does the bake step.
+          cat .env.prod >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@v4
       - name: Build production images
         # Builds the images of docker-compose.production.yml with the

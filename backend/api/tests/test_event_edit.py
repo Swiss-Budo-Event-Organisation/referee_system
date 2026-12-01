@@ -68,6 +68,11 @@ class TestEditEvent(EventEditTestCase):
             [c["id"] for c in data["competitions"]], [self.day1.pk, self.day2.pk]
         )
 
+    def test_days_carry_the_fields_of_the_requesting_user(self):
+        # The admin is the invitor of both days (see setUp).
+        data = self.load()
+        self.assertEqual([c["can_invite"] for c in data["competitions"]], [True, True])
+
     def test_updates_adds_and_removes_days(self):
         data = self.form_data()
         data["name"] = "Swiss Open 2"

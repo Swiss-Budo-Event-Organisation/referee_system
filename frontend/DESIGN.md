@@ -16,13 +16,13 @@ How the Referee System looks and behaves, and the rules that keep it that way. I
 
 The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)). Our own values are named in [`src/styles/_tokens.scss`](src/styles/_tokens.scss); everything else is Bootstrap's.
 
-| Token                       | Value            | Use                                               |
-| --------------------------- | ---------------- | ------------------------------------------------- |
-| `$blue`                     | `rgb(0 114 188)` | Brand colour; Bootstrap derives `primary` from it |
-| `$header-offset`            | `5rem`           | Space for the fixed navigation bar                |
-| `$status-card-radius`       | `0.5rem`         | Corners of application cards                      |
-| `$status-card-border-width` | `3px`            | Coloured border of application cards              |
-| `$application-statuses`     | map              | Colour of each application status, see below      |
+| Token                       | Value                  | Use                                               |
+| --------------------------- | ---------------------- | ------------------------------------------------- |
+| `$blue`                     | `rgba(0, 114, 188, 1)` | Brand colour; Bootstrap derives `primary` from it |
+| `$header-offset`            | `5rem`                 | Space for the fixed navigation bar                |
+| `$status-card-radius`       | `0.5rem`               | Corners of application cards                      |
+| `$status-card-border-width` | `3px`                  | Coloured border of application cards              |
+| `$application-statuses`     | map                    | Colour of each application status, see below      |
 
 - **Do** use Bootstrap utilities (`mb-3`, `gap-2`, `text-body-secondary`) and theme variables (`var(--bs-success-bg-subtle)`).
 - **Don't** write colours, sizes or spacing as raw values in components or `style={…}`. Add a token if Bootstrap has none.
@@ -32,6 +32,7 @@ The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)
 - Two themes, light and dark, set with `data-bs-theme` on `<html>` ([`MainLayout.tsx`](src/layouts/MainLayout.tsx)). The default follows the system setting; the user's choice is kept in the browser and on the profile ([`ThemeToggle.tsx`](src/components/ThemeToggle.tsx)).
 - Use only Bootstrap's semantic colours (`primary`, `secondary`, `success`, `info`, `warning`, `danger`) and their theme variables (`-bg-subtle`, `-border-subtle`, `-text-emphasis`). They adapt to the theme by themselves ([Bootstrap colour modes](https://getbootstrap.com/docs/5.3/customize/color-modes/)).
 - Surfaces: page `bg-body`, bars and footer `bg-body-tertiary` with a border, cards with Bootstrap's default border.
+- **Exception:** the QR code of the authenticator app keeps a white background (`bg-white`) in both themes, so it scans reliably ([`SecuritySettings.tsx`](src/features/Auth/components/SecuritySettings.tsx)).
 - Contrast meets [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/#contrast-minimum): 4.5:1 for text, 3:1 for icons and borders that carry meaning. jsdom can't test it, so check new colours by hand in both themes.
 
 ## Status colours
@@ -53,11 +54,13 @@ Rules:
 - **Badges on `warning` and `info` use dark text** (`text="dark"`), as [`StatusBadge.tsx`](src/features/Events/components/StatusBadge.tsx) does.
 - **A new application status** is added in `APPLICATION_STATUS` ([`Application.ts`](src/features/Events/utils/Application.ts)) and in `$application-statuses` ([`_tokens.scss`](src/styles/_tokens.scss)); the card styles follow from the map.
 - Don't introduce a seventh status colour. If a state fits none of the six, it probably needs text, not colour.
+- **Neutral chips** carry no status: a count or a label such as "not invited" is a `Badge` with `bg="body-tertiary"` and `className="border text-body fw-normal"` ([`AttendanceStep.tsx`](src/features/Grades/components/AttendanceStep.tsx)). A chip is not a seventh status colour; don't use it for a state.
 
 ## Typography
 
 - Bootstrap's system font stack; no web fonts.
 - One `h1` per page, the page title (the browser title comes from [`usePageTitle.ts`](src/layouts/usePageTitle.ts)), then `h2` for sections and card titles, `h3` for sub-sections. Don't skip levels.
+- The `h1` is shown in the error, forbidden and not-found states too, so the user always knows where they are.
 - Sentence case for titles, buttons and labels ("Add competition day", not "Add Competition Day"). No text in capitals, except language codes.
 - Emphasis with `fw-semibold`; secondary text with `text-body-secondary` or `small`.
 
@@ -76,11 +79,11 @@ Use the existing component before writing a new one. At most 5 variants each.
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Button                                                                                                 | Start an action                          | `primary` (the one main action), `outline-primary` (other actions), `outline-secondary` / `secondary` (cancel, back, reset), `outline-danger` → `danger` (delete, then confirm), `link` (in text)  |
 | [`SubmitButton`](src/components/SubmitButton.tsx)                                                      | Submit a form                            | Shows a spinner while busy and ignores further clicks; keeps focus                                                                                                                                 |
-| Badge / [`StatusBadge`](src/features/Events/components/StatusBadge.tsx)                                | Show a status or a count                 | Status colours above; counts as `rounded-pill`                                                                                                                                                     |
+| Badge / [`StatusBadge`](src/features/Events/components/StatusBadge.tsx)                                | Show a status or a count                 | Status colours above; counts as `rounded-pill`; neutral chip `bg="body-tertiary"` for counts and labels without a status                                                                           |
 | Alert                                                                                                  | Tell about the page's state              | `danger` errors, `warning` attention, `success` done, `info` / `secondary` notes. Form errors as a summary with `data-error-summary`, focused by [`useFocusOnError`](src/hooks/useFocusOnError.ts) |
 | Toast                                                                                                  | Confirm an action done in the background | `success`, `warning`; closes after 10 s ([`MainLayout.tsx`](src/layouts/MainLayout.tsx))                                                                                                           |
 | Card / [`CollapsibleCard`](src/components/CollapsibleCard.tsx)                                         | Group content                            | Collapsible for optional or long content                                                                                                                                                           |
-| Modal / [`ConfirmModal`](src/components/ConfirmModal.tsx) via [`useConfirm`](src/hooks/useConfirm.tsx) | Focused task or confirmation             | Cancel left (`secondary`), action right                                                                                                                                                            |
+| Modal / [`ConfirmModal`](src/components/ConfirmModal.tsx) via [`useConfirm`](src/hooks/useConfirm.tsx) | Focused task or confirmation             | Cancel left (`secondary`), action right, as everywhere                                                                                                                                             |
 | [`FormField`](src/features/Events/components/FormField.tsx)                                            | Label, input, help and error             | Required fields marked with `*`                                                                                                                                                                    |
 | Tabs                                                                                                   | Switch between views of one list         | At most 4 tabs                                                                                                                                                                                     |
 | [`LoadingIndicator`](src/components/LoadingIndicator.tsx)                                              | Data is loading                          | Every query shows loading, empty and error                                                                                                                                                         |
@@ -100,31 +103,37 @@ How the structure keeps it short:
 - Destructive actions need exactly one confirmation.
 - The active page is marked in the bar (`aria-current="page"`).
 
-Click map (desktop, logged in, starting on _Events_):
+Click map (desktop, logged in, starting on _Upcoming events_). Paths use the labels of the interface ([`src/locales/en/`](src/locales/en/)); a button on the event page is there only for those who may use it.
 
-| Clicks | Where                                                | Path                                    |
-| ------ | ---------------------------------------------------- | --------------------------------------- |
-| 0      | Events                                               | Start page                              |
-| 1      | Past events · New event · Event                      | Bar · Bar · Event card                  |
-| 1–2    | Language · Theme                                     | Language menu → language · Theme button |
-| 2      | Edit event · Event details · Invitation · Attendance | Event → button                          |
-| 2      | Profile · Applications · Security · Log out          | Account menu → item                     |
-| 2      | All users · Add user · Pending accounts              | Users menu → item                       |
-| 3      | Change an application's status                       | Event → application menu → status       |
-| 3      | Grades (entered on the page)                         | Event → Attendance → Next               |
-| 3      | Edit or delete a user · Approve an account           | Users menu → page → button              |
-| 3      | Add a security key, a one-time-password app          | Account menu → Security → button        |
-| 4      | Notes on a grade                                     | Event → Attendance → Next → Notes       |
-| 4      | Attendance of a past event                           | Past events → Attendance                |
+| Clicks | Where                                           | Path                                                                          |
+| ------ | ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| 0      | Upcoming events                                 | Start page                                                                    |
+| 1      | Event                                           | Event card → _Open event_                                                     |
+| 1–2    | Language · Theme                                | Language menu → language · Theme button                                       |
+| 2      | Past events · New event                         | _Events_ menu → _Past_ · _New_                                                |
+| 2      | Profile · My applications · Security · Log out  | Account menu → item                                                           |
+| 2      | All users · Add user · Pending accounts         | _Users_ menu → item                                                           |
+| 2      | Applications overview · Edit event · Invitation | Event → button (_Invitation_ per competition day)                             |
+| 3      | Attendance and grades                           | _Events_ menu → _Past_ → _Confirm attendance_                                 |
+| 3      | Event that has started                          | _Events_ menu → _Past_ → _Open event_                                         |
+| 3      | Edit or delete a user · Approve an account      | _Users_ menu → page → button                                                  |
+| 3      | Add a key · Set up an authenticator app         | Account menu → _Security_ → _Add key_ · _Set up_                              |
+| 4      | Change an application's status                  | Event → _Edit_ → _Remove_ → _Set to cancelled_ · _Set to declined_            |
+| 4      | Grades                                          | _Events_ menu → _Past_ → _Confirm attendance_ → _Save and continue to grades_ |
+| 5      | Notes on a grade                                | … → _Save and continue to grades_ → _Notes_                                   |
 
-The deepest path is 4 clicks on a desktop and 5 on a phone. A new screen that needs more is a sign to put it closer to where it is used.
+An event leaves _Upcoming events_ when it starts, so the attendance and the grades are reached through _Past events_. _Past events_ opens on _My open attendance_ when the user has any; another tab adds one click.
+
+The deepest path is 5 clicks on a desktop (notes on a grade) and 6 on a phone. One path breaks the rule: changing an application's status once the event has started takes 6 clicks (_Events_ menu → _Past_ → _Open event_ → _Edit_ → _Remove_ → status). A new screen that needs more is a sign to put it closer to where it is used.
 
 ## Fewer choices
 
 - **Show only what the user may do.** Pages and actions without permission are left out, not disabled (as the _Users_ menu does).
 - **Show what's needed now, reveal the rest.** Optional details in collapsible cards, rarely used actions in the item's menu.
 - **Good defaults.** Pre-fill and pre-select what most users choose.
-- **One main button.** If two actions look equally important, one of them isn't.
+- **One main button.** If two actions look equally important, one of them isn't. In a list of cards, it applies per card: each competition day has its own _Apply_, each past competition its own _Confirm attendance_.
+- **Button order.** Cancel or back on the left, the main action on the right; everywhere, not only in modals.
+- **Every save confirms visibly,** with a toast or a visible change of state, such as a new status badge.
 - **No settings for what the design can decide.**
 
 ## Swiss conventions
@@ -144,7 +153,8 @@ For every pull request that changes the interface:
 - [ ] Status colours follow the table, with text or an icon as well.
 - [ ] Works with the keyboard alone; focus visible; `expectNoAxeViolations()` in the page's test.
 - [ ] All texts in English, German and French.
-- [ ] Loading, empty and error states shown.
+- [ ] Loading, empty and error states shown, each with the page's `h1`.
+- [ ] Cancel or back on the left, the main action on the right; every save confirms visibly.
 - [ ] Every new option within 5 clicks, at most one menu level; the click map updated.
 - [ ] Works on a phone.
 
@@ -152,4 +162,5 @@ For every pull request that changes the interface:
 
 The maintainers own this guideline. Change it in the same pull request as the code it describes.
 
+- **2026-12** — Click map matched to the app: real labels, _Past_ and _New_ inside the _Events_ menu, attendance and grades through _Past events_, the status of an application through _Edit_ → _Remove_. Documented exceptions: one main button per card in a list, the neutral chip badge, the white background of the QR code. New rules: button order everywhere, the `h1` in error states, every save confirms visibly. `$blue` written as in `_tokens.scss`.
 - **2026-11** — First version, written from the existing design; design tokens added in `_tokens.scss`.

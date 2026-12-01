@@ -20,11 +20,11 @@ The workflow has three phases. Do whichever one matches where the work stands.
      --head <fork-owner>:<branch> --title "…" --body-file <file>
    ```
    Take `<fork-owner>` from `git remote get-url origin`. Without `--repo`, `gh` may pick the fork. If a pull request against the fork already exists by mistake, close it with a comment pointing to the upstream one.
-5. Write the body like the earlier upstream PRs (`gh pr list --repo Swiss-Budo-Event-Organisation/referee_system --state merged -L 3 --json body`): what changed and why, grouped in sections, then anything a reviewer should know, then the checks that were run. Upstream squash-merges, so the PR title becomes the commit subject on `main`. Write it that way.
+5. Write the body like the earlier upstream PRs (`gh pr list --repo Swiss-Budo-Event-Organisation/referee_system --state merged -L 3 --json body`): what changed and why, grouped in sections, then anything a reviewer should know, then the checks that were run. Write the title as CONTRIBUTING's Workflow section says for squash merges.
 
 ## 2. Get CI through
 
-CI is `.github/workflows/django.yml`. It runs the backend lint and tests, the frontend lint, Prettier check, tests and build, and the production image build.
+CI is `.github/workflows/django.yml`. The Checks section of `CONTRIBUTING.md` lists what it runs and the command to run each check locally.
 
 Don't watch CI with a loop, `sleep`, `gh pr checks --watch` or a polling agent. The app watches the pull request and wakes the session when something happens, which costs nothing while CI runs. A polling agent would spend tokens on every check, and it would lack the context to fix anything.
 
@@ -33,14 +33,12 @@ Don't watch CI with a loop, `sleep`, `gh pr checks --watch` or a polling agent. 
 
 When a check fails:
 1. Read the failing job's log (`gh run view <run-id> --repo Swiss-Budo-Event-Organisation/referee_system --log-failed`).
-2. Reproduce the failure locally.
-   - Backend: `cd backend && uv run manage.py test` and `uv run pre-commit run --all-files`.
-   - Frontend: `npm run lint`, `npm run format:check`, `npm test` and `npm run build` in `frontend/`. If Node isn't installed, run them in the dev image:
-     ```sh
-     MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/app" -v /app/node_modules referee-frontend:V0.1-dev sh -c "npm ci --silent && npm run lint && npm run format:check && npm test && npm run build"
-     ```
-     Leave out `MSYS_NO_PATHCONV=1` and `-W` outside Git Bash.
-3. Fix the cause, not the check, and push a new commit (no force-push: reviewers may have read the old commits). Say in one line what failed and what was changed.
+2. Reproduce the failure locally with the check's command from CONTRIBUTING's Checks table. If Node isn't installed, run the frontend checks in the dev image from `frontend/`. The image exists only after `docker compose build app-frontend` (or a `docker compose up --build`):
+   ```sh
+   MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/app" -v /app/node_modules referee-frontend:V0.1-dev sh -c "npm ci --silent && npm run lint && npm run format:check && npm test && npm run build"
+   ```
+   Leave out `MSYS_NO_PATHCONV=1` and `-W` outside Git Bash.
+3. Fix the cause, not the check, and push a new commit. Don't force-push; CONTRIBUTING's Workflow section says why. Say in one line what failed and what was changed.
 
 Stop and ask the user, instead of retrying, if the same check fails twice for the same reason, or if the failure is outside the change (flaky infrastructure, a secret, the runner). Never merge the pull request: merging is the maintainers' decision.
 
