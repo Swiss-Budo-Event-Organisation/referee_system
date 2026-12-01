@@ -1,6 +1,6 @@
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Outlet } from "react-router-dom";
+import { Outlet, useMatches } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { ThemeLiteral, UserType } from "../lib/types";
 import { UserContext } from "./UserContext";
@@ -8,23 +8,33 @@ import { usePageTitle } from "./usePageTitle";
 import { getUser } from "../lib/auth";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import LoadingIndicator from "../components/LoadingIndicator";
+
+/** The theme kept in this browser, or the system's; it is kept from now on. */
+function initialTheme(): ThemeLiteral {
+    const prefersDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const stored = localStorage.getItem("theme");
+    const theme: ThemeLiteral = stored === "light" || stored === "dark" ? stored : prefersDarkMode ? "dark" : "light";
+    if (stored !== theme) localStorage.setItem("theme", theme);
+    return theme;
+}
 
 function MainLayout() {
     const { t } = useTranslation();
-    const preferesDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const defaultTheme: ThemeLiteral = preferesDarkMode ? "dark" : "light";
-    const stored = localStorage.getItem("theme");
-    const selectedTheme: ThemeLiteral = stored === "light" || stored === "dark" ? stored : defaultTheme;
-    if (stored !== selectedTheme) localStorage.setItem("theme", selectedTheme);
-    document.documentElement.setAttribute("data-bs-theme", selectedTheme);
     const id = getUser();
     const [user, setUser] = useState<UserType>({ id, isAuthenticated: id !== undefined });
-    const [theme, setThemeState] = useState<ThemeLiteral>(selectedTheme);
+    const [theme, setThemeState] = useState<ThemeLiteral>(initialTheme);
+    // Before the browser paints, so the page never shows in the other theme.
+    useLayoutEffect(() => {
+        document.documentElement.setAttribute("data-bs-theme", theme);
+    }, [theme]);
     const main = useRef<HTMLElement>(null);
     usePageTitle(main);
+    // A new boundary for each route, so a page still loading shows the indicator at once.
+    const matches = useMatches();
+    const route = matches[matches.length - 1]?.id;
     /** Shows the theme and remembers it in this browser. */
     function setTheme(next: ThemeLiteral): void {
-        document.documentElement.setAttribute("data-bs-theme", next);
         localStorage.setItem("theme", next);
         setThemeState(next);
     }
@@ -39,12 +49,12 @@ function MainLayout() {
             <header>
                 <Header />
             </header>
-            <Suspense>
-                {/* Focused after moving to another page, so it is announced; not a tab stop. */}
-                <main id="main" ref={main} tabIndex={-1} className="container">
+            {/* Focused after moving to another page, so it is announced; not a tab stop. */}
+            <main id="main" ref={main} tabIndex={-1} className="container">
+                <Suspense key={route} fallback={<LoadingIndicator />}>
                     <Outlet />
-                </main>
-            </Suspense>
+                </Suspense>
+            </main>
             <ToastContainer autoClose={10000} />
             <Footer />
         </UserContext.Provider>
