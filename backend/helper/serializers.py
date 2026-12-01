@@ -33,10 +33,24 @@ class NewAddressSerializer(AddressSerializer):
 class LocationSerializer(serializers.ModelSerializer):
     """
     A location, for reading only. New locations are created with an event
-    (see ``competition.serializers.NewLocationSerializer``).
+    (see NewLocationSerializer).
     """
 
     class Meta:
         model = Location
         fields = ["id", "name", "description", "address"]
         read_only_fields = fields
+
+
+class NewLocationSerializer(serializers.ModelSerializer):
+    """
+    A new location with its new address, entered in the event form (see
+    competition.serializers.EventFormSerializer).
+    """
+
+    address = AddressSerializer()
+
+    class Meta:
+        model = Location
+        fields = ["name", "description", "address"]
+        extra_kwargs = {"description": {"required": False, "allow_blank": True}}

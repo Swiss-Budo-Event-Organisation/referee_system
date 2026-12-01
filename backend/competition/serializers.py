@@ -18,8 +18,8 @@ from competition.models import InvitedReferee
 from competition.permissions import can_invite
 from helper.models import Address
 from helper.models import Location
-from helper.serializers import AddressSerializer
 from helper.serializers import LocationSerializer
+from helper.serializers import NewLocationSerializer
 from helper.serializers import public_address
 from referee.models import Referee
 from referee.models import RefereeLicense
@@ -466,15 +466,6 @@ class InvitationApplicationSerializer(serializers.ModelSerializer):
 
     def get_selectable(self, application) -> bool:
         return application.status in self.context["invitable"]
-
-
-class NewLocationSerializer(serializers.ModelSerializer):
-    address = AddressSerializer()
-
-    class Meta:
-        model = Location
-        fields = ["name", "description", "address"]
-        extra_kwargs = {"description": {"required": False, "allow_blank": True}}
 
 
 class NestedCompetitionSerializer(serializers.ModelSerializer):
