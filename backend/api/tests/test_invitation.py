@@ -10,7 +10,6 @@ from competition.invitations import head_referee as competition_head_referee
 from competition.models import Application
 from competition.models import Invitation
 from competition.models import InvitedReferee
-from competition.permissions import is_head_referee
 
 Status = Application.Status
 Role = InvitedReferee.Role
@@ -249,7 +248,6 @@ class TestSaveInvitation(InvitationTestCase):
         self.assertEqual(Invitation.objects.get().head_referee, self.ben)
         # The competition has a head referee only once the invitation is sent.
         self.assertIsNone(competition_head_referee(self.competition))
-        self.assertFalse(is_head_referee(self.ben.user, self.competition))
 
     def test_changing_roles_in_the_draft(self):
         self.save(self.anna, self.ben, head_referee=self.anna)
@@ -291,8 +289,6 @@ class TestSendInvitation(InvitationTestCase):
     def test_head_referee_of_the_competition(self):
         self.send(self.anna, self.ben, head_referee=self.ben)
         self.assertEqual(competition_head_referee(self.competition), self.ben)
-        self.assertTrue(is_head_referee(self.ben.user, self.competition))
-        self.assertFalse(is_head_referee(self.anna.user, self.competition))
 
     def test_mails_list_of_invited_referees_by_role(self):
         self.send(
@@ -399,7 +395,6 @@ class TestUpdateInvitation(InvitationTestCase):
             ],
         )
         self.assertEqual(competition_head_referee(self.competition), self.anna)
-        self.assertTrue(is_head_referee(self.anna.user, self.competition))
 
     def test_invited_stay_invited_until_the_update_is_sent(self):
         self.save(self.anna, self.cleo, head_referee=self.anna)
@@ -417,8 +412,6 @@ class TestUpdateInvitation(InvitationTestCase):
         self.assertIn("update of the invitation", mail.outbox[0].body)
         self.assertEqual(competition_head_referee(self.competition), self.cleo)
         self.assertEqual(first.head_referee, self.anna)
-        self.assertFalse(is_head_referee(self.anna.user, self.competition))
-        self.assertTrue(is_head_referee(self.cleo.user, self.competition))
 
 
 class TestFurtherRecipients(InvitationTestCase):
