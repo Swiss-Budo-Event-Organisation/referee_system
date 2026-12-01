@@ -1,50 +1,51 @@
-# React + TypeScript + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The web app of SwissRef: a single-page app that talks to the Django REST API.
 
-Currently, two official plugins are available:
+For the development stack, see the [README](../README.md#getting-started). For the rules on branches, commits, texts and tests, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## Expanding the ESLint configuration
+- [React](https://react.dev) with TypeScript, built with [Vite](https://vite.dev)
+- [React Bootstrap](https://react-bootstrap.github.io) and [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/), styles in Sass
+- [TanStack Query](https://tanstack.com/query) for API data, [axios](https://axios-http.com) for requests
+- [React Router](https://reactrouter.com) for pages
+- [i18next](https://www.i18next.com) for the texts in English, German and French
+- [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) for tests, [axe](https://github.com/dequelabs/axe-core) for accessibility checks
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Scripts
 
-- Configure the top-level `parserOptions` property like this:
+Run them in `frontend/`, or in the container with `docker compose exec app-frontend npm run <script>`.
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-});
-```
+| Script                 | What it does                                         |
+| ---------------------- | ---------------------------------------------------- |
+| `npm run dev`          | Starts the dev server on port 8080, with hot reload  |
+| `npm test`             | Runs the tests once                                  |
+| `npm run lint`         | Lints with ESLint, including the accessibility rules |
+| `npm run format`       | Formats with Prettier                                |
+| `npm run format:check` | Checks the formatting without changing files         |
+| `npm run build`        | Type-checks and builds into `dist/`                  |
+| `npm run preview`      | Serves the build from `dist/` on port 8080           |
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+The app reads the API address from `VITE_API_URL`. The Docker setup sets it to `http://localhost:8000`.
 
-```js
-// eslint.config.js
-import react from "eslint-plugin-react";
+## Structure of `src/`
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: "18.3" } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs["jsx-runtime"].rules,
-  },
-});
-```
+| Folder                           | Content                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `App.tsx`                        | The routes                                                              |
+| `pages/`                         | One component per route                                                 |
+| `features/<area>/`               | Components, hooks and helpers of one area, such as `Events` or `Grades` |
+| `components/`                    | Components used across areas                                            |
+| `hooks/`                         | Hooks used across areas                                                 |
+| `layouts/`                       | The main layout, the user context and the page title                    |
+| `lib/`                           | API client, authentication, types and helpers                           |
+| `i18n/`                          | The i18next setup                                                       |
+| `locales/<language>/<area>.json` | The texts, one file per language and area                               |
+| `styles/`                        | The Sass entry point and the design tokens (`_tokens.scss`)             |
+| `test/`                          | Test setup and helpers, such as `expectNoAxeViolations()` in `axe.ts`   |
+
+## Texts and design
+
+- **Texts:** add every new text to `src/locales/` in all three languages. A test fails if one is missing. [CONTRIBUTING.md](../CONTRIBUTING.md#guidelines) has the details.
+- **Design:** [DESIGN.md](DESIGN.md) has the tokens, status colours, components and navigation rules. Change it in the same pull request as the design.

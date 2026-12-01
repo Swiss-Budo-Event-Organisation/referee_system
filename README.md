@@ -31,7 +31,13 @@ The database is set up automatically on startup. To log in, create an admin user
 docker compose exec app-backend uv run --no-sync manage.py createsuperuser
 ```
 
-Code changes in `backend/` and `frontend/` take effect without restarting. After changing dependencies, rebuild with:
+Code changes in `backend/` and `frontend/` take effect without restarting. The one exception is the Celery worker and scheduler: they don't reload, so restart them after changing backend code:
+
+```sh
+docker compose restart celery beat
+```
+
+After changing dependencies, rebuild with:
 
 ```sh
 docker compose up --build -V
@@ -48,7 +54,9 @@ docker compose exec app-backend uv run --no-sync manage.py test   # backend
 docker compose exec app-frontend npm test                          # frontend
 ```
 
-The backend tests use their own temporary database, so they don't touch your development data. They can also run without Docker; see [CONTRIBUTING.md](CONTRIBUTING.md).
+The backend tests use their own temporary database, so they don't touch your development data. They can also run without Docker. CI runs more checks than the tests; [CONTRIBUTING.md](CONTRIBUTING.md#checks) lists them with the commands to run them locally.
+
+The frontend has its own notes in [frontend/README.md](frontend/README.md).
 
 ## Deployment
 
@@ -61,8 +69,9 @@ A separate production setup is included and serves the app over HTTPS.
    `.env.prod` contains secrets and is never committed.
 2. Build and start:
    ```sh
-   docker compose -f docker-compose.production.yml up -d --build
+   docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
    ```
+   Pass `--env-file .env.prod -f docker-compose.production.yml` to every other `docker compose` command for production too, such as `logs`, `exec` or `down`. Without `--env-file`, Compose stops with an error.
 
 The comments in `.env.prod.example` and `docker-compose.production.yml` give the details.
 
