@@ -15,7 +15,7 @@ export async function updateAddress(pk: number, data: Partial<AddressType>) {
 }
 
 export async function getLicenses(signal: AbortSignal): Promise<LicenseType[]> {
-    return getRequest("api/licenses/", signal);
+    return getRequest("/api/licenses/", signal);
 }
 
 export async function getReferees(signal: AbortSignal): Promise<RefereeOptionType[]> {

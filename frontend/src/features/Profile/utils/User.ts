@@ -35,7 +35,7 @@ export type ProfileType = {
 };
 
 export async function getProfile(pk: number, signal: AbortSignal): Promise<ProfileType> {
-    return getRequest(`/api/user/${pk}`, signal);
+    return getRequest(`/api/user/${pk}/`, signal);
 }
 /** A page of the user's own applications, the latest competition first. */
 export type ApplicationPageType = {

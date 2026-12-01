@@ -47,11 +47,11 @@ let responses: Record<string, unknown>;
 
 beforeEach(() => {
     responses = {
-        "/api/user/9": profile,
+        "/api/user/9/": profile,
         "/api/address/12/": home,
         "/api/examinations/user/": [],
         "/api/grades/user/": [],
-        "api/licenses/": [],
+        "/api/licenses/": [],
     };
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (!(url in responses)) throw new Error(`Unexpected request ${url}`);
@@ -144,14 +144,14 @@ describe("ProfilePage", () => {
 
     it("shows the notifications only to those who may approve accounts", async () => {
         // Staff status alone doesn't count.
-        responses["/api/user/9"] = { ...profile, is_staff: true };
+        responses["/api/user/9/"] = { ...profile, is_staff: true };
         renderPage();
         expect(await screen.findByRole("button", { name: "Personal details" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Notifications" })).not.toBeInTheDocument();
     });
 
     it("saves the e-mail setting of approvers", async () => {
-        responses["/api/user/9"] = { ...profile, permissions: ["accounts.approve_account"] };
+        responses["/api/user/9/"] = { ...profile, permissions: ["accounts.approve_account"] };
         const user = userEvent.setup();
         renderPage();
         const notifications = await section("Notifications");
@@ -196,7 +196,7 @@ describe("ProfilePage", () => {
     });
 
     it("shows the new address waiting for confirmation", async () => {
-        responses["/api/user/9"] = {
+        responses["/api/user/9/"] = {
             ...profile,
             account: { ...profile.account, pending_email: "nina@new.example.com" },
         };
@@ -333,7 +333,7 @@ describe("ProfilePage", () => {
     });
 
     it("creates an address for users without one", async () => {
-        responses["/api/user/9"] = { ...profile, referee: { ...profile.referee, address: null } };
+        responses["/api/user/9/"] = { ...profile, referee: { ...profile.referee, address: null } };
         const user = userEvent.setup();
         renderPage();
         const address = await section("Address");
@@ -362,13 +362,13 @@ describe("ProfilePage", () => {
     });
 
     it("offers to try again when the profile could not be loaded", async () => {
-        delete responses["/api/user/9"];
+        delete responses["/api/user/9/"];
         const user = userEvent.setup();
         renderPage();
         expect(await screen.findByText("Your profile could not be loaded.")).toBeInTheDocument();
         expect(screen.queryByRole("status", { name: /Loading/ })).not.toBeInTheDocument();
 
-        responses["/api/user/9"] = profile;
+        responses["/api/user/9/"] = profile;
         await user.click(screen.getByRole("button", { name: "Try again" }));
         expect(await screen.findByText("nina@example.com")).toBeInTheDocument();
     });

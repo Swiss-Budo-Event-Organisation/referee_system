@@ -77,8 +77,8 @@ const competition = {
 
 const responses: Record<string, unknown> = {
     "/api/events/future/": events,
-    "/api/events/1": { ...events[0], competitions: [competition] },
-    "/api/events/2": {
+    "/api/events/1/": { ...events[0], competitions: [competition] },
+    "/api/events/2/": {
         ...events[1],
         competitions: [
             { ...competition, id: 4, event: 2, info: "Juniors" },
@@ -111,11 +111,11 @@ const responses: Record<string, unknown> = {
         city: "Bern",
         country: "Switzerland",
     },
-    "api/licenses/": [
+    "/api/licenses/": [
         { id: 1, name: "Regional" },
         { id: 2, name: "National B" },
     ],
-    "/api/user/7": {
+    "/api/user/7/": {
         id: 7,
         username: "john",
         first_name: "John",
@@ -302,20 +302,20 @@ describe("App", () => {
     });
 
     it("sends users who have not completed their profile to the onboarding", async () => {
-        const profile = responses["/api/user/7"] as object;
-        responses["/api/user/7"] = { ...profile, account: { onboarded: false }, referee: {} };
+        const profile = responses["/api/user/7/"] as object;
+        responses["/api/user/7/"] = { ...profile, account: { onboarded: false }, referee: {} };
         try {
             logIn();
             renderApp("/events/");
             expect(await screen.findByRole("heading", { name: /Welcome/ })).toBeInTheDocument();
             expect(window.location.pathname).toBe("/onboarding");
         } finally {
-            responses["/api/user/7"] = profile;
+            responses["/api/user/7/"] = profile;
         }
     });
 
     it("shows when registration is closed instead of the apply button", async () => {
-        responses["/api/events/1"] = {
+        responses["/api/events/1/"] = {
             ...events[0],
             competitions: [{ ...competition, application_close: "2020-01-01T00:00" }],
         };
@@ -325,12 +325,12 @@ describe("App", () => {
             expect(await screen.findByText("Registration is closed.")).toBeInTheDocument();
             expect(screen.queryByRole("button", { name: /^Apply/ })).not.toBeInTheDocument();
         } finally {
-            responses["/api/events/1"] = { ...events[0], competitions: [competition] };
+            responses["/api/events/1/"] = { ...events[0], competitions: [competition] };
         }
     });
 
     it("shows when no license is required", async () => {
-        responses["/api/events/1"] = {
+        responses["/api/events/1/"] = {
             ...events[0],
             competitions: [{ ...competition, minimum_level: null }],
         };
@@ -339,7 +339,7 @@ describe("App", () => {
             renderApp("/events/1");
             expect(await screen.findByText("License: National B (no license required)")).toBeInTheDocument();
         } finally {
-            responses["/api/events/1"] = { ...events[0], competitions: [competition] };
+            responses["/api/events/1/"] = { ...events[0], competitions: [competition] };
         }
     });
 
@@ -443,14 +443,14 @@ describe("App", () => {
 
     it("links to the edit page for those who may edit", async () => {
         logIn();
-        responses["/api/events/1"] = { ...events[0], competitions: [competition], can_edit: true };
+        responses["/api/events/1/"] = { ...events[0], competitions: [competition], can_edit: true };
         try {
             renderApp("/events/1");
             const user = userEvent.setup();
             await user.click(await screen.findByRole("link", { name: "Edit" }));
             expect(await screen.findByRole("heading", { name: "Edit Swiss Open" })).toBeInTheDocument();
         } finally {
-            responses["/api/events/1"] = { ...events[0], competitions: [competition] };
+            responses["/api/events/1/"] = { ...events[0], competitions: [competition] };
         }
     });
 
@@ -487,7 +487,7 @@ describe("App", () => {
 
         function withEvent(extra: object) {
             const previous = { ...responses };
-            responses["/api/events/1"] = { ...events[0], competitions: [competition], ...extra };
+            responses["/api/events/1/"] = { ...events[0], competitions: [competition], ...extra };
             responses["/api/events/1/applications/"] = applications;
             return () => Object.assign(responses, previous);
         }
@@ -654,7 +654,7 @@ describe("App", () => {
 
         it("links the invitor to the invitation", async () => {
             const restore = withInvitation();
-            responses["/api/events/1"] = { ...events[0], competitions: [{ ...competition, can_invite: true }] };
+            responses["/api/events/1/"] = { ...events[0], competitions: [{ ...competition, can_invite: true }] };
             try {
                 logIn();
                 renderApp("/events/1");
@@ -1120,7 +1120,7 @@ describe("App", () => {
         (api.delete as Mock).mockResolvedValue({ data: null });
         const getStaff = (getRequest as Mock).getMockImplementation()!;
         (getRequest as Mock).mockImplementation(async (url: string, signal: AbortSignal) =>
-            url === "/api/user/7" ? { ...(responses[url] as object), is_staff: true } : getStaff(url, signal),
+            url === "/api/user/7/" ? { ...(responses[url] as object), is_staff: true } : getStaff(url, signal),
         );
         logIn();
         renderApp("/events/1/edit");
@@ -1180,7 +1180,7 @@ describe("App", () => {
     it("refuses the event creation page without the permission", async () => {
         const getUser7 = (getRequest as Mock).getMockImplementation()!;
         (getRequest as Mock).mockImplementation(async (url: string, signal: AbortSignal) =>
-            url === "/api/user/7" ? { ...(responses[url] as object), permissions: [] } : getUser7(url, signal),
+            url === "/api/user/7/" ? { ...(responses[url] as object), permissions: [] } : getUser7(url, signal),
         );
         logIn();
         renderApp("/events/new");
@@ -1358,15 +1358,15 @@ describe("App", () => {
 
     it("shows the theme saved on the profile after login", async () => {
         logIn();
-        const previous = responses["/api/user/7"] as object;
-        responses["/api/user/7"] = { ...previous, account: { onboarded: true, language: "en", theme: "dark" } };
+        const previous = responses["/api/user/7/"] as object;
+        responses["/api/user/7/"] = { ...previous, account: { onboarded: true, language: "en", theme: "dark" } };
         try {
             renderApp("/");
             expect(await screen.findByRole("button", { name: "Switch to the light theme" })).toBeInTheDocument();
             expect(document.documentElement).toHaveAttribute("data-bs-theme", "dark");
             expect(localStorage.getItem("theme")).toBe("dark");
         } finally {
-            responses["/api/user/7"] = previous;
+            responses["/api/user/7/"] = previous;
         }
     });
 

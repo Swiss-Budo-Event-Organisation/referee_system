@@ -27,5 +27,5 @@ export async function getEvents(signal: AbortSignal): Promise<EventType[]> {
 }
 
 export async function getEvent(pk: number, signal: AbortSignal): Promise<EventType> {
-    return getRequest(`/api/events/${pk}`, signal);
+    return getRequest(`/api/events/${pk}/`, signal);
 }

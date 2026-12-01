@@ -37,7 +37,7 @@ const exams = [
 
 const responses: Record<string, unknown> = {
     "/api/examinations/user/": exams,
-    "api/licenses/": [
+    "/api/licenses/": [
         { id: 10, name: "Regional", parent: null },
         { id: 11, name: "National", parent: 10 },
     ],

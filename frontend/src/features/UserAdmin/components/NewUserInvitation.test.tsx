@@ -58,9 +58,9 @@ const LICENSES = [
 
 function withPermissions(permissions: string[], examinable: number[] = []) {
     (getRequest as Mock).mockImplementation(async (url: string) => {
-        if (url === "/api/user/7") return { id: 7, username: "carl", permissions };
+        if (url === "/api/user/7/") return { id: 7, username: "carl", permissions };
         if (url === "/api/accounts/users/") return { examinable_licenses: examinable };
-        if (url === "api/licenses/") return LICENSES;
+        if (url === "/api/licenses/") return LICENSES;
         throw new Error(`Unexpected request ${url}`);
     });
 }
