@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { currentLanguage, type Language } from "../../../i18n/index";
+import { currentLanguage, type Language } from "../../../i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";

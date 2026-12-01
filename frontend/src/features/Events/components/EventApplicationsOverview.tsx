@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { Alert, Badge, Button, Card, Col, Form, InputGroup, Row, Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import i18n from "../../../i18n/index";
+import i18n from "../../../i18n";
 import LoadError from "../../../components/LoadError";
 import QueryStatus from "../../../components/QueryStatus";
 import LoadingIndicator from "../../../components/LoadingIndicator";

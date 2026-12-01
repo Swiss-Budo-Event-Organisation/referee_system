@@ -1,4 +1,4 @@
-import { LANGUAGE_NAMES, LANGUAGES } from "../../../i18n/index";
+import { LANGUAGE_NAMES, LANGUAGES } from "../../../i18n";
 
 /**
  * The options of a select for the language of a user's e-mails, each

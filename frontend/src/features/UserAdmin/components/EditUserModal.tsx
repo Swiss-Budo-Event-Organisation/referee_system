@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Modal, Row } from "react-bootstrap";
 import FormField from "../../../components/FormField";
 import { useTranslation } from "react-i18next";
-import type { Language } from "../../../i18n/index";
+import type { Language } from "../../../i18n";
 import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";

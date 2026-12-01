@@ -1,6 +1,6 @@
-import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import { Alert, Button, Card, Form, Row } from "react-bootstrap";
-import { Link, useBlocker, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,8 @@ import i18n from "../../../i18n";
 import api from "../../../lib/api";
 import { LocationType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import { ConfirmModal } from "../../../components/ConfirmModal";
+import { useConfirm } from "../../../hooks/useConfirm";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useLicenseQuery, useRefereesQuery } from "../../../hooks/useQueries";
@@ -130,18 +131,11 @@ function EventForm({ event }: Props) {
     useFocusOnError(formRef, errors, hasErrors(errors));
 
     // Ask before leaving with unsaved changes, but not on the way out after saving.
-    const dirty = formChanged(initial, form);
-    const leaveAfterSave = useRef(false);
-    const blocker = useBlocker(
-        ({ currentLocation, nextLocation }) =>
-            dirty && !leaveAfterSave.current && currentLocation.pathname !== nextLocation.pathname,
-    );
-    useEffect(() => {
-        if (!dirty) return;
-        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-        window.addEventListener("beforeunload", warn);
-        return () => window.removeEventListener("beforeunload", warn);
-    }, [dirty]);
+    const { confirm, dialog } = useConfirm();
+    const { allowLeaving } = useUnsavedChangesGuard(formChanged(initial, form), confirm, undefined, {
+        title: t("form.discardTitle"),
+        body: t("form.discardBody"),
+    });
 
     const locations = useLocationsQuery();
     const categories = useCategoriesQuery();
@@ -170,7 +164,7 @@ function EventForm({ event }: Props) {
                 setForm(reloaded);
                 setErrors(emptyErrors());
             } else {
-                leaveAfterSave.current = true;
+                allowLeaving();
                 navigate(next === "detail" ? `/events/${saved.id}` : `/events/${saved.id}/edit`);
             }
         },
@@ -473,14 +467,7 @@ function EventForm({ event }: Props) {
                     {t("common:actions.save")}
                 </SubmitButton>
             </div>
-            <ConfirmModal
-                show={blocker.state === "blocked"}
-                title={t("form.discardTitle")}
-                body={t("form.discardBody")}
-                confirmLabel={t("common:unsaved.discard")}
-                onConfirm={() => blocker.proceed?.()}
-                onCancel={() => blocker.reset?.()}
-            />
+            {dialog}
         </Form>
     );
 }

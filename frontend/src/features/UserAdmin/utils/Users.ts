@@ -1,4 +1,4 @@
-import i18n, { type Language } from "../../../i18n/index";
+import i18n, { type Language } from "../../../i18n";
 import { formatDate } from "../../../lib/helper";
 import api, { getRequest } from "../../../lib/api";
 import { AddressType } from "../../../lib/types";

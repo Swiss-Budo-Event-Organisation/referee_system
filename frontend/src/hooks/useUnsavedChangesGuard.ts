@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useBlocker } from "react-router-dom";
-import i18n from "../i18n/index";
+import i18n from "../i18n";
 import { ConfirmOptions } from "../components/ConfirmModal";
 import { Choice } from "./useConfirm";
 
@@ -18,30 +18,39 @@ export type SaveBeforeLeaving = {
  * Asks before leaving a form with unsaved changes: within the app with the
  * given confirm dialog, and before closing or reloading the tab with the
  * browser's own question. With `saveFirst` the dialog also offers to save
- * and then go on. Needs a data router (createBrowserRouter).
+ * and then go on; `texts` replaces the dialog's title and body. Needs a
+ * data router (createBrowserRouter).
+ *
+ * Returns allowLeaving, which lets the next navigation pass without
+ * asking, e.g. to the page shown after saving.
  */
 export function useUnsavedChangesGuard(
     dirty: boolean,
     confirm: (options: ConfirmOptions) => Promise<boolean>,
     saveFirst?: SaveBeforeLeaving,
+    texts?: { title: string; body: string },
 ) {
+    const allowed = useRef(false);
     const blocker = useBlocker(
-        ({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname,
+        ({ currentLocation, nextLocation }) =>
+            dirty && !allowed.current && currentLocation.pathname !== nextLocation.pathname,
     );
     // The blocker changes with every render; only a new block asks again.
     const current = useRef(blocker);
     const saving = useRef(saveFirst);
+    const wording = useRef(texts);
     useEffect(() => {
         current.current = blocker;
         saving.current = saveFirst;
+        wording.current = texts;
     });
 
     useEffect(() => {
         if (blocker.state !== "blocked") return;
         let active = true;
         const options = {
-            title: i18n.t("unsaved.title"),
-            body: i18n.t("unsaved.body"),
+            title: wording.current?.title ?? i18n.t("unsaved.title"),
+            body: wording.current?.body ?? i18n.t("unsaved.body"),
             confirmLabel: i18n.t("unsaved.discard"),
         };
         const offer = saving.current;
@@ -75,4 +84,10 @@ export function useUnsavedChangesGuard(
         window.addEventListener("beforeunload", warn);
         return () => window.removeEventListener("beforeunload", warn);
     }, [dirty]);
+
+    return {
+        allowLeaving: useCallback(() => {
+            allowed.current = true;
+        }, []),
+    };
 }

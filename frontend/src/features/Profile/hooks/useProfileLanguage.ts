@@ -1,6 +1,6 @@
 import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
-import { changeLanguage, currentLanguage, LANGUAGES, type Language } from "../../../i18n/index";
+import { changeLanguage, currentLanguage, LANGUAGES, type Language } from "../../../i18n";
 import { getUser } from "../../../lib/auth";
 import { saveAccountSetting } from "./saveAccountSetting";
 import { useProfileQuery } from "./useUserQueries";

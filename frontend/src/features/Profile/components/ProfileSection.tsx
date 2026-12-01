@@ -2,7 +2,7 @@ import { FormEvent, Fragment, ReactNode, useId, useRef, useState } from "react";
 import { Alert, Button, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import i18n from "../../../i18n/index";
+import i18n from "../../../i18n";
 import FormField from "../../../components/FormField";
 import CollapsibleCard from "../../../components/CollapsibleCard";
 import SubmitButton from "../../../components/SubmitButton";
