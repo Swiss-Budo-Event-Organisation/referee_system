@@ -422,10 +422,15 @@ class ListPastEventsView(generics.ListAPIView):
         )
 
 
-class DetailEventView(generics.RetrieveUpdateDestroyAPIView):
+class DetailEventView(generics.RetrieveAPIView):
+    """
+    An event, for reading. It is changed through ``events/<pk>/edit/``, which
+    checks the event's categories; the model permissions alone don't.
+    """
+
     queryset = Event.objects.all()
     serializer_class = EventSerializer
-    permission_classes = [DjangoModelPermissions]
+    permission_classes = [IsAuthenticated]
 
 
 class CreateCompetitionView(generics.CreateAPIView):
@@ -822,19 +827,13 @@ class AddressView(generics.RetrieveUpdateDestroyAPIView):
         instance.delete()
 
 
-class CreateLocationView(generics.CreateAPIView):
-    queryset = Location.objects.all()
-    serializer_class = LocationSerializer
-    permission_classes = [DjangoModelPermissions]
-
-
 class ListLocationsView(generics.ListAPIView):
     queryset = Location.objects.all()
     serializer_class = LocationSerializer
     permission_classes = [IsAuthenticated]
 
 
-class DetailLocationView(generics.RetrieveUpdateAPIView):
+class DetailLocationView(generics.RetrieveAPIView):
     queryset = Location.objects.all()
     serializer_class = LocationSerializer
     permission_classes = [IsAuthenticated]

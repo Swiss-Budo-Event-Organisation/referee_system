@@ -48,7 +48,8 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
         mutationFn: () => applyForCompetition(competition.id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["registrations"] });
-            queryClient.invalidateQueries({ queryKey: ["event", competition.event, "applications"] });
+            // Also the event itself, whose competitions carry the own application.
+            queryClient.invalidateQueries({ queryKey: ["event", competition.event] });
             toast.success(t("competition.applied"));
         },
         onError: (error) => applyErrorMessages(error).forEach((message) => toast.error(message)),
