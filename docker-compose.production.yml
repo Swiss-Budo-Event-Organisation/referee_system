@@ -78,7 +78,7 @@ services:
       - "127.0.0.1:5555:5555"
 
   postgres:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB?run docker compose with --env-file .env.prod}
