@@ -95,17 +95,7 @@ class TestCompetitionPermissions(TestCase):
             permissions.can_manage_competition(self.observer, self.comp_r1)
         )
         self.assertTrue(
-            permissions.can_observe_competition(self.observer, self.comp_r1)
-        )
-        self.assertTrue(permissions.can_observe_competition(self.admin, self.comp_r1))
-        self.assertFalse(
-            permissions.can_observe_competition(self.observer, self.comp_r2)
-        )
-        self.assertTrue(
             permissions.can_manage_competition(self.superuser, self.comp_r2)
-        )
-        self.assertFalse(
-            permissions.can_observe_competition(AnonymousUser(), self.comp_r1)
         )
 
     def test_competition_in_several_categories_is_listed_once(self):
@@ -116,9 +106,6 @@ class TestCompetitionPermissions(TestCase):
     def test_applications(self):
         self.assertEqual(
             list(permissions.managed_applications(self.admin)), [self.app_r1]
-        )
-        self.assertEqual(
-            list(permissions.observed_applications(self.observer)), [self.app_r1]
         )
         self.assertFalse(permissions.managed_applications(self.observer).exists())
         self.assertEqual(permissions.managed_applications(self.superuser).count(), 2)

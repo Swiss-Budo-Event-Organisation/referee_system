@@ -6,8 +6,6 @@ from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
 
-# Create your tests here.
-
 
 class RefereeTestCase(TestCase):
     def setUp(self):

@@ -29,21 +29,16 @@ uv run manage.py test       # tests, no other services needed
 2. Keep each pull request to one topic. Separate refactoring and formatting from changes in behaviour.
 3. Open the pull request against `main`. Describe what changed and why, and how you tested it.
 4. If `main` moves on while your PR is open, merge `main` into your branch.
-5. CI has to pass, and a maintainer has to approve the PR before it is merged.
+5. Don't force-push a branch that has an open PR. Reviewers may have read the old commits. Fix things with new commits.
+6. CI has to pass, and a maintainer has to approve the PR before it is merged.
+7. Maintainers squash-merge: the PR becomes one commit on `main`, and the PR title becomes its subject. Write the title like a commit subject.
 
-**Commit messages:** a short subject in the imperative, such as `Add export of applications`. Explain the reason in the body when it isn't obvious. The tests should pass after every commit.
+**Commit messages:** a short subject in the imperative, such as `Add export of applications`. Explain the reason in the body when it isn't obvious. The tests should pass after every commit. The PR is squashed in the end, but working commits keep it easy to review and let `git bisect` find a fault within the PR.
 
 ## Guidelines
 
 - **Tests:** every change in behaviour comes with tests, and every bug fix with a test that fails without it.
-- **Formatting and linting:** the pre-commit hooks take care of it. To run them on everything:
-  ```sh
-  cd backend && uv run pre-commit run --all-files
-  ```
-  The frontend is formatted with [Prettier](https://prettier.io) and linted with ESLint, including accessibility rules ([jsx-a11y-x](https://github.com/es-tooling/eslint-plugin-jsx-a11y-x)):
-  ```sh
-  cd frontend && npm run format && npm run lint
-  ```
+- **Formatting and linting:** the pre-commit hooks take care of the backend and the repository files. The frontend is formatted with [Prettier](https://prettier.io) (`cd frontend && npm run format`) and linted with ESLint, including accessibility rules ([jsx-a11y-x](https://github.com/es-tooling/eslint-plugin-jsx-a11y-x)). [Checks](#checks) has the commands that check both.
 - **Design:** follow the [design guideline](frontend/DESIGN.md): tokens, status colours, components, navigation within 5 clicks, Swiss conventions. Update it together with changes to the design.
 - **Accessibility:** the frontend tests run [axe](https://github.com/dequelabs/axe-core) on the main pages with `expectNoAxeViolations()` from `src/test/axe.ts`. Use it in tests of new pages. jsdom can't check colour contrast, so check new colours in both themes by hand.
 - **Texts and translations:** the interface is in English, German (Swiss spelling, "du") and French ("vous"). Content entered by users stays as written.
@@ -60,12 +55,25 @@ uv run manage.py test       # tests, no other services needed
 
 ## Checks
 
-CI runs the hooks, the backend and frontend tests, the frontend build and the production image build on every pull request. Run the tests locally before you push:
+CI (`.github/workflows/django.yml`) runs these checks on every pull request. Run the ones for the parts you changed before you push.
 
-```sh
-docker compose exec app-backend uv run --no-sync manage.py test
-docker compose exec app-frontend npm test
-```
+| Check | Run locally |
+|---|---|
+| Pre-commit hooks: Ruff, uv lock file, file checks | `cd backend && uv run pre-commit run --all-files` |
+| Backend tests, on Python 3.13 and 3.14 (3.15 as a trial that may fail, weekly and by hand only) | `cd backend && uv sync --locked && uv run manage.py test` |
+| Backend tests on Postgres | `cd backend && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres uv run manage.py test`, with a Postgres server running (the development stack's works) |
+| No missing migrations | `cd backend && uv run manage.py makemigrations --check --dry-run --settings=ref_sys.settings.test` |
+| Frontend lint, including the accessibility rules | `cd frontend && npm run lint` |
+| Frontend formatting | `cd frontend && npm run format:check` |
+| Frontend tests | `cd frontend && npm test` |
+| Frontend type check and build | `cd frontend && npm run build` |
+| Production images, then the whole stack started and smoke-tested | `docker compose --env-file .env.prod -f docker-compose.production.yml build` (needs a `.env.prod`, see the [README](README.md#deployment)) |
+
+With the development stack running, the backend and frontend commands also work in the containers: `docker compose exec app-backend uv run --no-sync …` and `docker compose exec app-frontend npm …`.
+
+When you add a check to CI, add a row here in the same pull request.
+
+Two more scripts help in the frontend: `npm run typecheck` checks the types without building, and `npm run coverage` shows which code the tests cover. Dependabot opens pull requests for updated dependencies, images and actions every week.
 
 ## License
 

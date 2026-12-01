@@ -53,13 +53,6 @@ def highest_license(licenses) -> RefereeLicense | None:
     return highest
 
 
-def delete_unused_address(pk) -> None:
-    """Delete a former personal address that nothing uses any more."""
-    address = Address.objects.filter(pk=pk).first()
-    if address is not None and not address.is_used():
-        address.delete()
-
-
 class Referee(models.Model):
     """
     Referee
@@ -143,7 +136,7 @@ class Referee(models.Model):
             )
         super().save(*args, **kwargs)
         if previous is not None and previous != self.address_id:
-            delete_unused_address(previous)
+            Address.objects.delete_unused(previous)
 
     @property
     def passed_exams(self) -> models.QuerySet:

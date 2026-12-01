@@ -1,18 +1,13 @@
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Prefetch
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
 from competition import attendance
 from competition import grades
-from competition.invitations import ROLE_ORDER
 from competition.invitations import current_invitation
-from competition.invitations import default_subject
-from competition.invitations import draft
-from competition.invitations import grouped_referees
-from competition.invitations import invitable_statuses
-from competition.invitations import latest_sent
 from competition.invitations import locked_referees
 from competition.models import Accommodation
 from competition.models import Application
@@ -24,12 +19,11 @@ from competition.models import InvitedReferee
 from competition.permissions import can_invite
 from helper.models import Address
 from helper.models import Location
-from helper.serializers import AddressSerializer
 from helper.serializers import LocationSerializer
+from helper.serializers import NewLocationSerializer
 from helper.serializers import public_address
 from referee.models import Referee
 from referee.models import RefereeLicense
-from referee.permissions import examinable_licenses
 
 
 class AccommodationSerializer(serializers.ModelSerializer):
@@ -102,6 +96,9 @@ class OwnApplicationSerializer(ApplicationSerializer):
         ]
 
     def get_has_invitation(self, application) -> bool:
+        if hasattr(application, "has_invitation"):
+            # Annotated by competition.invitations.with_has_invitation.
+            return application.has_invitation
         return current_invitation(application) is not None
 
     def get_competition_overview(self, application) -> dict:
@@ -207,11 +204,20 @@ class CompetitionSerializer(serializers.ModelSerializer):
         )
 
     def get_own_application(self, competition) -> dict | None:
-        """The requesting user's application for the competition, if any."""
+        """
+        The requesting user's application for the competition, if any. Lists
+        prefetch it as `own_applications` (see events_for_list).
+        """
         request = self.context.get("request")
         if request is None or not request.user.is_authenticated:
             return None
-        application = competition.applications.filter(user__user=request.user).first()
+        if hasattr(competition, "own_applications"):
+            own = competition.own_applications
+            application = own[0] if own else None
+        else:
+            application = competition.applications.filter(
+                user__user=request.user
+            ).first()
         if application is None:
             return None
         return {
@@ -475,136 +481,6 @@ class InvitationApplicationSerializer(serializers.ModelSerializer):
         return application.status in self.context["invitable"]
 
 
-def _invitation_data(invitation):
-    if invitation is None:
-        return None
-    return {
-        "id": invitation.pk,
-        "subject": invitation.subject,
-        "message": invitation.message,
-        "referees": [
-            {"referee": row.application.user_id, "role": row.role}
-            for row in invitation.invited_referees.select_related(
-                "application"
-            ).order_by("pk")
-        ],
-        "copy_users": [u.pk for u in invitation.send_copy.all()],
-        "copy_emails": invitation.copy_emails,
-        "created": invitation.created,
-        "modified": invitation.modified,
-        "sent": invitation.sent,
-        "emailed": invitation.emailed,
-    }
-
-
-def received_invitation(invitation, application=None):
-    """
-    A sent invitation as its invited referees read it: the e-mail without
-    its further recipients, the invited referees grouped by role and the
-    role of the given application in it.
-    """
-    competition = invitation.competition
-    event = competition.event
-    sender = invitation.sender
-    role = None
-    if application is not None:
-        row = invitation.invited_referees.filter(application=application).first()
-        role = row.role if row is not None else None
-    return {
-        "subject": invitation.subject,
-        "message": invitation.message,
-        "sent": invitation.sent,
-        "sender": (sender.get_full_name() or sender.username) if sender else None,
-        "is_update": invitation.previous_invitation_id is not None,
-        "event_name": event.name,
-        "location": str(event.location),
-        "address": str(event.location.address),
-        "start": competition.start,
-        "end": competition.start + competition.duration,
-        "info": competition.info,
-        "role": role,
-        "role_display": str(InvitedReferee.Role(role).label) if role else None,
-        "groups": [
-            {
-                "role": group["role"],
-                "label": str(group["label"]),
-                "referees": [r.name for r in group["referees"]],
-            }
-            for group in grouped_referees(invitation)
-        ],
-    }
-
-
-def invitation_overview(competition, user=None):
-    """
-    What the invitation page shows: the competition, the draft (or the
-    invitation sent last as starting point), the last sent invitation and
-    all applications.
-    """
-    current = draft(competition)
-    sent = latest_sent(competition)
-    applications = competition.applications.select_related("user__user").order_by(
-        "-status", "created"
-    )
-    if current is not None:
-        invitation = _invitation_data(current)
-    elif sent is not None:
-        invitation = {
-            **_invitation_data(sent),
-            "id": None,
-            "sent": None,
-            "emailed": True,
-        }
-    else:
-        invitation = {
-            "id": None,
-            "subject": default_subject(competition),
-            "message": "",
-            "referees": [
-                {"referee": a.user_id, "role": InvitedReferee.Role.REFEREE.value}
-                for a in applications
-                if a.status in (Application.Status.SELECTED, Application.Status.INVITED)
-            ],
-            "copy_users": [],
-            "copy_emails": [],
-            "created": None,
-            "modified": None,
-            "sent": None,
-            "emailed": True,
-        }
-    event = competition.event
-    return {
-        "competition": {
-            "id": competition.pk,
-            "event": event.pk,
-            "event_name": event.name,
-            "location": event.location.name,
-            "start": competition.start,
-            "end": competition.start + competition.duration,
-            "info": competition.info,
-            "invitor": competition.invitor_id,
-            "referees": competition.referees,
-        },
-        "roles": [
-            {"value": role.value, "label": str(role.label)} for role in ROLE_ORDER
-        ],
-        "invitation": invitation,
-        "last_sent": _invitation_data(sent),
-        "applications": InvitationApplicationSerializer(
-            applications, many=True, context={"invitable": invitable_statuses(user)}
-        ).data,
-    }
-
-
-class NewLocationSerializer(serializers.ModelSerializer):
-    address = AddressSerializer()
-
-    class Meta:
-        model = Location
-        fields = ["name", "description", "address"]
-        extra_kwargs = {"description": {"required": False, "allow_blank": True}}
-
-
 class NestedCompetitionSerializer(serializers.ModelSerializer):
     """
     A competition (tournament day) saved together with its event. When
@@ -698,7 +574,34 @@ class EventFormSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"location": _("Choose an existing location or enter a new one.")}
             )
+        if self.instance is not None:
+            self._validate_days(attrs["competitions"])
         return attrs
+
+    def _validate_days(self, competitions):
+        """
+        When editing, the days sent with an id must be days of this event,
+        each once, and the days left out must have no applications.
+        """
+        existing = {c.pk: c for c in self.instance.competitions.all()}
+        ids = [c.get("id") for c in competitions if c.get("id") is not None]
+        if any(pk not in existing for pk in ids) or len(ids) != len(set(ids)):
+            raise serializers.ValidationError(
+                {
+                    "competitions": [
+                        _("A competition day does not belong to this event.")
+                    ]
+                }
+            )
+        removed = [c for pk, c in existing.items() if pk not in ids]
+        if any(c.applications.exists() for c in removed):
+            raise serializers.ValidationError(
+                {
+                    "competitions": [
+                        _("A competition day with applications cannot be removed.")
+                    ]
+                }
+            )
 
     @staticmethod
     def _location(validated_data):
@@ -732,25 +635,10 @@ class EventFormSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         competitions = validated_data.pop("competitions")
         self._location(validated_data)
+        # The days were checked in validate().
         existing = {c.pk: c for c in instance.competitions.all()}
-        ids = [c.get("id") for c in competitions if c.get("id") is not None]
-        if any(pk not in existing for pk in ids) or len(ids) != len(set(ids)):
-            raise serializers.ValidationError(
-                {
-                    "competitions": [
-                        _("A competition day does not belong to this event.")
-                    ]
-                }
-            )
+        ids = {c.get("id") for c in competitions}
         removed = [c for pk, c in existing.items() if pk not in ids]
-        if any(c.applications.exists() for c in removed):
-            raise serializers.ValidationError(
-                {
-                    "competitions": [
-                        _("A competition day with applications cannot be removed.")
-                    ]
-                }
-            )
 
         # The slug stays, so links to the event keep working.
         for field in ("name", "info", "location"):
@@ -952,93 +840,22 @@ class GradesFormSerializer(serializers.Serializer):
         return _unique_applications(entries)
 
 
-def _exam_data(exam):
-    if exam is None:
-        return None
-    return {
-        "id": exam.pk,
-        "license": exam.license_id,
-        "license_name": exam.license.name,
-        "passed": exam.passed,
-    }
-
-
-def attendance_overview(competition, user):
+def events_for_list(events, user):
     """
-    What both steps of the attendance show: the competition and the
-    referees on the attendance list by surname (see
-    competition.attendance), with their attendance, their grade for the
-    event, the exam recorded for the competition and what the user may do.
+    The events with what EventSerializer shows of them loaded in a few
+    queries, whatever their number: the location, the accommodations and
+    the competitions with their categories, invitor and the user's own
+    application.
     """
-    event = competition.event
-    rows = attendance.attendance_rows(competition)
-    referee_ids = [row.referee.pk for row in rows]
-    event_grades = {
-        g.referee_id: g
-        for g in Grade.objects.filter(event=event, referee__in=referee_ids)
-        .select_related("event", "referee__user", "entered_by")
-        .prefetch_related("examinations__license")
-    }
-    exams = {
-        exam.candidate_id: exam
-        for exam in competition.examinations.select_related("license")
-    }
-    other_days = set(
-        Application.objects.filter(
-            competition__event=event,
-            user__in=referee_ids,
-            status=Application.Status.PARTICIPATED,
-        )
-        .exclude(competition=competition)
-        .values_list("user_id", flat=True)
-    )
-    context = {"user": user}
-    referees = []
-    for row in rows:
-        application = row.application
-        referee = row.referee
-        grade = event_grades.get(referee.pk)
-        referees.append(
-            {
-                "application": application.pk,
-                "referee": referee.pk,
-                "name": referee.name,
-                "role": row.role,
-                "role_display": row.role_display,
-                "invited": row.invited,
-                "status": application.status,
-                "status_display": str(application.get_status_display()),
-                "attendance": row.attendance,
-                "attended_other_day": referee.pk in other_days,
-                "can_grade": grades.can_grade(user, event, referee),
-                "grade": (
-                    GradeSerializer(grade, context=context).data
-                    if grade is not None
-                    else None
-                ),
-                "exam": _exam_data(exams.get(referee.pk)),
-                "next_license": (
-                    license.pk
-                    if row.role == InvitedReferee.Role.EXAM_CANDIDATE
-                    and (license := attendance.next_license(referee)) is not None
-                    else None
-                ),
-            }
-        )
-    return {
-        "competition": {
-            "id": competition.pk,
-            "event": event.pk,
-            "event_name": event.name,
-            "start": competition.start,
-            "end": competition.start + competition.duration,
-            "days": event.competitions.count(),
-            "desired_level": competition.desired_level_id,
-        },
-        "can_edit_admin_note": grades.can_edit_admin_note(user, event),
-        # The licenses whose exams the user may record.
-        "examinable_licenses": list(
-            examinable_licenses(user).values_list("pk", flat=True)
+    return events.select_related("location").prefetch_related(
+        "accommodations",
+        Prefetch(
+            "competitions", queryset=Competition.objects.select_related("invitor")
         ),
-        "referees": referees,
-    }
+        "competitions__category",
+        Prefetch(
+            "competitions__applications",
+            queryset=Application.objects.filter(user__user=user),
+            to_attr="own_applications",
+        ),
+    )

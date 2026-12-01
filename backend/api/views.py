@@ -4,6 +4,7 @@ from django.db.models import Prefetch
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
 from rest_framework import status
@@ -24,21 +25,23 @@ from accounts.permissions import DELETE_USERS
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
 from accounts.permissions import is_privileged
-from api.serializers import ManagedUserSerializer
-from api.serializers import ProfileSerializer
-from api.serializers import UserSerializer
+from accounts.serializers import ManagedUserSerializer
+from accounts.serializers import ProfileSerializer
+from accounts.serializers import UserSerializer
 from competition import attendance
 from competition import grades
 from competition.application_search import search_applications
+from competition.applications import check_application
 from competition.invitations import cancel_application
 from competition.invitations import current_invitation
 from competition.invitations import email_text
 from competition.invitations import invitation_email_text
+from competition.invitations import invitation_overview
 from competition.invitations import missing_emails
+from competition.invitations import received_invitation
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
-from competition.invitations import users_invited_by
-from competition.models import Accommodation
+from competition.invitations import with_has_invitation
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
@@ -46,15 +49,14 @@ from competition.models import Event
 from competition.past_events import past_events
 from competition.past_events import search_past_events
 from competition.permissions import administers_any
-from competition.permissions import can_apply
 from competition.permissions import can_assign_categories
 from competition.permissions import can_create_event
 from competition.permissions import can_create_events
 from competition.permissions import can_invite
 from competition.permissions import can_manage_competition
+from competition.permissions import full_profile_users
 from competition.permissions import managed_applications
 from competition.permissions import observed_competitions
-from competition.serializers import AccommodationSerializer
 from competition.serializers import ApplicationSerializer
 from competition.serializers import AttendanceFormSerializer
 from competition.serializers import CompetitionCategorySerializer
@@ -69,18 +71,16 @@ from competition.serializers import GradesFormSerializer
 from competition.serializers import InvitationFormSerializer
 from competition.serializers import OwnApplicationSerializer
 from competition.serializers import PastEventSerializer
-from competition.serializers import attendance_overview
-from competition.serializers import invitation_overview
-from competition.serializers import received_invitation
+from competition.serializers import events_for_list
 from helper.models import Address
 from helper.models import Location
+from helper.permissions import may_manage_addresses
 from helper.serializers import AddressSerializer
 from helper.serializers import LocationSerializer
 from helper.serializers import NewAddressSerializer
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
-from referee.models import delete_unused_address
 from referee.models import linked_licenses
 from referee.permissions import can_examine
 from referee.serializers import ExaminationSerializer
@@ -122,26 +122,6 @@ def _keep_fixed_fields(serializer, instance, *fields):
             raise ValidationError({field: _("This field cannot be changed.")})
 
 
-def is_admin(user) -> bool:
-    return is_privileged(user)
-
-
-def full_profile_users(request):
-    """
-    The users whose full profile, including the IBAN, the requester may see:
-    their own, any for staff members, and for reading also those invited to
-    a competition the requester invites. Only the user and staff members may
-    change it.
-    """
-    user = request.user
-    if is_admin(user):
-        return User.objects.all()
-    ids = {user.pk}
-    if request.method in SAFE_METHODS:
-        ids |= users_invited_by(user)
-    return User.objects.filter(id__in=ids)
-
-
 class DetailUserView(generics.RetrieveUpdateAPIView):
     """
     The full, unredacted profile (see full_profile_users). Other users see
@@ -152,17 +132,9 @@ class DetailUserView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return full_profile_users(self.request)
-
-
-class UpdateUserView(generics.RetrieveUpdateAPIView):
-    """Users may change their own account; staff members any account."""
-
-    serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return full_profile_users(self.request)
+        return full_profile_users(
+            self.request.user, read_only=self.request.method in SAFE_METHODS
+        )
 
 
 class ProfileQuerysetMixin:
@@ -236,7 +208,7 @@ class ManageUserView(generics.RetrieveUpdateDestroyAPIView):
         except ProtectedError as error:
             raise UserInUse(instance, error) from error
         if address is not None:
-            delete_unused_address(address)
+            Address.objects.delete_unused(address)
 
 
 class UserInUse(APIException):
@@ -246,15 +218,12 @@ class UserInUse(APIException):
         competitions = sorted({str(obj) for obj in error.protected_objects})
         name = " ".join([user.first_name, user.last_name]).strip() or user.username
         super().__init__(
-            f"{name} cannot be deleted while inviting these competitions: "
-            f"{', '.join(competitions)}. Choose another invitor first."
+            gettext(
+                "%(name)s cannot be deleted while inviting these competitions: "
+                "%(competitions)s. Choose another invitor first."
+            )
+            % {"name": name, "competitions": ", ".join(competitions)}
         )
-
-
-class CreateEventView(generics.CreateAPIView):
-    queryset = Event.objects.all()
-    serializer_class = EventSerializer
-    permission_classes = [DjangoModelPermissions]
 
 
 class CanCreateEvents(BasePermission):
@@ -384,18 +353,21 @@ class EventApplicationDetailView(EventApplicationsView, generics.UpdateAPIView):
 
 
 class ListEventsView(generics.ListAPIView):
-    queryset = Event.objects.all()
     serializer_class = EventSerializer
     permission_classes = [IsAuthenticated]
 
+    def get_queryset(self):
+        return events_for_list(Event.objects.all(), self.request.user)
 
-class ListFurtureEventsView(generics.ListAPIView):
+
+class ListFutureEventsView(generics.ListAPIView):
     serializer_class = EventSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         # The time of the request, not the time the server started.
-        return Event.objects.filter(start__gte=timezone.now())
+        events = Event.objects.filter(start__gte=timezone.now())
+        return events_for_list(events, self.request.user)
 
 
 class PastEventPagination(PageNumberPagination):
@@ -494,18 +466,6 @@ class ListRefereesView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
 
-class CreateCompetitionCategoryView(generics.CreateAPIView):
-    queryset = CompetitionCategory.objects.all()
-    serializer_class = CompetitionCategorySerializer
-    permission_classes = [DjangoModelPermissions]
-
-
-class CreateAccommodationView(generics.CreateAPIView):
-    queryset = Accommodation.objects.all()
-    serializer_class = AccommodationSerializer
-    permission_classes = [DjangoModelPermissions]
-
-
 class OwnApplicationPagination(PageNumberPagination):
     """Pages of a referee's applications, so that long histories load in parts."""
 
@@ -525,7 +485,7 @@ class CreateListApplicationView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user.referee
-        return (
+        return with_has_invitation(
             Application.objects.filter(user=user)
             .select_related("competition__event__location")
             .order_by("-competition__start", "-pk")
@@ -535,34 +495,12 @@ class CreateListApplicationView(generics.ListCreateAPIView):
         return search_applications(queryset, self.request.query_params)
 
     def perform_create(self, serializer):
-        if serializer.is_valid():
-            if serializer.validated_data.get("user") != self.request.user.referee:
-                raise PermissionDenied(
-                    detail=_("You are not allowed to apply someone else.")
-                )
-            competition = serializer.validated_data["competition"]
-            if not can_apply(self.request.user, competition):
-                raise PermissionDenied(
-                    detail=_(
-                        "Only members of one of the competition's categories may apply."
-                    )
-                )
-            if not competition.registration_open():
-                raise ValidationError(
-                    {"competition": [_("Registration for this competition is closed.")]}
-                )
-            if not competition.is_eligible(self.request.user.referee):
-                raise ValidationError(
-                    {
-                        "competition": [
-                            _("You need at least the %(level)s license to apply.")
-                            % {"level": competition.minimum_level}
-                        ]
-                    }
-                )
-            serializer.save(user=self.request.user.referee)
-        else:
-            print(serializer.errors)
+        check_application(
+            self.request.user,
+            serializer.validated_data.get("user"),
+            serializer.validated_data["competition"],
+        )
+        serializer.save(user=self.request.user.referee)
 
 
 class DetailOwnApplicationView(generics.RetrieveUpdateAPIView):
@@ -753,11 +691,6 @@ class CompetitionInvitationEmailView(CompetitionInvitationView):
         )
 
 
-def may_manage_addresses(user, action) -> bool:
-    """Whether the user may add, change or delete public addresses."""
-    return is_admin(user) or user.has_perm(f"helper.{action}_address")
-
-
 class CreateAddressView(generics.CreateAPIView):
     """
     Create an address. By default it becomes the requester's personal
@@ -815,7 +748,13 @@ class AddressView(generics.RetrieveUpdateDestroyAPIView):
             if may_manage_addresses(self.request.user, action):
                 return address
             raise PermissionDenied(message)
-        if full_profile_users(self.request).filter(referee__address=address).exists():
+        if (
+            full_profile_users(
+                self.request.user, read_only=self.request.method in SAFE_METHODS
+            )
+            .filter(referee__address=address)
+            .exists()
+        ):
             return address
         # Don't reveal that the address exists.
         raise NotFound()
@@ -885,7 +824,9 @@ class ListExaminationsView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return Examination.objects.filter(candidate=user.referee)
+        return Examination.objects.filter(candidate=user.referee).select_related(
+            "grade__referee", "grade__event"
+        )
 
 
 class CanConfirmAttendance(BasePermission):
@@ -921,7 +862,9 @@ class CompetitionAttendanceView(APIView):
         return competition
 
     def get(self, request, *args, **kwargs):
-        return Response(attendance_overview(self.get_competition(), request.user))
+        return Response(
+            attendance.attendance_overview(self.get_competition(), request.user)
+        )
 
     def put(self, request, *args, **kwargs):
         competition = self.get_competition()
@@ -935,7 +878,7 @@ class CompetitionAttendanceView(APIView):
             )
         except attendance.AttendanceError as error:
             raise ValidationError({"referees": error.errors}) from error
-        data = attendance_overview(competition, request.user)
+        data = attendance.attendance_overview(competition, request.user)
         data["removed_grades"] = removed
         return Response(data)
 
@@ -958,7 +901,7 @@ class CompetitionGradesView(CompetitionAttendanceView):
             )
         except attendance.AttendanceError as error:
             raise ValidationError({"referees": error.errors}) from error
-        return Response(attendance_overview(competition, request.user))
+        return Response(attendance.attendance_overview(competition, request.user))
 
 
 class EventGradesView(generics.ListAPIView):

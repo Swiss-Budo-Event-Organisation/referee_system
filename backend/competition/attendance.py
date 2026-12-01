@@ -40,6 +40,7 @@ from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
 from referee.permissions import can_examine
+from referee.permissions import examinable_licenses
 
 Status = Application.Status
 Role = InvitedReferee.Role
@@ -345,3 +346,98 @@ def save_grade(event, referee, entry, user, may_admin) -> str | None:
     grade.admin_note = admin_note
     grade.save()
     return None
+
+
+def _exam_data(exam):
+    if exam is None:
+        return None
+    return {
+        "id": exam.pk,
+        "license": exam.license_id,
+        "license_name": exam.license.name,
+        "passed": exam.passed,
+    }
+
+
+def attendance_overview(competition, user):
+    """
+    What both steps of the attendance show: the competition and the
+    referees on the attendance list by surname (see
+    competition.attendance), with their attendance, their grade for the
+    event, the exam recorded for the competition and what the user may do.
+    """
+    # Imported here: competition.serializers imports this module.
+    from competition.serializers import GradeSerializer
+
+    event = competition.event
+    rows = attendance_rows(competition)
+    referee_ids = [row.referee.pk for row in rows]
+    event_grades = {
+        g.referee_id: g
+        for g in Grade.objects.filter(event=event, referee__in=referee_ids)
+        .select_related("event", "referee__user", "entered_by")
+        .prefetch_related("examinations__license")
+    }
+    exams = {
+        exam.candidate_id: exam
+        for exam in competition.examinations.select_related("license")
+    }
+    other_days = set(
+        Application.objects.filter(
+            competition__event=event,
+            user__in=referee_ids,
+            status=Application.Status.PARTICIPATED,
+        )
+        .exclude(competition=competition)
+        .values_list("user_id", flat=True)
+    )
+    context = {"user": user}
+    referees = []
+    for row in rows:
+        application = row.application
+        referee = row.referee
+        grade = event_grades.get(referee.pk)
+        referees.append(
+            {
+                "application": application.pk,
+                "referee": referee.pk,
+                "name": referee.name,
+                "role": row.role,
+                "role_display": row.role_display,
+                "invited": row.invited,
+                "status": application.status,
+                "status_display": str(application.get_status_display()),
+                "attendance": row.attendance,
+                "attended_other_day": referee.pk in other_days,
+                "can_grade": can_grade(user, event, referee),
+                "grade": (
+                    GradeSerializer(grade, context=context).data
+                    if grade is not None
+                    else None
+                ),
+                "exam": _exam_data(exams.get(referee.pk)),
+                "next_license": (
+                    license.pk
+                    if row.role == InvitedReferee.Role.EXAM_CANDIDATE
+                    and (license := next_license(referee)) is not None
+                    else None
+                ),
+            }
+        )
+    return {
+        "competition": {
+            "id": competition.pk,
+            "event": event.pk,
+            "event_name": event.name,
+            "start": competition.start,
+            "end": competition.start + competition.duration,
+            "days": event.competitions.count(),
+            "desired_level": competition.desired_level_id,
+        },
+        "can_edit_admin_note": can_edit_admin_note(user, event),
+        # The licenses whose exams the user may record.
+        "examinable_licenses": list(
+            examinable_licenses(user).values_list("pk", flat=True)
+        ),
+        "referees": referees,
+    }

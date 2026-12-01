@@ -11,6 +11,7 @@ from api.tests.helpers import make_user
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
+from competition.serializers import EventFormSerializer
 
 
 def member_of(username, *group_names, **kwargs):
@@ -124,6 +125,17 @@ class TestEditEvent(EventEditTestCase):
         response = self.save(data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(Competition.objects.get(pk=other.pk).event.name, "Other")
+
+    def test_days_are_checked_when_validating(self):
+        other = make_competition(make_event("Other"), self.admin.referee, ["Region 1"])
+        data = self.form_data()
+        data["competitions"][1]["id"] = other.pk
+        serializer = EventFormSerializer(self.event, data=data)
+        self.assertFalse(serializer.is_valid())
+        self.assertEqual(
+            [str(e) for e in serializer.errors["competitions"]],
+            ["A competition day does not belong to this event."],
+        )
 
     def test_admin_must_keep_one_of_the_categories(self):
         data = self.form_data()

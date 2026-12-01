@@ -29,7 +29,7 @@ services:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       # Healthy once migrations have run and runserver is listening.
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/admin/login/"]
@@ -69,7 +69,8 @@ services:
     image: postgres:18
     container_name: postgres-container
     ports:
-      - "5432:5432"
+      # Only reachable from this machine: the logins are fixed defaults.
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres
@@ -84,11 +85,17 @@ services:
       - postgres_data:/var/lib/postgresql
 
   redis:
-    image: "redis:alpine"
+    image: redis:8-alpine
     container_name: redis-container
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      # redis-cli exits with 0 even for an error reply such as LOADING.
+      test: ["CMD-SHELL", "[ \"$$(redis-cli ping)\" = PONG ]"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - redis_data:/data
 
@@ -100,7 +107,7 @@ services:
       app-backend:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   beat:
     <<: *backend
@@ -110,19 +117,19 @@ services:
       app-backend:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   flower:
     <<: *backend
     container_name: flower-container
     command: uv run --no-sync celery -A ref_sys flower --basic_auth=admin:admin
     ports:
-      - "5555:5555"
+      - "127.0.0.1:5555:5555"
     depends_on:
       app-backend:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   postgres_data:

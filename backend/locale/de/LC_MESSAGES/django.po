@@ -343,6 +343,15 @@ msgstr "Du darfst diesen Benutzer nicht verwalten."
 msgid "You cannot delete your own account here."
 msgstr "Du kannst dein eigenes Konto hier nicht löschen."
 
+#, python-format
+msgid ""
+"%(name)s cannot be deleted while inviting these competitions: "
+"%(competitions)s. Choose another invitor first."
+msgstr ""
+"%(name)s ist die einladende Person dieser Wettkämpfe und kann deshalb "
+"nicht gelöscht werden: %(competitions)s. Wähle zuerst eine andere "
+"einladende Person."
+
 msgid "You may not create events."
 msgstr "Du darfst keine Anlässe erstellen."
 

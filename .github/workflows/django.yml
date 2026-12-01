@@ -6,13 +6,17 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+  # Weekly, for the experimental Python version below.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
 
-# A newer push to the same branch or PR cancels the older run.
+# A newer push to the same branch or PR cancels the older run. The weekly
+# run on main doesn't cancel a push to main, or the other way round.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,6 +30,15 @@ jobs:
           version: "0.13.9"
           python-version: "3.13"
           enable-cache: true
+      - name: Install dependencies
+        # Fails if uv.lock is out of date, instead of uv run updating it.
+        working-directory: ./backend
+        run: uv sync --locked
+      - name: Cache the hook environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
       - name: Run all hooks
         working-directory: ./backend
         run: uv run pre-commit run --all-files --show-diff-on-failure
@@ -40,10 +53,9 @@ jobs:
         # 3.12 to 3.14, and the project requires at least 3.13.
         python-version: ["3.13", "3.14"]
         experimental: [false]
-        include:
-          # Not yet supported by Django 6.0; a failure here doesn't fail CI.
-          - python-version: "3.15"
-            experimental: true
+        # Not yet supported by Django 6.0, so only in the weekly run and when
+        # started by hand; a failure here doesn't fail CI.
+        include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"python-version":"3.15","experimental":true}]' || '[]') }}
     continue-on-error: ${{ matrix.experimental }}
     steps:
       - uses: actions/checkout@v7
@@ -55,9 +67,48 @@ jobs:
       - name: Install dependencies
         working-directory: ./backend
         run: uv sync --locked
+      - name: Check that the migrations match the models
+        working-directory: ./backend
+        run: uv run manage.py makemigrations --check --dry-run --settings=ref_sys.settings.test
       - name: Run tests
         # manage.py test uses ref_sys.settings.test (SQLite, no services).
         working-directory: ./backend
+        run: uv run manage.py test
+
+  backend-postgres:
+    name: Backend tests (Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Same image as docker-compose.yml and docker-compose.production.yml.
+        image: postgres:18
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0 # no moving v10 tag is published
+        with:
+          version: "0.13.9"
+          python-version: "3.13"
+          enable-cache: true
+      - name: Install dependencies
+        working-directory: ./backend
+        run: uv sync --locked
+      - name: Run tests
+        # The test settings use TEST_DATABASE_URL instead of SQLite. Django
+        # creates and drops the test_postgres database.
+        working-directory: ./backend
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
         run: uv run manage.py test
 
   frontend:
@@ -86,9 +137,93 @@ jobs:
   production-images:
     name: Production images
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.production.yml
+      COMPOSE_ENV_FILES: .env.prod
     steps:
       - uses: actions/checkout@v7
-      - name: Build production images
+      - name: Write a throwaway .env.prod
+        # Random values, only for the smoke test below. DOMAIN=localhost
+        # makes Caddy use its own local certificate authority.
         run: |
-          cp .env.prod.example .env.prod
-          docker compose -f docker-compose.production.yml build
+          {
+            echo "DOMAIN=localhost"
+            echo "SECRET_KEY=$(openssl rand -hex 32)"
+            echo "JWT_PRIVATE_KEY=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 | awk '{printf "%s\\n", $0}')"
+            echo "MFA_ENCRYPTION_KEYS=$(openssl rand -base64 32 | tr '+/' '-_')"
+            echo "ALTCHA_HMAC_KEY=$(openssl rand -hex 32)"
+            echo "POSTGRES_DB=referee"
+            echo "POSTGRES_USER=referee"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "EMAIL=consolemail://"
+            echo "DEFAULT_FROM_EMAIL=noreply@localhost"
+          } > .env.prod
+          # Compose reads the values of postgres and caddy from it (see the
+          # top of docker-compose.production.yml); so does the bake step.
+          cat .env.prod >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v4
+      - name: Build production images
+        # Builds the images of docker-compose.production.yml with the
+        # layers cached in the GitHub Actions cache, and loads them into
+        # Docker under the names compose uses. The other Django services
+        # share the django image.
+        uses: docker/bake-action@v7
+        with:
+          source: .
+          files: docker-compose.production.yml
+          targets: django,caddy
+          load: true
+          set: |
+            django.cache-from=type=gha,scope=production-django
+            django.cache-to=type=gha,scope=production-django,mode=max
+            caddy.cache-from=type=gha,scope=production-caddy
+            caddy.cache-to=type=gha,scope=production-caddy,mode=max
+      - name: Start the production stack
+        run: docker compose up -d --no-build
+      - name: Smoke test
+        run: |
+          # Wait for the migrations, Gunicorn and Caddy.
+          for attempt in $(seq 1 60); do
+            curl --silent --fail --insecure --output /dev/null https://localhost/api/user/challenge/ && break
+            if [ "$attempt" = 60 ]; then
+              echo "::error::The production stack did not answer within two minutes"
+              exit 1
+            fi
+            sleep 2
+          done
+
+          # expect STATUS URL [TEXT]: the response has that status and
+          # contains TEXT.
+          expect() {
+            local code
+            code=$(curl --silent --insecure --output response --write-out '%{http_code}' "$2")
+            if [ "$code" != "$1" ] || { [ -n "${3:-}" ] && ! grep --quiet --fixed-strings -- "$3" response; }; then
+              echo "::error::GET $2 answered $code, expected $1 with '$3'"
+              head --bytes 1000 response
+              exit 1
+            fi
+            echo "GET $2: $code"
+          }
+          expect 308 http://localhost/
+          expect 200 https://localhost/ '<div id="root">'
+          expect 200 https://localhost/events/2 '<div id="root">'
+          expect 200 https://localhost/api/user/challenge/ '"algorithm"'
+          expect 401 https://localhost/api/events/ '"detail"'
+          expect 200 https://localhost/admin/login/ 'csrfmiddlewaretoken'
+          expect 200 https://localhost/static/admin/css/base.css 'body'
+
+          running=$(docker compose ps --status running --services)
+          for service in django celeryworker celerybeat caddy postgres redis; do
+            if ! grep --quiet --line-regexp "$service" <<< "$running"; then
+              echo "::error::$service is not running"
+              exit 1
+            fi
+          done
+      - name: Show the containers and their logs
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color
+      - name: Stop the production stack
+        if: always()
+        run: docker compose down --volumes

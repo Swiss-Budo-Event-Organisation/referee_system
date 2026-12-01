@@ -2,7 +2,6 @@
 name = "referee-backend"
 version = "0.1.1"
 description = "Django backend for a referee registration system."
-readme = "README.md"
 license = {text ="GPLv3" }
 authors = [
     { name = "Florian Koch", email = "flkoch@dev.fkoch.ch" },
