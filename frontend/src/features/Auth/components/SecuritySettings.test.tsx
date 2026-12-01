@@ -103,7 +103,7 @@ describe("SecuritySettings", () => {
             "href",
             "otpauth://totp/Referee%20System:john?secret=JBSWY3DPEHPK3PXP",
         );
-        const code = screen.getByLabelText("Code");
+        const code = screen.getByLabelText(/^Code/);
         expect(code).toBeRequired();
         expect(code).toHaveAttribute("maxlength", "6");
         expect(code).toHaveAttribute("inputmode", "numeric");
@@ -159,7 +159,12 @@ describe("SecuritySettings", () => {
 
     it("explains the password rules", async () => {
         render(<SecuritySettings />);
-        expect(await screen.findByLabelText("New password")).toHaveAccessibleDescription(/At least 8 characters/);
+        expect(await screen.findByLabelText(/^New password/)).toHaveAccessibleDescription(/At least 8 characters/);
+        // Marked as required like every other form.
+        for (const label of [/^Current password/, /^New password/, /^Repeat the new password/]) {
+            expect(screen.getByLabelText(label)).toHaveAttribute("aria-required", "true");
+        }
+        expect(screen.getByText("Current password").querySelector('[title="Required"]')).toBeInTheDocument();
     });
 
     it("does not repeat the change when the confirmation is cancelled", async () => {
@@ -209,23 +214,23 @@ describe("SecuritySettings", () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.type(await screen.findByLabelText("Current password"), "old-Pa55word");
-        await user.type(screen.getByLabelText("New password"), "N3w-Pa55word!x");
-        await user.type(screen.getByLabelText("Repeat the new password"), "N3w-Pa55word!x");
+        await user.type(await screen.findByLabelText(/^Current password/), "old-Pa55word");
+        await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
+        await user.type(screen.getByLabelText(/^Repeat the new password/), "N3w-Pa55word!x");
         await user.click(screen.getByRole("button", { name: "Change password" }));
 
         expect(changePassword).toHaveBeenCalledWith("old-Pa55word", "N3w-Pa55word!x");
-        await waitFor(() => expect(screen.getByLabelText("Current password")).toHaveValue(""));
-        expect(screen.getByLabelText("New password")).toHaveValue("");
+        await waitFor(() => expect(screen.getByLabelText(/^Current password/)).toHaveValue(""));
+        expect(screen.getByLabelText(/^New password/)).toHaveValue("");
     });
 
     it("does not send new passwords that do not match", async () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.type(await screen.findByLabelText("Current password"), "old-Pa55word");
-        await user.type(screen.getByLabelText("New password"), "N3w-Pa55word!x");
-        await user.type(screen.getByLabelText("Repeat the new password"), "N3w-Pa55word!y");
+        await user.type(await screen.findByLabelText(/^Current password/), "old-Pa55word");
+        await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
+        await user.type(screen.getByLabelText(/^Repeat the new password/), "N3w-Pa55word!y");
         await user.click(screen.getByRole("button", { name: "Change password" }));
 
         expect(screen.getByText("The new passwords do not match.")).toBeInTheDocument();
@@ -246,14 +251,14 @@ describe("SecuritySettings", () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.type(await screen.findByLabelText("Current password"), "wrong");
-        await user.type(screen.getByLabelText("New password"), "N3w-Pa55word!x");
-        await user.type(screen.getByLabelText("Repeat the new password"), "N3w-Pa55word!x");
+        await user.type(await screen.findByLabelText(/^Current password/), "wrong");
+        await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
+        await user.type(screen.getByLabelText(/^Repeat the new password/), "N3w-Pa55word!x");
         await user.click(screen.getByRole("button", { name: "Change password" }));
 
         expect(await screen.findByText("Please type your current password.")).toBeInTheDocument();
-        expect(screen.getByLabelText("Current password")).toHaveClass("is-invalid");
+        expect(screen.getByLabelText(/^Current password/)).toHaveClass("is-invalid");
         // The form keeps what was typed, to correct it.
-        expect(screen.getByLabelText("New password")).toHaveValue("N3w-Pa55word!x");
+        expect(screen.getByLabelText(/^New password/)).toHaveValue("N3w-Pa55word!x");
     });
 });

@@ -32,7 +32,7 @@ import {
     validateEventForm,
 } from "../utils/EventForm";
 import CompetitionDayFields from "./CompetitionDayFields";
-import FormField from "./FormField";
+import FormField, { RequiredMark } from "./FormField";
 
 /** The label of a field, by its key in "events". */
 const label = (key: string) => i18n.t(`events:${key}` as "events:form.name");
@@ -311,10 +311,7 @@ function EventForm({ event }: Props) {
                     <fieldset className="mb-2">
                         <legend className="form-label fs-6 mb-2">
                             {t("form.location")}
-                            <span className="text-danger" aria-hidden="true">
-                                {" "}
-                                *
-                            </span>
+                            <RequiredMark />
                         </legend>
                         <Form.Check
                             inline

@@ -350,6 +350,10 @@ describe("EventForm", () => {
         renderAt(<EventForm />);
 
         expect(await screen.findByRole("combobox", { name: "Venue" })).toHaveAttribute("aria-required", "true");
+        // The legend has the same mark as the labels of required fields.
+        expect(
+            screen.getByRole("group", { name: /^Location/ }).querySelector('legend [title="Required"]'),
+        ).not.toBeNull();
         await user.click(screen.getByLabelText("New location"));
         expect(screen.getByLabelText(/^Street/)).toHaveAttribute("autocomplete", "address-line1");
         expect(screen.getByLabelText("Postal code")).toHaveAttribute("autocomplete", "postal-code");

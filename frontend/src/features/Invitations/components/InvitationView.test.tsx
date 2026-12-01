@@ -191,6 +191,11 @@ describe("InvitationView", () => {
         expect(router.state.location.pathname).toBe("/events/1");
     });
 
+    it("marks the subject as required", async () => {
+        renderView();
+        expect(await screen.findByLabelText(/^Subject/)).toHaveAttribute("aria-required", "true");
+    });
+
     it("keeps the role selectable and the remove buttons named", async () => {
         const user = userEvent.setup();
         renderView();

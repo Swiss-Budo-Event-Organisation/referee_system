@@ -135,6 +135,16 @@ describe("Managing users from the list", () => {
         expect(leaving()).toBe(true);
     });
 
+    it("marks the required fields", async () => {
+        const user = userEvent.setup();
+        renderList();
+        await user.click(await screen.findByRole("button", { name: "Edit Beat Keller" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Edit Beat Keller" }));
+        expect(await dialog.findByLabelText(/^Username/)).toHaveAttribute("aria-required", "true");
+        expect(dialog.getByLabelText(/^E-mail address/)).toHaveAttribute("aria-required", "true");
+        expect(dialog.getByLabelText("First name")).not.toHaveAttribute("aria-required");
+    });
+
     it("requires the e-mail address", async () => {
         const user = userEvent.setup();
         renderList();

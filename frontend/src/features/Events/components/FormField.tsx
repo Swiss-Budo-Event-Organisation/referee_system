@@ -52,9 +52,19 @@ function describe(children: ReactNode, aria: ControlProps): ReactNode {
     return done ? cloneElement(element, {}, inner) : element;
 }
 
+/** The mark of a required field, for labels and legends; screen readers get aria-required instead. */
+export function RequiredMark() {
+    const { t } = useTranslation();
+    return (
+        <span className="text-danger" aria-hidden="true" title={t("form.required")}>
+            {" "}
+            *
+        </span>
+    );
+}
+
 /** Label, control, help and error messages of one form field. */
 function FormField({ id, label, errors, required = false, md, help, children }: FormFieldProps) {
-    const { t } = useTranslation();
     const helpId = help ? `${id}-help` : undefined;
     const errorId = errors?.length ? `${id}-errors` : undefined;
     const control = describe(children, {
@@ -66,12 +76,7 @@ function FormField({ id, label, errors, required = false, md, help, children }: 
         <Form.Group as={Col} md={md} className="mb-3" controlId={id}>
             <Form.Label>
                 {label}
-                {required && (
-                    <span className="text-danger" aria-hidden="true" title={t("form.required")}>
-                        {" "}
-                        *
-                    </span>
-                )}
+                {required && <RequiredMark />}
             </Form.Label>
             {control}
             {help && (

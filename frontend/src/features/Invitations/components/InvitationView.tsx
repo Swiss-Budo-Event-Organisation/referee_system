@@ -11,6 +11,7 @@ import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import NotFound from "../../../pages/NotFound";
 import { useConfirm } from "../../../hooks/useConfirm";
+import FormField from "../../Events/components/FormField";
 import StatusBadge from "../../Events/components/StatusBadge";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
 import { RefereeOptionType } from "../../Events/utils/EventForm";
@@ -516,8 +517,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                             <h2 className="h6 mb-0 fw-bold">{t("view.email")}</h2>
                         </Card.Header>
                         <Card.Body>
-                            <Form.Group className="mb-3" controlId="invitation-subject">
-                                <Form.Label>{t("email.subject")}</Form.Label>
+                            <FormField id="invitation-subject" label={t("email.subject")} required>
                                 <Form.Control
                                     value={form.subject}
                                     maxLength={240}
@@ -525,7 +525,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                                     disabled={disabled}
                                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                                 />
-                            </Form.Group>
+                            </FormField>
                             <Form.Group className="mb-3" controlId="invitation-message">
                                 <Form.Label>{t("view.message")}</Form.Label>
                                 <Form.Control

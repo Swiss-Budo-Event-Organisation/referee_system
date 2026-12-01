@@ -27,6 +27,7 @@ import {
 import { createCredential, webauthnSupported } from "../../../lib/webauthn";
 import i18n, { locale } from "../../../i18n";
 import { passwordHelp } from "../../Accounts/utils/Accounts";
+import FormField from "../../Events/components/FormField";
 import { useReauth } from "../hooks/useReauth";
 
 function date(timestamp: number | null): string {
@@ -90,10 +91,13 @@ function Password() {
             <Card.Body>
                 <Form onSubmit={submit} noValidate>
                     {errors.other && <Alert variant="danger">{errors.other}</Alert>}
-                    <Form.Group className="mb-3">
-                        <Form.Label htmlFor="current-password">{t("security.password.current")}</Form.Label>
+                    <FormField
+                        id="current-password"
+                        label={t("security.password.current")}
+                        required
+                        errors={errors.current ? [errors.current] : undefined}
+                    >
                         <Form.Control
-                            id="current-password"
                             name="current_password"
                             type="password"
                             autoComplete="current-password"
@@ -101,29 +105,30 @@ function Password() {
                             disabled={busy}
                             isInvalid={Boolean(errors.current)}
                         />
-                        <Form.Control.Feedback type="invalid">{errors.current}</Form.Control.Feedback>
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                        <Form.Label htmlFor="new-password">{t("security.password.new")}</Form.Label>
+                    </FormField>
+                    <FormField
+                        id="new-password"
+                        label={t("security.password.new")}
+                        required
+                        help={passwordHelp()}
+                        errors={errors.new ? [errors.new] : undefined}
+                    >
                         <Form.Control
-                            id="new-password"
                             name="new_password"
                             type="password"
                             autoComplete="new-password"
                             required
                             disabled={busy}
                             isInvalid={Boolean(errors.new)}
-                            aria-describedby="new-password-help"
                         />
-                        <Form.Control.Feedback type="invalid">{errors.new}</Form.Control.Feedback>
-                        <Form.Text id="new-password-help" muted>
-                            {passwordHelp()}
-                        </Form.Text>
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                        <Form.Label htmlFor="repeat-password">{t("security.password.repeat")}</Form.Label>
+                    </FormField>
+                    <FormField
+                        id="repeat-password"
+                        label={t("security.password.repeat")}
+                        required
+                        errors={errors.repeat ? [errors.repeat] : undefined}
+                    >
                         <Form.Control
-                            id="repeat-password"
                             name="repeat_password"
                             type="password"
                             autoComplete="new-password"
@@ -131,8 +136,7 @@ function Password() {
                             disabled={busy}
                             isInvalid={Boolean(errors.repeat)}
                         />
-                        <Form.Control.Feedback type="invalid">{errors.repeat}</Form.Control.Feedback>
-                    </Form.Group>
+                    </FormField>
                     <p className="small text-body-secondary">{t("security.password.logsOut")}</p>
                     <SubmitButton busy={busy} busyLabel={t("security.password.changing")}>
                         {t("security.password.change")}
@@ -268,10 +272,8 @@ function AuthenticatorApp({
                             <CopyButton text={setup.secret} what={t("security.app.key")} />
                         </div>
                         {error && <Alert variant="danger">{error}</Alert>}
-                        <Form.Group className="mb-3">
-                            <Form.Label htmlFor="totp-code">{t("security.app.code")}</Form.Label>
+                        <FormField id="totp-code" label={t("security.app.code")} required>
                             <Form.Control
-                                id="totp-code"
                                 name="code"
                                 autoComplete="one-time-code"
                                 inputMode="numeric"
@@ -279,7 +281,7 @@ function AuthenticatorApp({
                                 required
                                 disabled={activating}
                             />
-                        </Form.Group>
+                        </FormField>
                         <div className="d-flex flex-wrap gap-2">
                             <Button variant="secondary" onClick={() => setSetup(null)} disabled={activating}>
                                 {t("common:actions.cancel")}
