@@ -9,6 +9,26 @@ $blue: rgba(0, 114, 188, 1);
 // Layout. The space the fixed navigation bar takes at the top of the page.
 $header-offset: 5rem;
 
+// Layers. The skip link stays above everything, including Bootstrap's toasts (1090).
+$zindex-skip-link: 1100;
+
+// Loading indicator: small in a field, medium in a line of text, large for a page or card.
+$loading-indicator-sizes: (
+    sm: 1rem,
+    md: 1.5rem,
+    lg: 3rem,
+);
+
+// Form controls in tables and short forms, so they keep a usable width on phones.
+$table-input-max-width: 7rem;
+$table-select-min-width: 7rem;
+$table-select-wide-min-width: 9rem;
+$form-narrow-max-width: 32rem;
+
+// Dropdown menus with a list to choose from: their height, and the indent of each level of a tree.
+$choice-menu-max-height: 18rem;
+$choice-level-indent: 1.25rem;
+
 // Application cards.
 $status-card-radius: 0.5rem;
 $status-card-border-width: 3px;

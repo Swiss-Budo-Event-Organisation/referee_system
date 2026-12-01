@@ -22,7 +22,7 @@ function InvitationContent({ invitation }: { invitation: ReceivedInvitationType 
                     {t("invitation.update")}
                 </Alert>
             )}
-            {invitation.message && <p style={{ whiteSpace: "pre-line" }}>{invitation.message}</p>}
+            {invitation.message && <p className="text-pre-line">{invitation.message}</p>}
             <h3 className="h6 mb-1">{invitation.event_name}</h3>
             <dl className="row small mb-3">
                 <dt className="col-3 fw-normal text-body-secondary">{t("accounts:exams.date")}</dt>

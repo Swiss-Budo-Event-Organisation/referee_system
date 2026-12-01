@@ -20,13 +20,13 @@ function EventGrade({ grade }: { grade: GradeType }) {
             {grade.feedback_note && (
                 <div className="small mt-1">
                     <span className="fw-semibold">{t("grade.feedbackNote")}</span>{" "}
-                    <span style={{ whiteSpace: "pre-line" }}>{grade.feedback_note}</span>
+                    <span className="text-pre-line">{grade.feedback_note}</span>
                 </div>
             )}
             {grade.personal_note !== undefined && grade.personal_note !== "" && (
                 <div className="small mt-1">
                     <span className="fw-semibold">{t("grade.yourPersonalNote")}</span>{" "}
-                    <span style={{ whiteSpace: "pre-line" }}>{grade.personal_note}</span>
+                    <span className="text-pre-line">{grade.personal_note}</span>
                 </div>
             )}
             {grade.can_edit_admin_note && (

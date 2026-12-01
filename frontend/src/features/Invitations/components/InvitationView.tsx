@@ -131,7 +131,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                 {selected ? (
                                     <Form.Select
                                         size="sm"
-                                        style={{ minWidth: "8rem" }}
+                                        className="table-select-wide"
                                         aria-label={t("table.roleOf", { name })}
                                         value={roleOf(form, referee) ?? "referee"}
                                         disabled={disabled || !selectable}

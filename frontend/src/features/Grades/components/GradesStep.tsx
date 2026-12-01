@@ -76,7 +76,7 @@ function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
                 size="sm"
                 inputMode="decimal"
                 autoComplete="off"
-                style={{ maxWidth: "7rem" }}
+                className="table-input"
                 placeholder={`${MIN_GRADE}–${MAX_GRADE}`}
                 aria-label={t("step.gradeOf", { name: row.name })}
                 aria-keyshortcuts="Alt+N"
@@ -150,7 +150,7 @@ function CandidateRow(props: RowProps) {
                 {examiner ? (
                     <Form.Select
                         size="sm"
-                        style={{ minWidth: "7rem" }}
+                        className="table-select"
                         aria-label={t("step.examResultOf", { name: row.name })}
                         aria-keyshortcuts="Alt+N"
                         value={entry.exam.result}

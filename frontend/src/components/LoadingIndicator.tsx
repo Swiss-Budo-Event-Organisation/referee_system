@@ -3,13 +3,14 @@ import { Spinner } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 type Props = {
-    size?: string;
+    /** sm in a field, md in a line of text, lg (the default) for a page or card; see _tokens.scss. */
+    size?: "sm" | "md" | "lg";
     center?: boolean;
     /** Milliseconds to wait before showing it, so fast loads do not flash a spinner. */
     delay?: number;
 };
 
-function LoadingIndicator({ size = "3rem", center = true, delay = center ? 200 : 0 }: Props) {
+function LoadingIndicator({ size = "lg", center = true, delay = center ? 200 : 0 }: Props) {
     const { t } = useTranslation();
     const [visible, setVisible] = useState(delay === 0);
     useEffect(() => {
@@ -18,12 +19,7 @@ function LoadingIndicator({ size = "3rem", center = true, delay = center ? 200 :
         return () => clearTimeout(timer);
     }, [delay]);
     const spinner = (
-        <Spinner
-            animation="border"
-            role="status"
-            style={{ width: size, height: size }}
-            className={visible ? undefined : "invisible"}
-        >
+        <Spinner animation="border" role="status" className={`loading-indicator-${size}${visible ? "" : " invisible"}`}>
             <span className="visually-hidden">{t("loading")}</span>
         </Spinner>
     );

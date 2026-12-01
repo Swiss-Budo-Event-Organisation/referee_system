@@ -1,4 +1,4 @@
-import { KeyboardEvent, useState } from "react";
+import { CSSProperties, KeyboardEvent, useState } from "react";
 import { Dropdown, Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
@@ -100,7 +100,7 @@ function MultiSelectDropdown({
                     {t("form.required")}
                 </span>
             )}
-            <Dropdown.Menu className="w-100 pt-0 shadow" style={{ maxHeight: "18rem", overflowY: "auto" }}>
+            <Dropdown.Menu className="w-100 pt-0 shadow choice-menu">
                 <div className="p-2 border-bottom sticky-top bg-body">
                     <Form.Control
                         type="search"
@@ -134,7 +134,9 @@ function MultiSelectDropdown({
                                 className={`bi bi-check-lg text-success me-2${checked ? "" : " invisible"}`}
                                 aria-hidden="true"
                             />
-                            <span style={{ paddingLeft: `${(option.level ?? 0) * 1.25}rem` }}>{option.label}</span>
+                            <span className="choice-level" style={{ "--level": option.level ?? 0 } as CSSProperties}>
+                                {option.label}
+                            </span>
                         </Dropdown.Item>
                     );
                 })}

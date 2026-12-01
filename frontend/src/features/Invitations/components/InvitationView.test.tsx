@@ -156,7 +156,7 @@ describe("InvitationView", () => {
         renderView();
         await user.selectOptions(await screen.findByLabelText("Add a referee who did not apply"), "John Doe");
         await user.click(screen.getByRole("button", { name: "Add" }));
-        expect(screen.getByRole("combobox", { name: "Role of John Doe" }).style.minWidth).toBe("8rem");
+        expect(screen.getByRole("combobox", { name: "Role of John Doe" })).toHaveClass("table-select-wide");
         expect(screen.getByRole("button", { name: "Remove John Doe" })).toHaveClass("px-2", "py-1");
         await expectNoAxeViolations();
     });
