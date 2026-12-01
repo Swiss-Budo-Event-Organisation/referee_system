@@ -35,7 +35,9 @@ from competition.invitations import cancel_application
 from competition.invitations import current_invitation
 from competition.invitations import email_text
 from competition.invitations import invitation_email_text
+from competition.invitations import invitation_overview
 from competition.invitations import missing_emails
+from competition.invitations import received_invitation
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.invitations import users_invited_by
@@ -68,9 +70,6 @@ from competition.serializers import GradesFormSerializer
 from competition.serializers import InvitationFormSerializer
 from competition.serializers import OwnApplicationSerializer
 from competition.serializers import PastEventSerializer
-from competition.serializers import attendance_overview
-from competition.serializers import invitation_overview
-from competition.serializers import received_invitation
 from helper.models import Address
 from helper.models import Location
 from helper.serializers import AddressSerializer
@@ -893,7 +892,9 @@ class CompetitionAttendanceView(APIView):
         return competition
 
     def get(self, request, *args, **kwargs):
-        return Response(attendance_overview(self.get_competition(), request.user))
+        return Response(
+            attendance.attendance_overview(self.get_competition(), request.user)
+        )
 
     def put(self, request, *args, **kwargs):
         competition = self.get_competition()
@@ -907,7 +908,7 @@ class CompetitionAttendanceView(APIView):
             )
         except attendance.AttendanceError as error:
             raise ValidationError({"referees": error.errors}) from error
-        data = attendance_overview(competition, request.user)
+        data = attendance.attendance_overview(competition, request.user)
         data["removed_grades"] = removed
         return Response(data)
 
@@ -930,7 +931,7 @@ class CompetitionGradesView(CompetitionAttendanceView):
             )
         except attendance.AttendanceError as error:
             raise ValidationError({"referees": error.errors}) from error
-        return Response(attendance_overview(competition, request.user))
+        return Response(attendance.attendance_overview(competition, request.user))
 
 
 class EventGradesView(generics.ListAPIView):
