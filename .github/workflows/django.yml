@@ -91,4 +91,4 @@ jobs:
       - name: Build production images
         run: |
           cp .env.prod.example .env.prod
-          docker compose -f docker-compose.production.yml build
+          docker compose --env-file .env.prod -f docker-compose.production.yml build

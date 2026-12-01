@@ -1,5 +1,9 @@
-# Production stack. All settings are read from .env.prod:
-#   docker compose -f docker-compose.production.yml up -d --build
+# Production stack. All settings are read from .env.prod, which has to be
+# passed with --env-file to every command:
+#   docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
+# The Django containers get the whole file. Postgres and Caddy only get the
+# variables they need, so they never see SECRET_KEY, JWT_PRIVATE_KEY or the
+# SMTP password.
 name: referee-system-production
 
 x-django: &django
@@ -15,7 +19,7 @@ x-django: &django
     postgres:
       condition: service_healthy
     redis:
-      condition: service_started
+      condition: service_healthy
 
 services:
   # Runs the migrations once, then exits. The other services wait for it.
@@ -30,6 +34,23 @@ services:
       <<: *django-depends-on
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      # Gunicorn answers. The Host and X-Forwarded-Proto headers are the ones
+      # Caddy sends, so ALLOWED_HOSTS and the HTTPS redirect let it through.
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request;
+          urllib.request.urlopen(urllib.request.Request(
+          "http://127.0.0.1:8000/admin/login/",
+          headers={"Host": os.environ["DOMAIN"], "X-Forwarded-Proto": "https"}),
+          timeout=4)
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   celeryworker:
     <<: *django
@@ -59,7 +80,10 @@ services:
   postgres:
     image: postgres:18
     restart: unless-stopped
-    env_file: .env.prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB?run docker compose with --env-file .env.prod}
+      POSTGRES_USER: ${POSTGRES_USER?run docker compose with --env-file .env.prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD?run docker compose with --env-file .env.prod}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -71,6 +95,12 @@ services:
   redis:
     image: redis:8-alpine
     restart: unless-stopped
+    healthcheck:
+      # redis-cli exits with 0 even for an error reply such as LOADING.
+      test: ["CMD-SHELL", "[ \"$$(redis-cli ping)\" = PONG ]"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - redis_data:/data
 
@@ -82,7 +112,9 @@ services:
         caddy: ./compose/production/caddy
     image: referee-system-production-caddy
     restart: unless-stopped
-    env_file: .env.prod
+    environment:
+      # The only variable the Caddyfile reads.
+      DOMAIN: ${DOMAIN?run docker compose with --env-file .env.prod}
     ports:
       - "80:80"
       - "443:443"
@@ -91,7 +123,8 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - django
+      django:
+        condition: service_healthy
 
 volumes:
   postgres_data:
