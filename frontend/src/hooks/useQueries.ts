@@ -1,5 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAddress, getLicenses } from "../lib/requests";
+import { getAddress, getLicenses, getReferees } from "../lib/requests";
+
+/** Every referee, to pick them in a form. */
+export function useRefereesQuery(enabled: boolean = true) {
+    return useQuery({
+        queryKey: ["referees"],
+        queryFn: (obj) => getReferees(obj.signal),
+        enabled,
+        staleTime: 1000 * 60 * 10,
+        gcTime: 1000 * 60 * 30,
+    });
+}
 
 export function useLicenseQuery() {
     return useQuery({

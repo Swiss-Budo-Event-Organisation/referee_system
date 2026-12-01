@@ -12,8 +12,8 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import { ConfirmModal } from "../../../components/ConfirmModal";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { useLicenseQuery } from "../../../hooks/useQueries";
-import { useCategoriesQuery, useLocationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
+import { useLicenseQuery, useRefereesQuery } from "../../../hooks/useQueries";
+import { useCategoriesQuery, useLocationsQuery } from "../hooks/useEventFormQueries";
 import {
     buildEventPayload,
     CompetitionDayForm,

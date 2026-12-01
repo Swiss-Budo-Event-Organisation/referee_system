@@ -52,7 +52,6 @@ export type EventFormErrors = {
 };
 
 export type CategoryType = { id: number; name: string; parent: number | null };
-export type RefereeOptionType = { id: number; name: string; /** Id of the referee's user. */ user?: number };
 
 let nextKey = 1;
 
@@ -434,10 +433,6 @@ export async function getLocations(signal: AbortSignal) {
 
 export async function getCategories(signal: AbortSignal) {
     return getRequest("/api/categories/", signal);
-}
-
-export async function getReferees(signal: AbortSignal) {
-    return getRequest("/api/referees/", signal);
 }
 
 export async function getEditableEvent(pk: number, signal: AbortSignal): Promise<EditableEventType> {

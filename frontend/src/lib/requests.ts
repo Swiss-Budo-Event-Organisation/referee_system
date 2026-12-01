@@ -17,3 +17,7 @@ export async function updateAddress(pk: number, data: Partial<AddressType>) {
 export async function getLicenses(signal: AbortSignal) {
     return getRequest("api/licenses/", signal);
 }
+
+export async function getReferees(signal: AbortSignal) {
+    return getRequest("/api/referees/", signal);
+}

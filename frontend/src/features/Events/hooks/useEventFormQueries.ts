@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getCategories, getEditableEvent, getEventApplications, getLocations, getReferees } from "../utils/EventForm";
+import { getCategories, getEditableEvent, getEventApplications, getLocations } from "../utils/EventForm";
 
 const cache = { staleTime: 1000 * 60 * 10, gcTime: 1000 * 60 * 30 };
 
@@ -9,10 +9,6 @@ export function useLocationsQuery() {
 
 export function useCategoriesQuery() {
     return useQuery({ queryKey: ["categories"], queryFn: (obj) => getCategories(obj.signal), ...cache });
-}
-
-export function useRefereesQuery(enabled: boolean = true) {
-    return useQuery({ queryKey: ["referees"], queryFn: (obj) => getReferees(obj.signal), enabled, ...cache });
 }
 
 export function useEditableEventQuery(pk: number) {

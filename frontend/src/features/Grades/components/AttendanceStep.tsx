@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
-import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
-import { RefereeOptionType } from "../../Events/utils/EventForm";
+import { useRefereesQuery } from "../../../hooks/useQueries";
+import { RefereeOptionType } from "../../../lib/types";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useSaveAttendanceMutation } from "../hooks/useGradeQueries";
 import {

@@ -7,13 +7,14 @@ import { toast } from "react-toastify";
 import i18n from "../../../i18n";
 import api from "../../../lib/api";
 import { extractDay } from "../../../lib/helper";
-import { CompetitionType } from "../../../lib/types";
+import { CompetitionType, RefereeOptionType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { ConfirmModal } from "../../../components/ConfirmModal";
 import { useConfirm } from "../../../hooks/useConfirm";
-import { useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
-import { EventApplicationType, RefereeOptionType } from "../utils/EventForm";
-import { useIsStaff } from "../../Profile/hooks/useUserQueries";
+import { useEventApplicationsQuery } from "../hooks/useEventFormQueries";
+import { useRefereesQuery } from "../../../hooks/useQueries";
+import { EventApplicationType } from "../utils/EventForm";
+import { useIsStaff } from "../../../hooks/usePermissions";
 import StatusBadge from "../../../components/StatusBadge";
 
 function errorMessages(error: unknown, fallback = i18n.t("events:applications.addFailed")): string[] {

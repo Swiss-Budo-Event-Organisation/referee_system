@@ -1,10 +1,8 @@
 import { Button, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { formatDate, license } from "../../../lib/helper";
-import { AddressType, ExamType } from "../../../lib/types";
-import { useAddressQuery, useLicenseQuery } from "../../../hooks/useQueries";
-import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
-import { RefereeOptionType } from "../../Events/utils/EventForm";
+import { AddressType, ExamType, RefereeOptionType } from "../../../lib/types";
+import { useAddressQuery, useLicenseQuery, useRefereesQuery } from "../../../hooks/useQueries";
 
 function formatAddress(address: AddressType): string {
     const street = [address.street, address.house_number].filter(Boolean).join(" ");
