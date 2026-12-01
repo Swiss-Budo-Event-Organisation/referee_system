@@ -1,0 +1,51 @@
+# Weekly update pull requests. Minor and patch updates come grouped in one
+# pull request per ecosystem; each major update gets its own.
+version: 2
+
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Base images of the Dockerfiles.
+  - package-ecosystem: docker
+    directories:
+      - /backend
+      - /frontend
+      - /compose/production/caddy
+      - /compose/production/django
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Images of the services in docker-compose.yml and
+  # docker-compose.production.yml (Postgres, Redis).
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

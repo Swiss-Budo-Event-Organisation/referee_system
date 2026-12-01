@@ -5,6 +5,7 @@ Settings for the test suite: fast, self-contained and with no outside services.
 """
 
 from .base import *  # noqa: F403
+from .base import env
 
 # Core
 # ------------------------------------------------------------------------------
@@ -19,13 +20,12 @@ FRONTEND_URL = "http://frontend.test"
 # Database
 # ------------------------------------------------------------------------------
 # SQLite test databases are created in memory, so no Postgres is needed.
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": ":memory:",
-        "ATOMIC_REQUESTS": True,
-    }
-}
+# To run the tests on Postgres instead, as CI also does, set TEST_DATABASE_URL,
+# e.g. postgres://postgres:postgres@localhost:5432/postgres; Django creates
+# and drops a separate test_<name> database. DATABASE_URL is ignored here, so
+# the tests in the local containers still use SQLite.
+DATABASES = {"default": env.db("TEST_DATABASE_URL", default="sqlite://:memory:")}
+DATABASES["default"]["ATOMIC_REQUESTS"] = True
 
 # Authentication and passwords
 # ------------------------------------------------------------------------------

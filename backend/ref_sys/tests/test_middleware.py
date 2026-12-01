@@ -2,6 +2,9 @@
 Middleware and settings behaviour that package upgrades could change silently.
 """
 
+import os
+
+import environ
 from django import forms
 from django.conf import settings
 from django.test import TestCase
@@ -48,8 +51,13 @@ class TestMiddleware(APITestCase):
 class TestSettings(TestCase):
     def test_test_settings_are_used(self):
         self.assertEqual(settings.SETTINGS_MODULE, "ref_sys.settings.test")
+        # SQLite in memory, unless TEST_DATABASE_URL picks another database
+        # (CI runs the tests on Postgres, too). Never the DATABASE_URL of the
+        # local containers.
+        test_database_url = os.environ.get("TEST_DATABASE_URL", "sqlite://:memory:")
         self.assertEqual(
-            settings.DATABASES["default"]["ENGINE"], "django.db.backends.sqlite3"
+            settings.DATABASES["default"]["ENGINE"],
+            environ.Env.db_url_config(test_database_url)["ENGINE"],
         )
         self.assertEqual(
             settings.EMAIL_BACKEND, "django.core.mail.backends.locmem.EmailBackend"
