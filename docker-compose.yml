@@ -29,7 +29,7 @@ services:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       # Healthy once migrations have run and runserver is listening.
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/admin/login/"]
@@ -89,6 +89,12 @@ services:
     restart: unless-stopped
     ports:
       - "6379:6379"
+    healthcheck:
+      # redis-cli exits with 0 even for an error reply such as LOADING.
+      test: ["CMD-SHELL", "[ \"$$(redis-cli ping)\" = PONG ]"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - redis_data:/data
 
@@ -100,7 +106,7 @@ services:
       app-backend:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   beat:
     <<: *backend
@@ -110,7 +116,7 @@ services:
       app-backend:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   flower:
     <<: *backend
@@ -122,7 +128,7 @@ services:
       app-backend:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   postgres_data:

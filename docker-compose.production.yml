@@ -19,7 +19,7 @@ x-django: &django
     postgres:
       condition: service_healthy
     redis:
-      condition: service_started
+      condition: service_healthy
 
 services:
   # Runs the migrations once, then exits. The other services wait for it.
@@ -34,6 +34,23 @@ services:
       <<: *django-depends-on
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      # Gunicorn answers. The Host and X-Forwarded-Proto headers are the ones
+      # Caddy sends, so ALLOWED_HOSTS and the HTTPS redirect let it through.
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request;
+          urllib.request.urlopen(urllib.request.Request(
+          "http://127.0.0.1:8000/admin/login/",
+          headers={"Host": os.environ["DOMAIN"], "X-Forwarded-Proto": "https"}),
+          timeout=4)
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   celeryworker:
     <<: *django
@@ -78,6 +95,12 @@ services:
   redis:
     image: redis:8-alpine
     restart: unless-stopped
+    healthcheck:
+      # redis-cli exits with 0 even for an error reply such as LOADING.
+      test: ["CMD-SHELL", "[ \"$$(redis-cli ping)\" = PONG ]"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - redis_data:/data
 
@@ -100,7 +123,8 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - django
+      django:
+        condition: service_healthy
 
 volumes:
   postgres_data:
