@@ -371,7 +371,7 @@ class ListEventsView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
 
-class ListFurtureEventsView(generics.ListAPIView):
+class ListFutureEventsView(generics.ListAPIView):
     serializer_class = EventSerializer
     permission_classes = [IsAuthenticated]
 

@@ -41,7 +41,7 @@ from api.views import GradeDetailView
 from api.views import ListCompetitionCategoriesView
 from api.views import ListEventsView
 from api.views import ListExaminationsView
-from api.views import ListFurtureEventsView
+from api.views import ListFutureEventsView
 from api.views import ListLicenseView
 from api.views import ListLocationsView
 from api.views import ListPastEventsView
@@ -99,7 +99,7 @@ urlpatterns = [
         CreateEventWithCompetitionsView.as_view(),
         name="event-create",
     ),
-    path("events/future/", ListFurtureEventsView.as_view(), name="event-list-future"),
+    path("events/future/", ListFutureEventsView.as_view(), name="event-list-future"),
     path("events/past/", ListPastEventsView.as_view(), name="event-list-past"),
     path("events/<int:pk>/", DetailEventView.as_view(), name="event-detail"),
     path(
