@@ -1,7 +1,7 @@
 import { FormEvent, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Modal, Row } from "react-bootstrap";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import { useTranslation } from "react-i18next";
 import type { Language } from "../../../i18n";
 import { toast } from "react-toastify";
@@ -10,7 +10,7 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
-import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useManagedUserQuery } from "../hooks/useUserProfilesQuery";
 import LanguageOptions from "./LanguageOptions";
 import SecuritySection from "./SecuritySection";

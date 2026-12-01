@@ -32,7 +32,7 @@ import {
     validateEventForm,
 } from "../utils/EventForm";
 import CompetitionDayFields from "./CompetitionDayFields";
-import FormField, { RequiredMark } from "./FormField";
+import FormField, { RequiredMark } from "../../../components/FormField";
 
 /** The label of a field, by its key in "events". */
 const label = (key: string) => i18n.t(`events:${key}` as "events:form.name");

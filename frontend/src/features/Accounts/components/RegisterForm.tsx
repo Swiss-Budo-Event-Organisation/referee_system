@@ -2,7 +2,7 @@ import { FormEvent, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import BotCheck from "../../../components/BotCheck";
 import Honeypot from "../../../components/Honeypot";
 import SubmitButton from "../../../components/SubmitButton";

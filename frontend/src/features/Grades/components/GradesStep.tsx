@@ -8,7 +8,7 @@ import { useConfirm } from "../../../hooks/useConfirm";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { license } from "../../../lib/helper";
 import { LicenseType } from "../../../lib/types";
-import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useSaveGradesMutation } from "../hooks/useGradeQueries";
 import {
     attendedRows,

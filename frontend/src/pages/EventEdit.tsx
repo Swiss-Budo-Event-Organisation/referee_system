@@ -7,7 +7,7 @@ import LoadingIndicator from "../components/LoadingIndicator";
 import EventApplications from "../features/Events/components/EventApplications";
 import EventForm from "../features/Events/components/EventForm";
 import { useEditableEventQuery } from "../features/Events/hooks/useEventFormQueries";
-import NotFound from "./NotFound";
+import NotFound from "../components/NotFound";
 
 function EventEditor({ pk }: { pk: number }) {
     const { t } = useTranslation(["common", "events"]);

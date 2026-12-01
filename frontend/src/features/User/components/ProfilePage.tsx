@@ -15,7 +15,7 @@ import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
 import { FieldErrors, notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
-import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 
 /** The label of a profile field, e.g. "First name". */
 const label = (name: string) => i18n.t(`common:fields.${name}` as "common:fields.first_name");

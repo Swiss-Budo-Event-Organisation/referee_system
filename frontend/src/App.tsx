@@ -25,7 +25,7 @@ const EventDetails = lazy(() => import("./pages/EventDetails"));
 const Login = lazy(() => import("./pages/Login"));
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const PastEvents = lazy(() => import("./pages/PastEvents"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const NotFound = lazy(() => import("./components/NotFound"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const PendingAccounts = lazy(() => import("./pages/PendingAccounts"));
 const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));

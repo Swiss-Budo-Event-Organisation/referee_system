@@ -28,7 +28,7 @@ import { createCredential, webauthnSupported } from "../../../lib/webauthn";
 import i18n from "../../../i18n";
 import { formatDate } from "../../../lib/helper";
 import { passwordHelp } from "../../Accounts/utils/Accounts";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import { useReauth } from "../hooks/useReauth";
 
 function date(timestamp: number | null): string {

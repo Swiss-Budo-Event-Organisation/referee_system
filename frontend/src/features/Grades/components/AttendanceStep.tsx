@@ -7,7 +7,7 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
 import { RefereeOptionType } from "../../Events/utils/EventForm";
-import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useSaveAttendanceMutation } from "../hooks/useGradeQueries";
 import {
     ATTENDANCE_OPTIONS,

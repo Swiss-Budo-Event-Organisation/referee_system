@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";

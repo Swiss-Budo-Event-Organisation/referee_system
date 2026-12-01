@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useContext } from "react";
-import NotFound from "./NotFound";
+import NotFound from "../components/NotFound";
 import ProfilePage from "../features/User/components/ProfilePage";
 import { UserContext } from "../layouts/UserContext";
 

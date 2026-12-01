@@ -13,9 +13,9 @@ import { useCategoriesQuery, useEventApplicationsQuery, useRefereesQuery } from 
 import { useEventQuery } from "../hooks/useEventsQueries";
 import { registrationClosedReason } from "../utils/Competition";
 import { CategoryType, durationMinutes, EventApplicationType, RefereeOptionType } from "../utils/EventForm";
-import NotFound from "../../../pages/NotFound";
+import NotFound from "../../../components/NotFound";
 import EventSummary from "./EventSummary";
-import StatusBadge from "./StatusBadge";
+import StatusBadge from "../../../components/StatusBadge";
 
 function ApplicationStatus({ application }: { application: EventApplicationType }) {
     return <StatusBadge status={application.status} label={application.status_display} />;

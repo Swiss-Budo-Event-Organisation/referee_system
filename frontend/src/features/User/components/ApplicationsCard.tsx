@@ -7,7 +7,7 @@ import { ApplicationType, CompetitionOverviewType } from "../../../lib/types";
 import { extractDay, extractTime, formattedDateRange } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { LocationAddress } from "../../../components/Location";
-import StatusBadge from "../../Events/components/StatusBadge";
+import StatusBadge from "../../../components/StatusBadge";
 import WithdrawButton from "../../Events/components/WithdrawButton";
 import { applicationStatusClass, applicationStatusInfo } from "../../Events/utils/Application";
 import { useApplicationQuery } from "../hooks/useUserQueries";

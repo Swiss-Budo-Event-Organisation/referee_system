@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
@@ -16,7 +16,7 @@ import HeldExamsFields from "../../Accounts/components/HeldExamsFields";
 import LanguageOptions from "./LanguageOptions";
 import { ExamRow, examsIncomplete, heldExaminations } from "../../Accounts/utils/HeldExams";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
-import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useHasPermission } from "../../User/hooks/useUserQueries";
 import { ADD_USERS, createUser, getCreateUserOptions, NewUserData } from "../utils/Users";
 

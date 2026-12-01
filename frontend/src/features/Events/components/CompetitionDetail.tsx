@@ -10,7 +10,7 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { applyErrorMessages, applyForCompetition, registrationClosedReason } from "../utils/Competition";
 import ListGroupItemIfLargerNumber from "./ListGroupItem";
-import StatusBadge from "./StatusBadge";
+import StatusBadge from "../../../components/StatusBadge";
 import WithdrawButton from "./WithdrawButton";
 
 function LicenseItem({ competition }: { competition: CompetitionType }) {

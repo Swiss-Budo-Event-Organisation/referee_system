@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useBlocker } from "react-router-dom";
-import i18n from "../../../i18n";
-import { ConfirmOptions } from "../../../components/ConfirmModal";
-import { Choice } from "../../../hooks/useConfirm";
+import i18n from "../i18n/index";
+import { ConfirmOptions } from "../components/ConfirmModal";
+import { Choice } from "./useConfirm";
 
 /**
  * Offers to save before leaving: `label` names the button for the page

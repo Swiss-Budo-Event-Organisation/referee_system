@@ -14,7 +14,7 @@ import {
     nowLocal,
     RefereeOptionType,
 } from "../utils/EventForm";
-import FormField from "./FormField";
+import FormField from "../../../components/FormField";
 
 type Options = {
     categories: CategoryType[];

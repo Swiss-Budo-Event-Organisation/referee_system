@@ -8,7 +8,7 @@ import { CompetitionType } from "../../../lib/types";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useEventQuery } from "../hooks/useEventsQueries";
-import NotFound from "../../../pages/NotFound";
+import NotFound from "../../../components/NotFound";
 import EventSummary from "./EventSummary";
 import EventGrades from "../../Grades/components/EventGrades";
 

@@ -9,14 +9,14 @@ import api from "../../../lib/api";
 import { extractDay, formatDateTime, formatTimeRange } from "../../../lib/helper";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import NotFound from "../../../pages/NotFound";
+import NotFound from "../../../components/NotFound";
 import { useConfirm } from "../../../hooks/useConfirm";
-import FormField from "../../Events/components/FormField";
-import StatusBadge from "../../Events/components/StatusBadge";
+import FormField from "../../../components/FormField";
+import StatusBadge from "../../../components/StatusBadge";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
 import { RefereeOptionType } from "../../Events/utils/EventForm";
 import { useInvitationEmailMutation, useInvitationQuery, useMarkSentMutation } from "../hooks/useInvitationQueries";
-import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import EmailModal, { EmailState } from "./EmailModal";
 import {
     addCopyEmail,

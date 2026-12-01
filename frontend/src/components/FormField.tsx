@@ -1,7 +1,7 @@
 import { Children, cloneElement, isValidElement, ReactElement, ReactNode } from "react";
 import { Col, Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
+import MultiSelectDropdown from "./MultiSelectDropdown";
 
 type FormFieldProps = {
     id: string;

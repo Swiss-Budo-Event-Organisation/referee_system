@@ -3,7 +3,7 @@ import { Alert, Button, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import i18n from "../../../i18n";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import CollapsibleCard from "../../../components/CollapsibleCard";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";

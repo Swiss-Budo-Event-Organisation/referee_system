@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import NotFound from "./NotFound";
+import NotFound from "../components/NotFound";
 import EventDetailRender from "../features/Events/components/EventDetail";
 
 function EventPage() {

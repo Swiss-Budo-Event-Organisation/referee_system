@@ -2,7 +2,7 @@ import { FormEvent, useState } from "react";
 import { Alert, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import FormField from "../../Events/components/FormField";
+import FormField from "../../../components/FormField";
 import SubmitButton from "../../../components/SubmitButton";
 import { errorMessage, requestPasswordReset, resetPassword } from "../../../lib/allauth";
 import { passwordHelp } from "../../Accounts/utils/Accounts";

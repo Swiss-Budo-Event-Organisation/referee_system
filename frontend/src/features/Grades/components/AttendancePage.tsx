@@ -6,7 +6,7 @@ import { isAxiosError } from "axios";
 import { extractDay } from "../../../lib/helper";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import NotFound from "../../../pages/NotFound";
+import NotFound from "../../../components/NotFound";
 import { useAttendanceQuery } from "../hooks/useGradeQueries";
 import { Step, STEPS, stepPath } from "../utils/Attendance";
 import { AttendanceOverviewType } from "../utils/Grades";
