@@ -191,6 +191,11 @@ describe("InvitationView", () => {
         expect(router.state.location.pathname).toBe("/events/1");
     });
 
+    it("writes the hours of the day as a range of the language", async () => {
+        renderView();
+        expect(await screen.findByText(/Sunday \(1 Dec\), 09:00–17:00/)).toBeInTheDocument();
+    });
+
     it("marks the subject as required", async () => {
         renderView();
         expect(await screen.findByLabelText(/^Subject/)).toHaveAttribute("aria-required", "true");

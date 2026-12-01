@@ -25,13 +25,14 @@ import {
     renameWebAuthn,
 } from "../../../lib/allauth";
 import { createCredential, webauthnSupported } from "../../../lib/webauthn";
-import i18n, { locale } from "../../../i18n";
+import i18n from "../../../i18n";
+import { formatDate } from "../../../lib/helper";
 import { passwordHelp } from "../../Accounts/utils/Accounts";
 import FormField from "../../Events/components/FormField";
 import { useReauth } from "../hooks/useReauth";
 
 function date(timestamp: number | null): string {
-    return timestamp ? new Date(timestamp * 1000).toLocaleDateString(locale()) : i18n.t("auth:security.never");
+    return timestamp ? formatDate(new Date(timestamp * 1000)) : i18n.t("auth:security.never");
 }
 
 type Reauth = ReturnType<typeof useReauth>["withReauth"];

@@ -1,8 +1,30 @@
 import { locale } from "../i18n";
 import { LicenseType } from "./types";
 
-export function formatDate(date: Date): string {
-    return date.toLocaleDateString(locale(), { dateStyle: "medium" });
+/** A day (YYYY-MM-DD) as the calendar day it names, the same in every time zone. */
+function calendarDay(value: string): Date {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+/** A date as the language writes it, e.g. "1 Dec 2024" or "01.12.2024"; a day without time is taken as written. */
+export function formatDate(date: Date | string): string {
+    const value =
+        typeof date === "string" ? (/^\d{4}-\d{2}-\d{2}$/.test(date) ? calendarDay(date) : new Date(date)) : date;
+    return value.toLocaleDateString(locale(), { dateStyle: "medium" });
+}
+
+/** A date and time, e.g. "1 Dec 2024, 09:05" or "01.12.2024, 09:05". */
+export function formatDateTime(date: Date | string): string {
+    return new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(date));
+}
+
+/** The time from start to end on one day, e.g. "09:00–17:30", as the language writes a range. */
+export function formatTimeRange(start: Date | string, end: Date | string): string {
+    return new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit" }).formatRange(
+        new Date(start),
+        new Date(end),
+    );
 }
 
 /**

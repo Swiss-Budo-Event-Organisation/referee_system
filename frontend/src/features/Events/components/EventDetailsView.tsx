@@ -7,7 +7,7 @@ import { isAxiosError } from "axios";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { extractDay, extractTime, license } from "../../../lib/helper";
+import { extractDay, formatDateTime, formatTimeRange, license } from "../../../lib/helper";
 import { CompetitionType, EventType, LicenseType } from "../../../lib/types";
 import { useCategoriesQuery, useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import { useEventQuery } from "../hooks/useEventsQueries";
@@ -35,18 +35,18 @@ function Highlight({ text, search }: { text: string; search: string }) {
     );
 }
 
-function endTime(competition: CompetitionType): string {
+function hours(competition: CompetitionType): string {
     const end = new Date(new Date(competition.start).getTime() + durationMinutes(competition.duration) * 60_000);
-    return extractTime(end.toISOString());
+    return formatTimeRange(competition.start, end);
 }
 
 function registration(competition: CompetitionType): string {
     if (!competition.application) return i18n.t("events:details.notPossible");
     const opens = competition.application_open
-        ? `${extractDay(competition.application_open)} ${extractTime(competition.application_open)}`
+        ? formatDateTime(competition.application_open)
         : i18n.t("events:details.now");
     const closes = competition.application_close
-        ? `${extractDay(competition.application_close)} ${extractTime(competition.application_close)}`
+        ? formatDateTime(competition.application_close)
         : i18n.t("events:details.theStart");
     return i18n.t("events:details.fromUntil", { opens, closes });
 }
@@ -89,9 +89,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
         <Card className="mb-4 shadow-sm" as="section" aria-label={t("details.label", { title })}>
             <Card.Header className="d-flex flex-wrap align-items-center gap-2">
                 <h2 className="h6 mb-0">{title}</h2>
-                <span className="text-body-secondary">
-                    {extractTime(competition.start)}–{endTime(competition)}
-                </span>
+                <span className="text-body-secondary">{hours(competition)}</span>
                 {competition.info && <span>· {competition.info}</span>}
                 <span className="ms-auto d-flex gap-1 flex-wrap align-items-center">
                     {categories.map((name) => (

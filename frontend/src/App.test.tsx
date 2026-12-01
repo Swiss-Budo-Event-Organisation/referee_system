@@ -1252,7 +1252,7 @@ describe("App", () => {
         expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Profile"]);
         expect(screen.getByRole("heading", { level: 2, name: "Address" })).toHaveClass("card-title");
         expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
-        expect(await screen.findByText(/Regional \(2024-05-01\)/)).toBeInTheDocument();
+        expect(await screen.findByText(/Regional \(1 May 2024\)/)).toBeInTheDocument();
         expect(screen.getByText(", passed")).toBeInTheDocument();
     });
 

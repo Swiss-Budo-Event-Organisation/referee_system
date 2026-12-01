@@ -6,7 +6,7 @@ import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import api from "../../../lib/api";
-import { extractDay, extractTime } from "../../../lib/helper";
+import { extractDay, formatDateTime, formatTimeRange } from "../../../lib/helper";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import NotFound from "../../../pages/NotFound";
@@ -40,10 +40,6 @@ import {
 
 /** Application.Status.CANCELLED in the backend. */
 const CANCELLED = -2;
-
-function dateTime(value: string): string {
-    return `${extractDay(value)} ${extractTime(value)}`;
-}
 
 /** A row of the referee table: an application, or a referee added without one. */
 type Row = {
@@ -457,13 +453,13 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
             {data.last_sent && (
                 <Alert variant="info">
                     {data.last_sent.emailed === false
-                        ? t("view.lastMarked", { date: dateTime(data.last_sent.sent as string) })
-                        : t("view.lastSent", { date: dateTime(data.last_sent.sent as string) })}{" "}
+                        ? t("view.lastMarked", { date: formatDateTime(data.last_sent.sent as string) })
+                        : t("view.lastSent", { date: formatDateTime(data.last_sent.sent as string) })}{" "}
                     {data.invitation.id === null ? t("view.goesAsUpdate") : t("view.notSentYet")}
                 </Alert>
             )}
             {!data.last_sent && data.invitation.id !== null && data.invitation.modified && (
-                <Alert variant="secondary">{t("view.draft", { date: dateTime(data.invitation.modified) })}</Alert>
+                <Alert variant="secondary">{t("view.draft", { date: formatDateTime(data.invitation.modified) })}</Alert>
             )}
             {errors.length > 0 && (
                 <Alert variant="danger">
@@ -638,7 +634,7 @@ function InvitationView({ pk }: { pk: number }) {
                         <strong className="text-body">{competition.event_name}</strong>
                         <span className="mx-2">·</span>
                         <i className="bi bi-calendar-event" aria-hidden="true" /> {extractDay(competition.start)},{" "}
-                        {extractTime(competition.start)}–{extractTime(competition.end)}
+                        {formatTimeRange(competition.start, competition.end)}
                         <span className="mx-2">·</span>
                         <i className="bi bi-geo-alt" aria-hidden="true" /> {competition.location}
                         {competition.info && (

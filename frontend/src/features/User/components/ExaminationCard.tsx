@@ -3,7 +3,7 @@ import { Button, CardText } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import CollapsibleCard from "../../../components/CollapsibleCard";
 import { ExamType } from "../../../lib/types";
-import { license } from "../../../lib/helper";
+import { formatDate, license } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { useExaminationQuery } from "../hooks/useUserQueries";
@@ -36,15 +36,16 @@ function Examination({ exam }: { exam: ExamType }) {
     const licenseQuery = useLicenseQuery();
     if (licenseQuery.isLoading) return <LoadingIndicator center={false}></LoadingIndicator>;
     const name = license(exam.license, licenseQuery.data);
+    const date = exam.date ? formatDate(exam.date) : "–";
     const summary = exam.passed ? (
         <>
-            {name} ({exam.date}) <i className="bi bi-check text-success" aria-hidden="true" />
+            {name} ({date}) <i className="bi bi-check text-success" aria-hidden="true" />
             <span className="visually-hidden">{t("exams.passedSuffix")}</span>
         </>
     ) : (
         <>
             <span className="text-body-secondary">
-                {name} ({exam.date})
+                {name} ({date})
             </span>{" "}
             <i className="bi bi-x text-danger" aria-hidden="true" />
             <span className="visually-hidden">{t("exams.failedSuffix")}</span>
@@ -53,7 +54,7 @@ function Examination({ exam }: { exam: ExamType }) {
     return (
         <CardText className="d-flex align-items-center column-gap-2">
             <span className="me-auto">{summary}</span>
-            <ShowExamination exam={exam} name={`${name ?? t("exams.examination")} (${exam.date})`} />
+            <ShowExamination exam={exam} name={`${name ?? t("exams.examination")} (${date})`} />
         </CardText>
     );
 }

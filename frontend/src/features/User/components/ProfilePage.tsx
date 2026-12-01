@@ -6,6 +6,7 @@ import i18n from "../../../i18n";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useAddressQuery } from "../../../hooks/useQueries";
+import { formatDate } from "../../../lib/helper";
 import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
 import { canApproveAccounts, useProfileQuery } from "../hooks/useUserQueries";
@@ -23,7 +24,19 @@ const label = (name: string) => i18n.t(`common:fields.${name}` as "common:fields
 const PERSONAL = (): SectionField[] => [
     { name: "first_name", label: label("first_name"), required: true, autoComplete: "given-name", md: 6 },
     { name: "last_name", label: label("last_name"), required: true, autoComplete: "family-name", md: 6 },
-    { name: "dob", label: label("dob"), type: "date", autoComplete: "bday", md: 6 },
+    {
+        name: "dob",
+        label: label("dob"),
+        type: "date",
+        autoComplete: "bday",
+        md: 6,
+        display: (value) =>
+            value ? (
+                formatDate(String(value))
+            ) : (
+                <span className="text-body-secondary">{i18n.t("common:notGiven")}</span>
+            ),
+    },
 ];
 
 const ADDRESS = (): SectionField[] => [

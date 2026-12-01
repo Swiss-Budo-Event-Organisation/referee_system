@@ -91,7 +91,8 @@ describe("ProfilePage", () => {
         expect(await screen.findByText("nina@example.com")).toBeInTheDocument();
         // Not by colour alone: an icon goes with the status.
         expect(screen.getByText("Confirmed").querySelector(".bi-check-circle")).toBeInTheDocument();
-        expect(screen.getByText("1990-04-01")).toBeInTheDocument();
+        // As the language writes it, not as the API sends it.
+        expect(screen.getByText("1 Apr 1990")).toBeInTheDocument();
         expect(screen.getByText("031 000 00 00")).toBeInTheDocument();
         expect(screen.getByText(/Main Street 4/)).toBeInTheDocument();
         expect(screen.getByText("CH00 0000 0000 0000 0000 0")).toBeInTheDocument();

@@ -2,7 +2,7 @@ import { Alert, Button, Modal } from "react-bootstrap";
 import { Trans, useTranslation } from "react-i18next";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import { extractDay, extractTime } from "../../../lib/helper";
+import { extractDay, extractTime, formatTimeRange } from "../../../lib/helper";
 import { useReceivedInvitationQuery } from "../hooks/useUserQueries";
 import { ReceivedInvitationType } from "../utils/User";
 
@@ -28,7 +28,7 @@ function InvitationContent({ invitation }: { invitation: ReceivedInvitationType 
             <dl className="row small mb-3">
                 <dt className="col-3 fw-normal text-body-secondary">{t("accounts:exams.date")}</dt>
                 <dd className="col-9 mb-1">
-                    {extractDay(invitation.start)}, {extractTime(invitation.start)}–{extractTime(invitation.end)}
+                    {extractDay(invitation.start)}, {formatTimeRange(invitation.start, invitation.end)}
                 </dd>
                 <dt className="col-3 fw-normal text-body-secondary">{t("historic.location")}</dt>
                 <dd className="col-9 mb-1">
