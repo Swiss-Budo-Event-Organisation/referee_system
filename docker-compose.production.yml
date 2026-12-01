@@ -1,5 +1,9 @@
-# Production stack. All settings are read from .env.prod:
-#   docker compose -f docker-compose.production.yml up -d --build
+# Production stack. All settings are read from .env.prod, which has to be
+# passed with --env-file to every command:
+#   docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
+# The Django containers get the whole file. Postgres and Caddy only get the
+# variables they need, so they never see SECRET_KEY, JWT_PRIVATE_KEY or the
+# SMTP password.
 name: referee-system-production
 
 x-django: &django
@@ -59,7 +63,10 @@ services:
   postgres:
     image: postgres:18
     restart: unless-stopped
-    env_file: .env.prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB?run docker compose with --env-file .env.prod}
+      POSTGRES_USER: ${POSTGRES_USER?run docker compose with --env-file .env.prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD?run docker compose with --env-file .env.prod}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -82,7 +89,9 @@ services:
         caddy: ./compose/production/caddy
     image: referee-system-production-caddy
     restart: unless-stopped
-    env_file: .env.prod
+    environment:
+      # The only variable the Caddyfile reads.
+      DOMAIN: ${DOMAIN?run docker compose with --env-file .env.prod}
     ports:
       - "80:80"
       - "443:443"

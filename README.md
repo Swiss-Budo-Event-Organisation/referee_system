@@ -61,8 +61,9 @@ A separate production setup is included and serves the app over HTTPS.
    `.env.prod` contains secrets and is never committed.
 2. Build and start:
    ```sh
-   docker compose -f docker-compose.production.yml up -d --build
+   docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
    ```
+   Pass `--env-file .env.prod -f docker-compose.production.yml` to every other `docker compose` command for production too, such as `logs`, `exec` or `down`. Without `--env-file`, Compose stops with an error.
 
 The comments in `.env.prod.example` and `docker-compose.production.yml` give the details.
 
