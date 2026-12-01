@@ -1,4 +1,3 @@
-import { isAxiosError } from "axios";
 import i18n, { type Language } from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 import type { GuardFields } from "../../../lib/guard";
@@ -55,45 +54,6 @@ export type RegistrationData = {
 export type HeldExamination = { license: number; date: string };
 
 export type ApprovalData = { groups: number[]; examinations: HeldExamination[] };
-
-/** Field errors of a DRF response, e.g. {"email": ["..."]}. */
-export type FieldErrors = Record<string, string[]>;
-
-/**
- * The code the backend adds to some errors, e.g. "form_expired". The message
- * is translated, so forms act on the code instead.
- */
-export function errorCode(error: unknown): string | undefined {
-    const data = isAxiosError(error) ? error.response?.data : undefined;
-    const code = data && typeof data === "object" ? (data as Record<string, unknown>).code : undefined;
-    return typeof code === "string" ? code : undefined;
-}
-
-/**
- * The errors of a DRF response by field. Nested errors such as
- * {"referee": {"phone": [...]}} are listed under the inner field.
- */
-export function fieldErrors(error: unknown): FieldErrors {
-    const data = isAxiosError(error) ? error.response?.data : undefined;
-    if (!data || typeof data !== "object") return { general: [i18n.t("errors.tryAgain")] };
-    const errors = { ...(data as Record<string, unknown>) };
-    // The code next to a detail is for errorCode, not a field.
-    if ("detail" in errors && typeof errors.code === "string") delete errors.code;
-    return errorsByField(errors);
-}
-
-function errorsByField(data: Record<string, unknown>): FieldErrors {
-    const errors: FieldErrors = {};
-    for (const [field, value] of Object.entries(data)) {
-        if (value && typeof value === "object" && !Array.isArray(value)) {
-            Object.assign(errors, errorsByField(value as Record<string, unknown>));
-            continue;
-        }
-        const key = field === "non_field_errors" || field === "detail" ? "general" : field;
-        errors[key] = (Array.isArray(value) ? value : [value]).map(String);
-    }
-    return errors;
-}
 
 export async function register(data: RegistrationData, guard: GuardFields) {
     return api.post("/api/user/register/", { ...data, ...guard });

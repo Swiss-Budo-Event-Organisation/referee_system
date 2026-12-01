@@ -3,7 +3,8 @@ import { Badge } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
-import { fieldErrors, sendConfirmation } from "../utils/Accounts";
+import { sendConfirmation } from "../utils/Accounts";
+import { fieldErrors } from "../../../lib/errors";
 
 /**
  * The user's e-mail address, whether it is confirmed, and a way to confirm

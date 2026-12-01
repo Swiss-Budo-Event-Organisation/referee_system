@@ -9,7 +9,8 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useFormToken } from "../../../hooks/useFormToken";
 import { guardFields } from "../../../lib/guard";
-import { errorCode, FieldErrors, fieldErrors, passwordHelp, register, RegistrationData } from "../utils/Accounts";
+import { passwordHelp, register, RegistrationData } from "../utils/Accounts";
+import { errorCode, FieldErrors, fieldErrors } from "../../../lib/errors";
 
 const FIELDS: { name: keyof RegistrationData; type: string; autoComplete: string }[] = [
     { name: "first_name", type: "text", autoComplete: "given-name" },

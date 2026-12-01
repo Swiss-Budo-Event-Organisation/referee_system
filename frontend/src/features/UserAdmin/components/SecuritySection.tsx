@@ -4,7 +4,7 @@ import { Alert, Button } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
-import { fieldErrors } from "../../Accounts/utils/Accounts";
+import { fieldErrors } from "../../../lib/errors";
 import { describeFactors, ManagedUserType, removeSecondFactors, SecurityType, sendPasswordLink } from "../utils/Users";
 
 const errorText = (error: unknown) => Object.values(fieldErrors(error)).flat().join(" ");

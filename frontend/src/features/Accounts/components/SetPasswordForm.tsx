@@ -11,7 +11,8 @@ import { UserContext } from "../../../layouts/UserContext";
 import { isLoggedIn, login } from "../../../lib/allauth";
 import { getUser } from "../../../lib/auth";
 import { guardFields } from "../../../lib/guard";
-import { FieldErrors, fieldErrors, passwordHelp, setPassword } from "../utils/Accounts";
+import { passwordHelp, setPassword } from "../utils/Accounts";
+import { FieldErrors, fieldErrors } from "../../../lib/errors";
 
 type State = { name: "form" } | { name: "login"; username: string; onboarded: boolean };
 

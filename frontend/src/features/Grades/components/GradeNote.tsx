@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { useUpdateGradeMutation } from "../hooks/useGradeQueries";
-import { errorMessages, GradeType } from "../utils/Grades";
+import { GradeType } from "../utils/Grades";
+import { errorMessages } from "../../../lib/errors";
 
 type Props = {
     grade: GradeType;

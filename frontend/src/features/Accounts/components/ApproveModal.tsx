@@ -8,7 +8,8 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { useGroupsQuery } from "../hooks/useAccountQueries";
-import { approveAccount, fieldErrors, PendingAccountType } from "../utils/Accounts";
+import { approveAccount, PendingAccountType } from "../utils/Accounts";
+import { fieldErrors } from "../../../lib/errors";
 import { ExamRow, examsIncomplete, heldExaminations } from "../utils/HeldExams";
 import HeldExamsFields from "./HeldExamsFields";
 

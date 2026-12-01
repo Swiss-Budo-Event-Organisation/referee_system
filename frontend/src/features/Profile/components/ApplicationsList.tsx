@@ -1,11 +1,11 @@
 import { ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import i18n from "../../../i18n/index";
 import { Alert, Button, Card, CardBody, CardHeader, CardText, CardTitle, Form, InputGroup, Nav } from "react-bootstrap";
 import { ApplicationType, CompetitionOverviewType } from "../../../lib/types";
 import { extractDay, extractTime, formattedDateRange } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { errorMessages } from "../../../lib/errors";
 import { LocationAddress } from "../../../components/Location";
 import StatusBadge from "../../../components/StatusBadge";
 import WithdrawButton from "../../Events/components/WithdrawButton";
@@ -35,17 +35,6 @@ const EMPTY_NEXT: Record<ApplicationTab, ReactNode> = {
     past: null,
     all: <Browse />,
 };
-
-/** The messages of a refused search, e.g. {"start_after": ["Enter a date…"]}. */
-function errorMessages(error: unknown): string {
-    const data = (error as { response?: { data?: unknown } })?.response?.data;
-    if (data && typeof data === "object") {
-        return Object.values(data as Record<string, unknown>)
-            .flat()
-            .join(" ");
-    }
-    return i18n.t("user:applications.searchFailed");
-}
 
 function ApplicationsList({ user }: { user: number }) {
     const { t } = useTranslation(["user", "common"]);
@@ -122,7 +111,9 @@ function ApplicationsList({ user }: { user: number }) {
                 {tab === "all" && <HistoricSearchForm onSearch={setHistoric} active={historic} />}
                 {searching && historicQuery.isLoading && <LoadingIndicator />}
                 {searching && historicQuery.isError && (
-                    <Alert variant="danger">{errorMessages(historicQuery.error)}</Alert>
+                    <Alert variant="danger">
+                        {errorMessages(historicQuery.error, t("user:applications.searchFailed")).join(" ")}
+                    </Alert>
                 )}
                 {searching && historicQuery.isSuccess && (
                     <p className="small text-body-secondary" role="status">

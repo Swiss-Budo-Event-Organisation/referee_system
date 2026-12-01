@@ -20,7 +20,6 @@ import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import EmailModal, { EmailState } from "./EmailModal";
 import {
     addCopyEmail,
-    errorMessages,
     headReferee,
     InvitationApplicationType,
     InvitationForm,
@@ -37,6 +36,7 @@ import {
     setRole,
     toggleReferee,
 } from "../utils/Invitation";
+import { errorMessages } from "../../../lib/errors";
 
 /** Application.Status.CANCELLED in the backend. */
 const CANCELLED = -2;

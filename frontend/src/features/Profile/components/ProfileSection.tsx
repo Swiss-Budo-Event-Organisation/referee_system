@@ -7,7 +7,7 @@ import FormField from "../../../components/FormField";
 import CollapsibleCard from "../../../components/CollapsibleCard";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
+import { FieldErrors, fieldErrors } from "../../../lib/errors";
 
 export type SectionValue = string | boolean | null | undefined;
 export type SectionValues = Record<string, SectionValue>;

@@ -1,4 +1,3 @@
-import { isAxiosError } from "axios";
 import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
 
@@ -236,20 +235,6 @@ export function invitedGroups(form: InvitationForm, names: Map<number, string>):
             .map((r) => ({ id: r.referee, name: names.get(r.referee) ?? i18n.t("invitations:unknownReferee") }))
             .sort((a, b) => a.name.localeCompare(b.name)),
     })).filter((group) => group.referees.length > 0);
-}
-
-export function errorMessages(error: unknown, fallback: string): string[] {
-    if (isAxiosError(error) && error.response?.data && typeof error.response.data === "object") {
-        return flatten(error.response.data);
-    }
-    return [fallback];
-}
-
-/** Messages of a DRF error, also nested ones such as {"copy_emails": {"0": [...]}}. */
-function flatten(value: unknown): string[] {
-    if (Array.isArray(value)) return value.flatMap(flatten);
-    if (value && typeof value === "object") return Object.values(value).flatMap(flatten);
-    return [String(value)];
 }
 
 export async function getInvitation(competition: number, signal: AbortSignal): Promise<InvitationOverviewType> {

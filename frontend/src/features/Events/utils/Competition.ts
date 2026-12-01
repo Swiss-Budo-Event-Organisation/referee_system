@@ -1,4 +1,4 @@
-import { isAxiosError } from "axios";
+import { errorDetail, errorMessages, httpStatus } from "../../../lib/errors";
 import i18n from "../../../i18n";
 import api, { getRequest } from "../../../lib/api";
 import { getUser } from "../../../lib/auth";
@@ -32,16 +32,12 @@ export async function cancelOwnApplication(id: number) {
 
 /** What to tell the user when applying, or withdrawing with another fallback, failed. */
 export function applyErrorMessages(error: unknown, fallback = i18n.t("events:registration.failed")): string[] {
-    if (isAxiosError(error)) {
-        const data = error.response?.data;
-        if (error.response?.status === 400 && data && typeof data === "object") {
-            const messages = Object.values(data).flatMap((value) =>
-                Array.isArray(value) ? value.map(String) : [String(value)],
-            );
-            if (messages.length > 0) return messages;
-        }
-        if (error.response?.status === 403) return [data?.detail ?? i18n.t("events:registration.forbidden")];
+    const status = httpStatus(error);
+    if (status === 400) {
+        const messages = errorMessages(error, fallback);
+        if (messages.length > 0) return messages;
     }
+    if (status === 403) return [errorDetail(error) ?? i18n.t("events:registration.forbidden")];
     return [fallback];
 }
 

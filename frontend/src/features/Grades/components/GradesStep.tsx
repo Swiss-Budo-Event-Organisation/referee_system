@@ -22,14 +22,8 @@ import {
     noteCount,
     stepPath,
 } from "../utils/Attendance";
-import {
-    AttendanceOverviewType,
-    AttendanceRowType,
-    errorMessages,
-    gradeError,
-    MAX_GRADE,
-    MIN_GRADE,
-} from "../utils/Grades";
+import { AttendanceOverviewType, AttendanceRowType, gradeError, MAX_GRADE, MIN_GRADE } from "../utils/Grades";
+import { errorMessages } from "../../../lib/errors";
 import AttendancePage from "./AttendancePage";
 import NotesModal from "./NotesModal";
 

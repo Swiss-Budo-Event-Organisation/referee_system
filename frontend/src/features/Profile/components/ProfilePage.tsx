@@ -15,7 +15,8 @@ import ExaminationCard from "./ExaminationCard";
 import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
-import { FieldErrors, notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
+import { notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
+import { FieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 
 /** The label of a profile field, e.g. "First name". */

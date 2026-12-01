@@ -9,7 +9,7 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
+import { FieldErrors, fieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useManagedUserQuery } from "../hooks/useUserProfilesQuery";
 import LanguageOptions from "./LanguageOptions";

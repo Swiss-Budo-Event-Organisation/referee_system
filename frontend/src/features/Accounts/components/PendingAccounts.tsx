@@ -10,7 +10,8 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
 import { useCanApproveAccounts, useCanViewPendingAccounts } from "../../../hooks/usePermissions";
 import { usePendingAccountsQuery } from "../hooks/useAccountQueries";
-import { deleteAccount, fieldErrors, PendingAccountType } from "../utils/Accounts";
+import { deleteAccount, PendingAccountType } from "../utils/Accounts";
+import { fieldErrors } from "../../../lib/errors";
 import ApproveModal from "./ApproveModal";
 
 const fullName = (a: PendingAccountType) => `${a.first_name} ${a.last_name}`.trim() || a.username;

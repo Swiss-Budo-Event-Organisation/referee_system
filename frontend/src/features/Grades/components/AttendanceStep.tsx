@@ -19,7 +19,8 @@ import {
     markAllAttended,
     stepPath,
 } from "../utils/Attendance";
-import { Attendance, AttendanceOverviewType, errorMessages } from "../utils/Grades";
+import { Attendance, AttendanceOverviewType } from "../utils/Grades";
+import { errorMessages } from "../../../lib/errors";
 import AttendancePage from "./AttendancePage";
 
 function AddReferee({

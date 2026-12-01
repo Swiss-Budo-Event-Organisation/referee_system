@@ -11,7 +11,8 @@ import { useProfileQuery } from "../../Profile/hooks/useUserQueries";
 import { useAddressQuery } from "../../../hooks/useQueries";
 import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
-import { FieldErrors, fieldErrors, updateUser } from "../utils/Accounts";
+import { updateUser } from "../utils/Accounts";
+import { FieldErrors, fieldErrors } from "../../../lib/errors";
 
 type OptionalField = {
     name: "phone" | "mobile" | "dob" | "iban";

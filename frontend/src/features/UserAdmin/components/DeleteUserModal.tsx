@@ -3,7 +3,7 @@ import { Alert, Button, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
-import { fieldErrors } from "../../Accounts/utils/Accounts";
+import { fieldErrors } from "../../../lib/errors";
 import { deleteUser, UserProfileType } from "../utils/Users";
 
 /** Asks before deleting another user, for those who may delete users. */

@@ -15,7 +15,7 @@ import { LicenseType } from "../../../lib/types";
 import HeldExamsFields from "../../Accounts/components/HeldExamsFields";
 import LanguageOptions from "./LanguageOptions";
 import { ExamRow, examsIncomplete, heldExaminations } from "../../Accounts/utils/HeldExams";
-import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
+import { FieldErrors, fieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useHasPermission } from "../../../hooks/usePermissions";
 import { ADD_USERS, createUser, getCreateUserOptions, NewUserData } from "../utils/Users";

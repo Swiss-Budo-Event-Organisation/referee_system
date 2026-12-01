@@ -1,11 +1,10 @@
 import { FormEvent, useState } from "react";
 import { Alert, Badge, Button, Card, Dropdown, Form, InputGroup, Table } from "react-bootstrap";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import i18n from "../../../i18n";
 import api from "../../../lib/api";
+import { errorMessages } from "../../../lib/errors";
 import { extractDay } from "../../../lib/helper";
 import { CompetitionType, RefereeOptionType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -16,14 +15,6 @@ import { useRefereesQuery } from "../../../hooks/useQueries";
 import { EventApplicationType } from "../utils/EventForm";
 import { useIsStaff } from "../../../hooks/usePermissions";
 import StatusBadge from "../../../components/StatusBadge";
-
-function errorMessages(error: unknown, fallback = i18n.t("events:applications.addFailed")): string[] {
-    if (isAxiosError(error) && error.response?.data && typeof error.response.data === "object") {
-        const data = error.response.data as Record<string, unknown>;
-        return Object.values(data).flatMap((value) => (Array.isArray(value) ? value.map(String) : [String(value)]));
-    }
-    return [fallback];
-}
 
 /** Application.Status in the backend. */
 const CANCELLED = -2;
@@ -149,7 +140,8 @@ function CompetitionApplications({ eventId, competition, applications, referees 
             toast.success(t("applications.added", { name }));
             setReferee("");
         },
-        onError: (error) => errorMessages(error).forEach((message) => toast.error(message)),
+        onError: (error) =>
+            errorMessages(error, t("applications.addFailed")).forEach((message) => toast.error(message)),
     });
 
     function handleSubmit(e: FormEvent) {
