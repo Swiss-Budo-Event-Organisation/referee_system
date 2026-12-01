@@ -53,6 +53,7 @@ export function useCreateUserOptionsQuery(enabled: boolean) {
  */
 export function invalidateNewUser(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: queryKeys.profiles() });
+    queryClient.invalidateQueries({ queryKey: queryKeys.referees() });
 }
 
 /** Creates a user, who is invited to set a password. */

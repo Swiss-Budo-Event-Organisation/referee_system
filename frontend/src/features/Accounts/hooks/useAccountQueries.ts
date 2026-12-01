@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { REFETCH_ON_MOUNT } from "../../../lib/queryClient";
 import { queryKeys } from "../../../lib/queryKeys";
+import { invalidateNewUser } from "../../UserAdmin/hooks/useUserAdminQueries";
 import {
     ApprovalData,
     approveAccount,
@@ -38,6 +39,7 @@ export function useApproveAccountMutation(pk: number, { onSuccess, onError }: Ca
         mutationFn: (data: ApprovalData) => approveAccount(pk, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: queryKeys.pendingAccounts() });
+            invalidateNewUser(queryClient);
             onSuccess?.();
         },
         onError,
