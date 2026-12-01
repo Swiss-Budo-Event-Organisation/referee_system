@@ -23,10 +23,12 @@ function EmailStatus({ email, confirmed, pending }: { email: string; confirmed: 
         <span className="d-inline-flex flex-wrap align-items-center column-gap-2 row-gap-1">
             <span className="text-break">{email}</span>
             {confirmed ? (
-                <Badge bg="success">{t("emailStatus.confirmed")}</Badge>
+                <Badge bg="success">
+                    <i className="bi bi-check-circle" aria-hidden="true" /> {t("emailStatus.confirmed")}
+                </Badge>
             ) : (
                 <Badge bg="warning" text="dark">
-                    {t("emailStatus.notConfirmed")}
+                    <i className="bi bi-exclamation-triangle" aria-hidden="true" /> {t("emailStatus.notConfirmed")}
                 </Badge>
             )}
             {!confirmed && (

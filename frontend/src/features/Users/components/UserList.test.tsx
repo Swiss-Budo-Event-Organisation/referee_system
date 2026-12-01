@@ -56,7 +56,8 @@ describe("UserList", () => {
         expect(screen.getAllByRole("row")).toHaveLength(4);
 
         const anna = row("Anna Muster");
-        expect(anna.getByText("National A")).toBeInTheDocument();
+        // A license is information, not a status: neutral grey, not the blue of "waiting".
+        expect(anna.getByText("National A")).toHaveClass("text-bg-secondary");
         expect(anna.getByRole("link", { name: "anna@example.com" })).toHaveAttribute("href", "mailto:anna@example.com");
         expect(anna.getByRole("link", { name: "079 123 45 67" })).toHaveAttribute("href", "tel:0791234567");
         expect(anna.getAllByText("Not shared")).toHaveLength(2);

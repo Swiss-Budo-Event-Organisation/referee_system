@@ -56,7 +56,7 @@ describe("SecuritySettings", () => {
     it("lists the keys and warns about a single factor", async () => {
         render(<SecuritySettings />);
         expect(await screen.findByText("Laptop")).toBeInTheDocument();
-        expect(screen.getByText("Passkey")).toBeInTheDocument();
+        expect(screen.getByText("Passkey")).toHaveClass("text-dark");
         expect(screen.getByText(/You have one second factor/)).toBeInTheDocument();
         expect(screen.getByText(/9 of 10 are unused/)).toBeInTheDocument();
     });

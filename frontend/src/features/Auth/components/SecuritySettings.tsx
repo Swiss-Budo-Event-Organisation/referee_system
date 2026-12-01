@@ -370,7 +370,11 @@ function SecurityKey({
                 <div className="d-flex flex-wrap align-items-center gap-2">
                     <div className="me-auto">
                         <strong>{authenticator.name}</strong>{" "}
-                        {authenticator.is_passwordless && <Badge bg="info">{t("security.keys.passkey")}</Badge>}
+                        {authenticator.is_passwordless && (
+                            <Badge bg="info" text="dark">
+                                {t("security.keys.passkey")}
+                            </Badge>
+                        )}
                         <div className="small text-body-secondary">
                             {t("security.keys.status", {
                                 created: date(authenticator.created_at),

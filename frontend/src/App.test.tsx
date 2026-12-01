@@ -521,6 +521,8 @@ describe("App", () => {
                 expect(day.getByText("Invited by").nextSibling).toHaveTextContent("John Doe");
                 expect(day.getByText("Desired license").nextSibling).toHaveTextContent("National B");
                 expect(day.getByText("Mats").nextSibling).toHaveTextContent("4");
+                const registration = day.getByText("Registration").nextSibling as HTMLElement;
+                expect(registration.querySelector(".badge .bi")).toBeInTheDocument();
                 expect(day.getByText("National")).toBeInTheDocument();
                 const rows = day
                     .getAllByRole("row")

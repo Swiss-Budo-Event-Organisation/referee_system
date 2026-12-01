@@ -129,6 +129,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                             <Detail label={t("details.registration")}>
                                 {registration(competition)}{" "}
                                 <Badge bg={open ? "success" : "secondary"}>
+                                    <i className={`bi bi-${open ? "unlock" : "lock"}`} aria-hidden="true" />{" "}
                                     {open ? t("details.open") : t("details.closed")}
                                 </Badge>
                             </Detail>
