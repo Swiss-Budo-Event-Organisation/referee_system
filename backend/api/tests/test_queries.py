@@ -4,8 +4,12 @@ the count for one row is the count for five.
 """
 
 from datetime import date
+from datetime import timedelta
 from decimal import Decimal
+from itertools import count
 
+from django.contrib.auth.models import Group
+from django.contrib.auth.models import User
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -13,15 +17,24 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from api.tests.helpers import grant
 from api.tests.helpers import make_competition
 from api.tests.helpers import make_event
+from api.tests.helpers import make_location
 from api.tests.helpers import make_user
+from competition.invitations import save_invitation
+from competition.invitations import send_invitation
 from competition.models import Application
+from competition.models import CompetitionCategory
 from competition.models import Grade
 from competition.models import Invitation
 from competition.models import InvitedReferee
+from helper.models import Location
 from referee.models import Examination
+from referee.models import Referee
 from referee.models import RefereeLicense
+
+Role = InvitedReferee.Role
 
 
 class QueryCountTestCase(APITestCase):
@@ -29,6 +42,18 @@ class QueryCountTestCase(APITestCase):
         self.user = make_user("john")
         self.invitor = make_user("ina").referee
         self.client.force_authenticate(self.user)
+        self.numbers = count(1)
+
+    def new_user(self, **kwargs):
+        n = next(self.numbers)
+        return make_user(
+            f"user{n}", first_name=f"First {n}", last_name=f"Last {n}", **kwargs
+        )
+
+    @staticmethod
+    def rows(response):
+        data = response.data
+        return data["results"] if isinstance(data, dict) else data
 
     def count(self, url):
         # The first request also fills the user's permission cache.
@@ -36,19 +61,22 @@ class QueryCountTestCase(APITestCase):
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        return len(queries)
+        return len(queries), len(self.rows(response))
 
-    def assert_constant(self, url, add_row):
-        """add_row adds one row; one row and five take the same queries."""
+    def assert_constant(self, url, add_row, existing=0):
+        """
+        add_row adds one row; one row and five take the same queries.
+        `existing` is the number of rows the list shows without them, such
+        as the licenses and categories the migrations create.
+        """
         add_row()
-        queries = self.count(url)
+        queries, rows = self.count(url)
+        self.assertEqual(rows, existing + 1)
         for _ in range(4):
             add_row()
         with self.assertNumQueries(queries):
             response = self.client.get(url)
-        data = response.data
-        rows = data["results"] if isinstance(data, dict) else data
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(self.rows(response)), existing + 5)
 
 
 class TestEventListQueries(QueryCountTestCase):
@@ -100,3 +128,132 @@ class TestOwnExaminationQueries(QueryCountTestCase):
 
     def test_own_examinations(self):
         self.assert_constant(reverse("examinations-user"), self.add_examination)
+
+
+class TestProfileQueries(QueryCountTestCase):
+    def add_profile(self):
+        user = self.new_user()
+        Referee.objects.filter(user=user).update(
+            address=make_location().address, share_address=True, share_phone=True
+        )
+        Examination.create(
+            user,
+            license=RefereeLicense.objects.get(name="National B"),
+            date=date(2024, 1, 1),
+            passed=True,
+        )
+
+    def test_profiles_for_manager(self):
+        """Who may edit and delete users; test_views covers the others."""
+        self.client.force_authenticate(
+            grant(make_user("manager"), "change_user", "delete_user")
+        )
+        existing = User.objects.filter(is_active=True).count()
+        self.assert_constant(reverse("profile-list"), self.add_profile, existing)
+
+    def test_referees(self):
+        existing = Referee.objects.count()
+        self.assert_constant(reverse("referee-list"), self.new_user, existing)
+
+
+class TestApplicationQueries(QueryCountTestCase):
+    def setUp(self):
+        super().setUp()
+        admin = make_user("admin")
+        admin.groups.add(Group.objects.get(name="Region 1 Admin"))
+        self.client.force_authenticate(admin)
+        self.event = make_event("Swiss Open")
+        self.competition = make_competition(self.event, self.invitor, ["Region 1"])
+
+    def add_application(self):
+        Application.objects.create(
+            user=self.new_user().referee, competition=self.competition
+        )
+
+    def test_event_applications(self):
+        url = reverse("event-applications", args=[self.event.pk])
+        self.assert_constant(url, self.add_application)
+
+    def test_competition_applications(self):
+        observer = make_user("observer")
+        observer.groups.add(Group.objects.get(name="Region 1 Observer"))
+        self.client.force_authenticate(observer)
+        url = reverse("competition-applications", args=[self.competition.pk])
+        self.assert_constant(url, self.add_application)
+
+
+class TestPastEventQueries(QueryCountTestCase):
+    def add_event(self):
+        """A past event of two days with open attendance, John heads both."""
+        start = timezone.now() - timedelta(days=2)
+        event = make_event("Swiss Open", start=start, end=start + timedelta(days=1))
+        for day in range(2):
+            competition = make_competition(
+                event,
+                self.invitor,
+                ["National", "Region 1"],
+                start=start + timedelta(days=day),
+            )
+            referees = [(self.user.referee, Role.HEAD_REFEREE), self.new_user().referee]
+            invitation = save_invitation(competition, referees, "Invitation")
+            send_invitation(invitation, self.invitor.user, email=False)
+
+    def test_past_events_of_head_referee(self):
+        url = reverse("event-list-past")
+        self.assert_constant(url, self.add_event)
+        response = self.client.get(url)
+        self.assertTrue(all(e["open_competitions"] for e in self.rows(response)))
+
+    def test_past_events_for_staff(self):
+        self.client.force_authenticate(make_user("staff", is_staff=True))
+        self.assert_constant(reverse("event-list-past"), self.add_event)
+
+
+class TestOptionQueries(QueryCountTestCase):
+    """The lists forms pick from, which the migrations already fill."""
+
+    def add_category(self):
+        CompetitionCategory.objects.create(
+            name=f"Category {next(self.numbers)}",
+            parent=CompetitionCategory.objects.get(name="National"),
+        )
+
+    def add_license(self):
+        RefereeLicense.objects.create(
+            name=f"License {next(self.numbers)}",
+            parent=RefereeLicense.objects.get(name="Regional"),
+        )
+
+    def test_categories(self):
+        existing = CompetitionCategory.objects.count()
+        self.assert_constant(reverse("category-list"), self.add_category, existing)
+
+    def test_locations(self):
+        existing = Location.objects.count()
+        self.assert_constant(reverse("locations-list"), make_location, existing)
+
+    def test_licenses(self):
+        existing = RefereeLicense.objects.count()
+        self.assert_constant(reverse("license-list"), self.add_license, existing)
+
+
+class TestAccountQueries(QueryCountTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.force_authenticate(grant(make_user("approver"), "approve_account"))
+
+    def add_pending(self):
+        n = next(self.numbers)
+        user = self.new_user(is_active=False, email=f"pending{n}@example.com")
+        user.account.confirmed_email = user.email
+        user.account.save()
+
+    def add_group(self):
+        Group.objects.create(name=f"Group {next(self.numbers)}")
+
+    def test_pending_accounts(self):
+        self.assert_constant(reverse("pending-list"), self.add_pending)
+
+    def test_groups(self):
+        existing = Group.objects.count()
+        self.assert_constant(reverse("group-list"), self.add_group, existing)
