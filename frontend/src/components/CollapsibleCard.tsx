@@ -41,7 +41,7 @@ function CollapsibleCard({
                 <CardTitle as={as} className="fs-6 mb-0 me-auto">
                     <Button
                         variant="link"
-                        className="d-flex align-items-center gap-2 p-0 text-reset text-decoration-none"
+                        className="d-flex align-items-center gap-2 p-0 text-start text-reset text-decoration-none"
                         aria-expanded={isOpen}
                         aria-controls={bodyId}
                         onClick={toggle}

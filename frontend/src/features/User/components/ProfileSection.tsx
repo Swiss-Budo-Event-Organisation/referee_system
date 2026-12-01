@@ -142,7 +142,7 @@ function ProfileSection({
             <Button
                 variant="outline-primary"
                 size="sm"
-                className={hint ? "opacity-50" : undefined}
+                className={`text-nowrap${hint ? " opacity-50" : ""}`}
                 aria-disabled={hint ? true : undefined}
                 aria-describedby={hint ? hintId : undefined}
                 title={hint}
