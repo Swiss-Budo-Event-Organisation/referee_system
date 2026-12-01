@@ -4,6 +4,7 @@ from django.db.models import Prefetch
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
 from rest_framework import status
@@ -234,8 +235,11 @@ class UserInUse(APIException):
         competitions = sorted({str(obj) for obj in error.protected_objects})
         name = " ".join([user.first_name, user.last_name]).strip() or user.username
         super().__init__(
-            f"{name} cannot be deleted while inviting these competitions: "
-            f"{', '.join(competitions)}. Choose another invitor first."
+            gettext(
+                "%(name)s cannot be deleted while inviting these competitions: "
+                "%(competitions)s. Choose another invitor first."
+            )
+            % {"name": name, "competitions": ", ".join(competitions)}
         )
 
 
