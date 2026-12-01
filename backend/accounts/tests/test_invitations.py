@@ -9,8 +9,8 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from accounts.serializers import free_username
 from accounts.tokens import make_password_token
+from accounts.users import free_username
 from api.tests.helpers import grant
 from api.tests.helpers import login_data
 from api.tests.helpers import make_user

@@ -11,7 +11,7 @@ from accounts.permissions import can_delete_user
 from accounts.permissions import can_reset_security
 from accounts.security import second_factors
 from accounts.serializers import AccountSerializer
-from accounts.serializers import email_taken
+from accounts.users import email_taken
 from helper.serializers import AddressSerializer
 from referee.models import highest_license
 from referee.models import linked_licenses

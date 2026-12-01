@@ -1,5 +1,3 @@
-import re
-
 from django.contrib.auth import password_validation
 from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
@@ -15,16 +13,11 @@ from accounts.models import request_language
 from accounts.models import unconfirmed_registrations
 from accounts.permissions import can_approve
 from accounts.tokens import check_password_token
+from accounts.users import email_taken
+from accounts.users import free_username
 from referee.models import Examination
 from referee.models import Referee
 from referee.permissions import can_examine
-
-
-def email_taken(email: str, exclude: User | None = None) -> bool:
-    users = User.objects.filter(email__iexact=email)
-    if exclude is not None:
-        users = users.exclude(pk=exclude.pk)
-    return users.exists()
 
 
 class AccountSerializer(serializers.ModelSerializer):
@@ -207,19 +200,6 @@ class GroupSerializer(serializers.ModelSerializer):
 
 class TokenSerializer(serializers.Serializer):
     token = serializers.CharField()
-
-
-def free_username(email: str) -> str:
-    """
-    A username taken from the e-mail address, e.g. "nina.newbie" for
-    nina.newbie@example.com, with a number added while it is taken.
-    """
-    base = re.sub(r"[^\w.@+-]", "", email.split("@", 1)[0])[:140] or "user"
-    username, number = base, 1
-    while User.objects.filter(username__iexact=username).exists():
-        number += 1
-        username = f"{base}{number}"
-    return username
 
 
 class CreateUserSerializer(serializers.ModelSerializer):

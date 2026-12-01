@@ -11,7 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts import emails
-from accounts.serializers import email_taken
+from accounts.users import email_taken
 
 
 def _forget(account) -> None:
