@@ -87,7 +87,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
     return (
         <Card className="mb-4 shadow-sm" as="section" aria-label={t("details.label", { title })}>
             <Card.Header className="d-flex flex-wrap align-items-center gap-2">
-                <strong>{title}</strong>
+                <h2 className="h6 mb-0">{title}</h2>
                 <span className="text-body-secondary">
                     {extractTime(competition.start)}–{endTime(competition)}
                 </span>
@@ -112,7 +112,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
             <Card.Body>
                 <Row className="g-4">
                     <Col lg={4}>
-                        <h3 className="h6 text-uppercase text-body-secondary">{t("details.details")}</h3>
+                        <h3 className="h6 text-body-secondary">{t("details.details")}</h3>
                         <dl className="row mb-0 small">
                             <Detail label={t("day.invitor")}>{referee(competition.invitor)}</Detail>
                             <Detail label={t("day.desiredLevel")}>
@@ -136,7 +136,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                     </Col>
                     <Col lg={8}>
                         <div className="d-flex flex-wrap justify-content-between align-items-baseline column-gap-2 mb-2">
-                            <h3 className="h6 text-uppercase text-body-secondary mb-0">{t("edit.applications")}</h3>
+                            <h3 className="h6 text-body-secondary mb-0">{t("edit.applications")}</h3>
                             <span className="small">
                                 {search
                                     ? t("details.match", { found: applications.length, count: total })

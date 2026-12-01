@@ -297,8 +297,8 @@ function EventForm({ event }: Props) {
             )}
 
             <Card className="mb-4" as="section" aria-label={t("form.event")}>
-                <Card.Header>
-                    <strong>{t("form.event")}</strong>
+                <Card.Header as="h2" className="h6">
+                    {t("form.event")}
                 </Card.Header>
                 <Card.Body>
                     <FormField id="event-name" label={t("form.name")} required errors={errors.event.name}>

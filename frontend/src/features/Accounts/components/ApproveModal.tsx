@@ -54,7 +54,9 @@ function ApproveModal({ account, show, onHide }: Props) {
     return (
         <Modal show={show} onHide={onHide} onExited={reset} size="lg" aria-labelledby={`approve-title-${account.id}`}>
             <Modal.Header closeButton>
-                <Modal.Title id={`approve-title-${account.id}`}>{t("approve.title", { name })}</Modal.Title>
+                <Modal.Title id={`approve-title-${account.id}`} as="h2" className="h5">
+                    {t("approve.title", { name })}
+                </Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {errors.map((message) => (

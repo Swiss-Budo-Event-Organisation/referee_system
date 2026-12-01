@@ -38,9 +38,9 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
 
     return (
         <section aria-labelledby={headingId} className="mt-4 pt-3 border-top">
-            <h5 id={headingId} className="h6">
+            <h3 id={headingId} className="h6">
                 {t("common:nav.security")}
-            </h5>
+            </h3>
             <p className="small text-body-secondary">{t("security.intro")}</p>
 
             <p className="mb-2">

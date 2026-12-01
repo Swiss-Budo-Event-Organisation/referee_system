@@ -190,6 +190,7 @@ describe("Resetting the login security", () => {
         (api.post as Mock).mockResolvedValue({ data: { detail: "The second factors were removed.", removed: 4 } });
         const { user, dialog } = await openEdit();
         const section = within(dialog.getByRole("region", { name: "Security" }));
+        expect(section.getByRole("heading", { level: 3, name: "Security" })).toBeInTheDocument();
         expect(
             section.getByText("Beat Keller has set up an authenticator app, recovery codes and 2 passkeys."),
         ).toBeInTheDocument();

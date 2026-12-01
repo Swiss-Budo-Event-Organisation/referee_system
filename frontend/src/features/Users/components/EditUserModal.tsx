@@ -138,7 +138,9 @@ function EditUserModal({ user, show, onHide }: { user: UserProfileType; show: bo
     return (
         <Modal show={show} onHide={onHide} aria-labelledby={titleId} size="lg">
             <Modal.Header closeButton>
-                <Modal.Title id={titleId}>{t("edit.title", { name: user.name })}</Modal.Title>
+                <Modal.Title id={titleId} as="h2" className="h5">
+                    {t("edit.title", { name: user.name })}
+                </Modal.Title>
             </Modal.Header>
             {query.isError && (
                 <Modal.Body>

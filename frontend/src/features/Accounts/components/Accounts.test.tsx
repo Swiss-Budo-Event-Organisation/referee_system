@@ -363,6 +363,11 @@ describe("PendingAccounts", () => {
 
         const dialog = await screen.findByRole("dialog", { name: "Approve Paul Pending" });
         expect(within(dialog).getByRole("button", { name: "Approve" })).toHaveClass("btn-success");
+        // The dialog's title, then its section.
+        expect(within(dialog).getByRole("heading", { level: 2, name: "Approve Paul Pending" })).toBeInTheDocument();
+        expect(
+            within(dialog).getByRole("heading", { level: 3, name: "Examinations already passed" }),
+        ).toBeInTheDocument();
         await user.click(await within(dialog).findByRole("button", { name: "Groups" }));
         await user.click(await screen.findByRole("menuitemcheckbox", { name: "Region 1" }));
         await user.click(within(dialog).getByRole("button", { name: "Add examination" }));
