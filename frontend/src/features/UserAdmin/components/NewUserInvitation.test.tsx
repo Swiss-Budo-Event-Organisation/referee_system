@@ -1,14 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { login } from "../../../lib/allauth";
 import { clearTokens } from "../../../lib/auth";
-import { UserContext } from "../../../layouts/UserContext";
 import { expectNoAxeViolations } from "../../../test/axe";
-import { logInAs, makeToken } from "../../../test/utils";
+import { logInAs, makeToken, renderWithProviders } from "../../../test/utils";
 import SetPasswordForm from "../../Accounts/components/SetPasswordForm";
 import CreateUserForm from "./CreateUserForm";
 
@@ -29,26 +26,17 @@ function apiError(status: number, data: unknown) {
 const setUser = vi.fn();
 
 function renderAt(path: string, element: React.ReactNode, route = path.split("?")[0]) {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     // A data router, as in the app: the forms ask before leaving with changes.
-    const router = createMemoryRouter(
-        [
-            { path: route, element },
+    return renderWithProviders(<main>{element}</main>, {
+        path,
+        route,
+        routes: [
             { path: "/users", element: <p>The user list</p> },
             { path: "/onboarding", element: <p>The onboarding</p> },
             { path: "/", element: <p>The start page</p> },
         ].map((r) => ({ ...r, element: <main>{r.element}</main> })),
-        { initialEntries: [path] },
-    );
-    return render(
-        <QueryClientProvider client={client}>
-            <UserContext.Provider
-                value={{ user: { id: 7, isAuthenticated: true }, setUser, theme: "light", setTheme: () => {} }}
-            >
-                <RouterProvider router={router} />
-            </UserContext.Provider>
-        </QueryClientProvider>,
-    );
+        context: { user: { id: 7, isAuthenticated: true }, setUser },
+    });
 }
 
 const LICENSES = [

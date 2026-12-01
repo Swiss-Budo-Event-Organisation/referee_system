@@ -1,5 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Nav } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
@@ -7,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import LanguageSwitcher from "./LanguageSwitcher";
 import i18n, { LANGUAGE_KEY } from "../i18n";
 import api from "../lib/api";
-import { logInAs } from "../test/utils";
+import { logInAs, renderWithProviders } from "../test/utils";
 
 vi.mock("../lib/api", () => {
     const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
@@ -19,14 +18,14 @@ function Text() {
     return <p>{t("nav.login")}</p>;
 }
 
-function Page() {
-    return (
-        <QueryClientProvider client={new QueryClient()}>
+function renderPage() {
+    return renderWithProviders(
+        <>
             <Nav>
                 <LanguageSwitcher />
             </Nav>
             <Text />
-        </QueryClientProvider>
+        </>,
     );
 }
 
@@ -44,7 +43,7 @@ describe("LanguageSwitcher", () => {
 
     it("follows the browser's preferred language", async () => {
         await loadWith(["de-CH", "en"]);
-        render(<Page />);
+        renderPage();
         expect(screen.getByText("Anmelden")).toBeInTheDocument();
         expect(document.documentElement).toHaveAttribute("lang", "de");
         expect(localStorage.getItem(LANGUAGE_KEY)).toBeNull();
@@ -52,20 +51,20 @@ describe("LanguageSwitcher", () => {
 
     it("takes the first supported language of the browser", async () => {
         await loadWith(["it-CH", "fr-CH", "de"]);
-        render(<Page />);
+        renderPage();
         expect(screen.getByText("Se connecter")).toBeInTheDocument();
     });
 
     it("falls back to English", async () => {
         await loadWith(["it"]);
-        render(<Page />);
+        renderPage();
         expect(screen.getByText("Log in")).toBeInTheDocument();
         expect(document.documentElement).toHaveAttribute("lang", "en");
     });
 
     it("switches the language and remembers it", async () => {
         const user = userEvent.setup();
-        render(<Page />);
+        renderPage();
         await user.click(screen.getByRole("button", { name: "Language: English" }));
         await user.click(screen.getByRole("button", { name: "Français" }));
 
@@ -83,7 +82,7 @@ describe("LanguageSwitcher", () => {
     it("saves the choice on the profile when logged in", async () => {
         logInAs(7);
         const user = userEvent.setup();
-        render(<Page />);
+        renderPage();
         await user.click(screen.getByRole("button", { name: "Language: English" }));
         await user.click(screen.getByRole("button", { name: "Deutsch" }));
         expect(screen.getByText("Anmelden")).toBeInTheDocument();
@@ -93,7 +92,7 @@ describe("LanguageSwitcher", () => {
     it("prefers the language picked before over the browser's", async () => {
         localStorage.setItem(LANGUAGE_KEY, "fr");
         await loadWith(["de-CH"]);
-        render(<Page />);
+        renderPage();
         expect(screen.getByText("Se connecter")).toBeInTheDocument();
     });
 });

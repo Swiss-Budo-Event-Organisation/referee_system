@@ -1,5 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
@@ -14,6 +13,7 @@ import {
     renameWebAuthn,
 } from "../../../../lib/allauth";
 import { ToastContainer } from "react-toastify";
+import { renderWithProviders } from "../../../../test/utils";
 import SecuritySettings from "./SecuritySettings";
 
 vi.mock("../../../../lib/allauth", async (importOriginal) => {
@@ -53,8 +53,7 @@ const reauthRequired = {
 
 /** The settings load the authenticators with react-query. */
 function renderSettings(page: ReactNode) {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
+    return renderWithProviders(page);
 }
 
 beforeEach(() => {

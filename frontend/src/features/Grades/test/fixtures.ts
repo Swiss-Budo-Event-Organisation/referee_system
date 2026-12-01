@@ -1,4 +1,26 @@
-import { AttendanceOverviewType, AttendanceRowType } from "../utils/Grades";
+import { AttendanceOverviewType, AttendanceRowType, GradeType } from "../utils/Grades";
+
+/** Anna Arm's grade at the Swiss Open, entered by Hanna Head, with nothing to edit. */
+export function grade(overrides: Partial<GradeType> = {}): GradeType {
+    return {
+        id: 5,
+        event: 1,
+        event_name: "Swiss Open",
+        event_start: "2030-12-01T09:00",
+        referee: 8,
+        referee_name: "Anna Arm",
+        grade: "8.50",
+        entered_by: 7,
+        entered_by_name: "Hanna Head",
+        examinations: [],
+        created: "2030-12-01T18:00",
+        modified: "2030-12-01T18:00",
+        can_edit_grade: false,
+        can_edit_admin_note: false,
+        can_edit_personal_note: false,
+        ...overrides,
+    };
+}
 
 export function row(overrides: Partial<AttendanceRowType> = {}): AttendanceRowType {
     return {

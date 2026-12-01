@@ -1,9 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
+import { createTestQueryClient, renderWithProviders } from "../../../test/utils";
 import ApplicationsList from "./ApplicationsList";
 
 vi.mock("../../../lib/api", () => {
@@ -58,14 +57,9 @@ beforeEach(() => {
 
 function renderPage() {
     // The applications are retried; without a delay, so a failure shows at once.
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
-    return render(
-        <QueryClientProvider client={client}>
-            <MemoryRouter>
-                <ApplicationsList user={9} />
-            </MemoryRouter>
-        </QueryClientProvider>,
-    );
+    const client = createTestQueryClient();
+    client.setDefaultOptions({ queries: { ...client.getDefaultOptions().queries, retryDelay: 0 } });
+    return renderWithProviders(<ApplicationsList user={9} />, { client });
 }
 
 describe("ApplicationsList", () => {

@@ -1,10 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../../lib/api";
 import { expectNoAxeViolations } from "../../../../test/axe";
+import { renderWithProviders } from "../../../../test/utils";
 import InvitationView from "./InvitationView";
 
 vi.mock("../../../../lib/api", () => {
@@ -71,25 +70,11 @@ beforeEach(() => {
 });
 
 function renderView() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const router = createMemoryRouter(
-        [
-            {
-                path: "/competitions/3/invitation",
-                element: (
-                    <main>
-                        <InvitationView pk={3} />
-                    </main>
-                ),
-            },
-            { path: "/events/1", element: <h1>Event page</h1> },
-        ],
-        { initialEntries: ["/competitions/3/invitation"] },
-    );
-    render(
-        <QueryClientProvider client={client}>
-            <RouterProvider router={router} />
-        </QueryClientProvider>,
+    const { router } = renderWithProviders(
+        <main>
+            <InvitationView pk={3} />
+        </main>,
+        { path: "/competitions/3/invitation", routes: [{ path: "/events/1", element: <h1>Event page</h1> }] },
     );
     return router;
 }

@@ -1,11 +1,9 @@
 import { ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
-import { logInAs, solveBotCheck } from "../../../test/utils";
+import { logInAs, renderWithProviders, solveBotCheck } from "../../../test/utils";
 import ConfirmEmail from "./ConfirmEmail";
 import OnboardingForm from "./OnboardingForm";
 import PendingAccounts from "./PendingAccounts";
@@ -63,17 +61,7 @@ const pending = [
 let responses: Record<string, unknown>;
 
 function renderWith(ui: ReactNode, path = "/") {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
-        <QueryClientProvider client={client}>
-            <MemoryRouter initialEntries={[path]}>
-                <Routes>
-                    <Route path="*" element={ui} />
-                    <Route path="/events" element={<h1>Events page</h1>} />
-                </Routes>
-            </MemoryRouter>
-        </QueryClientProvider>,
-    );
+    return renderWithProviders(ui, { path, route: "*", routes: [{ path: "/events", element: <h1>Events page</h1> }] });
 }
 
 function axiosError(data: object) {

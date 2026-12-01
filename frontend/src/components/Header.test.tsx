@@ -1,15 +1,13 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { Header } from "./Header";
 import api, { getRequest } from "../lib/api";
 import i18n, { LANGUAGE_KEY } from "../i18n";
 import { UserContext } from "../layouts/UserContext";
 import type { ThemeLiteral } from "../lib/types";
-import { logInAs } from "../test/utils";
+import { logInAs, renderWithProviders } from "../test/utils";
 
 vi.mock("../lib/api", () => {
     const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
@@ -32,15 +30,11 @@ function renderHeader(permissions: string[], pending: unknown[], path = "/", acc
         if (url === "/api/accounts/pending/") return pending;
         throw new Error(`Unexpected request ${url}`);
     });
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
-        <QueryClientProvider client={queryClient}>
-            <ThemeProvider>
-                <MemoryRouter initialEntries={[path]}>
-                    <Header />
-                </MemoryRouter>
-            </ThemeProvider>
-        </QueryClientProvider>,
+    return renderWithProviders(
+        <ThemeProvider>
+            <Header />
+        </ThemeProvider>,
+        { path, route: "*" },
     );
 }
 
