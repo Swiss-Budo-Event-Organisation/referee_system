@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUser } from "../lib/auth";
+import { queryKeys } from "../lib/queryKeys";
 import { getProfile } from "../features/Profile/utils/User";
 
 type CurrentUser = { permissions?: string[]; is_staff?: boolean };
@@ -11,11 +12,9 @@ type CurrentUser = { permissions?: string[]; is_staff?: boolean };
 function useCurrentUser(read: (user: CurrentUser) => boolean): boolean | undefined {
     const id = getUser();
     const query = useQuery({
-        queryKey: ["profile", id],
+        queryKey: queryKeys.fullProfile(id),
         queryFn: (obj) => getProfile(id as number, obj.signal),
         enabled: id !== undefined,
-        gcTime: 1000 * 60 * 30,
-        staleTime: 1000 * 60 * 10,
     });
     if (id === undefined || query.isError) return false;
     if (query.data === undefined) return undefined;

@@ -1,12 +1,12 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { queryKeys } from "../../../lib/queryKeys";
+import { REFETCH_ON_MOUNT, SHORT_LIVED } from "../../../lib/queryClient";
 import { getApplications, getExaminations, getProfile, getReceivedInvitation, HistoricSearchType } from "../utils/User";
 
 export function useProfileQuery(pk: number) {
     return useQuery({
-        queryKey: ["profile", pk],
+        queryKey: queryKeys.fullProfile(pk),
         queryFn: (obj) => getProfile(pk, obj.signal),
-        gcTime: 1000 * 60 * 30,
-        staleTime: 1000 * 60 * 10,
     });
 }
 /**
@@ -16,32 +16,30 @@ export function useProfileQuery(pk: number) {
  */
 export function useApplicationQuery(user: number, criteria?: HistoricSearchType | null) {
     return useInfiniteQuery({
-        queryKey: criteria === undefined ? ["registrations", "user", user] : ["registrations", "user", user, criteria],
+        queryKey: queryKeys.ownApplications(user, criteria),
         queryFn: (obj) => getApplications(obj.pageParam, obj.signal, criteria ?? undefined),
         enabled: criteria !== null,
         // Invalid criteria are not retried.
         retry: criteria ? false : 3,
         initialPageParam: 1,
         getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
-        gcTime: 1000 * 60 * 10,
-        staleTime: 1000 * 60 * 2,
+        ...SHORT_LIVED,
     });
 }
 export function useExaminationQuery(user: number) {
     return useQuery({
-        queryKey: ["examination", "user", user],
+        queryKey: queryKeys.ownExaminations(user),
         queryFn: (obj) => getExaminations(obj.signal),
-        gcTime: 1000 * 60 * 30,
-        staleTime: 1000 * 60 * 10,
     });
 }
 
 /** The invitation of one of the user's applications, loaded once it is shown. */
 export function useReceivedInvitationQuery(application: number, enabled: boolean) {
     return useQuery({
-        queryKey: ["application", application, "invitation"],
+        queryKey: queryKeys.receivedInvitation(application),
         queryFn: (obj) => getReceivedInvitation(application, obj.signal),
         enabled,
-        staleTime: 1000 * 60 * 2,
+        staleTime: SHORT_LIVED.staleTime,
+        gcTime: REFETCH_ON_MOUNT.gcTime,
     });
 }

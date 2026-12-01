@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -9,8 +8,8 @@ import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
 import { useCanApproveAccounts, useCanViewPendingAccounts } from "../../../hooks/usePermissions";
-import { usePendingAccountsQuery } from "../hooks/useAccountQueries";
-import { deleteAccount, PendingAccountType } from "../utils/Accounts";
+import { useDeleteAccountMutation, usePendingAccountsQuery } from "../hooks/useAccountQueries";
+import { PendingAccountType } from "../utils/Accounts";
 import { fieldErrors } from "../../../lib/errors";
 import ApproveModal from "./ApproveModal";
 
@@ -20,12 +19,9 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
     const { t } = useTranslation(["accounts", "common"]);
     const [approving, setApproving] = useState(false);
     const [deleting, setDeleting] = useState(false);
-    const queryClient = useQueryClient();
     const name = fullName(account);
-    const mutation = useMutation({
-        mutationFn: () => deleteAccount(account.id),
+    const mutation = useDeleteAccountMutation(account.id, {
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["accounts", "pending"] });
             toast.success(t("pending.deleted", { name }));
             setDeleting(false);
         },

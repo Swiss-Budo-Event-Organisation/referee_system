@@ -1,5 +1,4 @@
 import { FormEvent, useRef, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Modal, Row } from "react-bootstrap";
 import FormField from "../../../components/FormField";
 import { useTranslation } from "react-i18next";
@@ -12,10 +11,10 @@ import { useDirtyState } from "../../../hooks/useDirtyState";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
-import { useManagedUserQuery } from "../hooks/useUserProfilesQuery";
+import { useManagedUserQuery, useUpdateManagedUserMutation } from "../hooks/useUserAdminQueries";
 import LanguageOptions from "./LanguageOptions";
 import SecuritySection from "./SecuritySection";
-import { ManagedUserData, ManagedUserType, updateManagedUser, UserProfileType } from "../utils/Users";
+import { ManagedUserData, ManagedUserType, UserProfileType } from "../utils/Users";
 
 type FieldProps = {
     name: Exclude<keyof ManagedUserData, "language">;
@@ -45,16 +44,12 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
     const [errors, setErrors] = useState<FieldErrors>({});
     const formRef = useRef<HTMLFormElement>(null);
     useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
-    const queryClient = useQueryClient();
     // Asks before leaving the page, e.g. with the browser's back button, with changes.
     const { confirm, dialog } = useConfirm();
     const { dirty } = useDirtyState(data);
     useUnsavedChangesGuard(dirty, confirm);
-    const mutation = useMutation({
-        mutationFn: () => updateManagedUser(user.id, { ...data, dob: data.dob || null }),
+    const mutation = useUpdateManagedUserMutation(user.id, {
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["profiles"] });
-            queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
             toast.success(t("edit.done", { name: data.first_name || data.username }));
             onDone();
         },
@@ -65,7 +60,7 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
         e.preventDefault();
         const missing = FIELDS.filter(({ name, required }) => required && !String(data[name] ?? "").trim());
         setErrors(Object.fromEntries(missing.map(({ name }) => [name, [t("common:form.fieldRequired")]])));
-        if (missing.length === 0) mutation.mutate();
+        if (missing.length === 0) mutation.mutate({ ...data, dob: data.dob || null });
     }
 
     const general = errors.general ?? [];

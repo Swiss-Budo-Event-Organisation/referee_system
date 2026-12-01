@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { fieldErrors } from "../../../lib/errors";
-import { describeFactors, ManagedUserType, removeSecondFactors, SecurityType, sendPasswordLink } from "../utils/Users";
+import { useRemoveSecondFactorsMutation, useSendPasswordLinkMutation } from "../hooks/useUserAdminQueries";
+import { describeFactors, ManagedUserType, SecurityType } from "../utils/Users";
 
 const errorText = (error: unknown) => Object.values(fieldErrors(error)).flat().join(" ");
 
@@ -20,21 +20,17 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
     const [confirming, setConfirming] = useState(false);
     // Asked inline, like the removal: the section sits in a dialog already.
     const [confirmingLink, setConfirmingLink] = useState(false);
-    const queryClient = useQueryClient();
     const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username;
     const factors = describeFactors(security);
     const headingId = `security-${user.id}`;
 
-    const remove = useMutation({
-        mutationFn: () => removeSecondFactors(user.id),
+    const remove = useRemoveSecondFactorsMutation(user.id, {
         onSuccess: (data) => {
             setConfirming(false);
-            queryClient.invalidateQueries({ queryKey: ["users", user.id, "manage"] });
             toast.success(data.detail);
         },
     });
-    const link = useMutation({
-        mutationFn: () => sendPasswordLink(user.id),
+    const link = useSendPasswordLinkMutation(user.id, {
         onSuccess: (data) => {
             setConfirmingLink(false);
             toast.success(data.detail);

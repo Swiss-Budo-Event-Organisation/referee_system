@@ -237,6 +237,10 @@ export function invitedGroups(form: InvitationForm, names: Map<number, string>):
     })).filter((group) => group.referees.length > 0);
 }
 
+export function invitationUrl(competition: number) {
+    return `/api/competition/${competition}/invitation/`;
+}
+
 export async function getInvitation(competition: number, signal: AbortSignal): Promise<InvitationOverviewType> {
-    return getRequest(`/api/competition/${competition}/invitation/`, signal);
+    return getRequest(invitationUrl(competition), signal);
 }

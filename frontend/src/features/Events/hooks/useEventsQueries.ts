@@ -1,6 +1,12 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "../../../lib/queryKeys";
+import { SHORT_LIVED } from "../../../lib/queryClient";
+import { applyForCompetition, cancelOwnApplication } from "../utils/Competition";
 import { getEvent, getEvents } from "../utils/Events";
 import { getPastEvents, NO_FILTER, PastEventsFilterType, PastEventsTab } from "../utils/PastEvents";
+
+/** Callbacks of a mutation for the component, run after the cache is updated. */
+type Callbacks = { onSuccess?: () => void; onError?: (error: unknown) => void; onSettled?: () => void };
 
 /**
  * The past events of a tab matching the search and filter, loaded a page
@@ -13,34 +19,59 @@ export function usePastEventsQuery(
     enabled: boolean = true,
 ) {
     return useInfiniteQuery({
-        queryKey: ["events", "past", tab, search.trim(), filter],
+        queryKey: queryKeys.pastEventsPage(tab, search.trim(), filter),
         queryFn: (obj) => getPastEvents(obj.pageParam, obj.signal, tab, search, filter),
         enabled,
         // Invalid criteria and missing permissions are not retried.
         retry: false,
         initialPageParam: 1,
         getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
-        staleTime: 1000 * 60 * 2,
-        gcTime: 1000 * 60 * 10,
+        ...SHORT_LIVED,
     });
 }
 
 export function useEventsQuery() {
     return useQuery({
-        queryKey: ["events"],
-        queryFn: (obj) => {
-            return getEvents(obj.signal);
-        },
-        staleTime: 1000 * 60 * 10,
+        queryKey: queryKeys.events(),
+        queryFn: (obj) => getEvents(obj.signal),
         gcTime: 1000 * 60 * 60,
     });
 }
 
 export function useEventQuery(pk: number) {
     return useQuery({
-        queryKey: ["event", pk],
+        queryKey: queryKeys.event(pk),
         queryFn: (obj) => getEvent(pk, obj.signal),
-        staleTime: 1000 * 60 * 10,
         gcTime: 1000 * 60 * 60,
+    });
+}
+
+/** Applies the logged-in user for a competition of the event. */
+export function useApplyMutation(competition: number, event: number, { onSuccess, onError }: Callbacks = {}) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => applyForCompetition(competition),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.applications() });
+            // Also the event itself, whose competitions carry the own application.
+            queryClient.invalidateQueries({ queryKey: queryKeys.event(event) });
+            onSuccess?.();
+        },
+        onError,
+    });
+}
+
+/** Withdraws one of the logged-in user's applications. */
+export function useWithdrawMutation(application: number, { onSuccess, onError, onSettled }: Callbacks = {}) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => cancelOwnApplication(application),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.applications() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.allEvents() });
+            onSuccess?.();
+        },
+        onError,
+        onSettled,
     });
 }

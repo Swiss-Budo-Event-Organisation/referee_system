@@ -1,19 +1,66 @@
-import { useQuery } from "@tanstack/react-query";
-import { getGroups, getPendingAccounts } from "../utils/Accounts";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { REFETCH_ON_MOUNT } from "../../../lib/queryClient";
+import { queryKeys } from "../../../lib/queryKeys";
+import {
+    ApprovalData,
+    approveAccount,
+    deleteAccount,
+    getGroups,
+    getPendingAccounts,
+    sendConfirmation,
+} from "../utils/Accounts";
+
+/** Callbacks of a mutation for the component, run after the cache is updated. */
+type Callbacks = { onSuccess?: () => void; onError?: (error: unknown) => void };
 
 export function usePendingAccountsQuery(enabled: boolean) {
     return useQuery({
-        queryKey: ["accounts", "pending"],
+        queryKey: queryKeys.pendingAccounts(),
         queryFn: (obj) => getPendingAccounts(obj.signal),
         enabled,
+        ...REFETCH_ON_MOUNT,
     });
 }
 
 export function useGroupsQuery(enabled: boolean) {
     return useQuery({
-        queryKey: ["accounts", "groups"],
+        queryKey: queryKeys.groups(),
         queryFn: (obj) => getGroups(obj.signal),
         enabled,
-        staleTime: 1000 * 60 * 10,
+        gcTime: REFETCH_ON_MOUNT.gcTime,
     });
+}
+
+/** Approves a registration; the user then counts as a new active user. */
+export function useApproveAccountMutation(pk: number, { onSuccess, onError }: Callbacks = {}) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: ApprovalData) => approveAccount(pk, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.pendingAccounts() });
+            onSuccess?.();
+        },
+        onError,
+    });
+}
+
+/** Deletes a registration waiting for approval. */
+export function useDeleteAccountMutation(pk: number, { onSuccess, onError }: Callbacks = {}) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => deleteAccount(pk),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.pendingAccounts() });
+            onSuccess?.();
+        },
+        onError,
+    });
+}
+
+/** Sends the logged-in user a link to confirm their e-mail address. */
+export function useSendConfirmationMutation(callbacks: {
+    onSuccess?: (res: Awaited<ReturnType<typeof sendConfirmation>>) => void;
+    onError?: (error: unknown) => void;
+}) {
+    return useMutation({ mutationFn: sendConfirmation, ...callbacks });
 }

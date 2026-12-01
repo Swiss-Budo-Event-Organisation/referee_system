@@ -13,6 +13,7 @@ import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
 import { updateUser } from "../utils/Accounts";
 import { FieldErrors, fieldErrors } from "../../../lib/errors";
+import { queryKeys } from "../../../lib/queryKeys";
 
 type OptionalField = {
     name: "phone" | "mobile" | "dob" | "iban";
@@ -103,8 +104,8 @@ function OnboardingForm({ pk }: { pk: number }) {
                 else await createPersonalAddress(addressData);
             }
             await updateUser(pk, { ...required, referee: refereeData, account: { onboarded: true } });
-            await queryClient.invalidateQueries({ queryKey: ["profile"] });
-            await queryClient.invalidateQueries({ queryKey: ["address"] });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.fullProfiles() });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.addresses() });
             navigate("/events");
         } catch (error) {
             setErrors(fieldErrors(error));

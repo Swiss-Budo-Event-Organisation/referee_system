@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { updateUser, type AccountStateType } from "../../Accounts/utils/Accounts";
+import { queryKeys } from "../../../lib/queryKeys";
 
 type Profile = { account?: Partial<AccountStateType> } & Record<string, unknown>;
 
@@ -14,10 +15,10 @@ export function saveAccountSetting(
     pk: number,
     setting: Partial<Pick<AccountStateType, "language" | "theme">>,
 ) {
-    queryClient.setQueryData<Profile>(["profile", pk], (profile) =>
+    queryClient.setQueryData<Profile>(queryKeys.fullProfile(pk), (profile) =>
         profile?.account ? { ...profile, account: { ...profile.account, ...setting } } : profile,
     );
     Promise.resolve(updateUser(pk, { account: setting })).catch(() =>
-        queryClient.invalidateQueries({ queryKey: ["profile", pk] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.fullProfile(pk) }),
     );
 }

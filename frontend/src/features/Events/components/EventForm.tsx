@@ -1,12 +1,9 @@
 import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import { Alert, Button, Card, Form, Row } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import i18n from "../../../i18n";
-import api from "../../../lib/api";
 import { LocationType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useConfirm } from "../../../hooks/useConfirm";
@@ -14,7 +11,8 @@ import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useLicenseQuery, useRefereesQuery } from "../../../hooks/useQueries";
-import { useCategoriesQuery, useLocationsQuery } from "../hooks/useEventFormQueries";
+import { errorDetail, httpStatus, responseData } from "../../../lib/errors";
+import { useCategoriesQuery, useLocationsQuery, useSaveEventMutation } from "../hooks/useEventFormQueries";
 import {
     buildEventPayload,
     CompetitionDayForm,
@@ -126,7 +124,6 @@ function EventForm({ event }: Props) {
     const [form, setForm] = useState<EventFormState>(initial);
     const [errors, setErrors] = useState<EventFormErrors>(emptyErrors);
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
     const formRef = useRef<HTMLFormElement>(null);
     useFocusOnError(formRef, errors, hasErrors(errors));
 
@@ -146,16 +143,8 @@ function EventForm({ event }: Props) {
     const noLocations = locations.isSuccess && locations.data.length === 0;
     const locationMode = noLocations ? "new" : form.locationMode;
 
-    const mutation = useMutation({
-        mutationFn: ({ payload }: SaveRequest): Promise<EditableEventType> =>
-            (editing
-                ? api.put(`/api/events/${event.id}/edit/`, payload)
-                : api.post("/api/events/create/", payload)
-            ).then((res) => res.data),
+    const mutation = useSaveEventMutation<SaveRequest>(event?.id, {
         onSuccess: (saved, { next }) => {
-            queryClient.invalidateQueries({ queryKey: ["events"] });
-            queryClient.invalidateQueries({ queryKey: ["event", saved.id] });
-            queryClient.invalidateQueries({ queryKey: ["locations"] });
             toast.success(editing ? t("form.saved", { name: saved.name }) : t("form.created", { name: saved.name }));
             if (next === "edit" && editing) {
                 // Stay here; new days now have an id.
@@ -169,12 +158,12 @@ function EventForm({ event }: Props) {
             }
         },
         onError: (error) => {
-            if (isAxiosError(error) && error.response?.status === 400) {
-                setErrors(parseServerErrors(error.response.data));
-            } else if (isAxiosError(error) && error.response?.status === 403) {
-                const detail = error.response.data?.detail;
+            const status = httpStatus(error);
+            if (status === 400) {
+                setErrors(parseServerErrors(responseData(error)));
+            } else if (status === 403) {
                 const fallback = editing ? t("form.forbiddenEdit") : t("form.forbiddenCreate");
-                setErrors({ ...emptyErrors(), general: [detail ?? fallback] });
+                setErrors({ ...emptyErrors(), general: [errorDetail(error) ?? fallback] });
             } else {
                 setErrors({ ...emptyErrors(), general: [t("form.saveFailed")] });
             }

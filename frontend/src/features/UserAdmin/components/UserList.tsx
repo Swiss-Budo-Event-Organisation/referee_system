@@ -2,7 +2,7 @@ import { ReactNode, useMemo, useState } from "react";
 import { Alert, Button, Form, InputGroup, Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import { useUserProfilesQuery } from "../hooks/useUserProfilesQuery";
+import { useUserProfilesQuery } from "../hooks/useUserAdminQueries";
 import DeleteUserModal from "./DeleteUserModal";
 import EditUserModal from "./EditUserModal";
 import { formatAddress, formatBirthday, searchUsers, UserProfileType } from "../utils/Users";

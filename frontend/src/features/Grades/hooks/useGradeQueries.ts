@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../../../lib/api";
+import { ALWAYS_FRESH, REFETCH_ON_MOUNT } from "../../../lib/queryClient";
 import { AttendancePayload, GradesPayload } from "../utils/Attendance";
 import {
     attendanceUrl,
@@ -9,28 +10,31 @@ import {
     getOwnGrades,
     GradeType,
 } from "../utils/Grades";
+import { queryKeys } from "../../../lib/queryKeys";
 
 export function useAttendanceQuery(competition: number) {
     // Always fresh: the form starts from what is saved now.
     return useQuery({
-        queryKey: ["competition", competition, "attendance"],
+        queryKey: queryKeys.attendance(competition),
         queryFn: (obj) => getAttendance(competition, obj.signal),
-        gcTime: 0,
+        ...ALWAYS_FRESH,
     });
 }
 
 export function useEventGradesQuery(event: number, enabled = true) {
     return useQuery({
-        queryKey: ["event", event, "grades"],
+        queryKey: queryKeys.eventGrades(event),
         queryFn: (obj) => getEventGrades(event, obj.signal),
+        ...REFETCH_ON_MOUNT,
         enabled,
     });
 }
 
 export function useOwnGradesQuery() {
     return useQuery({
-        queryKey: ["grades", "own"],
+        queryKey: queryKeys.ownGrades(),
         queryFn: (obj) => getOwnGrades(obj.signal),
+        ...REFETCH_ON_MOUNT,
     });
 }
 
@@ -38,15 +42,15 @@ function useSaveMutation<Payload>(competition: number, event: number, url: strin
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async (payload: Payload) => {
-            const response = await api.put(url, payload);
-            return response.data as AttendanceOverviewType;
+            const response = await api.put<AttendanceOverviewType>(url, payload);
+            return response.data;
         },
         onSuccess: (result) => {
-            queryClient.setQueryData(["competition", competition, "attendance"], result);
-            queryClient.invalidateQueries({ queryKey: ["event", event] });
-            queryClient.invalidateQueries({ queryKey: ["grades"] });
+            queryClient.setQueryData(queryKeys.attendance(competition), result);
+            queryClient.invalidateQueries({ queryKey: queryKeys.event(event) });
+            queryClient.invalidateQueries({ queryKey: queryKeys.grades() });
             // The attendance may no longer be open.
-            queryClient.invalidateQueries({ queryKey: ["events", "past"] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.pastEvents() });
         },
     });
 }
@@ -66,12 +70,12 @@ export function useUpdateGradeMutation() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async ({ id, data }: { id: number; data: Partial<GradeType> }) => {
-            const response = await api.patch(`/api/grades/${id}/`, data);
-            return response.data as GradeType;
+            const response = await api.patch<GradeType>(`/api/grades/${id}/`, data);
+            return response.data;
         },
         onSuccess: (grade) => {
-            queryClient.invalidateQueries({ queryKey: ["event", grade.event, "grades"] });
-            queryClient.invalidateQueries({ queryKey: ["grades"] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.eventGrades(grade.event) });
+            queryClient.invalidateQueries({ queryKey: queryKeys.grades() });
         },
     });
 }

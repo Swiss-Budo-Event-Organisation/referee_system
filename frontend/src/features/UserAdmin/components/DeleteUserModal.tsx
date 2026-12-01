@@ -1,19 +1,16 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import SubmitButton from "../../../components/SubmitButton";
 import { fieldErrors } from "../../../lib/errors";
-import { deleteUser, UserProfileType } from "../utils/Users";
+import { useDeleteUserMutation } from "../hooks/useUserAdminQueries";
+import { UserProfileType } from "../utils/Users";
 
 /** Asks before deleting another user, for those who may delete users. */
 function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: boolean; onHide: () => void }) {
     const { t } = useTranslation(["users", "common"]);
-    const queryClient = useQueryClient();
-    const mutation = useMutation({
-        mutationFn: () => deleteUser(user.id),
+    const mutation = useDeleteUserMutation(user.id, {
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["profiles"] });
             toast.success(t("delete.done", { name: user.name }));
             onHide();
         },

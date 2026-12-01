@@ -1,16 +1,18 @@
 import { FormEvent, useState } from "react";
 import { Alert, Badge, Button, Card, Dropdown, Form, InputGroup, Table } from "react-bootstrap";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import api from "../../../lib/api";
 import { errorMessages } from "../../../lib/errors";
 import { extractDay } from "../../../lib/helper";
 import { CompetitionType, RefereeOptionType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { ConfirmModal } from "../../../components/ConfirmModal";
 import { useConfirm } from "../../../hooks/useConfirm";
-import { useEventApplicationsQuery } from "../hooks/useEventFormQueries";
+import {
+    useAddApplicationMutation,
+    useChangeApplicationMutation,
+    useEventApplicationsQuery,
+} from "../hooks/useEventFormQueries";
 import { useRefereesQuery } from "../../../hooks/useQueries";
 import { EventApplicationType } from "../utils/EventForm";
 import { useIsStaff } from "../../../hooks/usePermissions";
@@ -30,13 +32,8 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
     const { t } = useTranslation(["events", "common", "invitations"]);
     const isStaff = useIsStaff();
     const [deleting, setDeleting] = useState(false);
-    const queryClient = useQueryClient();
-    const url = `/api/events/${eventId}/applications/${application.id}/`;
-
-    const mutation = useMutation({
-        mutationFn: (status: number | null) => (status === null ? api.delete(url) : api.patch(url, { status })),
-        onSuccess: (_data, status) => {
-            queryClient.invalidateQueries({ queryKey: ["event", eventId, "applications"] });
+    const mutation = useChangeApplicationMutation(eventId, application.id, {
+        onSuccess: (status) => {
             const done = status === null ? "deleted" : status === CANCELLED ? "cancelled" : "declined";
             toast.success(t(`applications.done.${done}`, { name: application.name }));
         },
@@ -125,16 +122,12 @@ type DayProps = {
 function CompetitionApplications({ eventId, competition, applications, referees }: DayProps) {
     const { t } = useTranslation(["events", "common", "invitations"]);
     const [referee, setReferee] = useState("");
-    const queryClient = useQueryClient();
     const applied = new Set(applications.map((a) => a.user));
     const available = referees.filter((r) => !applied.has(r.id));
     const title = `${extractDay(competition.start)}${competition.info ? ` – ${competition.info}` : ""}`;
 
-    const mutation = useMutation({
-        mutationFn: (user: number) =>
-            api.post(`/api/events/${eventId}/applications/`, { user, competition: competition.id }),
+    const mutation = useAddApplicationMutation(eventId, competition.id, {
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["event", eventId, "applications"] });
             const name = referees.find((r) => r.id === Number(referee))?.name ?? t("applications.theReferee");
             toast.success(t("applications.added", { name }));
             setReferee("");

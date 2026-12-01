@@ -1,6 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { currentLanguage, type Language } from "../../../i18n";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
@@ -18,7 +17,8 @@ import { ExamRow, examsIncomplete, heldExaminations } from "../../Accounts/utils
 import { FieldErrors, fieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useHasPermission } from "../../../hooks/usePermissions";
-import { ADD_USERS, createUser, getCreateUserOptions, NewUserData } from "../utils/Users";
+import { useCreateUserMutation, useCreateUserOptionsQuery } from "../hooks/useUserAdminQueries";
+import { ADD_USERS, NewUserData } from "../utils/Users";
 
 type TextField = Exclude<keyof NewUserData, "examinations" | "language">;
 
@@ -45,7 +45,6 @@ function CreateUserForm() {
     const [exams, setExams] = useState<ExamRow[]>([]);
     const formRef = useRef<HTMLFormElement>(null);
     useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
-    const queryClient = useQueryClient();
     const navigate = useNavigate();
     // Asks before leaving with entries; once the user is created, it leaves to the list.
     const [changed, setChanged] = useState(false);
@@ -55,11 +54,8 @@ function CreateUserForm() {
     useEffect(() => {
         if (created) navigate("/users");
     }, [created, navigate]);
-    const options = useQuery({
-        queryKey: ["users", "create", "options"],
-        queryFn: (obj) => getCreateUserOptions(obj.signal),
-        enabled: allowed === true,
-    });
+    const options = useCreateUserOptionsQuery(allowed === true);
+    const create = useCreateUserMutation();
     const licenses = useLicenseQuery();
     const examinable = useMemo(() => {
         const ids = options.data?.examinable_licenses;
@@ -85,8 +81,7 @@ function CreateUserForm() {
         setSaving(true);
         setErrors({});
         try {
-            const created = (await createUser(data)).data;
-            queryClient.invalidateQueries({ queryKey: ["profiles"] });
+            const created = await create.mutateAsync(data);
             toast.success(
                 t("create.done", { name: `${data.first_name} ${data.last_name}`, username: created.username }),
             );

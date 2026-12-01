@@ -1,6 +1,6 @@
 import { errorDetail, errorMessages, httpStatus } from "../../../lib/errors";
 import i18n from "../../../i18n";
-import api, { getRequest } from "../../../lib/api";
+import api from "../../../lib/api";
 import { getUser } from "../../../lib/auth";
 import { CompetitionType } from "../../../lib/types";
 import { formatDate, extractTime } from "../../../lib/helper";
@@ -39,8 +39,4 @@ export function applyErrorMessages(error: unknown, fallback = i18n.t("events:reg
     }
     if (status === 403) return [errorDetail(error) ?? i18n.t("events:registration.forbidden")];
     return [fallback];
-}
-
-export async function getCompetition(id: number, signal: AbortSignal) {
-    return getRequest(`/api/competition/${id}`, signal);
 }

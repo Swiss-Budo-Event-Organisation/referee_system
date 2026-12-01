@@ -1,10 +1,8 @@
 import { FormEvent, useState } from "react";
 import { Alert, Badge, Button, ButtonGroup, Card, Col, Dropdown, Form, InputGroup, Row, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import api from "../../../lib/api";
 import { extractDay, formatDateTime, formatTimeRange } from "../../../lib/helper";
 import QueryStatus from "../../../components/QueryStatus";
 import RefereePicker from "../../../components/RefereePicker";
@@ -15,7 +13,12 @@ import StatusBadge from "../../../components/StatusBadge";
 import { CANCELLED } from "../../Events/utils/Application";
 import { useRefereesQuery } from "../../../hooks/useQueries";
 import { RefereeOptionType } from "../../../lib/types";
-import { useInvitationEmailMutation, useInvitationQuery, useMarkSentMutation } from "../hooks/useInvitationQueries";
+import {
+    useInvitationEmailMutation,
+    useInvitationQuery,
+    useMarkSentMutation,
+    useSaveInvitationMutation,
+} from "../hooks/useInvitationQueries";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import EmailModal, { EmailState } from "./EmailModal";
 import {
@@ -315,7 +318,6 @@ type ContentProps = {
 
 function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: ContentProps) {
     const { t } = useTranslation(["invitations", "common", "grades"]);
-    const queryClient = useQueryClient();
     const [form, setForm] = useState<InvitationForm>(() => invitationForm(data));
     const [errors, setErrors] = useState<string[]>([]);
     const { confirm, dialog } = useConfirm();
@@ -338,17 +340,10 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
     const listed = new Set(rows.map((r) => r.referee));
     const options = referees.filter((r) => !listed.has(r.id));
 
-    const url = `/api/competition/${competition.id}/invitation/`;
-    const mutation = useMutation({
-        mutationFn: async ({ send, payload }: { send: boolean; payload: InvitationPayload }) => {
-            const response = send ? await api.post(`${url}send/`, payload) : await api.put(url, payload);
-            return response.data as InvitationOverviewType;
-        },
+    const mutation = useSaveInvitationMutation(competition.id, competition.event, {
         onSuccess: (result, { send, payload }) => {
             setErrors([]);
             markSaved(payload);
-            queryClient.setQueryData(["competition", competition.id, "invitation"], result);
-            queryClient.invalidateQueries({ queryKey: ["event", competition.event] });
             // The new data gives the form a new key, so it starts from what was saved.
             toast.success(send ? t("view.sent") : t("view.saved"));
             if (result.missing_email?.length) {

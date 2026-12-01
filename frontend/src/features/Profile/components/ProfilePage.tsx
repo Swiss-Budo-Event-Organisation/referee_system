@@ -18,6 +18,7 @@ import EmailStatus from "../../Accounts/components/EmailStatus";
 import { notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
 import { FieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
+import { queryKeys } from "../../../lib/queryKeys";
 
 /** The label of a profile field, e.g. "First name". */
 const label = (name: string) => i18n.t(`common:fields.${name}` as "common:fields.first_name");
@@ -119,8 +120,8 @@ function ProfilePage({ pk }: { pk: number }) {
     const address: Partial<AddressType> = addressQuery.data ?? {};
 
     async function refresh() {
-        await queryClient.invalidateQueries({ queryKey: ["profile"] });
-        await queryClient.invalidateQueries({ queryKey: ["address"] });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.fullProfiles() });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.addresses() });
     }
 
     async function save(user: object, refereeData?: object) {
