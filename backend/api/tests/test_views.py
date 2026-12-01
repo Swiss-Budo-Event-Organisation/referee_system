@@ -569,36 +569,28 @@ class TestUser(AuthenticatedTestCase):
         self.assertEqual(response.data["permissions"], [])
         self.assertFalse(response.data["is_staff"])
 
-    def urls(self, user=None):
-        pk = (user or self.user).pk
-        return [f"/api/user/{pk}/", f"/api/user/{pk}/update/"]
+    def url(self, user=None):
+        return reverse("user", args=[(user or self.user).pk])
 
     def test_staff_flag_is_read_only(self):
-        for url in self.urls():
-            with self.subTest(url=url):
-                response = self.client.patch(url, {"is_staff": True}, format="json")
-                self.assertEqual(response.status_code, status.HTTP_200_OK)
-                self.user.refresh_from_db()
-                self.assertFalse(self.user.is_staff)
+        response = self.client.patch(self.url(), {"is_staff": True}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_staff)
 
     def test_updates_own_user_and_referee(self):
-        for url in self.urls():
-            with self.subTest(url=url):
-                data = {
-                    "first_name": "Johnny",
-                    "referee": {"phone": "+41 31 000 00 00"},
-                }
-                response = self.client.patch(url, data, format="json")
-                self.assertEqual(response.status_code, 200, response.data)
-                self.assertEqual(response.data["first_name"], "Johnny")
-                self.user.refresh_from_db()
-                self.assertEqual(self.user.first_name, "Johnny")
-                self.assertEqual(self.user.last_name, "Doe")
-                self.assertEqual(self.user.referee.phone, "+41 31 000 00 00")
+        data = {"first_name": "Johnny", "referee": {"phone": "+41 31 000 00 00"}}
+        response = self.client.patch(self.url(), data, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["first_name"], "Johnny")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Johnny")
+        self.assertEqual(self.user.last_name, "Doe")
+        self.assertEqual(self.user.referee.phone, "+41 31 000 00 00")
 
     def test_password_is_hashed(self):
         response = self.client.patch(
-            self.urls()[0], {"password": "n3w-Pa55word"}, format="json"
+            self.url(), {"password": "n3w-Pa55word"}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
@@ -607,10 +599,10 @@ class TestUser(AuthenticatedTestCase):
 
     def test_cannot_change_other_users(self):
         other = make_user("jane", first_name="Jane")
-        for url in self.urls(other):
-            with self.subTest(url=url):
-                response = self.client.patch(url, {"first_name": "X"}, format="json")
-                self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        response = self.client.patch(
+            self.url(other), {"first_name": "X"}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         other.refresh_from_db()
         self.assertEqual(other.first_name, "Jane")
 
@@ -618,7 +610,7 @@ class TestUser(AuthenticatedTestCase):
         other = make_user("jane", first_name="Jane")
         self.client.force_authenticate(make_user("staff", is_staff=True))
         response = self.client.patch(
-            self.urls(other)[1], {"first_name": "Janet"}, format="json"
+            self.url(other), {"first_name": "Janet"}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         other.refresh_from_db()
@@ -1027,10 +1019,9 @@ class TestInvitorAccess(AuthenticatedTestCase):
 
     def test_invitor_may_not_change_profile(self):
         self.invite(self.application)
-        for url in (f"/api/user/{self.jane.pk}/", f"/api/user/{self.jane.pk}/update/"):
-            with self.subTest(url=url):
-                response = self.client.patch(url, {"first_name": "X"}, format="json")
-                self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        url = reverse("user", args=[self.jane.pk])
+        response = self.client.patch(url, {"first_name": "X"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         address = reverse("address-detail", args=[self.jane.referee.address_id])
         response = self.client.patch(address, {"street": "X"}, format="json")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

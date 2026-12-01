@@ -38,7 +38,6 @@ from competition.invitations import missing_emails
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.invitations import users_invited_by
-from competition.models import Accommodation
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
@@ -54,7 +53,6 @@ from competition.permissions import can_invite
 from competition.permissions import can_manage_competition
 from competition.permissions import managed_applications
 from competition.permissions import observed_competitions
-from competition.serializers import AccommodationSerializer
 from competition.serializers import ApplicationSerializer
 from competition.serializers import AttendanceFormSerializer
 from competition.serializers import CompetitionCategorySerializer
@@ -155,16 +153,6 @@ class DetailUserView(generics.RetrieveUpdateAPIView):
         return full_profile_users(self.request)
 
 
-class UpdateUserView(generics.RetrieveUpdateAPIView):
-    """Users may change their own account; staff members any account."""
-
-    serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return full_profile_users(self.request)
-
-
 class ProfileQuerysetMixin:
     queryset = (
         User.objects.filter(is_active=True)
@@ -249,12 +237,6 @@ class UserInUse(APIException):
             f"{name} cannot be deleted while inviting these competitions: "
             f"{', '.join(competitions)}. Choose another invitor first."
         )
-
-
-class CreateEventView(generics.CreateAPIView):
-    queryset = Event.objects.all()
-    serializer_class = EventSerializer
-    permission_classes = [DjangoModelPermissions]
 
 
 class CanCreateEvents(BasePermission):
@@ -494,18 +476,6 @@ class ListRefereesView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
 
-class CreateCompetitionCategoryView(generics.CreateAPIView):
-    queryset = CompetitionCategory.objects.all()
-    serializer_class = CompetitionCategorySerializer
-    permission_classes = [DjangoModelPermissions]
-
-
-class CreateAccommodationView(generics.CreateAPIView):
-    queryset = Accommodation.objects.all()
-    serializer_class = AccommodationSerializer
-    permission_classes = [DjangoModelPermissions]
-
-
 class OwnApplicationPagination(PageNumberPagination):
     """Pages of a referee's applications, so that long histories load in parts."""
 
@@ -535,34 +505,32 @@ class CreateListApplicationView(generics.ListCreateAPIView):
         return search_applications(queryset, self.request.query_params)
 
     def perform_create(self, serializer):
-        if serializer.is_valid():
-            if serializer.validated_data.get("user") != self.request.user.referee:
-                raise PermissionDenied(
-                    detail=_("You are not allowed to apply someone else.")
+        # perform_create only runs once the serializer is valid.
+        if serializer.validated_data.get("user") != self.request.user.referee:
+            raise PermissionDenied(
+                detail=_("You are not allowed to apply someone else.")
+            )
+        competition = serializer.validated_data["competition"]
+        if not can_apply(self.request.user, competition):
+            raise PermissionDenied(
+                detail=_(
+                    "Only members of one of the competition's categories may apply."
                 )
-            competition = serializer.validated_data["competition"]
-            if not can_apply(self.request.user, competition):
-                raise PermissionDenied(
-                    detail=_(
-                        "Only members of one of the competition's categories may apply."
-                    )
-                )
-            if not competition.registration_open():
-                raise ValidationError(
-                    {"competition": [_("Registration for this competition is closed.")]}
-                )
-            if not competition.is_eligible(self.request.user.referee):
-                raise ValidationError(
-                    {
-                        "competition": [
-                            _("You need at least the %(level)s license to apply.")
-                            % {"level": competition.minimum_level}
-                        ]
-                    }
-                )
-            serializer.save(user=self.request.user.referee)
-        else:
-            print(serializer.errors)
+            )
+        if not competition.registration_open():
+            raise ValidationError(
+                {"competition": [_("Registration for this competition is closed.")]}
+            )
+        if not competition.is_eligible(self.request.user.referee):
+            raise ValidationError(
+                {
+                    "competition": [
+                        _("You need at least the %(level)s license to apply.")
+                        % {"level": competition.minimum_level}
+                    ]
+                }
+            )
+        serializer.save(user=self.request.user.referee)
 
 
 class DetailOwnApplicationView(generics.RetrieveUpdateAPIView):
