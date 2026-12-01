@@ -3,7 +3,6 @@ Roles of the invited referees: one head referee per invitation, the order
 in which the roles are listed and who is the head referee of a competition.
 """
 
-from django.contrib.auth.models import AnonymousUser
 from django.db import IntegrityError
 from django.db import transaction
 from django.test import TestCase
@@ -19,7 +18,6 @@ from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
 from competition.models import InvitedReferee
-from competition.permissions import is_head_referee
 from competition.serializers import InvitationFormSerializer
 
 Role = InvitedReferee.Role
@@ -129,28 +127,16 @@ class TestHeadRefereeOfCompetition(InvitationRolesTestCase):
     def test_none_before_sending(self):
         self.save((self.anna, Role.HEAD_REFEREE))
         self.assertIsNone(head_referee(self.competition))
-        self.assertFalse(is_head_referee(self.anna.user, self.competition))
 
     def test_head_referee_of_the_invitation_sent_last(self):
         send_invitation(self.save((self.anna, Role.HEAD_REFEREE), self.ben))
         self.assertEqual(head_referee(self.competition), self.anna)
-        self.assertTrue(is_head_referee(self.anna.user, self.competition))
-        self.assertFalse(is_head_referee(self.ben.user, self.competition))
 
         # A draft doesn't count until it is sent.
         self.save(self.anna, (self.ben, Role.HEAD_REFEREE))
         self.assertEqual(head_referee(self.competition), self.anna)
         send_invitation(self.competition.invitations.get(sent__isnull=True))
         self.assertEqual(head_referee(self.competition), self.ben)
-        self.assertFalse(is_head_referee(self.anna.user, self.competition))
-        self.assertTrue(is_head_referee(self.ben.user, self.competition))
-
-    def test_anonymous_and_inactive_users(self):
-        send_invitation(self.save((self.anna, Role.HEAD_REFEREE)))
-        self.assertFalse(is_head_referee(AnonymousUser(), self.competition))
-        self.anna.user.is_active = False
-        self.anna.user.save()
-        self.assertFalse(is_head_referee(self.anna.user, self.competition))
 
 
 class TestInvitationFormSerializer(InvitationRolesTestCase):

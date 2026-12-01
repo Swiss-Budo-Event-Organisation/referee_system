@@ -7,7 +7,6 @@ license. Superusers may record any examination.
 
 from django.db.models import QuerySet
 
-from referee.models import Examination
 from referee.models import RefereeLicense
 
 
@@ -21,10 +20,6 @@ def examinable_licenses(user) -> QuerySet[RefereeLicense]:
 
 def can_examine(user, license: RefereeLicense) -> bool:
     return examinable_licenses(user).filter(pk=license.pk).exists()
-
-
-def examinations_of_examiner(user) -> QuerySet[Examination]:
-    return Examination.objects.filter(license__in=examinable_licenses(user))
 
 
 def sees_all_examinations(user) -> bool:

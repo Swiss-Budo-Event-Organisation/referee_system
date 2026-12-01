@@ -22,6 +22,10 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.core import mail
 from django.db import transaction
+from django.db.models import Exists
+from django.db.models import OuterRef
+from django.db.models import QuerySet
+from django.db.models import Subquery
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils import translation
@@ -81,6 +85,28 @@ def invitable_statuses(user=None) -> frozenset:
 
 def latest_sent(competition: Competition) -> Invitation | None:
     return competition.invitations.filter(sent__isnull=False).order_by("-sent").first()
+
+
+def with_has_invitation(applications: QuerySet[Application]) -> QuerySet[Application]:
+    """
+    Annotate `has_invitation`: whether the invitation sent last for the
+    competition invites the application (see current_invitation), in the
+    same query.
+    """
+    latest = (
+        Invitation.objects.filter(
+            competition=OuterRef(OuterRef("competition")), sent__isnull=False
+        )
+        .order_by("-sent")
+        .values("pk")[:1]
+    )
+    return applications.annotate(
+        has_invitation=Exists(
+            InvitedReferee.objects.filter(
+                invitation=Subquery(latest), application=OuterRef("pk")
+            )
+        )
+    )
 
 
 def current_invitation(application: Application) -> Invitation | None:
@@ -493,3 +519,127 @@ def invitation_email_text(invitation: Invitation) -> dict:
         sender=invitation.sender,
         is_update=invitation.previous_invitation_id is not None,
     )
+
+
+def _invitation_data(invitation):
+    if invitation is None:
+        return None
+    return {
+        "id": invitation.pk,
+        "subject": invitation.subject,
+        "message": invitation.message,
+        "referees": [
+            {"referee": row.application.user_id, "role": row.role}
+            for row in invitation.invited_referees.select_related(
+                "application"
+            ).order_by("pk")
+        ],
+        "copy_users": [u.pk for u in invitation.send_copy.all()],
+        "copy_emails": invitation.copy_emails,
+        "created": invitation.created,
+        "modified": invitation.modified,
+        "sent": invitation.sent,
+        "emailed": invitation.emailed,
+    }
+
+
+def received_invitation(invitation, application=None):
+    """
+    A sent invitation as its invited referees read it: the e-mail without
+    its further recipients, the invited referees grouped by role and the
+    role of the given application in it.
+    """
+    competition = invitation.competition
+    event = competition.event
+    sender = invitation.sender
+    role = None
+    if application is not None:
+        row = invitation.invited_referees.filter(application=application).first()
+        role = row.role if row is not None else None
+    return {
+        "subject": invitation.subject,
+        "message": invitation.message,
+        "sent": invitation.sent,
+        "sender": (sender.get_full_name() or sender.username) if sender else None,
+        "is_update": invitation.previous_invitation_id is not None,
+        "event_name": event.name,
+        "location": str(event.location),
+        "address": str(event.location.address),
+        "start": competition.start,
+        "end": competition.start + competition.duration,
+        "info": competition.info,
+        "role": role,
+        "role_display": str(InvitedReferee.Role(role).label) if role else None,
+        "groups": [
+            {
+                "role": group["role"],
+                "label": str(group["label"]),
+                "referees": [r.name for r in group["referees"]],
+            }
+            for group in grouped_referees(invitation)
+        ],
+    }
+
+
+def invitation_overview(competition, user=None):
+    """
+    What the invitation page shows: the competition, the draft (or the
+    invitation sent last as starting point), the last sent invitation and
+    all applications.
+    """
+    # Imported here: competition.serializers imports this module.
+    from competition.serializers import InvitationApplicationSerializer
+
+    current = draft(competition)
+    sent = latest_sent(competition)
+    applications = competition.applications.select_related("user__user").order_by(
+        "-status", "created"
+    )
+    if current is not None:
+        invitation = _invitation_data(current)
+    elif sent is not None:
+        invitation = {
+            **_invitation_data(sent),
+            "id": None,
+            "sent": None,
+            "emailed": True,
+        }
+    else:
+        invitation = {
+            "id": None,
+            "subject": default_subject(competition),
+            "message": "",
+            "referees": [
+                {"referee": a.user_id, "role": InvitedReferee.Role.REFEREE.value}
+                for a in applications
+                if a.status in (Application.Status.SELECTED, Application.Status.INVITED)
+            ],
+            "copy_users": [],
+            "copy_emails": [],
+            "created": None,
+            "modified": None,
+            "sent": None,
+            "emailed": True,
+        }
+    event = competition.event
+    return {
+        "competition": {
+            "id": competition.pk,
+            "event": event.pk,
+            "event_name": event.name,
+            "location": event.location.name,
+            "start": competition.start,
+            "end": competition.start + competition.duration,
+            "info": competition.info,
+            "invitor": competition.invitor_id,
+            "referees": competition.referees,
+        },
+        "roles": [
+            {"value": role.value, "label": str(role.label)} for role in ROLE_ORDER
+        ],
+        "invitation": invitation,
+        "last_sent": _invitation_data(sent),
+        "applications": InvitationApplicationSerializer(
+            applications, many=True, context={"invitable": invitable_statuses(user)}
+        ).data,
+    }

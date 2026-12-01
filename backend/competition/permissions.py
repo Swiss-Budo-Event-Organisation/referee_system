@@ -9,11 +9,12 @@ applications. Admins can also see everything they manage. Staff members
 
 from collections.abc import Iterable
 
+from django.contrib.auth.models import User
 from django.db.models import Q
 from django.db.models import QuerySet
 
 from accounts.permissions import is_privileged
-from competition.invitations import head_referee
+from competition.invitations import users_invited_by
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
@@ -56,10 +57,6 @@ def can_manage_competition(user, competition: Competition) -> bool:
     return managed_competitions(user).filter(pk=competition.pk).exists()
 
 
-def can_observe_competition(user, competition: Competition) -> bool:
-    return observed_competitions(user).filter(pk=competition.pk).exists()
-
-
 def can_assign_categories(
     user,
     categories: Iterable[CompetitionCategory],
@@ -79,10 +76,6 @@ def can_assign_categories(
 
 def managed_applications(user) -> QuerySet[Application]:
     return Application.objects.filter(competition__in=managed_competitions(user))
-
-
-def observed_applications(user) -> QuerySet[Application]:
-    return Application.objects.filter(competition__in=observed_competitions(user))
 
 
 def can_create_events(user) -> bool:
@@ -133,12 +126,16 @@ def can_invite(user, competition: Competition) -> bool:
     return competition.invitor.user_id == user.pk
 
 
-def is_head_referee(user, competition: Competition) -> bool:
+def full_profile_users(user, read_only: bool) -> QuerySet[User]:
     """
-    Is the user the head referee of the competition, that is of the
-    invitation sent last for it?
+    The users whose full profile, including the IBAN, the user may see:
+    their own, any for staff members, and for reading (read_only) also those
+    invited to a competition the user invites. Only the user and staff
+    members may change it.
     """
-    if not user.is_authenticated or not user.is_active:
-        return False
-    referee = head_referee(competition)
-    return referee is not None and referee.user_id == user.pk
+    if is_privileged(user):
+        return User.objects.all()
+    ids = {user.pk}
+    if read_only:
+        ids |= users_invited_by(user)
+    return User.objects.filter(id__in=ids)

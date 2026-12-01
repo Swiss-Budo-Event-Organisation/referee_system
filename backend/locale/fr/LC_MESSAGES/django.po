@@ -347,6 +347,14 @@ msgstr "Vous n'êtes pas autorisé·e à gérer cet utilisateur."
 msgid "You cannot delete your own account here."
 msgstr "Vous ne pouvez pas supprimer votre propre compte ici."
 
+#, python-format
+msgid ""
+"%(name)s cannot be deleted while inviting these competitions: "
+"%(competitions)s. Choose another invitor first."
+msgstr ""
+"%(name)s est l'organisateur de ces compétitions et ne peut donc pas être "
+"supprimé·e : %(competitions)s. Choisissez d'abord un autre organisateur."
+
 msgid "You may not create events."
 msgstr "Vous n'êtes pas autorisé·e à créer des événements."
 

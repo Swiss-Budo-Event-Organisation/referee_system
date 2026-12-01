@@ -1,12 +1,9 @@
-from datetime import date
-
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from api.tests.helpers import make_user
 from referee import permissions
-from referee.models import Examination
 from referee.models import RefereeLicense
 
 
@@ -66,13 +63,4 @@ class TestExaminationPermissions(TestCase):
         self.national_examiner.save()
         self.assertFalse(
             permissions.can_examine(self.national_examiner, self.national_a)
-        )
-
-    def test_examinations_of_examiner(self):
-        exam = Examination.create(
-            self.nobody, license=self.national_b, date=date(2024, 1, 1)
-        )
-        Examination.create(self.nobody, license=self.regional, date=date(2024, 1, 2))
-        self.assertEqual(
-            list(permissions.examinations_of_examiner(self.national_examiner)), [exam]
         )

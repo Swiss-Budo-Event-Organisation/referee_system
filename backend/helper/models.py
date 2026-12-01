@@ -11,6 +11,17 @@ def _list_items_as_string(*args):
     return [str(item) for item in args if item is not None and str(item) != ""]
 
 
+class AddressManager(models.Manager):
+    def delete_unused(self, pk) -> None:
+        """
+        Delete the address unless something still uses it (see
+        Address.is_used), e.g. a former personal address.
+        """
+        address = self.filter(pk=pk).first()
+        if address is not None and not address.is_used():
+            address.delete()
+
+
 class Address(models.Model):
     """
     Class to store a regular address
@@ -33,6 +44,8 @@ class Address(models.Model):
     )
     city = models.CharField(max_length=180, verbose_name=_("City"))
     country = models.CharField(max_length=100, verbose_name=_("Country"), default="")
+
+    objects = AddressManager()
 
     class Meta:
         verbose_name = _("Address")

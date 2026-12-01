@@ -177,3 +177,14 @@ class TestDeleteUser(ManageUsersTestCase):
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
         self.assertIn("Swiss Open", str(response.data["detail"]))
         self.assertTrue(User.objects.filter(pk=self.other.pk).exists())
+
+    def test_invitor_conflict_is_translated(self):
+        self.log_in("delete_user")
+        make_competition(make_event("Swiss Open"), self.other.referee)
+
+        response = self.client.delete(self.url(), HTTP_ACCEPT_LANGUAGE="de")
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        detail = str(response.data["detail"])
+        self.assertIn("einladende Person dieser Wettkämpfe", detail)
+        self.assertIn("Swiss Open", detail)
