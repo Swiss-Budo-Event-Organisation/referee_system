@@ -60,16 +60,20 @@ CI (`.github/workflows/django.yml`) runs these checks on every pull request. Run
 | Check | Run locally |
 |---|---|
 | Pre-commit hooks: Ruff, uv lock file, file checks | `cd backend && uv run pre-commit run --all-files` |
-| Backend tests, on Python 3.13 and 3.14 (and 3.15 as a trial that may fail) | `cd backend && uv sync --locked && uv run manage.py test` |
+| Backend tests, on Python 3.13 and 3.14 (3.15 as a trial that may fail, weekly and by hand only) | `cd backend && uv sync --locked && uv run manage.py test` |
+| Backend tests on Postgres | `cd backend && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres uv run manage.py test`, with a Postgres server running (the development stack's works) |
+| No missing migrations | `cd backend && uv run manage.py makemigrations --check --dry-run --settings=ref_sys.settings.test` |
 | Frontend lint, including the accessibility rules | `cd frontend && npm run lint` |
 | Frontend formatting | `cd frontend && npm run format:check` |
 | Frontend tests | `cd frontend && npm test` |
 | Frontend type check and build | `cd frontend && npm run build` |
-| Production images | `docker compose -f docker-compose.production.yml build` (needs a `.env.prod`, see the [README](README.md#deployment)) |
+| Production images, then the whole stack started and smoke-tested | `docker compose --env-file .env.prod -f docker-compose.production.yml build` (needs a `.env.prod`, see the [README](README.md#deployment)) |
 
 With the development stack running, the backend and frontend commands also work in the containers: `docker compose exec app-backend uv run --no-sync …` and `docker compose exec app-frontend npm …`.
 
 When you add a check to CI, add a row here in the same pull request.
+
+Two more scripts help in the frontend: `npm run typecheck` checks the types without building, and `npm run coverage` shows which code the tests cover. Dependabot opens pull requests for updated dependencies, images and actions every week.
 
 ## License
 
