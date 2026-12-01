@@ -82,7 +82,12 @@ function CompetitionDayFields({
             <Card.Header className="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h3 className="h6 mb-0">
                     {title}
-                    {day.date && <span className="text-body-secondary fw-normal"> · {extractDay(day.date)}</span>}
+                    {day.date && (
+                        <span className="text-body-secondary fw-normal">
+                            <span aria-hidden="true"> · </span>
+                            {extractDay(day.date)}
+                        </span>
+                    )}
                 </h3>
                 <ButtonGroup size="sm">
                     <Button

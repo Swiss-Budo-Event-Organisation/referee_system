@@ -196,6 +196,14 @@ describe("InvitationView", () => {
         expect(await screen.findByText(/Sunday \(1 Dec\), 09:00–17:00/)).toBeInTheDocument();
     });
 
+    it("names the preview as a region and hides the separators from screen readers", async () => {
+        renderView();
+        expect(await screen.findByRole("region", { name: "E-mail preview" })).toBeInTheDocument();
+        for (const separator of screen.getAllByText("·")) {
+            expect(separator).toHaveAttribute("aria-hidden", "true");
+        }
+    });
+
     it("marks the subject as required", async () => {
         renderView();
         expect(await screen.findByLabelText(/^Subject/)).toHaveAttribute("aria-required", "true");

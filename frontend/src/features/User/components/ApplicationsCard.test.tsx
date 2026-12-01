@@ -101,20 +101,20 @@ describe("ApplicationsList", () => {
         expect(screen.queryByText(/Geneva Open/)).not.toBeInTheDocument();
         expect(screen.queryByText(/Basel Trophy/)).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Invited" }));
+        await user.click(screen.getByRole("tab", { name: "Invited" }));
         expect(screen.queryByText(/Zurich Cup/)).not.toBeInTheDocument();
         expect(screen.getByText(/Swiss Open/)).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Past invitations" }));
+        await user.click(screen.getByRole("tab", { name: "Past invitations" }));
         expect(screen.getByText(/Geneva Open/)).toBeInTheDocument();
         expect(screen.queryByText(/Basel Trophy/)).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "All" }));
+        await user.click(screen.getByRole("tab", { name: "All" }));
         for (const name of [/Zurich Cup/, /Swiss Open/, /Geneva Open/, /Basel Trophy/]) {
             expect(screen.getByText(name)).toBeInTheDocument();
         }
 
-        await user.click(screen.getByRole("button", { name: "Upcoming" }));
+        await user.click(screen.getByRole("tab", { name: "Upcoming" }));
         await user.type(screen.getByRole("searchbox", { name: "Search applications" }), "zurich");
         expect(screen.getByText(/Zurich Cup/)).toBeInTheDocument();
         expect(screen.queryByText(/Swiss Open/)).not.toBeInTheDocument();
@@ -129,7 +129,7 @@ describe("ApplicationsList", () => {
         responses["/api/applications/?page=2"] = page([application(2, "Geneva Open", -30, true)], null, 2);
         const user = userEvent.setup();
         renderPage();
-        await user.click(await screen.findByRole("button", { name: "All" }));
+        await user.click(await screen.findByRole("tab", { name: "All" }));
         expect(screen.getByText(/Zurich Cup/)).toBeInTheDocument();
         expect(screen.queryByText(/Geneva Open/)).not.toBeInTheDocument();
         expect(screen.getByText("1 of 2 applications loaded, the latest first.")).toBeInTheDocument();
@@ -155,7 +155,7 @@ describe("ApplicationsList", () => {
         await screen.findByText(/Zurich Cup/);
         // Only the All tab searches the history.
         expect(screen.queryByRole("form", { name: "Historic search" })).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "All" }));
+        await user.click(screen.getByRole("tab", { name: "All" }));
         const toggle = screen.getByRole("button", { name: "Historic search" });
         expect(toggle).toHaveAttribute("aria-expanded", "false");
         await user.click(toggle);
@@ -178,12 +178,12 @@ describe("ApplicationsList", () => {
         expect(await screen.findByText(/Swiss Open 2011/)).toBeInTheDocument();
 
         // The other tabs keep showing the loaded applications.
-        await user.click(screen.getByRole("button", { name: "Upcoming" }));
+        await user.click(screen.getByRole("tab", { name: "Upcoming" }));
         expect(screen.getByText(/Zurich Cup/)).toBeInTheDocument();
         expect(screen.queryByText(/Swiss Open 2012/)).not.toBeInTheDocument();
 
         // Back in the All tab, the search is open with its criteria.
-        await user.click(screen.getByRole("button", { name: "All" }));
+        await user.click(screen.getByRole("tab", { name: "All" }));
         expect(screen.getByText(/Swiss Open 2012/)).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Historic search" })).toHaveAttribute("aria-expanded", "true");
         expect(screen.getByLabelText("Location")).toHaveValue("Bern Arena");
@@ -202,7 +202,7 @@ describe("ApplicationsList", () => {
         });
         const user = userEvent.setup();
         renderPage();
-        await user.click(await screen.findByRole("button", { name: "All" }));
+        await user.click(await screen.findByRole("tab", { name: "All" }));
         await user.click(screen.getByRole("button", { name: "Historic search" }));
         await user.type(screen.getByLabelText("Text"), "kata");
         await user.click(screen.getByRole("button", { name: "Search" }));
@@ -229,7 +229,7 @@ describe("ApplicationsList", () => {
 
     it("keeps the tabs in one row", async () => {
         renderPage();
-        const nav = (await screen.findByRole("button", { name: "Upcoming" })).closest(".nav");
+        const nav = (await screen.findByRole("tab", { name: "Upcoming" })).closest(".nav");
         expect(nav).toHaveClass("flex-nowrap", "overflow-x-auto", "text-nowrap");
     });
 });
@@ -267,7 +267,7 @@ describe("grades of applications", () => {
         (api.patch as Mock).mockResolvedValue({ data: { ...grade(3), personal_note: "Better timing" } });
         const user = userEvent.setup();
         renderPage();
-        await user.click(await screen.findByRole("button", { name: "Past invitations" }));
+        await user.click(await screen.findByRole("tab", { name: "Past invitations" }));
 
         const buttons = await screen.findAllByRole("button", { name: /Show the grade/ });
         expect(buttons).toHaveLength(1);

@@ -107,61 +107,68 @@ function ApplicationsList({ user }: { user: number }) {
                 // One row of tabs that scrolls sideways on small screens.
                 className="mb-3 flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap pt-1 px-1"
                 aria-label={t("applications.tabsLabel")}
+                role="tablist"
             >
                 {APPLICATION_TABS.map((key) => (
-                    <Nav.Item key={key}>
-                        {/* The tabs filter one list, so they act as toggle buttons. */}
-                        <Nav.Link eventKey={key} aria-pressed={tab === key}>
+                    <Nav.Item key={key} role="presentation">
+                        {/* The tabs filter one list, shown in the panel below. */}
+                        <Nav.Link eventKey={key} id={`applications-tab-${key}`} aria-controls="applications-panel">
                             {tabTitle(key)}
                         </Nav.Link>
                     </Nav.Item>
                 ))}
             </Nav>
-            {tab === "all" && <HistoricSearchForm onSearch={setHistoric} active={historic} />}
-            {searching && historicQuery.isLoading && <LoadingIndicator />}
-            {searching && historicQuery.isError && <Alert variant="danger">{errorMessages(historicQuery.error)}</Alert>}
-            {searching && historicQuery.isSuccess && (
-                <p className="small text-body-secondary" role="status">
-                    {total === 0 ? t("applications.historicNone") : t("applications.historicFound", { count: total })}
-                </p>
-            )}
-            {source.isSuccess &&
-                (shown.length === 0 ? (
-                    searching && total === 0 ? null : (
-                        <p className="text-body-secondary" role="status">
-                            {term ? (
-                                t("applications.noMatch", { term })
-                            ) : (
-                                <>
-                                    <span>{t(`applications.empty.${tab}`)}</span>
-                                    {EMPTY_NEXT[tab] && <> {EMPTY_NEXT[tab]}</>}
-                                </>
-                            )}
-                        </p>
-                    )
-                ) : (
-                    shown.map((elem) => (
-                        <Application
-                            key={elem.id}
-                            app={elem}
-                            grade={gradeOf.get(elem.competition_overview?.event.id ?? -1)}
-                        />
-                    ))
-                ))}
-            {source.hasNextPage && (
-                <div className="d-flex flex-column align-items-center gap-1 mt-3">
-                    <span className="small text-body-secondary">
-                        {t("applications.loaded", { loaded: loaded.length, count: total })}
-                    </span>
-                    <Button
-                        variant="outline-primary"
-                        onClick={() => source.fetchNextPage()}
-                        disabled={source.isFetchingNextPage}
-                    >
-                        {source.isFetchingNextPage ? t("common:loading") : t("applications.loadOlder")}
-                    </Button>
-                </div>
-            )}
+            <div role="tabpanel" id="applications-panel" aria-labelledby={`applications-tab-${tab}`}>
+                {tab === "all" && <HistoricSearchForm onSearch={setHistoric} active={historic} />}
+                {searching && historicQuery.isLoading && <LoadingIndicator />}
+                {searching && historicQuery.isError && (
+                    <Alert variant="danger">{errorMessages(historicQuery.error)}</Alert>
+                )}
+                {searching && historicQuery.isSuccess && (
+                    <p className="small text-body-secondary" role="status">
+                        {total === 0
+                            ? t("applications.historicNone")
+                            : t("applications.historicFound", { count: total })}
+                    </p>
+                )}
+                {source.isSuccess &&
+                    (shown.length === 0 ? (
+                        searching && total === 0 ? null : (
+                            <p className="text-body-secondary" role="status">
+                                {term ? (
+                                    t("applications.noMatch", { term })
+                                ) : (
+                                    <>
+                                        <span>{t(`applications.empty.${tab}`)}</span>
+                                        {EMPTY_NEXT[tab] && <> {EMPTY_NEXT[tab]}</>}
+                                    </>
+                                )}
+                            </p>
+                        )
+                    ) : (
+                        shown.map((elem) => (
+                            <Application
+                                key={elem.id}
+                                app={elem}
+                                grade={gradeOf.get(elem.competition_overview?.event.id ?? -1)}
+                            />
+                        ))
+                    ))}
+                {source.hasNextPage && (
+                    <div className="d-flex flex-column align-items-center gap-1 mt-3">
+                        <span className="small text-body-secondary">
+                            {t("applications.loaded", { loaded: loaded.length, count: total })}
+                        </span>
+                        <Button
+                            variant="outline-primary"
+                            onClick={() => source.fetchNextPage()}
+                            disabled={source.isFetchingNextPage}
+                        >
+                            {source.isFetchingNextPage ? t("common:loading") : t("applications.loadOlder")}
+                        </Button>
+                    </div>
+                )}
+            </div>
         </>
     );
 }

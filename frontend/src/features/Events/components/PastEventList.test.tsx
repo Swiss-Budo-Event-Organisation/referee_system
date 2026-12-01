@@ -81,9 +81,9 @@ describe("PastEventList", () => {
         renderList();
         expect(await screen.findByText("Swiss Open")).toBeInTheDocument();
         expect(screen.getByText("Zurich Cup")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "All past events" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("tab", { name: "All past events" })).toHaveAttribute("aria-selected", "true");
         // Only staff members see the open attendance of everyone.
-        expect(screen.queryByRole("button", { name: /All open attendance/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("tab", { name: /All open attendance/ })).not.toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Open event: Swiss Open" })).toHaveAttribute("href", "/events/1");
         // The state is told by colour and in words.
         const card = within(screen.getByRole("article", { name: "Swiss Open" }));
@@ -97,7 +97,7 @@ describe("PastEventList", () => {
         const user = userEvent.setup();
         renderList();
         const card = within(await screen.findByRole("article", { name: "Swiss Open" }));
-        expect(screen.getByRole("button", { name: "My open attendance 1" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("tab", { name: "My open attendance 1" })).toHaveAttribute("aria-selected", "true");
         expect(card.getByText(/2 referees without attendance/)).toBeInTheDocument();
         expect(card.getByText("Attendance missing")).toHaveClass("text-bg-warning");
         // The own tab doesn't name the head referee.
@@ -109,7 +109,7 @@ describe("PastEventList", () => {
         expect(screen.queryByText("Zurich Cup")).not.toBeInTheDocument();
         await expectNoAxeViolations();
 
-        await user.click(screen.getByRole("button", { name: "All past events" }));
+        await user.click(screen.getByRole("tab", { name: "All past events" }));
         expect(await screen.findByText("Zurich Cup")).toBeInTheDocument();
     });
 
@@ -118,7 +118,7 @@ describe("PastEventList", () => {
         responses[`${PAST}?attendance=all`] = page([event(1, "Swiss Open", 3, [{ id: 7 }, { id: 8, head: "Ben" }])]);
         const user = userEvent.setup();
         renderList();
-        await user.click(await screen.findByRole("button", { name: "All open attendance 1" }));
+        await user.click(await screen.findByRole("tab", { name: "All open attendance 1" }));
         const card = within(await screen.findByRole("article", { name: "Swiss Open" }));
         expect(card.getByText(/Head referee: Hanna Head/)).toBeInTheDocument();
         expect(card.getByText(/Head referee: Ben/)).toBeInTheDocument();

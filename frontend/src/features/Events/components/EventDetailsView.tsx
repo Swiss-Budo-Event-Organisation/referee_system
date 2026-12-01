@@ -90,7 +90,11 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
             <Card.Header className="d-flex flex-wrap align-items-center gap-2">
                 <h2 className="h6 mb-0">{title}</h2>
                 <span className="text-body-secondary">{hours(competition)}</span>
-                {competition.info && <span>· {competition.info}</span>}
+                {competition.info && (
+                    <span>
+                        <span aria-hidden="true">·</span> {competition.info}
+                    </span>
+                )}
                 <span className="ms-auto d-flex gap-1 flex-wrap align-items-center">
                     {categories.map((name) => (
                         <Badge key={name} bg="body-tertiary" className="border text-body fw-normal">

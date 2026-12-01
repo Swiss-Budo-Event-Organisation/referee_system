@@ -76,6 +76,13 @@ describe("Header", () => {
         expect(menu.queryByRole("link", { name: "New" })).not.toBeInTheDocument();
     });
 
+    it("marks the page shown in the account menu", async () => {
+        renderHeader([], [], "/security");
+        await userEvent.setup().click(await screen.findByRole("button", { name: "John" }));
+        expect(screen.getByRole("link", { name: "Security" })).toHaveAttribute("aria-current", "page");
+        expect(screen.getByRole("link", { name: "Profile" })).not.toHaveAttribute("aria-current");
+    });
+
     it("combines the user list and the pending accounts in one menu", async () => {
         renderHeader(["accounts.view_account"], []);
         const menu = await openUsersMenu();

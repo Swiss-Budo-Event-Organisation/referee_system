@@ -321,7 +321,7 @@ function Preview({ form, names }: { form: InvitationForm; names: Map<number, str
     const groups = invitedGroups(form, names);
     const count = groups.reduce((sum, group) => sum + group.referees.length, 0);
     return (
-        <div className="border rounded p-3 bg-body-tertiary small" aria-label={t("preview.label")}>
+        <div className="border rounded p-3 bg-body-tertiary small" role="region" aria-label={t("preview.label")}>
             <strong>{t("preview.invited", { count })}</strong>
             {groups.length === 0 ? (
                 <div className="text-body-secondary">{t("preview.none")}</div>
@@ -632,14 +632,20 @@ function InvitationView({ pk }: { pk: number }) {
                     <h1 className="mb-1">{t("common:titles.invitation")}</h1>
                     <div className="text-body-secondary">
                         <strong className="text-body">{competition.event_name}</strong>
-                        <span className="mx-2">·</span>
+                        <span className="mx-2" aria-hidden="true">
+                            ·
+                        </span>
                         <i className="bi bi-calendar-event" aria-hidden="true" /> {extractDay(competition.start)},{" "}
                         {formatTimeRange(competition.start, competition.end)}
-                        <span className="mx-2">·</span>
+                        <span className="mx-2" aria-hidden="true">
+                            ·
+                        </span>
                         <i className="bi bi-geo-alt" aria-hidden="true" /> {competition.location}
                         {competition.info && (
                             <>
-                                <span className="mx-2">·</span>
+                                <span className="mx-2" aria-hidden="true">
+                                    ·
+                                </span>
                                 {competition.info}
                             </>
                         )}
