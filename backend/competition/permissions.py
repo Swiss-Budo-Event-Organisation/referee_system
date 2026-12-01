@@ -3,8 +3,8 @@ Category-scoped permissions for competitions.
 
 Members of a category's admin group manage the competitions in that category;
 members of its observer group may view those competitions and their
-applications. Admins can also see everything they manage. Superusers can do
-everything.
+applications. Admins can also see everything they manage. Staff members
+(the commission) and superusers can do everything (``is_privileged``).
 """
 
 from collections.abc import Iterable
@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from django.db.models import Q
 from django.db.models import QuerySet
 
+from accounts.permissions import is_privileged
 from competition.invitations import head_referee
 from competition.models import Application
 from competition.models import Competition
@@ -21,7 +22,7 @@ from competition.models import CompetitionCategory
 def administered_categories(user) -> QuerySet[CompetitionCategory]:
     if not user.is_authenticated or not user.is_active:
         return CompetitionCategory.objects.none()
-    if user.is_superuser:
+    if is_privileged(user):
         return CompetitionCategory.objects.all()
     return CompetitionCategory.objects.filter(admins__in=user.groups.all())
 
@@ -29,7 +30,7 @@ def administered_categories(user) -> QuerySet[CompetitionCategory]:
 def observed_categories(user) -> QuerySet[CompetitionCategory]:
     if not user.is_authenticated or not user.is_active:
         return CompetitionCategory.objects.none()
-    if user.is_superuser:
+    if is_privileged(user):
         return CompetitionCategory.objects.all()
     groups = user.groups.all()
     return CompetitionCategory.objects.filter(
@@ -38,7 +39,7 @@ def observed_categories(user) -> QuerySet[CompetitionCategory]:
 
 
 def managed_competitions(user) -> QuerySet[Competition]:
-    if user.is_authenticated and user.is_superuser:
+    if is_privileged(user):
         return Competition.objects.all()
     return Competition.objects.filter(
         category__in=administered_categories(user)
@@ -46,7 +47,7 @@ def managed_competitions(user) -> QuerySet[Competition]:
 
 
 def observed_competitions(user) -> QuerySet[Competition]:
-    if user.is_authenticated and user.is_superuser:
+    if is_privileged(user):
         return Competition.objects.all()
     return Competition.objects.filter(category__in=observed_categories(user)).distinct()
 
@@ -103,7 +104,7 @@ def can_create_event(user, categories: Iterable[CompetitionCategory]) -> bool:
 
 def administers_any(user, categories: Iterable[CompetitionCategory]) -> bool:
     """Is the user staff or in the admin group of one of the categories?"""
-    if user.is_authenticated and (user.is_staff or user.is_superuser):
+    if is_privileged(user):
         return True
     pks = {category.pk for category in categories}
     return administered_categories(user).filter(pk__in=pks).exists()
@@ -127,7 +128,7 @@ def can_invite(user, competition: Competition) -> bool:
     """
     if not user.is_authenticated or not user.is_active:
         return False
-    if user.is_staff or user.is_superuser:
+    if is_privileged(user):
         return True
     return competition.invitor.user_id == user.pk
 

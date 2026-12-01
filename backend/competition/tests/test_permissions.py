@@ -54,6 +54,31 @@ class TestCompetitionPermissions(TestCase):
             CompetitionCategory.objects.count(),
         )
 
+    def test_commission_acts_in_every_category(self):
+        # Staff members (the commission) are treated like superusers, so the
+        # querysets agree with the permission backend and the grades.
+        staff = make_user("staff", is_staff=True)
+        for user in (staff, self.superuser):
+            with self.subTest(user=user.username):
+                self.assertTrue(permissions.is_privileged(user))
+                self.assertEqual(
+                    permissions.administered_categories(user).count(),
+                    CompetitionCategory.objects.count(),
+                )
+                self.assertTrue(permissions.can_manage_competition(user, self.comp_r2))
+                self.assertTrue(
+                    permissions.managed_applications(user)
+                    .filter(pk=self.app_r2.pk)
+                    .exists()
+                )
+
+    def test_inactive_staff_has_no_privileges(self):
+        staff = make_user("former", is_staff=True, is_active=False)
+        self.assertFalse(permissions.is_privileged(staff))
+        self.assertFalse(permissions.administered_categories(staff).exists())
+        self.assertFalse(permissions.managed_competitions(staff).exists())
+        self.assertFalse(permissions.can_invite(staff, self.comp_r1))
+
     def test_observed_categories_include_administered(self):
         self.assertEqual(
             list(permissions.observed_categories(self.admin)), [self.region1]
