@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { currentLanguage, type Language } from "../../../i18n";
+import { currentLanguage, type Language } from "../../../i18n/index";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Form, Row } from "react-bootstrap";
@@ -17,7 +17,7 @@ import LanguageOptions from "./LanguageOptions";
 import { ExamRow, examsIncomplete, heldExaminations } from "../../Accounts/utils/HeldExams";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
-import { useHasPermission } from "../../User/hooks/useUserQueries";
+import { useHasPermission } from "../../Profile/hooks/useUserQueries";
 import { ADD_USERS, createUser, getCreateUserOptions, NewUserData } from "../utils/Users";
 
 type TextField = Exclude<keyof NewUserData, "examinations" | "language">;

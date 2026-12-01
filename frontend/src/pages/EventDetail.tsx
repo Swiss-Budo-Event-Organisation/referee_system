@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import NotFound from "../components/NotFound";
-import EventDetailRender from "../features/Events/components/EventDetail";
+import EventDetail from "../features/Events/components/EventDetail";
 
 function EventPage() {
     const { pk } = useParams();
@@ -10,7 +10,7 @@ function EventPage() {
 
     return (
         <>
-            <EventDetailRender pk={parseInt(pk)} />
+            <EventDetail pk={parseInt(pk)} />
         </>
     );
 }

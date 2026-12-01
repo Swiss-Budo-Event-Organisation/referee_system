@@ -7,7 +7,7 @@ import BotCheck from "../../../components/BotCheck";
 import Honeypot from "../../../components/Honeypot";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { useFormGuard } from "../../../hooks/useFormGuard";
+import { useFormToken } from "../../../hooks/useFormToken";
 import { guardFields } from "../../../lib/guard";
 import { errorCode, FieldErrors, fieldErrors, passwordHelp, register, RegistrationData } from "../utils/Accounts";
 
@@ -33,7 +33,7 @@ function RegisterForm() {
     const [solution, setSolution] = useState<string | null>(null);
     const [check, setCheck] = useState(0);
     const formRef = useRef<HTMLFormElement>(null);
-    const { token, reload } = useFormGuard("register");
+    const { token, reload } = useFormToken("register");
     useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {

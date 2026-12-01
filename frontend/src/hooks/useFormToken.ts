@@ -5,7 +5,7 @@ import { FormPurpose, getFormToken } from "../lib/guard";
  * The form token of a guarded form (see lib/guard), fetched when the form
  * opens. reload fetches a new one, e.g. after the old one expired.
  */
-export function useFormGuard(purpose: FormPurpose) {
+export function useFormToken(purpose: FormPurpose) {
     const [token, setToken] = useState<string | null>(null);
 
     const reload = useCallback(() => {

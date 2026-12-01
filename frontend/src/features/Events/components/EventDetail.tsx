@@ -25,7 +25,7 @@ function Structure({ count, children }: { count: number; children: ReactNode }) 
     );
 }
 
-function EventDetailRender({ pk }: { pk: number }) {
+function EventDetail({ pk }: { pk: number }) {
     const { t } = useTranslation(["events", "common"]);
     const eventQuery = useEventQuery(pk);
 
@@ -79,4 +79,4 @@ function EventDetailRender({ pk }: { pk: number }) {
     );
 }
 
-export default EventDetailRender;
+export default EventDetail;

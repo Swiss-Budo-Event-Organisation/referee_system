@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import BotCheck from "../../../components/BotCheck";
 import Honeypot from "../../../components/Honeypot";
 import SubmitButton from "../../../components/SubmitButton";
-import { useFormGuard } from "../../../hooks/useFormGuard";
+import { useFormToken } from "../../../hooks/useFormToken";
 import { UserContext } from "../../../layouts/UserContext";
 import {
     AllauthResponse,
@@ -41,7 +41,7 @@ function LoginForm({ next }: { next: string | null }) {
     const [needsCheck, setNeedsCheck] = useState(false);
     const [solution, setSolution] = useState<string | null>(null);
     const [check, setCheck] = useState(0);
-    const { token, reload } = useFormGuard("login");
+    const { token, reload } = useFormToken("login");
     const { setUser } = useContext(UserContext);
     const navigate = useNavigate();
     const destination = next ? "?next=" + next : "";

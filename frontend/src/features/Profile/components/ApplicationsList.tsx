@@ -1,7 +1,7 @@
 import { ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import i18n from "../../../i18n";
+import i18n from "../../../i18n/index";
 import { Alert, Button, Card, CardBody, CardHeader, CardText, CardTitle, Form, InputGroup, Nav } from "react-bootstrap";
 import { ApplicationType, CompetitionOverviewType } from "../../../lib/types";
 import { extractDay, extractTime, formattedDateRange } from "../../../lib/helper";
@@ -15,7 +15,7 @@ import { APPLICATION_TABS, ApplicationTab, filterApplications, tabTitle } from "
 import { HistoricSearchType } from "../utils/User";
 import HistoricSearchForm from "./HistoricSearchForm";
 import InvitationModal from "./InvitationModal";
-import ShowGrade from "../../Grades/components/GradeModal";
+import ShowGrade from "../../Grades/components/ShowGrade";
 import { useOwnGradesQuery } from "../../Grades/hooks/useGradeQueries";
 import { GradeType } from "../../Grades/utils/Grades";
 

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
-import ApplicationsList from "./ApplicationsCard";
+import ApplicationsList from "./ApplicationsList";
 
 vi.mock("../../../lib/api", () => {
     const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };

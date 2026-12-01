@@ -6,7 +6,7 @@ import { Trans, useTranslation } from "react-i18next";
 import FormField from "../../../components/FormField";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { useFormGuard } from "../../../hooks/useFormGuard";
+import { useFormToken } from "../../../hooks/useFormToken";
 import { UserContext } from "../../../layouts/UserContext";
 import { isLoggedIn, login } from "../../../lib/allauth";
 import { getUser } from "../../../lib/auth";
@@ -31,7 +31,7 @@ function SetPasswordForm({ token }: { token: string | null }) {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     // The login right after the password is set is guarded like the login form.
-    const { token: formToken } = useFormGuard("login");
+    const { token: formToken } = useFormToken("login");
 
     if (!token) {
         return (

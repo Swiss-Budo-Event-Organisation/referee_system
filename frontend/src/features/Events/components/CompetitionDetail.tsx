@@ -9,7 +9,7 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { applyErrorMessages, applyForCompetition, registrationClosedReason } from "../utils/Competition";
-import ListGroupItemIfLargerNumber from "./ListGroupItem";
+import ListGroupItemIfLargerNumber from "./ListGroupItemIfLargerNumber";
 import StatusBadge from "../../../components/StatusBadge";
 import WithdrawButton from "./WithdrawButton";
 

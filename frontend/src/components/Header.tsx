@@ -5,10 +5,10 @@ import { Link, useLocation } from "react-router-dom";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import { UserContext } from "../layouts/UserContext";
-import { useCanViewPendingAccounts, useHasPermission, useProfileQuery } from "../features/User/hooks/useUserQueries";
-import { useProfileLanguage } from "../features/User/hooks/useProfileLanguage";
-import { useProfileTheme } from "../features/User/hooks/useProfileTheme";
-import { ADD_USERS } from "../features/Users/utils/Users";
+import { useCanViewPendingAccounts, useHasPermission, useProfileQuery } from "../features/Profile/hooks/useUserQueries";
+import { useProfileLanguage } from "../features/Profile/hooks/useProfileLanguage";
+import { useProfileTheme } from "../features/Profile/hooks/useProfileTheme";
+import { ADD_USERS } from "../features/UserAdmin/utils/Users";
 import { usePendingAccountsQuery } from "../features/Accounts/hooks/useAccountQueries";
 
 /** Whether the path lies at or below the given one, ignoring a trailing slash. */

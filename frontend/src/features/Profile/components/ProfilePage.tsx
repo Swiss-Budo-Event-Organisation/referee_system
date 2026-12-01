@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, Button, Stack } from "react-bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import i18n from "../../../i18n";
+import i18n from "../../../i18n/index";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useAddressQuery } from "../../../hooks/useQueries";

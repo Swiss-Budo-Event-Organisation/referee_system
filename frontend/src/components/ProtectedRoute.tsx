@@ -3,7 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { validToken } from "../lib/auth";
 import LoadingIndicator from "./LoadingIndicator";
 import { UserContext } from "../layouts/UserContext";
-import { useProfileQuery } from "../features/User/hooks/useUserQueries";
+import { useProfileQuery } from "../features/Profile/hooks/useUserQueries";
 
 /**
  * Pages for logged-in users. Users who have not completed the onboarding

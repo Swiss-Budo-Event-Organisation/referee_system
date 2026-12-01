@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import UserList from "../features/Users/components/UserList";
+import UserList from "../features/UserAdmin/components/UserList";
 
 function Users() {
     const { t } = useTranslation();

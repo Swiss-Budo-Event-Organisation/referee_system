@@ -7,7 +7,7 @@ import FormField from "../../../components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
-import { useProfileQuery } from "../../User/hooks/useUserQueries";
+import { useProfileQuery } from "../../Profile/hooks/useUserQueries";
 import { useAddressQuery } from "../../../hooks/useQueries";
 import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";

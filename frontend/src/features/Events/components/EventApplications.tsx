@@ -13,7 +13,7 @@ import { ConfirmModal } from "../../../components/ConfirmModal";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import { EventApplicationType, RefereeOptionType } from "../utils/EventForm";
-import { useIsStaff } from "../../User/hooks/useUserQueries";
+import { useIsStaff } from "../../Profile/hooks/useUserQueries";
 import StatusBadge from "../../../components/StatusBadge";
 
 function errorMessages(error: unknown, fallback = i18n.t("events:applications.addFailed")): string[] {

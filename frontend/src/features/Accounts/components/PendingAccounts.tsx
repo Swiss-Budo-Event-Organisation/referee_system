@@ -8,7 +8,7 @@ import ConfirmModal from "../../../components/ConfirmModal";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
-import { useCanApproveAccounts, useCanViewPendingAccounts } from "../../User/hooks/useUserQueries";
+import { useCanApproveAccounts, useCanViewPendingAccounts } from "../../Profile/hooks/useUserQueries";
 import { usePendingAccountsQuery } from "../hooks/useAccountQueries";
 import { deleteAccount, fieldErrors, PendingAccountType } from "../utils/Accounts";
 import ApproveModal from "./ApproveModal";

@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { Alert, Badge, Button, Card, Col, Form, InputGroup, Row, Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import i18n from "../../../i18n";
+import i18n from "../../../i18n/index";
 import { isAxiosError } from "axios";
 import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -289,7 +289,7 @@ function EventDetailsContent({ event }: { event: EventType }) {
 }
 
 /** All details of an event with its applications, without editing. */
-function EventDetailsView({ pk }: { pk: number }) {
+function EventApplicationsOverview({ pk }: { pk: number }) {
     const { t } = useTranslation(["events", "common", "grades", "invitations"]);
     const eventQuery = useEventQuery(pk);
 
@@ -337,4 +337,4 @@ function EventDetailsView({ pk }: { pk: number }) {
     );
 }
 
-export default EventDetailsView;
+export default EventApplicationsOverview;

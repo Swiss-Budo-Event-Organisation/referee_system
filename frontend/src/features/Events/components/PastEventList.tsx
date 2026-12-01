@@ -3,7 +3,7 @@ import { Alert, Button, Form, InputGroup, Nav } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useDebounce } from "../../../hooks/useDebounce";
-import { useIsStaff } from "../../User/hooks/useUserQueries";
+import { useIsStaff } from "../../Profile/hooks/useUserQueries";
 import { usePastEventsQuery } from "../hooks/useEventsQueries";
 import {
     ATTENDANCE_STATE,
