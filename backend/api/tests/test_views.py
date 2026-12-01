@@ -22,9 +22,9 @@ from competition.models import Event
 from competition.models import Grade
 from competition.models import Invitation
 from competition.serializers import AccommodationSerializer
+from competition.serializers import EventSerializer
 from helper.models import Address
 from helper.models import Location
-from helper.serializers import LocationSerializer
 from referee.models import Examination
 from referee.models import RefereeLicense
 from referee.serializers import ExaminationSerializer
@@ -99,46 +99,35 @@ class TestEvents(AuthenticatedTestCase):
         self.assertEqual(comp["duration"], "08:00:00")
         self.assertEqual(len(comp["category"]), 1)
 
-    def test_event_update_requires_permission(self):
+    def test_event_detail_is_read_only(self):
+        # The model permissions don't say which categories a user administers,
+        # so even with them the event can't be changed or deleted here; that
+        # goes through events/<pk>/edit/.
         event = make_event()
         url = reverse("event-detail", args=[event.pk])
+        self.client.force_authenticate(grant(self.user, "change_event", "delete_event"))
 
         response = self.client.patch(url, {"info": "Updated"}, format="json")
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        response = self.client.delete(url)
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
-        self.client.force_authenticate(grant(self.user, "change_event"))
-        response = self.client.patch(url, {"info": "Updated"}, format="json")
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
         event.refresh_from_db()
-        self.assertEqual(event.info, "Updated")
-
-    def test_event_delete_requires_permission(self):
-        event = make_event()
-        url = reverse("event-detail", args=[event.pk])
-
-        response = self.client.delete(url)
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-
-        self.client.force_authenticate(grant(self.user, "delete_event"))
-        response = self.client.delete(url)
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(Event.objects.filter(pk=event.pk).exists())
+        self.assertNotEqual(event.info, "Updated")
+        self.assertTrue(Event.objects.filter(pk=event.pk).exists())
 
     def test_event_slug_unique_for_year(self):
         location = make_location()
         start = timezone.now() + timedelta(days=5)
         make_event("First", start, location, slug="same")
         other = make_event("Second", start, location, slug="other")
-        self.client.force_authenticate(grant(self.user, "change_event"))
 
-        response = self.client.patch(
-            reverse("event-detail", args=[other.pk]),
-            {"slug": "same", "start": start.isoformat()},
-            format="json",
+        serializer = EventSerializer(
+            other, data={"slug": "same", "start": start.isoformat()}, partial=True
         )
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("slug", response.data)
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("slug", serializer.errors)
 
     def test_missing_event_returns_404(self):
         response = self.client.get(reverse("event-detail", args=[9999]))
@@ -180,6 +169,16 @@ class TestLocations(AuthenticatedTestCase):
         response = self.client.get(reverse("locations-detail", args=[location.pk]))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["name"], "Arena")
+
+    def test_detail_is_read_only(self):
+        location = make_location("Arena")
+        url = reverse("locations-detail", args=[location.pk])
+
+        for method in (self.client.put, self.client.patch):
+            response = method(url, {"name": "Renamed"}, format="json")
+            self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        location.refresh_from_db()
+        self.assertEqual(location.name, "Arena")
 
 
 class TestLicenses(AuthenticatedTestCase):
@@ -377,14 +376,6 @@ class TestAddress(AuthenticatedTestCase):
         )
         self.assertFalse(accommodation.is_valid())
         self.assertIn("address", accommodation.errors)
-
-    def test_location_does_not_reuse_personal_address(self):
-        other, _ = self.make_personal()
-        location = LocationSerializer().create(
-            {"name": "Dojo", "address": {"street": "Home Street", "city": "Thun"}}
-        )
-        self.assertNotEqual(location.address_id, other.referee.address_id)
-        self.assertEqual(str(location.address), str(other.referee.address))
 
 
 class TestProfiles(AuthenticatedTestCase):

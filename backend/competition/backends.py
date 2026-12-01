@@ -18,6 +18,8 @@ admin and observer groups grant (see competition.groups).
 from django.contrib.auth.backends import BaseBackend
 from django.db.models import Q
 
+from accounts.permissions import is_privileged
+
 from .models import Competition
 from .models import CompetitionCategory
 from .models import Event
@@ -46,7 +48,7 @@ class CategoryPermissionBackend(BaseBackend):
     def get_all_permissions(self, user_obj, obj=None):
         if obj is not None or not user_obj.is_active or user_obj.is_anonymous:
             return set()
-        if user_obj.is_staff:
+        if is_privileged(user_obj):
             return set(PERMISSIONS)
         return set()
 
@@ -58,7 +60,7 @@ class CategoryPermissionBackend(BaseBackend):
         event = _event_of(obj)
         if event is None or user_obj.is_anonymous:
             return False
-        if user_obj.is_staff:
+        if is_privileged(user_obj):
             return True
         # The model permission granted by the user's groups (ModelBackend).
         if not user_obj.has_perm(perm):

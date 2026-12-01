@@ -24,6 +24,19 @@ APPROVE = "accounts.approve_account"
 VIEW = "accounts.view_account"
 
 
+def is_privileged(user) -> bool:
+    """
+    Is the user an active member of the commission (a staff member) or a
+    superuser? They act in every category, beyond their groups.
+    """
+    return bool(
+        user is not None
+        and user.is_authenticated
+        and user.is_active
+        and (user.is_staff or user.is_superuser)
+    )
+
+
 def can_approve(user) -> bool:
     return bool(user and user.is_authenticated and user.has_perm(APPROVE))
 

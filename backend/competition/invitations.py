@@ -28,6 +28,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import user_language
+from accounts.permissions import is_privileged
 from competition.models import Application
 from competition.models import Competition
 from competition.models import Invitation
@@ -73,7 +74,7 @@ STAFF_MANAGED = MANAGED | {Status.CANCELLED}
 
 def invitable_statuses(user=None) -> frozenset:
     """The statuses of the applications the user may invite."""
-    if user is not None and (user.is_staff or user.is_superuser):
+    if is_privileged(user):
         return STAFF_MANAGED
     return MANAGED
 
