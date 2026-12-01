@@ -1,10 +1,8 @@
 import { ChangeEvent, FormEvent, useRef, useState } from "react";
-import { Alert, Button, Card, Form, Row } from "react-bootstrap";
+import { Alert, Button, Card, Form } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import i18n from "../../../i18n";
-import { LocationType } from "../../../lib/types";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
@@ -25,86 +23,14 @@ import {
     EventFormErrors,
     formChanged,
     hasErrors,
-    NewLocationForm,
     nextCompetitionDay,
     parseServerErrors,
     validateEventForm,
 } from "../utils/EventForm";
 import CompetitionDayFields from "./CompetitionDayFields";
-import FormField, { RequiredMark } from "../../../components/FormField";
-
-/** The label of a field, by its key in "events". */
-const label = (key: string) => i18n.t(`events:${key}` as "events:form.name");
-
-/** Ids and the keys of the labels of the fields, to link the error summary to them. */
-const EVENT_FIELDS: Record<string, [string, string]> = {
-    name: ["event-name", "form.name"],
-    info: ["event-info", "day.info"],
-};
-const LOCATION_FIELDS: Record<string, [string, string]> = {
-    name: ["location-name", "form.venueName"],
-    description: ["location-description", "form.description"],
-    street: ["location-street", "form.street"],
-    houseNumber: ["location-house-number", "form.number"],
-    areaCode: ["location-area-code", "form.areaCode"],
-    city: ["location-city", "form.city"],
-    country: ["location-country", "form.country"],
-};
-/** The field's id within a day (see CompetitionDayFields) and the key of its label. */
-const DAY_FIELDS: Record<string, [string, string]> = {
-    date: ["date", "day.date"],
-    startTime: ["start", "day.start"],
-    endTime: ["end", "day.end"],
-    category: ["category", "day.categories"],
-    invitor: ["invitor", "day.invitor"],
-    minimumLevel: ["minimum-level", "day.minimumLevel"],
-    desiredLevel: ["desired-level", "day.desiredLevel"],
-    competitionFields: ["mats", "day.mats"],
-    referees: ["referees", "day.referees"],
-    observers: ["observers", "day.observers"],
-    applicationOpen: ["application-open", "day.applicationOpen"],
-    applicationClose: ["application-close", "day.applicationClose"],
-    info: ["info", "day.info"],
-};
-
-type SummaryItem = { key: string; target: string | null; text: string };
-
-/** One entry per field error, pointing at the field to correct. */
-function summaryItems(errors: EventFormErrors, form: EventFormState, locationMode: string): SummaryItem[] {
-    const items: SummaryItem[] = [];
-    const add = (key: string, target: string | null, label: string, messages: string[]) =>
-        messages.forEach((message) => items.push({ key: `${key}-${message}`, target, text: `${label}: ${message}` }));
-    for (const [field, messages] of Object.entries(errors.event)) {
-        if (field === "location") {
-            add(
-                "event-location",
-                locationMode === "existing" ? "event-location" : "location-name",
-                label("form.location"),
-                messages,
-            );
-        } else {
-            const [id, key] = EVENT_FIELDS[field] ?? [null, null];
-            add(`event-${field}`, id, key ? label(key) : field, messages);
-        }
-    }
-    for (const [field, messages] of Object.entries(errors.newLocation)) {
-        const [id, key] = LOCATION_FIELDS[field] ?? [null, null];
-        add(`location-${field}`, id, label("form.summaryLocation") + (key ? label(key) : field), messages);
-    }
-    for (const [index, dayErrors] of Object.entries(errors.competitions)) {
-        const day = form.competitions[Number(index)];
-        for (const [field, messages] of Object.entries(dayErrors)) {
-            const [suffix, key] = DAY_FIELDS[field] ?? [null, null];
-            const target = day && suffix ? `day-${day.key}-${suffix}` : null;
-            const text = i18n.t("events:form.summaryDay", {
-                number: Number(index) + 1,
-                label: key ? label(key) : field,
-            });
-            add(`day-${index}-${field}`, target, text, messages);
-        }
-    }
-    return items;
-}
+import LocationFields from "./LocationFields";
+import FormField from "../../../components/FormField";
+import { summaryItems } from "../utils/EventFormSummary";
 
 /** Where to go after saving: the event's detail page or its edit page. */
 type NextPage = "detail" | "edit";
@@ -184,18 +110,11 @@ function EventForm({ event }: Props) {
     };
 
     const update = (patch: Partial<EventFormState>) => setForm((prev) => ({ ...prev, ...patch }));
-    const eventField = (field: "name" | "info" | "location") => ({
+    const eventField = (field: "name" | "info") => ({
         value: form[field],
         onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
             update({ [field]: e.target.value }),
         isInvalid: Boolean(errors.event[field]),
-        disabled,
-    });
-    const locationField = (field: keyof NewLocationForm) => ({
-        value: form.newLocation[field],
-        onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-            setForm((prev) => ({ ...prev, newLocation: { ...prev.newLocation, [field]: e.target.value } })),
-        isInvalid: Boolean(errors.newLocation[field]),
         disabled,
     });
 
@@ -291,138 +210,15 @@ function EventForm({ event }: Props) {
                         <Form.Control as="textarea" rows={3} {...eventField("info")} />
                     </FormField>
 
-                    <fieldset className="mb-2">
-                        <legend className="form-label fs-6 mb-2">
-                            {t("form.location")}
-                            <RequiredMark />
-                        </legend>
-                        <Form.Check
-                            inline
-                            type="radio"
-                            name="location-mode"
-                            id="location-existing"
-                            label={t("form.existingLocation")}
-                            checked={locationMode === "existing"}
-                            disabled={disabled || noLocations}
-                            onChange={() => update({ locationMode: "existing" })}
-                        />
-                        <Form.Check
-                            inline
-                            type="radio"
-                            name="location-mode"
-                            id="location-new"
-                            label={t("form.newLocation")}
-                            checked={locationMode === "new"}
-                            disabled={disabled}
-                            onChange={() => update({ locationMode: "new" })}
-                        />
-                    </fieldset>
-                    {locationMode === "existing" ? (
-                        <FormField id="event-location" label={t("form.venue")} required errors={errors.event.location}>
-                            <Form.Select {...eventField("location")}>
-                                <option value="">{t("common:select.choose")}</option>
-                                {(locations.data as LocationType[]).map((l) => (
-                                    <option key={l.id} value={l.id}>
-                                        {l.name}
-                                    </option>
-                                ))}
-                            </Form.Select>
-                        </FormField>
-                    ) : (
-                        <>
-                            {errors.event.location?.map((message) => (
-                                <div key={message} className="invalid-feedback d-block mb-2">
-                                    {message}
-                                </div>
-                            ))}
-                            <Row>
-                                <FormField
-                                    id="location-name"
-                                    label={t("form.venueName")}
-                                    required
-                                    md={6}
-                                    errors={errors.newLocation.name}
-                                >
-                                    <Form.Control type="text" {...locationField("name")} />
-                                </FormField>
-                                <FormField
-                                    id="location-description"
-                                    label={t("form.description")}
-                                    md={6}
-                                    errors={errors.newLocation.description}
-                                >
-                                    <Form.Control
-                                        type="text"
-                                        placeholder={t("form.descriptionPlaceholder")}
-                                        {...locationField("description")}
-                                    />
-                                </FormField>
-                            </Row>
-                            <Row>
-                                <FormField
-                                    id="location-street"
-                                    label={t("form.street")}
-                                    required
-                                    md={9}
-                                    errors={errors.newLocation.street}
-                                >
-                                    <Form.Control
-                                        type="text"
-                                        autoComplete="address-line1"
-                                        {...locationField("street")}
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="location-house-number"
-                                    label={t("form.number")}
-                                    md={3}
-                                    errors={errors.newLocation.houseNumber}
-                                >
-                                    <Form.Control type="text" {...locationField("houseNumber")} />
-                                </FormField>
-                            </Row>
-                            <Row>
-                                <FormField
-                                    id="location-area-code"
-                                    label={t("form.areaCode")}
-                                    md={3}
-                                    errors={errors.newLocation.areaCode}
-                                >
-                                    <Form.Control
-                                        type="text"
-                                        autoComplete="postal-code"
-                                        inputMode="numeric"
-                                        {...locationField("areaCode")}
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="location-city"
-                                    label={t("form.city")}
-                                    required
-                                    md={5}
-                                    errors={errors.newLocation.city}
-                                >
-                                    <Form.Control
-                                        type="text"
-                                        autoComplete="address-level2"
-                                        {...locationField("city")}
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="location-country"
-                                    label={t("form.country")}
-                                    md={4}
-                                    errors={errors.newLocation.country}
-                                >
-                                    <Form.Control
-                                        type="text"
-                                        autoComplete="country-name"
-                                        {...locationField("country")}
-                                    />
-                                </FormField>
-                            </Row>
-                        </>
-                    )}
+                    <LocationFields
+                        form={form}
+                        setForm={setForm}
+                        errors={errors}
+                        locations={locations.data ?? []}
+                        locationMode={locationMode}
+                        noLocations={noLocations}
+                        disabled={disabled}
+                    />
                 </Card.Body>
             </Card>
 
