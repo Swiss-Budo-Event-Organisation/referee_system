@@ -12,20 +12,20 @@ import {
     renameWebAuthn,
 } from "../../../../lib/allauth";
 import { createCredential, webauthnSupported } from "../../../../lib/webauthn";
+import { useReloadAuthenticators } from "../../hooks/useAuthenticatorsQuery";
 import { Confirm, date, Reauth } from "./shared";
 
 function SecurityKey({
     authenticator,
-    reload,
     withReauth,
     confirm,
 }: {
     authenticator: Authenticator;
-    reload: () => void;
     withReauth: Reauth;
     confirm: Confirm;
 }) {
     const { t } = useTranslation(["auth", "common"]);
+    const reload = useReloadAuthenticators();
     const [editing, setEditing] = useState(false);
     const [busy, setBusy] = useState<"renaming" | "removing" | null>(null);
 
@@ -139,18 +139,9 @@ function SecurityKey({
     );
 }
 
-function SecurityKeys({
-    keys,
-    reload,
-    withReauth,
-    confirm,
-}: {
-    keys: Authenticator[];
-    reload: () => void;
-    withReauth: Reauth;
-    confirm: Confirm;
-}) {
+function SecurityKeys({ keys, withReauth, confirm }: { keys: Authenticator[]; withReauth: Reauth; confirm: Confirm }) {
     const { t } = useTranslation(["auth", "common"]);
+    const reload = useReloadAuthenticators();
     const [busy, setBusy] = useState(false);
     const supported = webauthnSupported();
 
@@ -195,13 +186,7 @@ function SecurityKeys({
                 {keys.length > 0 && (
                     <ListGroup className="mb-3">
                         {keys.map((key) => (
-                            <SecurityKey
-                                key={key.id}
-                                authenticator={key}
-                                reload={reload}
-                                withReauth={withReauth}
-                                confirm={confirm}
-                            />
+                            <SecurityKey key={key.id} authenticator={key} withReauth={withReauth} confirm={confirm} />
                         ))}
                     </ListGroup>
                 )}

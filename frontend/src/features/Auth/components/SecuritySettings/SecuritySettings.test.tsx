@@ -1,4 +1,6 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
+import { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import {
@@ -49,13 +51,19 @@ const reauthRequired = {
     meta: { is_authenticated: true },
 };
 
+/** The settings load the authenticators with react-query. */
+function renderSettings(page: ReactNode) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
+}
+
 beforeEach(() => {
     (getAuthenticators as Mock).mockResolvedValue({ status: 200, data: [key, recovery] });
 });
 
 describe("SecuritySettings", () => {
     it("lists the keys and warns about a single factor", async () => {
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
         expect(await screen.findByText("Laptop")).toBeInTheDocument();
         expect(screen.getByText("Passkey")).toHaveClass("text-dark");
         expect(screen.getByText(/You have one second factor/)).toBeInTheDocument();
@@ -65,14 +73,14 @@ describe("SecuritySettings", () => {
     it("offers to try again when the settings could not be loaded", async () => {
         (getAuthenticators as Mock).mockRejectedValueOnce(new Error("Network error"));
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
         expect(await screen.findByText("The security settings could not be loaded.")).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Try again" }));
         expect(await screen.findByText("Laptop")).toBeInTheDocument();
     });
 
     it("has one main button, and marks the actions that invalidate something", async () => {
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
         await screen.findByText("Laptop");
         const primary = screen.getAllByRole("button").filter((button) => button.classList.contains("btn-primary"));
         expect(primary.map((button) => button.textContent)).toEqual(["Change password"]);
@@ -93,7 +101,7 @@ describe("SecuritySettings", () => {
             .mockResolvedValueOnce({ status: 200, data: { type: "totp" } });
         (reauthenticate as Mock).mockResolvedValue({ status: 200 });
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
 
         await user.click(await screen.findByRole("button", { name: "Set up" }));
         expect(screen.getByTitle("QR code for the authenticator app")).toBeInTheDocument();
@@ -127,7 +135,7 @@ describe("SecuritySettings", () => {
         (getRecoveryCodes as Mock).mockResolvedValue({ status: 200, data: { unused_codes: ["aaaa1111", "bbbb2222"] } });
         const writeText = vi.spyOn(navigator.clipboard, "writeText");
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
 
         await user.click(await screen.findByRole("button", { name: "Show codes" }));
         expect(await screen.findByRole("list", { name: "Recovery codes" })).toHaveTextContent("aaaa1111");
@@ -146,7 +154,7 @@ describe("SecuritySettings", () => {
             data: { flows: [{ id: "reauthenticate" }, { id: "mfa_reauthenticate", types: ["recovery_codes"] }] },
         });
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
 
         await user.click(await screen.findByRole("button", { name: "Show codes" }));
         const dialog = await screen.findByRole("dialog");
@@ -158,7 +166,7 @@ describe("SecuritySettings", () => {
     });
 
     it("explains the password rules", async () => {
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
         expect(await screen.findByLabelText(/^New password/)).toHaveAccessibleDescription(/At least 8 characters/);
         // Marked as required like every other form.
         for (const label of [/^Current password/, /^New password/, /^Repeat the new password/]) {
@@ -170,7 +178,7 @@ describe("SecuritySettings", () => {
     it("does not repeat the change when the confirmation is cancelled", async () => {
         (getRecoveryCodes as Mock).mockResolvedValue(reauthRequired);
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
 
         await user.click(await screen.findByRole("button", { name: "Show codes" }));
         await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Close" }));
@@ -183,7 +191,7 @@ describe("SecuritySettings", () => {
         (renameWebAuthn as Mock).mockReturnValue(new Promise((resolve) => (renamed = resolve)));
         (deleteWebAuthn as Mock).mockResolvedValue({ status: 200 });
         const user = userEvent.setup();
-        render(
+        renderSettings(
             <>
                 <SecuritySettings />
                 <ToastContainer />
@@ -212,7 +220,7 @@ describe("SecuritySettings", () => {
     it("changes the password", async () => {
         (changePassword as Mock).mockResolvedValue({ status: 200, meta: { access_token: "new" } });
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
 
         await user.type(await screen.findByLabelText(/^Current password/), "old-Pa55word");
         await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
@@ -226,7 +234,7 @@ describe("SecuritySettings", () => {
 
     it("does not send new passwords that do not match", async () => {
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
 
         await user.type(await screen.findByLabelText(/^Current password/), "old-Pa55word");
         await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
@@ -249,7 +257,7 @@ describe("SecuritySettings", () => {
             ],
         });
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        renderSettings(<SecuritySettings />);
 
         await user.type(await screen.findByLabelText(/^Current password/), "wrong");
         await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");

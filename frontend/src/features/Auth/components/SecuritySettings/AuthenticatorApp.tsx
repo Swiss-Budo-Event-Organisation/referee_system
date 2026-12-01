@@ -7,20 +7,20 @@ import CopyButton from "../../../../components/CopyButton";
 import SubmitButton from "../../../../components/SubmitButton";
 import { activateTOTP, Authenticator, deactivateTOTP, errorMessage, getTOTP } from "../../../../lib/allauth";
 import FormField from "../../../../components/FormField";
+import { useReloadAuthenticators } from "../../hooks/useAuthenticatorsQuery";
 import { Confirm, date, Reauth } from "./shared";
 
 function AuthenticatorApp({
     active,
-    reload,
     withReauth,
     confirm,
 }: {
     active?: Authenticator;
-    reload: () => void;
     withReauth: Reauth;
     confirm: Confirm;
 }) {
     const { t } = useTranslation(["auth", "common"]);
+    const reload = useReloadAuthenticators();
     const [setup, setSetup] = useState<{ secret: string; url: string } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [starting, setStarting] = useState(false);
