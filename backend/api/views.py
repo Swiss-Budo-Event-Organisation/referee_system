@@ -41,7 +41,6 @@ from competition.invitations import missing_emails
 from competition.invitations import received_invitation
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
-from competition.invitations import users_invited_by
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
@@ -54,6 +53,7 @@ from competition.permissions import can_create_event
 from competition.permissions import can_create_events
 from competition.permissions import can_invite
 from competition.permissions import can_manage_competition
+from competition.permissions import full_profile_users
 from competition.permissions import managed_applications
 from competition.permissions import observed_competitions
 from competition.serializers import ApplicationSerializer
@@ -72,6 +72,7 @@ from competition.serializers import OwnApplicationSerializer
 from competition.serializers import PastEventSerializer
 from helper.models import Address
 from helper.models import Location
+from helper.permissions import may_manage_addresses
 from helper.serializers import AddressSerializer
 from helper.serializers import LocationSerializer
 from helper.serializers import NewAddressSerializer
@@ -119,26 +120,6 @@ def _keep_fixed_fields(serializer, instance, *fields):
             raise ValidationError({field: _("This field cannot be changed.")})
 
 
-def is_admin(user) -> bool:
-    return is_privileged(user)
-
-
-def full_profile_users(request):
-    """
-    The users whose full profile, including the IBAN, the requester may see:
-    their own, any for staff members, and for reading also those invited to
-    a competition the requester invites. Only the user and staff members may
-    change it.
-    """
-    user = request.user
-    if is_admin(user):
-        return User.objects.all()
-    ids = {user.pk}
-    if request.method in SAFE_METHODS:
-        ids |= users_invited_by(user)
-    return User.objects.filter(id__in=ids)
-
-
 class DetailUserView(generics.RetrieveUpdateAPIView):
     """
     The full, unredacted profile (see full_profile_users). Other users see
@@ -149,7 +130,9 @@ class DetailUserView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return full_profile_users(self.request)
+        return full_profile_users(
+            self.request.user, read_only=self.request.method in SAFE_METHODS
+        )
 
 
 class ProfileQuerysetMixin:
@@ -703,11 +686,6 @@ class CompetitionInvitationEmailView(CompetitionInvitationView):
         )
 
 
-def may_manage_addresses(user, action) -> bool:
-    """Whether the user may add, change or delete public addresses."""
-    return is_admin(user) or user.has_perm(f"helper.{action}_address")
-
-
 class CreateAddressView(generics.CreateAPIView):
     """
     Create an address. By default it becomes the requester's personal
@@ -765,7 +743,13 @@ class AddressView(generics.RetrieveUpdateDestroyAPIView):
             if may_manage_addresses(self.request.user, action):
                 return address
             raise PermissionDenied(message)
-        if full_profile_users(self.request).filter(referee__address=address).exists():
+        if (
+            full_profile_users(
+                self.request.user, read_only=self.request.method in SAFE_METHODS
+            )
+            .filter(referee__address=address)
+            .exists()
+        ):
             return address
         # Don't reveal that the address exists.
         raise NotFound()

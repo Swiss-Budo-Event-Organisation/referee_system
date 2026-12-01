@@ -9,11 +9,13 @@ applications. Admins can also see everything they manage. Staff members
 
 from collections.abc import Iterable
 
+from django.contrib.auth.models import User
 from django.db.models import Q
 from django.db.models import QuerySet
 
 from accounts.permissions import is_privileged
 from competition.invitations import head_referee
+from competition.invitations import users_invited_by
 from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
@@ -142,3 +144,18 @@ def is_head_referee(user, competition: Competition) -> bool:
         return False
     referee = head_referee(competition)
     return referee is not None and referee.user_id == user.pk
+
+
+def full_profile_users(user, read_only: bool) -> QuerySet[User]:
+    """
+    The users whose full profile, including the IBAN, the user may see:
+    their own, any for staff members, and for reading (read_only) also those
+    invited to a competition the user invites. Only the user and staff
+    members may change it.
+    """
+    if is_privileged(user):
+        return User.objects.all()
+    ids = {user.pk}
+    if read_only:
+        ids |= users_invited_by(user)
+    return User.objects.filter(id__in=ids)
