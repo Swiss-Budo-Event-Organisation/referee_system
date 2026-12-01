@@ -10,7 +10,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.serializers import UserSerializer
+from accounts.serializers import UserSerializer
 from api.tests.helpers import grant
 from api.tests.helpers import make_competition
 from api.tests.helpers import make_event

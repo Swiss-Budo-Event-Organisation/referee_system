@@ -25,9 +25,9 @@ from accounts.permissions import DELETE_USERS
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
 from accounts.permissions import is_privileged
-from api.serializers import ManagedUserSerializer
-from api.serializers import ProfileSerializer
-from api.serializers import UserSerializer
+from accounts.serializers import ManagedUserSerializer
+from accounts.serializers import ProfileSerializer
+from accounts.serializers import UserSerializer
 from competition import attendance
 from competition import grades
 from competition.application_search import search_applications
