@@ -13,6 +13,7 @@ import NotFound from "../../../components/NotFound";
 import { useConfirm } from "../../../hooks/useConfirm";
 import FormField from "../../../components/FormField";
 import StatusBadge from "../../../components/StatusBadge";
+import { CANCELLED } from "../../Events/utils/Application";
 import { useRefereesQuery } from "../../../hooks/useQueries";
 import { RefereeOptionType } from "../../../lib/types";
 import { useInvitationEmailMutation, useInvitationQuery, useMarkSentMutation } from "../hooks/useInvitationQueries";
@@ -37,9 +38,6 @@ import {
     toggleReferee,
 } from "../utils/Invitation";
 import { errorMessages } from "../../../lib/errors";
-
-/** Application.Status.CANCELLED in the backend. */
-const CANCELLED = -2;
 
 /** A row of the referee table: an application, or a referee added without one. */
 type Row = {

@@ -15,10 +15,9 @@ import { useRefereesQuery } from "../../../hooks/useQueries";
 import { EventApplicationType } from "../utils/EventForm";
 import { useIsStaff } from "../../../hooks/usePermissions";
 import StatusBadge from "../../../components/StatusBadge";
+import { CANCELLED, DECLINED } from "../utils/Application";
 
-/** Application.Status in the backend. */
-const CANCELLED = -2;
-const DECLINED = -3;
+/** Statuses an admin sets to take an application out. */
 const REMOVED = [CANCELLED, DECLINED];
 
 type RemoveProps = { eventId: number; application: EventApplicationType };

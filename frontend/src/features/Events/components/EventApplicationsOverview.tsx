@@ -16,6 +16,7 @@ import { CategoryType, durationMinutes, EventApplicationType } from "../utils/Ev
 import NotFound from "../../../components/NotFound";
 import EventSummary from "./EventSummary";
 import StatusBadge from "../../../components/StatusBadge";
+import { isActiveStatus } from "../utils/Application";
 
 function ApplicationStatus({ application }: { application: EventApplicationType }) {
     return <StatusBadge status={application.status} label={application.status_display} />;
@@ -82,7 +83,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
         .map((id) => lookups.categories.find((c) => c.id === id)?.name)
         .filter(Boolean);
     const open = registrationClosedReason(competition) === null;
-    const active = applications.filter((a) => a.status >= 0).length;
+    const active = applications.filter((a) => isActiveStatus(a.status)).length;
     const title = extractDay(competition.start);
 
     return (

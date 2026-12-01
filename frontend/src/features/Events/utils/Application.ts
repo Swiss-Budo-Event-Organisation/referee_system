@@ -10,41 +10,56 @@ type StatusDefinition = {
     className: string;
 };
 
+// Application.Status in the backend: below zero the referee takes no part.
+export const PARTICIPATED = 3;
+export const INVITED = 2;
+export const SELECTED = 1;
+export const APPLIED = 0;
+export const NOT_SELECTED = -1;
+export const CANCELLED = -2;
+export const DECLINED = -3;
+export const NO_SHOW = -4;
+
+/** Whether the referee is still taking part: applied or further along. */
+export function isActiveStatus(status: number): boolean {
+    return status >= APPLIED;
+}
+
 /**
- * Application.Status in the backend, furthest along first. The one place
+ * The statuses, furthest along first. The one place
  * that says how each status looks and what it means. The colours are
  * repeated in $application-statuses in styles/_tokens.scss for the cards.
  */
 export const APPLICATION_STATUS: Record<number, StatusDefinition> = {
-    3: {
+    [PARTICIPATED]: {
         variant: "success",
         className: "participated",
     },
-    2: {
+    [INVITED]: {
         variant: "success",
         className: "invited",
     },
-    1: {
+    [SELECTED]: {
         variant: "info",
         className: "selected",
     },
-    0: {
+    [APPLIED]: {
         variant: "primary",
         className: "applied",
     },
-    [-1]: {
+    [NOT_SELECTED]: {
         variant: "secondary",
         className: "not-selected",
     },
-    [-2]: {
+    [CANCELLED]: {
         variant: "secondary",
         className: "cancelled",
     },
-    [-3]: {
+    [DECLINED]: {
         variant: "warning",
         className: "declined",
     },
-    [-4]: {
+    [NO_SHOW]: {
         variant: "danger",
         className: "no-show",
     },
