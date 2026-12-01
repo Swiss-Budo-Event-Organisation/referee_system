@@ -466,7 +466,7 @@ function EventForm({ event }: Props) {
             </Button>
 
             <div className="d-flex flex-wrap justify-content-end gap-2 border-top pt-3">
-                <Link to={editing ? `/events/${event.id}` : "/events"} className="btn btn-outline-secondary me-auto">
+                <Link to={editing ? `/events/${event.id}` : "/events"} className="btn btn-secondary me-auto">
                     {t("common:actions.cancel")}
                 </Link>
                 <Button type="submit" variant="outline-primary" disabled={disabled} data-next="edit">

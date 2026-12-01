@@ -42,7 +42,7 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
                 <td className="text-end text-nowrap">
                     <Button
                         size="sm"
-                        variant="success"
+                        variant="outline-success"
                         className="me-2"
                         onClick={() => setApproving(true)}
                         aria-label={t("approve.title", { name })}

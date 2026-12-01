@@ -98,7 +98,7 @@ function NotesCell({ row, entry, onNotes }: RowProps) {
         <td className="text-end">
             {/* Out of the tab order so Tab moves from grade to grade; Alt+N opens it. */}
             <Button
-                variant="outline-secondary"
+                variant="outline-primary"
                 size="sm"
                 tabIndex={-1}
                 onClick={onNotes}
@@ -323,12 +323,12 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
                     </Alert>
                 )}
                 <div className="d-flex flex-wrap gap-2">
-                    <SubmitButton busy={busy} busyLabel={t("common:saving")}>
-                        {t("step.submit")}
-                    </SubmitButton>
                     <Link to={stepPath(competition.id, "attendance")} className="btn btn-outline-secondary">
                         {t("step.back")}
                     </Link>
+                    <SubmitButton busy={busy} busyLabel={t("common:saving")}>
+                        {t("step.submit")}
+                    </SubmitButton>
                 </div>
             </Form>
             {/* Outside the form: the modal's own form would submit it too. */}

@@ -17,7 +17,7 @@ function ExaminationCard({ user }: { user: number }) {
             {examinationQuery.isError && examinationQuery.data == null ? (
                 <div className="d-flex flex-wrap align-items-center gap-2">
                     <CardText className="text-danger mb-0 me-auto">{t("exams.loadFailed")}</CardText>
-                    <Button variant="outline-secondary" size="sm" onClick={() => examinationQuery.refetch()}>
+                    <Button variant="outline-danger" size="sm" onClick={() => examinationQuery.refetch()}>
                         {t("common:actions.tryAgain")}
                     </Button>
                 </div>

@@ -154,6 +154,9 @@ function CreateUserForm() {
                     </fieldset>
                 )}
                 <div className="d-flex flex-wrap align-items-center gap-2">
+                    <Link to="/users" className="btn btn-secondary">
+                        {t("common:actions.cancel")}
+                    </Link>
                     <SubmitButton
                         busy={saving}
                         busyLabel={t("create.creating")}
@@ -162,9 +165,6 @@ function CreateUserForm() {
                     >
                         {t("create.submit")}
                     </SubmitButton>
-                    <Link to="/users" className="btn btn-secondary">
-                        {t("common:actions.cancel")}
-                    </Link>
                     {incomplete && (
                         <Form.Text id="new-user-exams-hint">{t("accounts:approve.examsIncomplete")}</Form.Text>
                     )}

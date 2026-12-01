@@ -49,7 +49,7 @@ function EventDetailRender({ pk }: { pk: number }) {
                 </div>
                 <div className="d-flex flex-wrap gap-2">
                     {event.can_view_details && (
-                        <Link to={`/events/${pk}/details`} className="btn btn-outline-secondary">
+                        <Link to={`/events/${pk}/details`} className="btn btn-outline-primary">
                             <i className="bi bi-list-check" aria-hidden="true" />{" "}
                             {t("common:titles.applicationsOverview")}
                         </Link>

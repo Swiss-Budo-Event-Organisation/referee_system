@@ -268,12 +268,16 @@ function AuthenticatorApp({
                             />
                         </Form.Group>
                         <div className="d-flex flex-wrap gap-2">
-                            <SubmitButton busy={activating} busyLabel={t("security.app.activating")}>
-                                {t("security.app.activate")}
-                            </SubmitButton>
-                            <Button variant="outline-secondary" onClick={() => setSetup(null)} disabled={activating}>
+                            <Button variant="secondary" onClick={() => setSetup(null)} disabled={activating}>
                                 {t("common:actions.cancel")}
                             </Button>
+                            <SubmitButton
+                                variant="outline-primary"
+                                busy={activating}
+                                busyLabel={t("security.app.activating")}
+                            >
+                                {t("security.app.activate")}
+                            </SubmitButton>
                         </div>
                     </Form>
                 ) : (
@@ -354,9 +358,11 @@ function SecurityKey({
                             // eslint-disable-next-line jsx-a11y-x/no-autofocus
                             autoFocus
                         />
-                        <Button type="submit">{t("common:actions.save")}</Button>
-                        <Button variant="outline-secondary" onClick={() => setEditing(false)}>
+                        <Button variant="secondary" onClick={() => setEditing(false)}>
                             {t("common:actions.cancel")}
+                        </Button>
+                        <Button type="submit" variant="outline-primary">
+                            {t("common:actions.save")}
                         </Button>
                     </InputGroup>
                 </Form>
@@ -374,7 +380,7 @@ function SecurityKey({
                     </div>
                     <Button
                         size="sm"
-                        variant="outline-secondary"
+                        variant="outline-primary"
                         onClick={() => setEditing(true)}
                         aria-label={t("security.keys.renameName", { name: authenticator.name })}
                     >
@@ -471,9 +477,9 @@ function SecurityKeys({
                                 maxLength={100}
                                 disabled={busy}
                             />
-                            <Button type="submit" disabled={busy}>
+                            <SubmitButton variant="outline-primary" busy={busy} busyLabel={t("security.keys.adding")}>
                                 {t("security.keys.add")}
-                            </Button>
+                            </SubmitButton>
                         </InputGroup>
                         <Form.Check
                             id="passwordless"
@@ -583,7 +589,7 @@ function RecoveryCodes({
                                     {t("security.codes.show")}
                                 </Button>
                             )}
-                            <Button variant="outline-secondary" onClick={regenerate}>
+                            <Button variant="outline-danger" onClick={regenerate}>
                                 {t("security.codes.regenerate")}
                             </Button>
                         </div>

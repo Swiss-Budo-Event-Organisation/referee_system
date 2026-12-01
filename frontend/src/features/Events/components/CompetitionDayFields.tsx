@@ -86,7 +86,7 @@ function CompetitionDayFields({
                 </h3>
                 <ButtonGroup size="sm">
                     <Button
-                        variant="outline-secondary"
+                        variant="outline-primary"
                         onClick={onCopy}
                         disabled={disabled}
                         aria-label={t("day.copyLabel", { title })}
@@ -212,7 +212,7 @@ function CompetitionDayFields({
                             <InputGroup hasValidation>
                                 <Form.Control type="datetime-local" {...text("applicationOpen")} />
                                 <Button
-                                    variant="outline-secondary"
+                                    variant="outline-primary"
                                     onClick={() => onChange({ applicationOpen: nowLocal() })}
                                     disabled={disabled}
                                     title={t("day.nowTitle")}

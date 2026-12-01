@@ -50,6 +50,9 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
                 <Alert variant="warning">
                     <p>{t("security.removeConfirm", { name, factors })}</p>
                     <div className="d-flex flex-wrap gap-2">
+                        <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
+                            {t("common:actions.cancel")}
+                        </Button>
                         <SubmitButton
                             type="button"
                             variant="danger"
@@ -60,9 +63,6 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
                         >
                             {t("common:actions.remove")}
                         </SubmitButton>
-                        <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
-                            {t("common:actions.cancel")}
-                        </Button>
                     </div>
                 </Alert>
             ) : (
@@ -89,7 +89,7 @@ function SecuritySection({ user, security }: { user: ManagedUserType; security: 
             </p>
             <SubmitButton
                 type="button"
-                variant="outline-secondary"
+                variant="outline-primary"
                 size="sm"
                 busy={link.isPending}
                 busyLabel={t("security.sending")}

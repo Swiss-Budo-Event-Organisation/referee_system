@@ -283,7 +283,7 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                         </option>
                     ))}
                 </Form.Select>
-                <Button variant="outline-secondary" onClick={addUser} disabled={disabled || !user}>
+                <Button variant="outline-primary" onClick={addUser} disabled={disabled || !user}>
                     {t("recipients.addUser")}
                 </Button>
             </InputGroup>
@@ -307,7 +307,7 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                         }
                     }}
                 />
-                <Button variant="outline-secondary" onClick={addEmail} disabled={disabled || !email.trim()}>
+                <Button variant="outline-primary" onClick={addEmail} disabled={disabled || !email.trim()}>
                     {t("recipients.addEmail")}
                 </Button>
                 <Form.Control.Feedback type="invalid">{emailError}</Form.Control.Feedback>

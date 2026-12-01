@@ -357,9 +357,12 @@ describe("PendingAccounts", () => {
 
         const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
         expect(within(row).getByText("paul@example.com")).toBeInTheDocument();
+        // Outlined in the list, solid only in the dialog that approves.
+        expect(within(row).getByRole("button", { name: "Approve Paul Pending" })).toHaveClass("btn-outline-success");
         await user.click(within(row).getByRole("button", { name: "Approve Paul Pending" }));
 
         const dialog = await screen.findByRole("dialog", { name: "Approve Paul Pending" });
+        expect(within(dialog).getByRole("button", { name: "Approve" })).toHaveClass("btn-success");
         await user.click(await within(dialog).findByRole("button", { name: "Groups" }));
         await user.click(await screen.findByRole("menuitemcheckbox", { name: "Region 1" }));
         await user.click(within(dialog).getByRole("button", { name: "Add examination" }));

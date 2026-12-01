@@ -89,14 +89,14 @@ function HistoricSearchForm({ onSearch, active }: HistoricSearchFormProps) {
                             />
                         </Form.Group>
                         <Col lg={3} className="d-flex align-items-end gap-2">
-                            <Button type="submit" className="flex-grow-1">
-                                <i className="bi bi-search me-1" aria-hidden="true" /> {t("historic.search")}
-                            </Button>
                             {(active !== null || !isEmptySearch(criteria)) && (
                                 <Button variant="outline-secondary" onClick={reset}>
                                     {t("historic.reset")}
                                 </Button>
                             )}
+                            <Button type="submit" className="flex-grow-1">
+                                <i className="bi bi-search me-1" aria-hidden="true" /> {t("historic.search")}
+                            </Button>
                         </Col>
                     </Row>
                 </Form>

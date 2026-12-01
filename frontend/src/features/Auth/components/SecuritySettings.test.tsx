@@ -61,6 +61,15 @@ describe("SecuritySettings", () => {
         expect(screen.getByText(/9 of 10 are unused/)).toBeInTheDocument();
     });
 
+    it("has one main button, and marks the actions that invalidate something", async () => {
+        render(<SecuritySettings />);
+        await screen.findByText("Laptop");
+        const primary = screen.getAllByRole("button").filter((button) => button.classList.contains("btn-primary"));
+        expect(primary.map((button) => button.textContent)).toEqual(["Change password"]);
+        expect(screen.getByRole("button", { name: "Rename Laptop" })).toHaveClass("btn-outline-primary");
+        expect(screen.getByRole("button", { name: "Create new codes" })).toHaveClass("btn-outline-danger");
+    });
+
     it("sets up the authenticator app after confirming the password", async () => {
         (getTOTP as Mock).mockResolvedValue({
             status: 404,

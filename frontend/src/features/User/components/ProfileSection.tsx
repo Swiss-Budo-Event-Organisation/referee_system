@@ -135,7 +135,7 @@ function ProfileSection({
     const pen = !editing && (
         <>
             <Button
-                variant="outline-secondary"
+                variant="outline-primary"
                 size="sm"
                 className={hint ? "opacity-50" : undefined}
                 aria-disabled={hint ? true : undefined}
@@ -214,12 +214,12 @@ function ProfileSection({
                         )}
                     </Row>
                     <div className="d-flex gap-2">
+                        <Button variant="secondary" onClick={stopEditing} disabled={saving}>
+                            {t("common:actions.cancel")}
+                        </Button>
                         <SubmitButton busy={saving} busyLabel={t("common:saving")}>
                             {t("common:actions.save")}
                         </SubmitButton>
-                        <Button variant="outline-secondary" onClick={stopEditing} disabled={saving}>
-                            {t("common:actions.cancel")}
-                        </Button>
                     </div>
                 </Form>
             ) : (

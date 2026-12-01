@@ -62,7 +62,7 @@ function AddReferee({
                         </option>
                     ))}
                 </Form.Select>
-                <Button variant="outline-secondary" onClick={add} disabled={disabled || !selected}>
+                <Button variant="outline-primary" onClick={add} disabled={disabled || !selected}>
                     {t("attendanceStep.addAsAttended")}
                 </Button>
             </InputGroup>
