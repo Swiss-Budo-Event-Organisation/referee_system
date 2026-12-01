@@ -14,7 +14,7 @@
   "page": {
     "steps": "Schritte",
     "forbidden": "Nur der Hauptkampfrichter und Mitglieder der Kommission können die Anwesenheit bestätigen, sobald der Wettkampf begonnen hat.",
-    "loadFailed": "Die Anwesenheit konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "loadFailed": "Die Anwesenheit konnte nicht geladen werden.",
     "back": "Zurück zum Anlass",
     "title": "Anwesenheit und Bewertungen"
   },
@@ -88,6 +88,7 @@
     "helpKeys": "Mit Tab springst du von Feld zu Feld; die Notizen sind freiwillig, öffne sie mit dem Button oder Alt+N.",
     "referees": "Kampfrichter",
     "candidates": "Prüfungskandidaten",
+    "licensesFailed": "Die Lizenzen konnten nicht geladen werden. Deshalb fehlen ihre Namen, und die Lizenz einer Prüfung lässt sich jetzt nicht ändern.",
     "candidate": "Kandidat",
     "examResult": "Prüfungsresultat",
     "submit": "Bewertungen speichern",
@@ -101,5 +102,8 @@
     "licenseHelp": "Standardmässig die nächsthöhere Lizenz. Du kannst unter denen wählen, die du prüfst.",
     "licenseOnlyExaminers": "Nur Prüfende dieser Lizenz können die Prüfung erfassen.",
     "apply": "Übernehmen"
+  },
+  "event": {
+    "loadFailed": "Die Bewertungen des Anlasses konnten nicht geladen werden."
   }
 }

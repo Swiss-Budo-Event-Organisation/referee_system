@@ -102,9 +102,8 @@
     "copyEmail": "Copy e-mail…",
     "markMenu": "Mark as sent without e-mail…",
     "emailFailed": "The e-mail could not be made.",
-    "notFound": "This competition does not exist.",
     "forbidden": "Only the invitor of this competition may invite referees.",
-    "loadFailed": "The invitation could not be loaded. Please reload the page.",
-    "refereesFailed": "The referees could not be loaded. Please reload the page."
+    "loadFailed": "The invitation could not be loaded.",
+    "refereesFailed": "The referees could not be loaded."
   }
 }

@@ -92,6 +92,7 @@ const responses: Record<string, unknown> = {
         location: 1,
         competitions: [competition],
     },
+    "/api/events/1/grades/": [],
     "/api/events/1/applications/": [
         {
             id: 9,
@@ -1184,7 +1185,9 @@ describe("App", () => {
         logIn();
         renderApp("/events/new");
         expect(await screen.findByText(/don't have the permission to create events/)).toBeInTheDocument();
-        expect(screen.queryByRole("heading", { name: "New event" })).not.toBeInTheDocument();
+        // The page keeps its title, but not the form.
+        expect(screen.getByRole("heading", { level: 1, name: "New event" })).toBeInTheDocument();
+        expect(screen.queryByLabelText(/^Name/)).not.toBeInTheDocument();
         await userEvent.setup().click(screen.getByRole("button", { name: "Events" }));
         expect(await screen.findByRole("link", { name: "Past" })).toBeInTheDocument();
         expect(screen.queryByRole("link", { name: "New" })).not.toBeInTheDocument();

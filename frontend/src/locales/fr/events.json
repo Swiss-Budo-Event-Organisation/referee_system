@@ -8,7 +8,7 @@
   },
   "edit": {
     "forbidden": "Vous n'avez pas l'autorisation de modifier cet événement.",
-    "loadError": "L'événement n'a pas pu être chargé. Veuillez recharger la page.",
+    "loadError": "L'événement n'a pas pu être chargé.",
     "applications": "Candidatures",
     "savedImmediately": "Les modifications de cette section sont enregistrées immédiatement."
   },
@@ -134,6 +134,7 @@
     "category": "Catégorie",
     "anyCategory": "Toutes les catégories",
     "searchCategory": "Rechercher une catégorie…",
+    "categoriesFailed": "Les catégories n'ont pas pu être chargées.",
     "apply": "Appliquer le filtre"
   },
   "applications": {
@@ -242,7 +243,7 @@
     "total": "{{count}} au total, {{active}} actives",
     "noMatch": "Aucun arbitre correspondant à « {{term}} » n'a posé sa candidature pour ce jour.",
     "byStatus": "Candidatures par statut",
-    "loadFailed": "Les détails n'ont pas pu être chargés. Veuillez recharger la page.",
+    "loadFailed": "Les détails n'ont pas pu être chargés.",
     "searchPlaceholder": "Rechercher un arbitre par nom…",
     "searchLabel": "Rechercher un arbitre",
     "noApplication": "Aucune candidature d'un arbitre correspondant à « {{term}} ».",

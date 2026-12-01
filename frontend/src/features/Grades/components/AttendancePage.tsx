@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { isAxiosError } from "axios";
 import { extractDay } from "../../../lib/helper";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import NotFound from "../../../pages/NotFound";
 import { useAttendanceQuery } from "../hooks/useGradeQueries";
@@ -49,9 +50,14 @@ function AttendancePage({ pk, step, children }: Props) {
         const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
         if (status === 404) return <NotFound />;
         return (
-            <Alert variant="warning" className="mt-4">
-                {status === 403 ? t("page.forbidden") : t("page.loadFailed")}
-            </Alert>
+            <>
+                <h1>{t("page.title")}</h1>
+                {status === 403 ? (
+                    <Alert variant="warning">{t("page.forbidden")}</Alert>
+                ) : (
+                    <LoadError message={t("page.loadFailed")} onRetry={() => query.refetch()} />
+                )}
+            </>
         );
     }
     const competition = query.data.competition;

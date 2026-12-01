@@ -67,9 +67,9 @@ function ApplicationsList({ user }: { user: number }) {
         () => new Map((gradesQuery.data ?? []).filter((g) => g.event !== null).map((g) => [g.event!, g])),
         [gradesQuery.data],
     );
-    if (applicationQuery.isLoading) return <LoadingIndicator />;
     if (applicationQuery.data == null) {
-        if (!applicationQuery.isError) return <></>;
+        // Also while the query waits to start, so the page never stays empty.
+        if (!applicationQuery.isError) return <LoadingIndicator />;
         return (
             <Alert variant="danger" className="d-flex flex-wrap align-items-center gap-2">
                 <span className="me-auto">{t("applications.loadFailed")}</span>

@@ -2,6 +2,7 @@ import { Alert } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { isAxiosError } from "axios";
+import LoadError from "../components/LoadError";
 import LoadingIndicator from "../components/LoadingIndicator";
 import EventApplications from "../features/Events/components/EventApplications";
 import EventForm from "../features/Events/components/EventForm";
@@ -16,9 +17,14 @@ function EventEditor({ pk }: { pk: number }) {
         const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
         if (status === 404) return <NotFound />;
         return (
-            <Alert variant="warning" className="mt-4">
-                {status === 403 ? t("events:edit.forbidden") : t("events:edit.loadError")}
-            </Alert>
+            <>
+                <h1>{t("titles.editEvent")}</h1>
+                {status === 403 ? (
+                    <Alert variant="warning">{t("events:edit.forbidden")}</Alert>
+                ) : (
+                    <LoadError message={t("events:edit.loadError")} onRetry={() => query.refetch()} />
+                )}
+            </>
         );
     }
     return (

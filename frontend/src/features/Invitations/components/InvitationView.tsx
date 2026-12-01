@@ -7,7 +7,9 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import api from "../../../lib/api";
 import { extractDay, extractTime } from "../../../lib/helper";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import NotFound from "../../../pages/NotFound";
 import { useConfirm } from "../../../hooks/useConfirm";
 import StatusBadge from "../../Events/components/StatusBadge";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
@@ -609,19 +611,20 @@ function InvitationView({ pk }: { pk: number }) {
     }
 
     if (query.isLoading || referees.isLoading) return <LoadingIndicator />;
-    if (query.isError || !query.data) {
+    if (query.isError || !query.data || referees.isError) {
         const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
+        if (status === 404) return <NotFound />;
         return (
-            <Alert variant="warning" className="mt-4">
-                {status === 404 ? t("view.notFound") : status === 403 ? t("view.forbidden") : t("view.loadFailed")}
-            </Alert>
-        );
-    }
-    if (referees.isError) {
-        return (
-            <Alert variant="danger" className="mt-4">
-                {t("view.refereesFailed")}
-            </Alert>
+            <>
+                <h1>{t("common:titles.invitation")}</h1>
+                {status === 403 ? (
+                    <Alert variant="warning">{t("view.forbidden")}</Alert>
+                ) : query.isError || !query.data ? (
+                    <LoadError message={t("view.loadFailed")} onRetry={() => query.refetch()} />
+                ) : (
+                    <LoadError message={t("view.refereesFailed")} onRetry={() => referees.refetch()} />
+                )}
+            </>
         );
     }
     const { competition } = query.data;

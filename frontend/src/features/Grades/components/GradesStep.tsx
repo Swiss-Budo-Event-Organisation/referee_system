@@ -183,7 +183,8 @@ function CandidateRow(props: RowProps) {
 function GradesContent({ data }: { data: AttendanceOverviewType }) {
     const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     const competition = data.competition;
-    const licenses = (useLicenseQuery().data ?? []) as LicenseType[];
+    const licenseQuery = useLicenseQuery();
+    const licenses = (licenseQuery.data ?? []) as LicenseType[];
     const [form, setForm] = useState(() => gradesForm(data));
     const [errors, setErrors] = useState<string[]>([]);
     const [notesFor, setNotesFor] = useState<number | null>(null);
@@ -262,6 +263,14 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
         <>
             <Form onSubmit={save} noValidate>
                 {dialog}
+                {licenseQuery.isError && (
+                    <Alert variant="warning" className="d-flex flex-wrap align-items-center gap-2">
+                        <span className="me-auto">{t("step.licensesFailed")}</span>
+                        <Button variant="outline-danger" size="sm" onClick={() => licenseQuery.refetch()}>
+                            {t("common:actions.tryAgain")}
+                        </Button>
+                    </Alert>
+                )}
                 <p className="text-body-secondary" id="grades-help">
                     {t("step.help", { min: MIN_GRADE, max: MAX_GRADE })}
                     {competition.days > 1 && ` ${t("step.helpDays", { count: competition.days })}`} {t("step.helpKeys")}

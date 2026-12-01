@@ -8,7 +8,7 @@
   },
   "edit": {
     "forbidden": "Du hast keine Berechtigung, diesen Anlass zu bearbeiten.",
-    "loadError": "Der Anlass konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "loadError": "Der Anlass konnte nicht geladen werden.",
     "applications": "Anmeldungen",
     "savedImmediately": "Änderungen in diesem Abschnitt werden sofort gespeichert."
   },
@@ -131,6 +131,7 @@
     "category": "Kategorie",
     "anyCategory": "Alle Kategorien",
     "searchCategory": "Kategorie suchen…",
+    "categoriesFailed": "Die Kategorien konnten nicht geladen werden.",
     "apply": "Filter anwenden"
   },
   "applications": {
@@ -238,7 +239,7 @@
     "total": "{{count}} insgesamt, {{active}} aktiv",
     "noMatch": "Kein Kampfrichter passend zu «{{term}}» hat sich für diesen Tag angemeldet.",
     "byStatus": "Anmeldungen nach Status",
-    "loadFailed": "Die Details konnten nicht geladen werden. Bitte lade die Seite neu.",
+    "loadFailed": "Die Details konnten nicht geladen werden.",
     "searchPlaceholder": "Kampfrichter nach Name suchen…",
     "searchLabel": "Kampfrichter suchen",
     "noApplication": "Keine Anmeldung eines Kampfrichters passend zu «{{term}}».",

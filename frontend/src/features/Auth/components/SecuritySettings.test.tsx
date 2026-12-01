@@ -61,6 +61,15 @@ describe("SecuritySettings", () => {
         expect(screen.getByText(/9 of 10 are unused/)).toBeInTheDocument();
     });
 
+    it("offers to try again when the settings could not be loaded", async () => {
+        (getAuthenticators as Mock).mockRejectedValueOnce(new Error("Network error"));
+        const user = userEvent.setup();
+        render(<SecuritySettings />);
+        expect(await screen.findByText("The security settings could not be loaded.")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("Laptop")).toBeInTheDocument();
+    });
+
     it("has one main button, and marks the actions that invalidate something", async () => {
         render(<SecuritySettings />);
         await screen.findByText("Laptop");

@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import CopyButton from "../../../components/CopyButton";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { ConfirmOptions } from "../../../components/ConfirmModal";
@@ -623,7 +624,17 @@ function SecuritySettings() {
 
     useEffect(reload, [reload]);
 
-    if (failed) return <Alert variant="danger">{t("security.loadFailed")}</Alert>;
+    if (failed) {
+        return (
+            <LoadError
+                message={t("security.loadFailed")}
+                onRetry={() => {
+                    setFailed(false);
+                    reload();
+                }}
+            />
+        );
+    }
     if (authenticators === null) return <LoadingIndicator />;
 
     const totp = authenticators.find((a) => a.type === "totp");

@@ -4,6 +4,7 @@ import { Alert, Button, Modal, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
 import { useCanApproveAccounts, useCanViewPendingAccounts } from "../../User/hooks/useUserQueries";
@@ -92,7 +93,14 @@ function PendingAccounts() {
     const accounts = usePendingAccountsQuery(canView === true);
 
     if (canView === undefined) return <LoadingIndicator />;
-    if (!canView) return <Alert variant="warning">{t("pending.forbidden")}</Alert>;
+    if (!canView) {
+        return (
+            <>
+                <h1>{t("common:titles.pendingAccounts")}</h1>
+                <Alert variant="warning">{t("pending.forbidden")}</Alert>
+            </>
+        );
+    }
     return (
         <>
             <h1>{t("common:titles.pendingAccounts")}</h1>
@@ -100,7 +108,7 @@ function PendingAccounts() {
                 <Trans t={t} i18nKey="pending.intro" components={{ anchor: <Link to="/profile" /> }} />
             </p>
             {accounts.isLoading && <LoadingIndicator />}
-            {accounts.isError && <Alert variant="warning">{t("pending.loadFailed")}</Alert>}
+            {accounts.isError && <LoadError message={t("pending.loadFailed")} onRetry={() => accounts.refetch()} />}
             {accounts.data?.length === 0 && <p>{t("pending.none")}</p>}
             {accounts.data && accounts.data.length > 0 && (
                 <Table responsive hover className="align-middle">

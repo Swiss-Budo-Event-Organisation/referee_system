@@ -102,9 +102,8 @@
     "copyEmail": "E-Mail kopieren…",
     "markMenu": "Ohne E-Mail als verschickt markieren…",
     "emailFailed": "Die E-Mail konnte nicht erstellt werden.",
-    "notFound": "Diesen Wettkampf gibt es nicht.",
     "forbidden": "Nur die einladende Person dieses Wettkampfs darf Kampfrichter aufbieten.",
-    "loadFailed": "Das Aufgebot konnte nicht geladen werden. Bitte lade die Seite neu.",
-    "refereesFailed": "Die Kampfrichter konnten nicht geladen werden. Bitte lade die Seite neu."
+    "loadFailed": "Das Aufgebot konnte nicht geladen werden.",
+    "refereesFailed": "Die Kampfrichter konnten nicht geladen werden."
   }
 }

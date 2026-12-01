@@ -8,7 +8,7 @@
   },
   "edit": {
     "forbidden": "You don't have the permission to edit this event.",
-    "loadError": "The event could not be loaded. Please reload the page.",
+    "loadError": "The event could not be loaded.",
     "applications": "Applications",
     "savedImmediately": "Changes in this section are saved immediately."
   },
@@ -131,6 +131,7 @@
     "category": "Category",
     "anyCategory": "Any category",
     "searchCategory": "Search category…",
+    "categoriesFailed": "The categories could not be loaded.",
     "apply": "Apply filter"
   },
   "applications": {
@@ -238,7 +239,7 @@
     "total": "{{count}} in total, {{active}} active",
     "noMatch": "No referee matching “{{term}}” applied for this day.",
     "byStatus": "Applications by status",
-    "loadFailed": "The details could not be loaded. Please reload the page.",
+    "loadFailed": "The details could not be loaded.",
     "searchPlaceholder": "Search referee by name…",
     "searchLabel": "Search referee",
     "noApplication": "No application from a referee matching “{{term}}”.",

@@ -14,7 +14,7 @@
   "page": {
     "steps": "Steps",
     "forbidden": "Only the head referee and members of the commission can confirm the attendance, once the competition has started.",
-    "loadFailed": "The attendance could not be loaded. Please reload the page.",
+    "loadFailed": "The attendance could not be loaded.",
     "back": "Back to event",
     "title": "Attendance and grades"
   },
@@ -88,6 +88,7 @@
     "helpKeys": "Tab moves from field to field; the notes are optional, open them with the button or Alt+N.",
     "referees": "Referees",
     "candidates": "Exam candidates",
+    "licensesFailed": "The licenses could not be loaded. Their names are missing, and the license of an exam can't be changed now.",
     "candidate": "Candidate",
     "examResult": "Exam result",
     "submit": "Save grades",
@@ -101,5 +102,8 @@
     "licenseHelp": "The next higher license by default. You can choose among those you examine.",
     "licenseOnlyExaminers": "Only examiners of this license can record the exam.",
     "apply": "Apply"
+  },
+  "event": {
+    "loadFailed": "The grades of the event could not be loaded."
   }
 }

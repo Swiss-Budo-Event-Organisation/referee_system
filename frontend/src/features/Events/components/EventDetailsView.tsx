@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import i18n from "../../../i18n";
 import { isAxiosError } from "axios";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { extractDay, extractTime, license } from "../../../lib/helper";
@@ -213,7 +214,12 @@ function EventDetailsContent({ event }: { event: EventType }) {
     const queries = [applications, categories, licenses, referees];
     if (queries.some((q) => q.isLoading)) return <LoadingIndicator />;
     if (queries.some((q) => q.isError)) {
-        return <Alert variant="danger">{t("details.loadFailed")}</Alert>;
+        return (
+            <LoadError
+                message={t("details.loadFailed")}
+                onRetry={() => queries.filter((q) => q.isError).forEach((q) => q.refetch())}
+            />
+        );
     }
 
     const all = applications.data ?? [];
@@ -290,17 +296,19 @@ function EventDetailsView({ pk }: { pk: number }) {
         const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
         if (status === 404) return <NotFound />;
         return (
-            <Alert variant="warning" className="mt-4">
-                {t("edit.loadError")}
-            </Alert>
+            <>
+                <h1>{t("common:titles.applicationsOverview")}</h1>
+                <LoadError message={t("edit.loadError")} onRetry={() => eventQuery.refetch()} />
+            </>
         );
     }
     const event = eventQuery.data as EventType;
     if (!event.can_view_details) {
         return (
-            <Alert variant="warning" className="mt-4">
-                {t("details.forbidden")}
-            </Alert>
+            <>
+                <h1>{t("common:titles.applicationsOverview")}</h1>
+                <Alert variant="warning">{t("details.forbidden")}</Alert>
+            </>
         );
     }
 

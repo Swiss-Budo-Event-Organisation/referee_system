@@ -135,6 +135,20 @@ describe("PastEventList", () => {
         expect(screen.queryByText("Zurich Cup")).not.toBeInTheDocument();
     });
 
+    it("says when the categories of the filter could not be loaded", async () => {
+        delete responses["/api/categories/"];
+        const user = userEvent.setup();
+        renderList();
+        await screen.findByText("Zurich Cup");
+        await user.click(screen.getByRole("button", { name: "Advanced filter" }));
+        const form = within(screen.getByRole("form", { name: "Advanced filter" }));
+        expect(await form.findByText("The categories could not be loaded.")).toBeInTheDocument();
+
+        responses["/api/categories/"] = [{ id: 4, name: "National", parent: null }];
+        await user.click(form.getByRole("button", { name: "Try again" }));
+        expect(await form.findByLabelText("Category")).toBeInTheDocument();
+    });
+
     it("filters all past events with the advanced filter", async () => {
         const query = "?start_after=2020-01-01&start_before=2020-12-31&location=Bern&category=4";
         responses[`${PAST}${query}`] = page([event(3, "Bern Open", 2000)], `${PAST}${query}&page=2`, 2);

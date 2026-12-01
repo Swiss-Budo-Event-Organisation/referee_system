@@ -94,7 +94,47 @@ function renderView() {
     return router;
 }
 
+/** Makes the invitation's request fail with the status, until `recover` is called. */
+function failInvitation(status: number) {
+    const original = (getRequest as Mock).getMockImplementation()!;
+    let failing = true;
+    (getRequest as Mock).mockImplementation(async (url: string, signal?: AbortSignal) => {
+        if (failing && url === "/api/competition/3/invitation/") {
+            throw Object.assign(new Error(`HTTP ${status}`), { isAxiosError: true, response: { status } });
+        }
+        return original(url, signal);
+    });
+    return () => {
+        failing = false;
+    };
+}
+
 describe("InvitationView", () => {
+    it("shows the not found page for a missing competition", async () => {
+        failInvitation(404);
+        renderView();
+        expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+    });
+
+    it("keeps the title when the invitation fails to load and offers to try again", async () => {
+        const recover = failInvitation(500);
+        const user = userEvent.setup();
+        renderView();
+        expect(await screen.findByRole("heading", { level: 1, name: "Invitation" })).toBeInTheDocument();
+        expect(screen.getByText("The invitation could not be loaded.").closest(".alert")).toHaveClass("alert-danger");
+
+        recover();
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByRole("checkbox", { name: "Invite Jane Roe" })).toBeInTheDocument();
+    });
+
+    it("keeps the title above the refusal", async () => {
+        failInvitation(403);
+        renderView();
+        expect(await screen.findByRole("heading", { level: 1, name: "Invitation" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    });
+
     it("leaves without asking while nothing changed", async () => {
         const user = userEvent.setup();
         const router = renderView();

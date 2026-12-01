@@ -128,6 +128,17 @@ describe("grades step", () => {
         await expectNoAxeViolations(container);
     });
 
+    it("warns when the licenses could not be loaded", async () => {
+        const original = (getRequest as Mock).getMockImplementation()!;
+        (getRequest as Mock).mockImplementation(async (url: string) => {
+            if (url === "api/licenses/") throw new Error("Network error");
+            return original(url);
+        });
+        renderAt("/competitions/3/attendance/grades");
+        expect(await screen.findByText(/The licenses could not be loaded/)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    });
+
     it("lists exam candidates apart and tabs from field to field", async () => {
         const user = userEvent.setup();
         renderAt("/competitions/3/attendance/grades");

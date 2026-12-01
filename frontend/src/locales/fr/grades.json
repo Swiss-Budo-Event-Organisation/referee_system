@@ -14,7 +14,7 @@
   "page": {
     "steps": "Étapes",
     "forbidden": "Seuls l'arbitre en chef et les membres de la commission peuvent confirmer la présence, une fois la compétition commencée.",
-    "loadFailed": "La présence n'a pas pu être chargée. Veuillez recharger la page.",
+    "loadFailed": "La présence n'a pas pu être chargée.",
     "back": "Retour à l'événement",
     "title": "Présence et évaluations"
   },
@@ -90,6 +90,7 @@
     "helpKeys": "Tab passe d'un champ à l'autre ; les notes sont facultatives, ouvrez-les avec le bouton ou Alt+N.",
     "referees": "Arbitres",
     "candidates": "Candidats à l'examen",
+    "licensesFailed": "Les licences n'ont pas pu être chargées. Leurs noms manquent et la licence d'un examen ne peut pas être modifiée pour le moment.",
     "candidate": "Candidat",
     "examResult": "Résultat d'examen",
     "submit": "Enregistrer les évaluations",
@@ -103,5 +104,8 @@
     "licenseHelp": "Par défaut, la licence immédiatement supérieure. Vous pouvez choisir parmi celles que vous examinez.",
     "licenseOnlyExaminers": "Seuls les examinateurs de cette licence peuvent saisir l'examen.",
     "apply": "Appliquer"
+  },
+  "event": {
+    "loadFailed": "Les évaluations de l'événement n'ont pas pu être chargées."
   }
 }

@@ -1,5 +1,6 @@
 import { Alert, Button, Modal } from "react-bootstrap";
 import { Trans, useTranslation } from "react-i18next";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { extractDay, extractTime } from "../../../lib/helper";
 import { useReceivedInvitationQuery } from "../hooks/useUserQueries";
@@ -74,13 +75,13 @@ function InvitationModal({ application, show, onHide }: Props) {
     return (
         <Modal show={show} onHide={onHide} size="lg" scrollable aria-labelledby={`invitation-title-${application}`}>
             <Modal.Header closeButton>
-                <Modal.Title id={`invitation-title-${application}`}>
+                <Modal.Title id={`invitation-title-${application}`} as="h2" className="h5">
                     {query.data?.subject ?? t("common:titles.invitation")}
                 </Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {query.isLoading && <LoadingIndicator />}
-                {query.isError && <Alert variant="warning">{t("invitation.loadFailed")}</Alert>}
+                {query.isError && <LoadError message={t("invitation.loadFailed")} onRetry={() => query.refetch()} />}
                 {query.data && <InvitationContent invitation={query.data} />}
             </Modal.Body>
             <Modal.Footer>

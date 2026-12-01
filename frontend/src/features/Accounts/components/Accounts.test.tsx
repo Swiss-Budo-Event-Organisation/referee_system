@@ -339,6 +339,20 @@ describe("PendingAccounts", () => {
         responses["/api/user/7"] = { ...staff, permissions: [] };
         renderWith(<PendingAccounts />);
         expect(await screen.findByText("You may not see the accounts awaiting approval.")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 1, name: "Accounts awaiting approval" })).toBeInTheDocument();
+    });
+
+    it("offers to try again when the accounts could not be loaded", async () => {
+        const pendingAccounts = responses["/api/accounts/pending/"];
+        delete responses["/api/accounts/pending/"];
+        const user = userEvent.setup();
+        renderWith(<PendingAccounts />);
+        const message = await screen.findByText("The accounts could not be loaded.");
+        expect(message.closest(".alert")).toHaveClass("alert-danger");
+
+        responses["/api/accounts/pending/"] = pendingAccounts;
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("Paul Pending")).toBeInTheDocument();
     });
 
     it("only shows the accounts to those who may view but not approve them", async () => {
