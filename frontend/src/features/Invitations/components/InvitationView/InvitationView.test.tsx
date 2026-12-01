@@ -3,11 +3,11 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import api, { getRequest } from "../../../lib/api";
-import { expectNoAxeViolations } from "../../../test/axe";
+import api, { getRequest } from "../../../../lib/api";
+import { expectNoAxeViolations } from "../../../../test/axe";
 import InvitationView from "./InvitationView";
 
-vi.mock("../../../lib/api", () => {
+vi.mock("../../../../lib/api", () => {
     const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
     return { default: api, api, getRequest: vi.fn() };
 });

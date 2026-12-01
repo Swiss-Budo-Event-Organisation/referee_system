@@ -1,5 +1,5 @@
 import { usePkParam } from "../hooks/usePkParam";
-import InvitationView from "../features/Invitations/components/InvitationView";
+import InvitationView from "../features/Invitations/components/InvitationView/InvitationView";
 import NotFound from "../components/NotFound";
 
 /** The invitation of a competition, for its invitor. */

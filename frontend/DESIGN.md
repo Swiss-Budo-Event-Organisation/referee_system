@@ -32,7 +32,7 @@ The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)
 - Two themes, light and dark, set with `data-bs-theme` on `<html>` ([`MainLayout.tsx`](src/layouts/MainLayout.tsx)). The default follows the system setting; the user's choice is kept in the browser and on the profile ([`ThemeToggle.tsx`](src/components/ThemeToggle.tsx)).
 - Use only Bootstrap's semantic colours (`primary`, `secondary`, `success`, `info`, `warning`, `danger`) and their theme variables (`-bg-subtle`, `-border-subtle`, `-text-emphasis`). They adapt to the theme by themselves ([Bootstrap colour modes](https://getbootstrap.com/docs/5.3/customize/color-modes/)).
 - Surfaces: page `bg-body`, bars and footer `bg-body-tertiary` with a border, cards with Bootstrap's default border.
-- **Exception:** the QR code of the authenticator app keeps a white background (`bg-white`) in both themes, so it scans reliably ([`SecuritySettings.tsx`](src/features/Auth/components/SecuritySettings.tsx)).
+- **Exception:** the QR code of the authenticator app keeps a white background (`bg-white`) in both themes, so it scans reliably ([`AuthenticatorApp.tsx`](src/features/Auth/components/SecuritySettings/AuthenticatorApp.tsx)).
 - Contrast meets [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/#contrast-minimum): 4.5:1 for text, 3:1 for icons and borders that carry meaning. jsdom can't test it, so check new colours by hand in both themes.
 
 ## Status colours

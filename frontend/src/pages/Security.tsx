@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import SecuritySettings from "../features/Auth/components/SecuritySettings";
+import SecuritySettings from "../features/Auth/components/SecuritySettings/SecuritySettings";
 
 function Security() {
     const { t } = useTranslation();

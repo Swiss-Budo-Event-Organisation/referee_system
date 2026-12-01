@@ -10,12 +10,12 @@ import {
     getTOTP,
     reauthenticate,
     renameWebAuthn,
-} from "../../../lib/allauth";
+} from "../../../../lib/allauth";
 import { ToastContainer } from "react-toastify";
 import SecuritySettings from "./SecuritySettings";
 
-vi.mock("../../../lib/allauth", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("../../../lib/allauth")>();
+vi.mock("../../../../lib/allauth", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../../../../lib/allauth")>();
     const mocked = Object.fromEntries(
         Object.entries(actual).map(([name, value]) =>
             // Keep the helpers that read responses, mock every call.
