@@ -43,7 +43,7 @@ The app reads the API address from `VITE_API_URL`. The Docker setup sets it to `
 | `i18n/`                          | The i18next setup                                                       |
 | `locales/<language>/<area>.json` | The texts, one file per language and area                               |
 | `styles/`                        | The Sass entry point and the design tokens (`_tokens.scss`)             |
-| `test/`                          | Test setup and helpers, such as `expectNoAxeViolations()` in `axe.ts`   |
+| `test/`                          | Test setup and helpers, such as `renderWithProviders()` in `utils.tsx`  |
 
 ## Texts and design
 
