@@ -78,7 +78,6 @@ from helper.serializers import NewAddressSerializer
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
-from referee.models import delete_unused_address
 from referee.models import linked_licenses
 from referee.permissions import can_examine
 from referee.serializers import ExaminationSerializer
@@ -224,7 +223,7 @@ class ManageUserView(generics.RetrieveUpdateDestroyAPIView):
         except ProtectedError as error:
             raise UserInUse(instance, error) from error
         if address is not None:
-            delete_unused_address(address)
+            Address.objects.delete_unused(address)
 
 
 class UserInUse(APIException):
