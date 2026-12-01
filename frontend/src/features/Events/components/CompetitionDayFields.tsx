@@ -82,11 +82,16 @@ function CompetitionDayFields({
             <Card.Header className="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h3 className="h6 mb-0">
                     {title}
-                    {day.date && <span className="text-body-secondary fw-normal"> · {extractDay(day.date)}</span>}
+                    {day.date && (
+                        <span className="text-body-secondary fw-normal">
+                            <span aria-hidden="true"> · </span>
+                            {extractDay(day.date)}
+                        </span>
+                    )}
                 </h3>
                 <ButtonGroup size="sm">
                     <Button
-                        variant="outline-secondary"
+                        variant="outline-primary"
                         onClick={onCopy}
                         disabled={disabled}
                         aria-label={t("day.copyLabel", { title })}
@@ -212,7 +217,7 @@ function CompetitionDayFields({
                             <InputGroup hasValidation>
                                 <Form.Control type="datetime-local" {...text("applicationOpen")} />
                                 <Button
-                                    variant="outline-secondary"
+                                    variant="outline-primary"
                                     onClick={() => onChange({ applicationOpen: nowLocal() })}
                                     disabled={disabled}
                                     title={t("day.nowTitle")}

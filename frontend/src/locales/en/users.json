@@ -42,6 +42,8 @@
     "linkHelp": "Sends {{name}} an e-mail with a link to set a new password. Links sent before stop working; the current password keeps working until a new one is set.",
     "sending": "Sending…",
     "sendLink": "Send password link",
+    "linkConfirm": "Send a link to set a new password to {{email}}? Links sent to {{name}} before stop working.",
+    "send": "Send",
     "noEmail": "{{name}} has no e-mail address."
   },
   "list": {

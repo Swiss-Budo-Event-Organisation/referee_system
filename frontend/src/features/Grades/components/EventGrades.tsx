@@ -1,5 +1,7 @@
 import { Card } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
+import LoadError from "../../../components/LoadError";
+import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useEventGradesQuery } from "../hooks/useGradeQueries";
 import { GradeType } from "../utils/Grades";
 import ExamsCounted from "./ExamsCounted";
@@ -20,13 +22,13 @@ function EventGrade({ grade }: { grade: GradeType }) {
             {grade.feedback_note && (
                 <div className="small mt-1">
                     <span className="fw-semibold">{t("grade.feedbackNote")}</span>{" "}
-                    <span style={{ whiteSpace: "pre-line" }}>{grade.feedback_note}</span>
+                    <span className="text-pre-line">{grade.feedback_note}</span>
                 </div>
             )}
             {grade.personal_note !== undefined && grade.personal_note !== "" && (
                 <div className="small mt-1">
                     <span className="fw-semibold">{t("grade.yourPersonalNote")}</span>{" "}
-                    <span style={{ whiteSpace: "pre-line" }}>{grade.personal_note}</span>
+                    <span className="text-pre-line">{grade.personal_note}</span>
                 </div>
             )}
             {grade.can_edit_admin_note && (
@@ -45,7 +47,12 @@ function EventGrade({ grade }: { grade: GradeType }) {
 function EventGrades({ event }: { event: number }) {
     const { t } = useTranslation(["grades", "common"]);
     const query = useEventGradesQuery(event);
-    if (!query.data || query.data.length === 0) return null;
+    if (query.isPending) return <LoadingIndicator size="md" />;
+    if (query.isError) {
+        return <LoadError className="mt-4" message={t("event.loadFailed")} onRetry={() => query.refetch()} />;
+    }
+    // Shown once there are grades; before the event there are none to show.
+    if (query.data.length === 0) return null;
     return (
         <Card className="mt-4">
             <Card.Header as="h2" className="h6 mb-0 py-2">

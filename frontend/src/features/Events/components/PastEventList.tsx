@@ -152,23 +152,26 @@ function PastEventList() {
                 // One row of tabs that scrolls sideways on small screens.
                 className="mb-3 flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap pt-1 px-1"
                 aria-label={t("past.tabsLabel")}
+                role="tablist"
             >
                 {tabs.map(({ key, title }) => (
-                    <Nav.Item key={key}>
-                        <Nav.Link eventKey={key} aria-pressed={tab === key}>
+                    <Nav.Item key={key} role="presentation">
+                        <Nav.Link eventKey={key} id={`past-tab-${key}`} aria-controls="past-panel">
                             {title}
                             <TabCount count={counts[key]} />
                         </Nav.Link>
                     </Nav.Item>
                 ))}
             </Nav>
-            {tab === "all" && <PastEventFilterForm onFilter={setFilter} active={filter} />}
-            {query.isSuccess && events.length > 0 && (debounced.trim() || (tab === "all" && filter)) && (
-                <p className="small text-body-secondary" role="status">
-                    {t("past.found", { count: total })}
-                </p>
-            )}
-            {content}
+            <div role="tabpanel" id="past-panel" aria-labelledby={tab ? `past-tab-${tab}` : undefined}>
+                {tab === "all" && <PastEventFilterForm onFilter={setFilter} active={filter} />}
+                {query.isSuccess && events.length > 0 && (debounced.trim() || (tab === "all" && filter)) && (
+                    <p className="small text-body-secondary" role="status">
+                        {t("past.found", { count: total })}
+                    </p>
+                )}
+                {content}
+            </div>
         </>
     );
 }

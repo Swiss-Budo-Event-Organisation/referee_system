@@ -2,6 +2,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { Button, Col, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import CollapsibleCard from "../../../components/CollapsibleCard";
+import LoadingIndicator from "../../../components/LoadingIndicator";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
 import { useCategoriesQuery } from "../hooks/useEventFormQueries";
 import { categoryOptions } from "../utils/EventForm";
@@ -16,10 +17,11 @@ type PastEventFilterFormProps = {
 
 /** The advanced filter of the past events. Every field is optional; it is collapsed unless a filter is applied. */
 function PastEventFilterForm({ onFilter, active }: PastEventFilterFormProps) {
-    const { t } = useTranslation(["events", "user"]);
+    const { t } = useTranslation(["events", "user", "common"]);
     const [filter, setFilter] = useState<PastEventsFilterType>(active ?? NO_FILTER);
     const set = (changes: Partial<PastEventsFilterType>) => setFilter((current) => ({ ...current, ...changes }));
-    const categories = useCategoriesQuery().data;
+    const categoriesQuery = useCategoriesQuery();
+    const categories = categoriesQuery.data;
     const options = useMemo(() => categoryOptions(categories ?? []), [categories]);
 
     function submit(e: FormEvent) {
@@ -66,17 +68,34 @@ function PastEventFilterForm({ onFilter, active }: PastEventFilterFormProps) {
                             />
                         </Form.Group>
                         <Form.Group as={Col} sm={6} lg={3}>
-                            <Form.Label className="small mb-1" htmlFor="past-category">
+                            <Form.Label className="small mb-1" htmlFor={categories ? "past-category" : undefined}>
                                 {t("filter.category")}
                             </Form.Label>
-                            <MultiSelectDropdown
-                                id="past-category"
-                                options={options}
-                                selected={filter.category}
-                                onChange={(category) => set({ category })}
-                                placeholder={t("filter.anyCategory")}
-                                searchPlaceholder={t("filter.searchCategory")}
-                            />
+                            {categories ? (
+                                <MultiSelectDropdown
+                                    id="past-category"
+                                    options={options}
+                                    selected={filter.category}
+                                    onChange={(category) => set({ category })}
+                                    placeholder={t("filter.anyCategory")}
+                                    searchPlaceholder={t("filter.searchCategory")}
+                                />
+                            ) : categoriesQuery.isError ? (
+                                <div className="d-flex flex-wrap align-items-center gap-2 small">
+                                    <span className="text-danger">{t("filter.categoriesFailed")}</span>
+                                    <Button
+                                        variant="outline-danger"
+                                        size="sm"
+                                        onClick={() => categoriesQuery.refetch()}
+                                    >
+                                        {t("common:actions.tryAgain")}
+                                    </Button>
+                                </div>
+                            ) : (
+                                <div>
+                                    <LoadingIndicator center={false} size="sm" />
+                                </div>
+                            )}
                         </Form.Group>
                         <Col xs={12} className="d-flex justify-content-end gap-2">
                             {(active !== null || !isEmptyFilter(filter)) && (

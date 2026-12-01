@@ -11,6 +11,7 @@ import {
     reauthenticate,
     renameWebAuthn,
 } from "../../../lib/allauth";
+import { ToastContainer } from "react-toastify";
 import SecuritySettings from "./SecuritySettings";
 
 vi.mock("../../../lib/allauth", async (importOriginal) => {
@@ -56,9 +57,27 @@ describe("SecuritySettings", () => {
     it("lists the keys and warns about a single factor", async () => {
         render(<SecuritySettings />);
         expect(await screen.findByText("Laptop")).toBeInTheDocument();
-        expect(screen.getByText("Passkey")).toBeInTheDocument();
+        expect(screen.getByText("Passkey")).toHaveClass("text-dark");
         expect(screen.getByText(/You have one second factor/)).toBeInTheDocument();
         expect(screen.getByText(/9 of 10 are unused/)).toBeInTheDocument();
+    });
+
+    it("offers to try again when the settings could not be loaded", async () => {
+        (getAuthenticators as Mock).mockRejectedValueOnce(new Error("Network error"));
+        const user = userEvent.setup();
+        render(<SecuritySettings />);
+        expect(await screen.findByText("The security settings could not be loaded.")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("Laptop")).toBeInTheDocument();
+    });
+
+    it("has one main button, and marks the actions that invalidate something", async () => {
+        render(<SecuritySettings />);
+        await screen.findByText("Laptop");
+        const primary = screen.getAllByRole("button").filter((button) => button.classList.contains("btn-primary"));
+        expect(primary.map((button) => button.textContent)).toEqual(["Change password"]);
+        expect(screen.getByRole("button", { name: "Rename Laptop" })).toHaveClass("btn-outline-primary");
+        expect(screen.getByRole("button", { name: "Create new codes" })).toHaveClass("btn-outline-danger");
     });
 
     it("sets up the authenticator app after confirming the password", async () => {
@@ -84,7 +103,7 @@ describe("SecuritySettings", () => {
             "href",
             "otpauth://totp/Referee%20System:john?secret=JBSWY3DPEHPK3PXP",
         );
-        const code = screen.getByLabelText("Code");
+        const code = screen.getByLabelText(/^Code/);
         expect(code).toBeRequired();
         expect(code).toHaveAttribute("maxlength", "6");
         expect(code).toHaveAttribute("inputmode", "numeric");
@@ -140,7 +159,12 @@ describe("SecuritySettings", () => {
 
     it("explains the password rules", async () => {
         render(<SecuritySettings />);
-        expect(await screen.findByLabelText("New password")).toHaveAccessibleDescription(/At least 8 characters/);
+        expect(await screen.findByLabelText(/^New password/)).toHaveAccessibleDescription(/At least 8 characters/);
+        // Marked as required like every other form.
+        for (const label of [/^Current password/, /^New password/, /^Repeat the new password/]) {
+            expect(screen.getByLabelText(label)).toHaveAttribute("aria-required", "true");
+        }
+        expect(screen.getByText("Current password").querySelector('[title="Required"]')).toBeInTheDocument();
     });
 
     it("does not repeat the change when the confirmation is cancelled", async () => {
@@ -155,10 +179,16 @@ describe("SecuritySettings", () => {
     });
 
     it("renames and removes a key", async () => {
-        (renameWebAuthn as Mock).mockResolvedValue({ status: 200 });
+        let renamed: (value: { status: number }) => void = () => {};
+        (renameWebAuthn as Mock).mockReturnValue(new Promise((resolve) => (renamed = resolve)));
         (deleteWebAuthn as Mock).mockResolvedValue({ status: 200 });
         const user = userEvent.setup();
-        render(<SecuritySettings />);
+        render(
+            <>
+                <SecuritySettings />
+                <ToastContainer />
+            </>,
+        );
 
         await user.click(await screen.findByRole("button", { name: "Rename Laptop" }));
         const name = screen.getByLabelText("New name of Laptop");
@@ -166,6 +196,10 @@ describe("SecuritySettings", () => {
         await user.type(name, "Phone");
         await user.click(screen.getByRole("button", { name: "Save" }));
         expect(renameWebAuthn).toHaveBeenCalledWith(3, "Phone");
+        // Busy until the server answers, then confirmed.
+        expect(screen.getByRole("button", { name: "Saving…" })).toHaveAttribute("aria-busy", "true");
+        renamed({ status: 200 });
+        expect(await screen.findByText("The key was renamed to “Phone”.")).toBeInTheDocument();
 
         await user.click(await screen.findByRole("button", { name: "Remove Laptop" }));
         // Nothing is removed before it is confirmed in the dialog.
@@ -180,23 +214,23 @@ describe("SecuritySettings", () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.type(await screen.findByLabelText("Current password"), "old-Pa55word");
-        await user.type(screen.getByLabelText("New password"), "N3w-Pa55word!x");
-        await user.type(screen.getByLabelText("Repeat the new password"), "N3w-Pa55word!x");
+        await user.type(await screen.findByLabelText(/^Current password/), "old-Pa55word");
+        await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
+        await user.type(screen.getByLabelText(/^Repeat the new password/), "N3w-Pa55word!x");
         await user.click(screen.getByRole("button", { name: "Change password" }));
 
         expect(changePassword).toHaveBeenCalledWith("old-Pa55word", "N3w-Pa55word!x");
-        await waitFor(() => expect(screen.getByLabelText("Current password")).toHaveValue(""));
-        expect(screen.getByLabelText("New password")).toHaveValue("");
+        await waitFor(() => expect(screen.getByLabelText(/^Current password/)).toHaveValue(""));
+        expect(screen.getByLabelText(/^New password/)).toHaveValue("");
     });
 
     it("does not send new passwords that do not match", async () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.type(await screen.findByLabelText("Current password"), "old-Pa55word");
-        await user.type(screen.getByLabelText("New password"), "N3w-Pa55word!x");
-        await user.type(screen.getByLabelText("Repeat the new password"), "N3w-Pa55word!y");
+        await user.type(await screen.findByLabelText(/^Current password/), "old-Pa55word");
+        await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
+        await user.type(screen.getByLabelText(/^Repeat the new password/), "N3w-Pa55word!y");
         await user.click(screen.getByRole("button", { name: "Change password" }));
 
         expect(screen.getByText("The new passwords do not match.")).toBeInTheDocument();
@@ -217,14 +251,14 @@ describe("SecuritySettings", () => {
         const user = userEvent.setup();
         render(<SecuritySettings />);
 
-        await user.type(await screen.findByLabelText("Current password"), "wrong");
-        await user.type(screen.getByLabelText("New password"), "N3w-Pa55word!x");
-        await user.type(screen.getByLabelText("Repeat the new password"), "N3w-Pa55word!x");
+        await user.type(await screen.findByLabelText(/^Current password/), "wrong");
+        await user.type(screen.getByLabelText(/^New password/), "N3w-Pa55word!x");
+        await user.type(screen.getByLabelText(/^Repeat the new password/), "N3w-Pa55word!x");
         await user.click(screen.getByRole("button", { name: "Change password" }));
 
         expect(await screen.findByText("Please type your current password.")).toBeInTheDocument();
-        expect(screen.getByLabelText("Current password")).toHaveClass("is-invalid");
+        expect(screen.getByLabelText(/^Current password/)).toHaveClass("is-invalid");
         // The form keeps what was typed, to correct it.
-        expect(screen.getByLabelText("New password")).toHaveValue("N3w-Pa55word!x");
+        expect(screen.getByLabelText(/^New password/)).toHaveValue("N3w-Pa55word!x");
     });
 });

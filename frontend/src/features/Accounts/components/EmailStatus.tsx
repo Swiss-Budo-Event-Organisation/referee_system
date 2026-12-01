@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { Badge, Button } from "react-bootstrap";
+import { Badge } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import SubmitButton from "../../../components/SubmitButton";
 import { fieldErrors, sendConfirmation } from "../utils/Accounts";
 
 /**
@@ -23,21 +24,25 @@ function EmailStatus({ email, confirmed, pending }: { email: string; confirmed: 
         <span className="d-inline-flex flex-wrap align-items-center column-gap-2 row-gap-1">
             <span className="text-break">{email}</span>
             {confirmed ? (
-                <Badge bg="success">{t("emailStatus.confirmed")}</Badge>
+                <Badge bg="success">
+                    <i className="bi bi-check-circle" aria-hidden="true" /> {t("emailStatus.confirmed")}
+                </Badge>
             ) : (
                 <Badge bg="warning" text="dark">
-                    {t("emailStatus.notConfirmed")}
+                    <i className="bi bi-exclamation-triangle" aria-hidden="true" /> {t("emailStatus.notConfirmed")}
                 </Badge>
             )}
             {!confirmed && (
-                <Button
+                <SubmitButton
+                    type="button"
                     variant="outline-primary"
                     size="sm"
-                    disabled={mutation.isPending}
+                    busy={mutation.isPending}
+                    busyLabel={t("emailStatus.sending")}
                     onClick={() => mutation.mutate()}
                 >
                     <i className="bi bi-envelope me-1" aria-hidden="true" /> {t("emailStatus.send")}
-                </Button>
+                </SubmitButton>
             )}
         </span>
     );

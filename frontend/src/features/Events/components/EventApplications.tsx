@@ -78,7 +78,7 @@ function RemoveApplication({ eventId, application }: RemoveProps) {
         <>
             <Dropdown align="end">
                 <Dropdown.Toggle
-                    variant="outline-secondary"
+                    variant="outline-danger"
                     size="sm"
                     disabled={mutation.isPending}
                     aria-label={t("applications.removeName", { name: application.name })}

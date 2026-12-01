@@ -94,7 +94,47 @@ function renderView() {
     return router;
 }
 
+/** Makes the invitation's request fail with the status, until `recover` is called. */
+function failInvitation(status: number) {
+    const original = (getRequest as Mock).getMockImplementation()!;
+    let failing = true;
+    (getRequest as Mock).mockImplementation(async (url: string, signal?: AbortSignal) => {
+        if (failing && url === "/api/competition/3/invitation/") {
+            throw Object.assign(new Error(`HTTP ${status}`), { isAxiosError: true, response: { status } });
+        }
+        return original(url, signal);
+    });
+    return () => {
+        failing = false;
+    };
+}
+
 describe("InvitationView", () => {
+    it("shows the not found page for a missing competition", async () => {
+        failInvitation(404);
+        renderView();
+        expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+    });
+
+    it("keeps the title when the invitation fails to load and offers to try again", async () => {
+        const recover = failInvitation(500);
+        const user = userEvent.setup();
+        renderView();
+        expect(await screen.findByRole("heading", { level: 1, name: "Invitation" })).toBeInTheDocument();
+        expect(screen.getByText("The invitation could not be loaded.").closest(".alert")).toHaveClass("alert-danger");
+
+        recover();
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByRole("checkbox", { name: "Invite Jane Roe" })).toBeInTheDocument();
+    });
+
+    it("keeps the title above the refusal", async () => {
+        failInvitation(403);
+        renderView();
+        expect(await screen.findByRole("heading", { level: 1, name: "Invitation" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    });
+
     it("leaves without asking while nothing changed", async () => {
         const user = userEvent.setup();
         const router = renderView();
@@ -151,12 +191,30 @@ describe("InvitationView", () => {
         expect(router.state.location.pathname).toBe("/events/1");
     });
 
+    it("writes the hours of the day as a range of the language", async () => {
+        renderView();
+        expect(await screen.findByText(/Sunday \(1 Dec\), 09:00–17:00/)).toBeInTheDocument();
+    });
+
+    it("names the preview as a region and hides the separators from screen readers", async () => {
+        renderView();
+        expect(await screen.findByRole("region", { name: "E-mail preview" })).toBeInTheDocument();
+        for (const separator of screen.getAllByText("·")) {
+            expect(separator).toHaveAttribute("aria-hidden", "true");
+        }
+    });
+
+    it("marks the subject as required", async () => {
+        renderView();
+        expect(await screen.findByLabelText(/^Subject/)).toHaveAttribute("aria-required", "true");
+    });
+
     it("keeps the role selectable and the remove buttons named", async () => {
         const user = userEvent.setup();
         renderView();
         await user.selectOptions(await screen.findByLabelText("Add a referee who did not apply"), "John Doe");
         await user.click(screen.getByRole("button", { name: "Add" }));
-        expect(screen.getByRole("combobox", { name: "Role of John Doe" }).style.minWidth).toBe("8rem");
+        expect(screen.getByRole("combobox", { name: "Role of John Doe" })).toHaveClass("table-select-wide");
         expect(screen.getByRole("button", { name: "Remove John Doe" })).toHaveClass("px-2", "py-1");
         await expectNoAxeViolations();
     });

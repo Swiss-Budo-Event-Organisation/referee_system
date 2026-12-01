@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import i18n from "../../../i18n";
 import { isAxiosError } from "axios";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { extractDay, extractTime, license } from "../../../lib/helper";
+import { extractDay, formatDateTime, formatTimeRange, license } from "../../../lib/helper";
 import { CompetitionType, EventType, LicenseType } from "../../../lib/types";
 import { useCategoriesQuery, useEventApplicationsQuery, useRefereesQuery } from "../hooks/useEventFormQueries";
 import { useEventQuery } from "../hooks/useEventsQueries";
@@ -34,18 +35,18 @@ function Highlight({ text, search }: { text: string; search: string }) {
     );
 }
 
-function endTime(competition: CompetitionType): string {
+function hours(competition: CompetitionType): string {
     const end = new Date(new Date(competition.start).getTime() + durationMinutes(competition.duration) * 60_000);
-    return extractTime(end.toISOString());
+    return formatTimeRange(competition.start, end);
 }
 
 function registration(competition: CompetitionType): string {
     if (!competition.application) return i18n.t("events:details.notPossible");
     const opens = competition.application_open
-        ? `${extractDay(competition.application_open)} ${extractTime(competition.application_open)}`
+        ? formatDateTime(competition.application_open)
         : i18n.t("events:details.now");
     const closes = competition.application_close
-        ? `${extractDay(competition.application_close)} ${extractTime(competition.application_close)}`
+        ? formatDateTime(competition.application_close)
         : i18n.t("events:details.theStart");
     return i18n.t("events:details.fromUntil", { opens, closes });
 }
@@ -87,11 +88,13 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
     return (
         <Card className="mb-4 shadow-sm" as="section" aria-label={t("details.label", { title })}>
             <Card.Header className="d-flex flex-wrap align-items-center gap-2">
-                <strong>{title}</strong>
-                <span className="text-body-secondary">
-                    {extractTime(competition.start)}–{endTime(competition)}
-                </span>
-                {competition.info && <span>· {competition.info}</span>}
+                <h2 className="h6 mb-0">{title}</h2>
+                <span className="text-body-secondary">{hours(competition)}</span>
+                {competition.info && (
+                    <span>
+                        <span aria-hidden="true">·</span> {competition.info}
+                    </span>
+                )}
                 <span className="ms-auto d-flex gap-1 flex-wrap align-items-center">
                     {categories.map((name) => (
                         <Badge key={name} bg="body-tertiary" className="border text-body fw-normal">
@@ -112,7 +115,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
             <Card.Body>
                 <Row className="g-4">
                     <Col lg={4}>
-                        <h3 className="h6 text-uppercase text-body-secondary">{t("details.details")}</h3>
+                        <h3 className="h6 text-body-secondary">{t("details.details")}</h3>
                         <dl className="row mb-0 small">
                             <Detail label={t("day.invitor")}>{referee(competition.invitor)}</Detail>
                             <Detail label={t("day.desiredLevel")}>
@@ -129,6 +132,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                             <Detail label={t("details.registration")}>
                                 {registration(competition)}{" "}
                                 <Badge bg={open ? "success" : "secondary"}>
+                                    <i className={`bi bi-${open ? "unlock" : "lock"}`} aria-hidden="true" />{" "}
                                     {open ? t("details.open") : t("details.closed")}
                                 </Badge>
                             </Detail>
@@ -136,7 +140,7 @@ function CompetitionDay({ competition, applications, total, search, lookups }: D
                     </Col>
                     <Col lg={8}>
                         <div className="d-flex flex-wrap justify-content-between align-items-baseline column-gap-2 mb-2">
-                            <h3 className="h6 text-uppercase text-body-secondary mb-0">{t("edit.applications")}</h3>
+                            <h3 className="h6 text-body-secondary mb-0">{t("edit.applications")}</h3>
                             <span className="small">
                                 {search
                                     ? t("details.match", { found: applications.length, count: total })
@@ -212,7 +216,12 @@ function EventDetailsContent({ event }: { event: EventType }) {
     const queries = [applications, categories, licenses, referees];
     if (queries.some((q) => q.isLoading)) return <LoadingIndicator />;
     if (queries.some((q) => q.isError)) {
-        return <Alert variant="danger">{t("details.loadFailed")}</Alert>;
+        return (
+            <LoadError
+                message={t("details.loadFailed")}
+                onRetry={() => queries.filter((q) => q.isError).forEach((q) => q.refetch())}
+            />
+        );
     }
 
     const all = applications.data ?? [];
@@ -289,17 +298,19 @@ function EventDetailsView({ pk }: { pk: number }) {
         const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
         if (status === 404) return <NotFound />;
         return (
-            <Alert variant="warning" className="mt-4">
-                {t("edit.loadError")}
-            </Alert>
+            <>
+                <h1>{t("common:titles.applicationsOverview")}</h1>
+                <LoadError message={t("edit.loadError")} onRetry={() => eventQuery.refetch()} />
+            </>
         );
     }
     const event = eventQuery.data as EventType;
     if (!event.can_view_details) {
         return (
-            <Alert variant="warning" className="mt-4">
-                {t("details.forbidden")}
-            </Alert>
+            <>
+                <h1>{t("common:titles.applicationsOverview")}</h1>
+                <Alert variant="warning">{t("details.forbidden")}</Alert>
+            </>
         );
     }
 

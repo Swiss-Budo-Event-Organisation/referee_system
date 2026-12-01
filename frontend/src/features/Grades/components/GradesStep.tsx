@@ -76,7 +76,7 @@ function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
                 size="sm"
                 inputMode="decimal"
                 autoComplete="off"
-                style={{ maxWidth: "7rem" }}
+                className="table-input"
                 placeholder={`${MIN_GRADE}–${MAX_GRADE}`}
                 aria-label={t("step.gradeOf", { name: row.name })}
                 aria-keyshortcuts="Alt+N"
@@ -96,11 +96,10 @@ function NotesCell({ row, entry, onNotes }: RowProps) {
     const count = noteCount(entry);
     return (
         <td className="text-end">
-            {/* Out of the tab order so Tab moves from grade to grade; Alt+N opens it. */}
+            {/* In the tab order, so the keyboard reaches it; Alt+N in the row's fields opens it too. */}
             <Button
-                variant="outline-secondary"
+                variant="outline-primary"
                 size="sm"
-                tabIndex={-1}
                 onClick={onNotes}
                 aria-label={t("step.notesFor", { name: row.name })}
             >
@@ -150,7 +149,7 @@ function CandidateRow(props: RowProps) {
                 {examiner ? (
                     <Form.Select
                         size="sm"
-                        style={{ minWidth: "7rem" }}
+                        className="table-select"
                         aria-label={t("step.examResultOf", { name: row.name })}
                         aria-keyshortcuts="Alt+N"
                         value={entry.exam.result}
@@ -183,7 +182,8 @@ function CandidateRow(props: RowProps) {
 function GradesContent({ data }: { data: AttendanceOverviewType }) {
     const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     const competition = data.competition;
-    const licenses = (useLicenseQuery().data ?? []) as LicenseType[];
+    const licenseQuery = useLicenseQuery();
+    const licenses = (licenseQuery.data ?? []) as LicenseType[];
     const [form, setForm] = useState(() => gradesForm(data));
     const [errors, setErrors] = useState<string[]>([]);
     const [notesFor, setNotesFor] = useState<number | null>(null);
@@ -262,6 +262,14 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
         <>
             <Form onSubmit={save} noValidate>
                 {dialog}
+                {licenseQuery.isError && (
+                    <Alert variant="warning" className="d-flex flex-wrap align-items-center gap-2">
+                        <span className="me-auto">{t("step.licensesFailed")}</span>
+                        <Button variant="outline-danger" size="sm" onClick={() => licenseQuery.refetch()}>
+                            {t("common:actions.tryAgain")}
+                        </Button>
+                    </Alert>
+                )}
                 <p className="text-body-secondary" id="grades-help">
                     {t("step.help", { min: MIN_GRADE, max: MAX_GRADE })}
                     {competition.days > 1 && ` ${t("step.helpDays", { count: competition.days })}`} {t("step.helpKeys")}
@@ -323,12 +331,12 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
                     </Alert>
                 )}
                 <div className="d-flex flex-wrap gap-2">
-                    <SubmitButton busy={busy} busyLabel={t("common:saving")}>
-                        {t("step.submit")}
-                    </SubmitButton>
                     <Link to={stepPath(competition.id, "attendance")} className="btn btn-outline-secondary">
                         {t("step.back")}
                     </Link>
+                    <SubmitButton busy={busy} busyLabel={t("common:saving")}>
+                        {t("step.submit")}
+                    </SubmitButton>
                 </div>
             </Form>
             {/* Outside the form: the modal's own form would submit it too. */}

@@ -92,6 +92,7 @@ const responses: Record<string, unknown> = {
         location: 1,
         competitions: [competition],
     },
+    "/api/events/1/grades/": [],
     "/api/events/1/applications/": [
         {
             id: 9,
@@ -358,6 +359,7 @@ describe("App", () => {
         renderApp("/events/new");
         const user = userEvent.setup();
         expect(await screen.findByRole("heading", { name: "New event" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 2, name: "Event" })).toBeInTheDocument();
 
         await user.type(screen.getByLabelText(/^Name/), "Swiss Open");
         await user.selectOptions(screen.getByRole("combobox", { name: "Venue" }), "Dojo Bern");
@@ -514,9 +516,14 @@ describe("App", () => {
                 await user.click(await screen.findByRole("link", { name: "Applications overview" }));
 
                 const day = within(await screen.findByRole("region", { name: /^Details/ }));
+                // The day is a section below the title, its parts are sub-sections, in sentence case.
+                expect(day.getByRole("heading", { level: 2 })).toBeInTheDocument();
+                expect(day.getByRole("heading", { level: 3, name: "Details" })).not.toHaveClass("text-uppercase");
                 expect(day.getByText("Invited by").nextSibling).toHaveTextContent("John Doe");
                 expect(day.getByText("Desired license").nextSibling).toHaveTextContent("National B");
                 expect(day.getByText("Mats").nextSibling).toHaveTextContent("4");
+                const registration = day.getByText("Registration").nextSibling as HTMLElement;
+                expect(registration.querySelector(".badge .bi")).toBeInTheDocument();
                 expect(day.getByText("National")).toBeInTheDocument();
                 const rows = day
                     .getAllByRole("row")
@@ -1178,7 +1185,9 @@ describe("App", () => {
         logIn();
         renderApp("/events/new");
         expect(await screen.findByText(/don't have the permission to create events/)).toBeInTheDocument();
-        expect(screen.queryByRole("heading", { name: "New event" })).not.toBeInTheDocument();
+        // The page keeps its title, but not the form.
+        expect(screen.getByRole("heading", { level: 1, name: "New event" })).toBeInTheDocument();
+        expect(screen.queryByLabelText(/^Name/)).not.toBeInTheDocument();
         await userEvent.setup().click(screen.getByRole("button", { name: "Events" }));
         expect(await screen.findByRole("link", { name: "Past" })).toBeInTheDocument();
         expect(screen.queryByRole("link", { name: "New" })).not.toBeInTheDocument();
@@ -1239,10 +1248,11 @@ describe("App", () => {
         logIn();
         renderApp("/profile");
         expect(await screen.findByText("John Doe (john)")).toBeInTheDocument();
-        // The name is a subtitle, not a second heading.
-        expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["Profile"]);
-        expect(await screen.findByText("Address", { selector: ".card-title" })).toBeInTheDocument();
-        expect(await screen.findByText(/Regional \(2024-05-01\)/)).toBeInTheDocument();
+        // The name is a subtitle, not a second heading; the cards are sections below the title.
+        expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Profile"]);
+        expect(screen.getByRole("heading", { level: 2, name: "Address" })).toHaveClass("card-title");
+        expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
+        expect(await screen.findByText(/Regional \(1 May 2024\)/)).toBeInTheDocument();
         expect(screen.getByText(", passed")).toBeInTheDocument();
     });
 

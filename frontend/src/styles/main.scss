@@ -69,6 +69,41 @@ main {
     text-decoration: line-through;
 }
 
+/* Utilities for the tokens in _tokens.scss; see DESIGN.md. */
+.skip-link {
+    z-index: $zindex-skip-link;
+}
+/* Text entered by users keeps its line breaks. */
+.text-pre-line {
+    white-space: pre-line;
+}
+@each $name, $size in $loading-indicator-sizes {
+    .loading-indicator-#{$name} {
+        width: $size;
+        height: $size;
+    }
+}
+.table-input {
+    max-width: $table-input-max-width;
+}
+.table-select {
+    min-width: $table-select-min-width;
+}
+.table-select-wide {
+    min-width: $table-select-wide-min-width;
+}
+.form-narrow {
+    max-width: $form-narrow-max-width;
+}
+.choice-menu {
+    max-height: $choice-menu-max-height;
+    overflow-y: auto;
+}
+/* The level comes from --level, set on the element. */
+.choice-level {
+    padding-left: calc(var(--level, 0) * #{$choice-level-indent});
+}
+
 @font-face {
     font-display: block;
     font-family: "bootstrap-icons";

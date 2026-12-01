@@ -81,9 +81,9 @@ describe("PastEventList", () => {
         renderList();
         expect(await screen.findByText("Swiss Open")).toBeInTheDocument();
         expect(screen.getByText("Zurich Cup")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "All past events" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("tab", { name: "All past events" })).toHaveAttribute("aria-selected", "true");
         // Only staff members see the open attendance of everyone.
-        expect(screen.queryByRole("button", { name: /All open attendance/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("tab", { name: /All open attendance/ })).not.toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Open event: Swiss Open" })).toHaveAttribute("href", "/events/1");
         // The state is told by colour and in words.
         const card = within(screen.getByRole("article", { name: "Swiss Open" }));
@@ -97,19 +97,19 @@ describe("PastEventList", () => {
         const user = userEvent.setup();
         renderList();
         const card = within(await screen.findByRole("article", { name: "Swiss Open" }));
-        expect(screen.getByRole("button", { name: "My open attendance 1" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("tab", { name: "My open attendance 1" })).toHaveAttribute("aria-selected", "true");
         expect(card.getByText(/2 referees without attendance/)).toBeInTheDocument();
         expect(card.getByText("Attendance missing")).toHaveClass("text-bg-warning");
         // The own tab doesn't name the head referee.
         expect(card.queryByText(/Head referee/)).not.toBeInTheDocument();
-        expect(card.getByRole("link", { name: /Confirm attendance/ })).toHaveAttribute(
+        expect(card.getByRole("link", { name: /^Attendance and grades ?of/ })).toHaveAttribute(
             "href",
             "/competitions/7/attendance",
         );
         expect(screen.queryByText("Zurich Cup")).not.toBeInTheDocument();
         await expectNoAxeViolations();
 
-        await user.click(screen.getByRole("button", { name: "All past events" }));
+        await user.click(screen.getByRole("tab", { name: "All past events" }));
         expect(await screen.findByText("Zurich Cup")).toBeInTheDocument();
     });
 
@@ -118,11 +118,11 @@ describe("PastEventList", () => {
         responses[`${PAST}?attendance=all`] = page([event(1, "Swiss Open", 3, [{ id: 7 }, { id: 8, head: "Ben" }])]);
         const user = userEvent.setup();
         renderList();
-        await user.click(await screen.findByRole("button", { name: "All open attendance 1" }));
+        await user.click(await screen.findByRole("tab", { name: "All open attendance 1" }));
         const card = within(await screen.findByRole("article", { name: "Swiss Open" }));
         expect(card.getByText(/Head referee: Hanna Head/)).toBeInTheDocument();
         expect(card.getByText(/Head referee: Ben/)).toBeInTheDocument();
-        expect(card.getAllByRole("link", { name: /Confirm attendance/ })).toHaveLength(2);
+        expect(card.getAllByRole("link", { name: /^Attendance and grades ?of/ })).toHaveLength(2);
     });
 
     it("searches the past events on the server", async () => {
@@ -133,6 +133,20 @@ describe("PastEventList", () => {
         await user.type(screen.getByRole("searchbox", { name: "Search past events" }), "swiss");
         expect(await screen.findByText("1 event found.")).toBeInTheDocument();
         expect(screen.queryByText("Zurich Cup")).not.toBeInTheDocument();
+    });
+
+    it("says when the categories of the filter could not be loaded", async () => {
+        delete responses["/api/categories/"];
+        const user = userEvent.setup();
+        renderList();
+        await screen.findByText("Zurich Cup");
+        await user.click(screen.getByRole("button", { name: "Advanced filter" }));
+        const form = within(screen.getByRole("form", { name: "Advanced filter" }));
+        expect(await form.findByText("The categories could not be loaded.")).toBeInTheDocument();
+
+        responses["/api/categories/"] = [{ id: 4, name: "National", parent: null }];
+        await user.click(form.getByRole("button", { name: "Try again" }));
+        expect(await form.findByLabelText("Category")).toBeInTheDocument();
     });
 
     it("filters all past events with the advanced filter", async () => {

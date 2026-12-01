@@ -75,9 +75,7 @@ function ExaminationModal({ exam, show, onHide }: Props) {
                     {exam.feedback_note && (
                         <>
                             <dt className="col-4 fw-normal text-body-secondary">{t("exams.note")}</dt>
-                            <dd className="col-8 mb-1" style={{ whiteSpace: "pre-line" }}>
-                                {exam.feedback_note}
-                            </dd>
+                            <dd className="col-8 mb-1 text-pre-line">{exam.feedback_note}</dd>
                         </>
                     )}
                 </dl>

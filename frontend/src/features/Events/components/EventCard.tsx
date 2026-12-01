@@ -12,7 +12,7 @@ function EventCard({ event }: { event: EventType }) {
     return (
         <Col>
             <Card className="h-100">
-                <Card.Header className="d-flex flex-wrap justify-content-between column-gap-3 bg-primary text-white">
+                <Card.Header className="d-flex flex-wrap justify-content-between column-gap-3 text-bg-primary">
                     <span>{formattedDateRange(event.start, event.end)}</span>
                     <span>
                         {event.location.name}

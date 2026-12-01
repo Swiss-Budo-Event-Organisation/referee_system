@@ -32,7 +32,7 @@ import {
     validateEventForm,
 } from "../utils/EventForm";
 import CompetitionDayFields from "./CompetitionDayFields";
-import FormField from "./FormField";
+import FormField, { RequiredMark } from "./FormField";
 
 /** The label of a field, by its key in "events". */
 const label = (key: string) => i18n.t(`events:${key}` as "events:form.name");
@@ -297,8 +297,8 @@ function EventForm({ event }: Props) {
             )}
 
             <Card className="mb-4" as="section" aria-label={t("form.event")}>
-                <Card.Header>
-                    <strong>{t("form.event")}</strong>
+                <Card.Header as="h2" className="h6">
+                    {t("form.event")}
                 </Card.Header>
                 <Card.Body>
                     <FormField id="event-name" label={t("form.name")} required errors={errors.event.name}>
@@ -311,10 +311,7 @@ function EventForm({ event }: Props) {
                     <fieldset className="mb-2">
                         <legend className="form-label fs-6 mb-2">
                             {t("form.location")}
-                            <span className="text-danger" aria-hidden="true">
-                                {" "}
-                                *
-                            </span>
+                            <RequiredMark />
                         </legend>
                         <Form.Check
                             inline
@@ -466,7 +463,7 @@ function EventForm({ event }: Props) {
             </Button>
 
             <div className="d-flex flex-wrap justify-content-end gap-2 border-top pt-3">
-                <Link to={editing ? `/events/${event.id}` : "/events"} className="btn btn-outline-secondary me-auto">
+                <Link to={editing ? `/events/${event.id}` : "/events"} className="btn btn-secondary me-auto">
                     {t("common:actions.cancel")}
                 </Link>
                 <Button type="submit" variant="outline-primary" disabled={disabled} data-next="edit">

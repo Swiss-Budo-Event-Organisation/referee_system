@@ -45,7 +45,7 @@ function OwnGrade({ grade }: { grade: GradeType }) {
             {grade.feedback_note && (
                 <div className="mt-1">
                     <span className="fw-semibold">{t("grade.feedbackNote")}</span>{" "}
-                    <span style={{ whiteSpace: "pre-line" }}>{grade.feedback_note}</span>
+                    <span className="text-pre-line">{grade.feedback_note}</span>
                 </div>
             )}
             {grade.can_edit_personal_note && (
@@ -69,7 +69,7 @@ function OwnGradesCard() {
             {query.isError && query.data == null ? (
                 <div className="d-flex flex-wrap align-items-center gap-2">
                     <CardText className="text-danger mb-0 me-auto">{t("own.loadFailed")}</CardText>
-                    <Button variant="outline-secondary" size="sm" onClick={() => query.refetch()}>
+                    <Button variant="outline-danger" size="sm" onClick={() => query.refetch()}>
                         {t("common:actions.tryAgain")}
                     </Button>
                 </div>

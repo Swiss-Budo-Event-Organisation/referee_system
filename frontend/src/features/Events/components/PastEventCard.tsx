@@ -59,12 +59,17 @@ function PastEventCard({ event, showHeadReferee = false }: PastEventCardProps) {
                                 <div className="me-auto">
                                     <strong>{day}</strong>{" "}
                                     <span className="text-body-secondary">{extractTime(competition.start)}</span>
-                                    {competition.info && <> · {competition.info}</>}
+                                    {competition.info && (
+                                        <>
+                                            {" "}
+                                            <span aria-hidden="true">·</span> {competition.info}
+                                        </>
+                                    )}
                                     <div className="small text-body-secondary">
                                         {t("past.withoutAttendance", { count: competition.open_attendance })}
                                         {showHeadReferee && (
                                             <>
-                                                {" · "}
+                                                <span aria-hidden="true"> · </span>
                                                 {t("past.headReferee", {
                                                     name: competition.head_referee ?? t("grades:grade.none"),
                                                 })}

@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import CopyButton from "../../../components/CopyButton";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
 import { ConfirmOptions } from "../../../components/ConfirmModal";
@@ -24,12 +25,14 @@ import {
     renameWebAuthn,
 } from "../../../lib/allauth";
 import { createCredential, webauthnSupported } from "../../../lib/webauthn";
-import i18n, { locale } from "../../../i18n";
+import i18n from "../../../i18n";
+import { formatDate } from "../../../lib/helper";
 import { passwordHelp } from "../../Accounts/utils/Accounts";
+import FormField from "../../Events/components/FormField";
 import { useReauth } from "../hooks/useReauth";
 
 function date(timestamp: number | null): string {
-    return timestamp ? new Date(timestamp * 1000).toLocaleDateString(locale()) : i18n.t("auth:security.never");
+    return timestamp ? formatDate(new Date(timestamp * 1000)) : i18n.t("auth:security.never");
 }
 
 type Reauth = ReturnType<typeof useReauth>["withReauth"];
@@ -89,10 +92,13 @@ function Password() {
             <Card.Body>
                 <Form onSubmit={submit} noValidate>
                     {errors.other && <Alert variant="danger">{errors.other}</Alert>}
-                    <Form.Group className="mb-3">
-                        <Form.Label htmlFor="current-password">{t("security.password.current")}</Form.Label>
+                    <FormField
+                        id="current-password"
+                        label={t("security.password.current")}
+                        required
+                        errors={errors.current ? [errors.current] : undefined}
+                    >
                         <Form.Control
-                            id="current-password"
                             name="current_password"
                             type="password"
                             autoComplete="current-password"
@@ -100,29 +106,30 @@ function Password() {
                             disabled={busy}
                             isInvalid={Boolean(errors.current)}
                         />
-                        <Form.Control.Feedback type="invalid">{errors.current}</Form.Control.Feedback>
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                        <Form.Label htmlFor="new-password">{t("security.password.new")}</Form.Label>
+                    </FormField>
+                    <FormField
+                        id="new-password"
+                        label={t("security.password.new")}
+                        required
+                        help={passwordHelp()}
+                        errors={errors.new ? [errors.new] : undefined}
+                    >
                         <Form.Control
-                            id="new-password"
                             name="new_password"
                             type="password"
                             autoComplete="new-password"
                             required
                             disabled={busy}
                             isInvalid={Boolean(errors.new)}
-                            aria-describedby="new-password-help"
                         />
-                        <Form.Control.Feedback type="invalid">{errors.new}</Form.Control.Feedback>
-                        <Form.Text id="new-password-help" muted>
-                            {passwordHelp()}
-                        </Form.Text>
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                        <Form.Label htmlFor="repeat-password">{t("security.password.repeat")}</Form.Label>
+                    </FormField>
+                    <FormField
+                        id="repeat-password"
+                        label={t("security.password.repeat")}
+                        required
+                        errors={errors.repeat ? [errors.repeat] : undefined}
+                    >
                         <Form.Control
-                            id="repeat-password"
                             name="repeat_password"
                             type="password"
                             autoComplete="new-password"
@@ -130,8 +137,7 @@ function Password() {
                             disabled={busy}
                             isInvalid={Boolean(errors.repeat)}
                         />
-                        <Form.Control.Feedback type="invalid">{errors.repeat}</Form.Control.Feedback>
-                    </Form.Group>
+                    </FormField>
                     <p className="small text-body-secondary">{t("security.password.logsOut")}</p>
                     <SubmitButton busy={busy} busyLabel={t("security.password.changing")}>
                         {t("security.password.change")}
@@ -158,6 +164,7 @@ function AuthenticatorApp({
     const [error, setError] = useState<string | null>(null);
     const [starting, setStarting] = useState(false);
     const [activating, setActivating] = useState(false);
+    const [removing, setRemoving] = useState(false);
 
     async function start() {
         setStarting(true);
@@ -206,12 +213,17 @@ function AuthenticatorApp({
             }))
         )
             return;
-        const res = await withReauth(() => deactivateTOTP());
-        if (res.status === 200) {
-            toast.success(t("security.app.removed"));
-            reload();
-        } else {
-            toast.error(errorMessage(res));
+        setRemoving(true);
+        try {
+            const res = await withReauth(() => deactivateTOTP());
+            if (res.status === 200) {
+                toast.success(t("security.app.removed"));
+                reload();
+            } else {
+                toast.error(errorMessage(res));
+            }
+        } finally {
+            setRemoving(false);
         }
     }
 
@@ -229,9 +241,15 @@ function AuthenticatorApp({
                                 used: date(active.last_used_at),
                             })}
                         </p>
-                        <Button variant="outline-danger" onClick={deactivate}>
+                        <SubmitButton
+                            type="button"
+                            variant="outline-danger"
+                            busy={removing}
+                            busyLabel={t("security.removing")}
+                            onClick={deactivate}
+                        >
                             {t("security.remove")}
-                        </Button>
+                        </SubmitButton>
                     </>
                 ) : setup ? (
                     <Form onSubmit={activate}>
@@ -255,10 +273,8 @@ function AuthenticatorApp({
                             <CopyButton text={setup.secret} what={t("security.app.key")} />
                         </div>
                         {error && <Alert variant="danger">{error}</Alert>}
-                        <Form.Group className="mb-3">
-                            <Form.Label htmlFor="totp-code">{t("security.app.code")}</Form.Label>
+                        <FormField id="totp-code" label={t("security.app.code")} required>
                             <Form.Control
-                                id="totp-code"
                                 name="code"
                                 autoComplete="one-time-code"
                                 inputMode="numeric"
@@ -266,14 +282,18 @@ function AuthenticatorApp({
                                 required
                                 disabled={activating}
                             />
-                        </Form.Group>
+                        </FormField>
                         <div className="d-flex flex-wrap gap-2">
-                            <SubmitButton busy={activating} busyLabel={t("security.app.activating")}>
-                                {t("security.app.activate")}
-                            </SubmitButton>
-                            <Button variant="outline-secondary" onClick={() => setSetup(null)} disabled={activating}>
+                            <Button variant="secondary" onClick={() => setSetup(null)} disabled={activating}>
                                 {t("common:actions.cancel")}
                             </Button>
+                            <SubmitButton
+                                variant="outline-primary"
+                                busy={activating}
+                                busyLabel={t("security.app.activating")}
+                            >
+                                {t("security.app.activate")}
+                            </SubmitButton>
                         </div>
                     </Form>
                 ) : (
@@ -308,16 +328,23 @@ function SecurityKey({
 }) {
     const { t } = useTranslation(["auth", "common"]);
     const [editing, setEditing] = useState(false);
+    const [busy, setBusy] = useState<"renaming" | "removing" | null>(null);
 
     async function rename(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-        const res = await withReauth(() => renameWebAuthn(authenticator.id!, name));
-        if (res.status === 200) {
-            setEditing(false);
-            reload();
-        } else {
-            toast.error(errorMessage(res));
+        setBusy("renaming");
+        try {
+            const res = await withReauth(() => renameWebAuthn(authenticator.id!, name));
+            if (res.status === 200) {
+                setEditing(false);
+                toast.success(t("security.keys.renamed", { name }));
+                reload();
+            } else {
+                toast.error(errorMessage(res));
+            }
+        } finally {
+            setBusy(null);
         }
     }
 
@@ -330,12 +357,17 @@ function SecurityKey({
             }))
         )
             return;
-        const res = await withReauth(() => deleteWebAuthn([authenticator.id!]));
-        if (res.status === 200) {
-            toast.success(t("security.keys.removed", { name: authenticator.name }));
-            reload();
-        } else {
-            toast.error(errorMessage(res));
+        setBusy("removing");
+        try {
+            const res = await withReauth(() => deleteWebAuthn([authenticator.id!]));
+            if (res.status === 200) {
+                toast.success(t("security.keys.removed", { name: authenticator.name }));
+                reload();
+            } else {
+                toast.error(errorMessage(res));
+            }
+        } finally {
+            setBusy(null);
         }
     }
 
@@ -350,21 +382,32 @@ function SecurityKey({
                             defaultValue={authenticator.name}
                             maxLength={100}
                             required
+                            disabled={busy !== null}
                             // Replaces the Rename button that had the focus.
                             // eslint-disable-next-line jsx-a11y-x/no-autofocus
                             autoFocus
                         />
-                        <Button type="submit">{t("common:actions.save")}</Button>
-                        <Button variant="outline-secondary" onClick={() => setEditing(false)}>
+                        <Button variant="secondary" onClick={() => setEditing(false)} disabled={busy !== null}>
                             {t("common:actions.cancel")}
                         </Button>
+                        <SubmitButton
+                            variant="outline-primary"
+                            busy={busy === "renaming"}
+                            busyLabel={t("common:saving")}
+                        >
+                            {t("common:actions.save")}
+                        </SubmitButton>
                     </InputGroup>
                 </Form>
             ) : (
                 <div className="d-flex flex-wrap align-items-center gap-2">
                     <div className="me-auto">
                         <strong>{authenticator.name}</strong>{" "}
-                        {authenticator.is_passwordless && <Badge bg="info">{t("security.keys.passkey")}</Badge>}
+                        {authenticator.is_passwordless && (
+                            <Badge bg="info" text="dark">
+                                {t("security.keys.passkey")}
+                            </Badge>
+                        )}
                         <div className="small text-body-secondary">
                             {t("security.keys.status", {
                                 created: date(authenticator.created_at),
@@ -374,20 +417,23 @@ function SecurityKey({
                     </div>
                     <Button
                         size="sm"
-                        variant="outline-secondary"
+                        variant="outline-primary"
                         onClick={() => setEditing(true)}
                         aria-label={t("security.keys.renameName", { name: authenticator.name })}
                     >
                         {t("security.keys.rename")}
                     </Button>
-                    <Button
+                    <SubmitButton
+                        type="button"
                         size="sm"
                         variant="outline-danger"
+                        busy={busy === "removing"}
+                        busyLabel={t("security.removing")}
                         onClick={remove}
                         aria-label={t("security.keys.removeName", { name: authenticator.name })}
                     >
                         {t("security.remove")}
-                    </Button>
+                    </SubmitButton>
                 </div>
             )}
         </ListGroup.Item>
@@ -471,9 +517,9 @@ function SecurityKeys({
                                 maxLength={100}
                                 disabled={busy}
                             />
-                            <Button type="submit" disabled={busy}>
+                            <SubmitButton variant="outline-primary" busy={busy} busyLabel={t("security.keys.adding")}>
                                 {t("security.keys.add")}
-                            </Button>
+                            </SubmitButton>
                         </InputGroup>
                         <Form.Check
                             id="passwordless"
@@ -583,7 +629,7 @@ function RecoveryCodes({
                                     {t("security.codes.show")}
                                 </Button>
                             )}
-                            <Button variant="outline-secondary" onClick={regenerate}>
+                            <Button variant="outline-danger" onClick={regenerate}>
                                 {t("security.codes.regenerate")}
                             </Button>
                         </div>
@@ -613,7 +659,17 @@ function SecuritySettings() {
 
     useEffect(reload, [reload]);
 
-    if (failed) return <Alert variant="danger">{t("security.loadFailed")}</Alert>;
+    if (failed) {
+        return (
+            <LoadError
+                message={t("security.loadFailed")}
+                onRetry={() => {
+                    setFailed(false);
+                    reload();
+                }}
+            />
+        );
+    }
     if (authenticators === null) return <LoadingIndicator />;
 
     const totp = authenticators.find((a) => a.type === "totp");

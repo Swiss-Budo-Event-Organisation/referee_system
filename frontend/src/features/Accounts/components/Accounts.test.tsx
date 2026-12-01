@@ -339,6 +339,20 @@ describe("PendingAccounts", () => {
         responses["/api/user/7"] = { ...staff, permissions: [] };
         renderWith(<PendingAccounts />);
         expect(await screen.findByText("You may not see the accounts awaiting approval.")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 1, name: "Accounts awaiting approval" })).toBeInTheDocument();
+    });
+
+    it("offers to try again when the accounts could not be loaded", async () => {
+        const pendingAccounts = responses["/api/accounts/pending/"];
+        delete responses["/api/accounts/pending/"];
+        const user = userEvent.setup();
+        renderWith(<PendingAccounts />);
+        const message = await screen.findByText("The accounts could not be loaded.");
+        expect(message.closest(".alert")).toHaveClass("alert-danger");
+
+        responses["/api/accounts/pending/"] = pendingAccounts;
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByText("Paul Pending")).toBeInTheDocument();
     });
 
     it("only shows the accounts to those who may view but not approve them", async () => {
@@ -357,9 +371,17 @@ describe("PendingAccounts", () => {
 
         const row = (await screen.findByText("Paul Pending")).closest("tr") as HTMLElement;
         expect(within(row).getByText("paul@example.com")).toBeInTheDocument();
+        // Outlined in the list, solid only in the dialog that approves.
+        expect(within(row).getByRole("button", { name: "Approve Paul Pending" })).toHaveClass("btn-outline-success");
         await user.click(within(row).getByRole("button", { name: "Approve Paul Pending" }));
 
         const dialog = await screen.findByRole("dialog", { name: "Approve Paul Pending" });
+        expect(within(dialog).getByRole("button", { name: "Approve" })).toHaveClass("btn-success");
+        // The dialog's title, then its section.
+        expect(within(dialog).getByRole("heading", { level: 2, name: "Approve Paul Pending" })).toBeInTheDocument();
+        expect(
+            within(dialog).getByRole("heading", { level: 3, name: "Examinations already passed" }),
+        ).toBeInTheDocument();
         await user.click(await within(dialog).findByRole("button", { name: "Groups" }));
         await user.click(await screen.findByRole("menuitemcheckbox", { name: "Region 1" }));
         await user.click(within(dialog).getByRole("button", { name: "Add examination" }));

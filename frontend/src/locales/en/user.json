@@ -8,7 +8,8 @@
     "bank": "Bank details",
     "sharing": "Visible to other users",
     "notificationsTitle": "Notifications",
-    "blocked": "Save or cancel “{{section}}” first."
+    "blocked": "Save or cancel “{{section}}” first.",
+    "saved": "“{{section}}” was saved."
   },
   "applications": {
     "tabs": {

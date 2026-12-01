@@ -8,7 +8,8 @@
     "bank": "Bankverbindung",
     "sharing": "Für andere Benutzer sichtbar",
     "notificationsTitle": "Benachrichtigungen",
-    "blocked": "Speichere oder verwirf zuerst «{{section}}»."
+    "blocked": "Speichere oder verwirf zuerst «{{section}}».",
+    "saved": "«{{section}}» wurde gespeichert."
   },
   "applications": {
     "tabs": {

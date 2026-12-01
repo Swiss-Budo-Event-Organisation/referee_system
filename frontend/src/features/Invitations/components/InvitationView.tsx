@@ -6,9 +6,12 @@ import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import api from "../../../lib/api";
-import { extractDay, extractTime } from "../../../lib/helper";
+import { extractDay, formatDateTime, formatTimeRange } from "../../../lib/helper";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import NotFound from "../../../pages/NotFound";
 import { useConfirm } from "../../../hooks/useConfirm";
+import FormField from "../../Events/components/FormField";
 import StatusBadge from "../../Events/components/StatusBadge";
 import { useRefereesQuery } from "../../Events/hooks/useEventFormQueries";
 import { RefereeOptionType } from "../../Events/utils/EventForm";
@@ -37,10 +40,6 @@ import {
 
 /** Application.Status.CANCELLED in the backend. */
 const CANCELLED = -2;
-
-function dateTime(value: string): string {
-    return `${extractDay(value)} ${extractTime(value)}`;
-}
 
 /** A row of the referee table: an application, or a referee added without one. */
 type Row = {
@@ -131,7 +130,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                 {selected ? (
                                     <Form.Select
                                         size="sm"
-                                        style={{ minWidth: "8rem" }}
+                                        className="table-select-wide"
                                         aria-label={t("table.roleOf", { name })}
                                         value={roleOf(form, referee) ?? "referee"}
                                         disabled={disabled || !selectable}
@@ -283,7 +282,7 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                         </option>
                     ))}
                 </Form.Select>
-                <Button variant="outline-secondary" onClick={addUser} disabled={disabled || !user}>
+                <Button variant="outline-primary" onClick={addUser} disabled={disabled || !user}>
                     {t("recipients.addUser")}
                 </Button>
             </InputGroup>
@@ -307,7 +306,7 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                         }
                     }}
                 />
-                <Button variant="outline-secondary" onClick={addEmail} disabled={disabled || !email.trim()}>
+                <Button variant="outline-primary" onClick={addEmail} disabled={disabled || !email.trim()}>
                     {t("recipients.addEmail")}
                 </Button>
                 <Form.Control.Feedback type="invalid">{emailError}</Form.Control.Feedback>
@@ -322,7 +321,7 @@ function Preview({ form, names }: { form: InvitationForm; names: Map<number, str
     const groups = invitedGroups(form, names);
     const count = groups.reduce((sum, group) => sum + group.referees.length, 0);
     return (
-        <div className="border rounded p-3 bg-body-tertiary small" aria-label={t("preview.label")}>
+        <div className="border rounded p-3 bg-body-tertiary small" role="region" aria-label={t("preview.label")}>
             <strong>{t("preview.invited", { count })}</strong>
             {groups.length === 0 ? (
                 <div className="text-body-secondary">{t("preview.none")}</div>
@@ -454,13 +453,13 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
             {data.last_sent && (
                 <Alert variant="info">
                     {data.last_sent.emailed === false
-                        ? t("view.lastMarked", { date: dateTime(data.last_sent.sent as string) })
-                        : t("view.lastSent", { date: dateTime(data.last_sent.sent as string) })}{" "}
+                        ? t("view.lastMarked", { date: formatDateTime(data.last_sent.sent as string) })
+                        : t("view.lastSent", { date: formatDateTime(data.last_sent.sent as string) })}{" "}
                     {data.invitation.id === null ? t("view.goesAsUpdate") : t("view.notSentYet")}
                 </Alert>
             )}
             {!data.last_sent && data.invitation.id !== null && data.invitation.modified && (
-                <Alert variant="secondary">{t("view.draft", { date: dateTime(data.invitation.modified) })}</Alert>
+                <Alert variant="secondary">{t("view.draft", { date: formatDateTime(data.invitation.modified) })}</Alert>
             )}
             {errors.length > 0 && (
                 <Alert variant="danger">
@@ -514,8 +513,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                             <h2 className="h6 mb-0 fw-bold">{t("view.email")}</h2>
                         </Card.Header>
                         <Card.Body>
-                            <Form.Group className="mb-3" controlId="invitation-subject">
-                                <Form.Label>{t("email.subject")}</Form.Label>
+                            <FormField id="invitation-subject" label={t("email.subject")} required>
                                 <Form.Control
                                     value={form.subject}
                                     maxLength={240}
@@ -523,7 +521,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                                     disabled={disabled}
                                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                                 />
-                            </Form.Group>
+                            </FormField>
                             <Form.Group className="mb-3" controlId="invitation-message">
                                 <Form.Label>{t("view.message")}</Form.Label>
                                 <Form.Control
@@ -609,19 +607,20 @@ function InvitationView({ pk }: { pk: number }) {
     }
 
     if (query.isLoading || referees.isLoading) return <LoadingIndicator />;
-    if (query.isError || !query.data) {
+    if (query.isError || !query.data || referees.isError) {
         const status = isAxiosError(query.error) ? query.error.response?.status : undefined;
+        if (status === 404) return <NotFound />;
         return (
-            <Alert variant="warning" className="mt-4">
-                {status === 404 ? t("view.notFound") : status === 403 ? t("view.forbidden") : t("view.loadFailed")}
-            </Alert>
-        );
-    }
-    if (referees.isError) {
-        return (
-            <Alert variant="danger" className="mt-4">
-                {t("view.refereesFailed")}
-            </Alert>
+            <>
+                <h1>{t("common:titles.invitation")}</h1>
+                {status === 403 ? (
+                    <Alert variant="warning">{t("view.forbidden")}</Alert>
+                ) : query.isError || !query.data ? (
+                    <LoadError message={t("view.loadFailed")} onRetry={() => query.refetch()} />
+                ) : (
+                    <LoadError message={t("view.refereesFailed")} onRetry={() => referees.refetch()} />
+                )}
+            </>
         );
     }
     const { competition } = query.data;
@@ -633,14 +632,20 @@ function InvitationView({ pk }: { pk: number }) {
                     <h1 className="mb-1">{t("common:titles.invitation")}</h1>
                     <div className="text-body-secondary">
                         <strong className="text-body">{competition.event_name}</strong>
-                        <span className="mx-2">·</span>
+                        <span className="mx-2" aria-hidden="true">
+                            ·
+                        </span>
                         <i className="bi bi-calendar-event" aria-hidden="true" /> {extractDay(competition.start)},{" "}
-                        {extractTime(competition.start)}–{extractTime(competition.end)}
-                        <span className="mx-2">·</span>
+                        {formatTimeRange(competition.start, competition.end)}
+                        <span className="mx-2" aria-hidden="true">
+                            ·
+                        </span>
                         <i className="bi bi-geo-alt" aria-hidden="true" /> {competition.location}
                         {competition.info && (
                             <>
-                                <span className="mx-2">·</span>
+                                <span className="mx-2" aria-hidden="true">
+                                    ·
+                                </span>
                                 {competition.info}
                             </>
                         )}

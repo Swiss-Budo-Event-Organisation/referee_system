@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
@@ -63,14 +63,20 @@ beforeEach(() => {
 
 function renderPage() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
+    const router = createMemoryRouter(
+        [
+            { path: "/profile", element: <ProfilePage pk={9} /> },
+            { path: "/events", element: <h1>Events</h1> },
+        ],
+        { initialEntries: ["/profile"] },
+    );
+    render(
         <QueryClientProvider client={client}>
-            <MemoryRouter>
-                <ProfilePage pk={9} />
-                <ToastContainer />
-            </MemoryRouter>
+            <RouterProvider router={router} />
+            <ToastContainer />
         </QueryClientProvider>,
     );
+    return router;
 }
 
 /** The card of a section, found by its edit button. */
@@ -83,8 +89,10 @@ describe("ProfilePage", () => {
     it("shows the whole profile", async () => {
         renderPage();
         expect(await screen.findByText("nina@example.com")).toBeInTheDocument();
-        expect(screen.getByText("Confirmed")).toBeInTheDocument();
-        expect(screen.getByText("1990-04-01")).toBeInTheDocument();
+        // Not by colour alone: an icon goes with the status.
+        expect(screen.getByText("Confirmed").querySelector(".bi-check-circle")).toBeInTheDocument();
+        // As the language writes it, not as the API sends it.
+        expect(screen.getByText("1 Apr 1990")).toBeInTheDocument();
         expect(screen.getByText("031 000 00 00")).toBeInTheDocument();
         expect(screen.getByText(/Main Street 4/)).toBeInTheDocument();
         expect(screen.getByText("CH00 0000 0000 0000 0000 0")).toBeInTheDocument();
@@ -246,6 +254,37 @@ describe("ProfilePage", () => {
                 share_address: true,
             },
         });
+    });
+
+    it("confirms the save", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        const bank = await section("Bank details");
+        await user.click(bank.getByRole("button", { name: "Edit Bank details" }));
+        await user.click(bank.getByRole("button", { name: "Save" }));
+        expect(await screen.findByText("“Bank details” was saved.")).toBeInTheDocument();
+    });
+
+    it("asks before leaving a section with changes", async () => {
+        const user = userEvent.setup();
+        const router = renderPage();
+        const bank = await section("Bank details");
+        await user.click(bank.getByRole("button", { name: "Edit Bank details" }));
+        await user.type(bank.getByLabelText("IBAN"), "1");
+        await router.navigate("/events");
+
+        const dialog = await screen.findByRole("dialog", { name: "Leave without saving?" });
+        expect(router.state.location.pathname).toBe("/profile");
+        await user.click(within(dialog).getByRole("button", { name: "Discard changes" }));
+        expect(await screen.findByRole("heading", { name: "Events" })).toBeInTheDocument();
+    });
+
+    it("leaves an unchanged section without asking", async () => {
+        const user = userEvent.setup();
+        const router = renderPage();
+        await user.click(await screen.findByRole("button", { name: "Edit Bank details" }));
+        await router.navigate("/events");
+        expect(await screen.findByRole("heading", { name: "Events" })).toBeInTheDocument();
     });
 
     it("discards changes on cancel", async () => {

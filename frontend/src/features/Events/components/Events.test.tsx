@@ -63,6 +63,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     responses = {
         "/api/events/1": event,
+        "/api/events/1/grades/": [],
         "/api/address/5/": {
             street: "Main Street",
             house_number: "1",
@@ -233,6 +234,31 @@ describe("EventDetail", () => {
 
         expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
     });
+
+    it("keeps the title when the event fails to load and offers to try again", async () => {
+        responses["/api/events/1"] = httpError(500);
+        const user = userEvent.setup();
+        renderAt(<EventDetailRender pk={1} />, "/events/1");
+
+        expect(await screen.findByRole("heading", { level: 1, name: "Event" })).toBeInTheDocument();
+        expect(screen.getByText("The event could not be loaded.").closest(".alert")).toHaveClass("alert-danger");
+        responses["/api/events/1"] = event;
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        expect(await screen.findByRole("heading", { level: 1, name: "Swiss Open" })).toBeInTheDocument();
+    });
+
+    it("says when the grades fail to load and offers to try again", async () => {
+        responses["/api/events/1/grades/"] = httpError(500);
+        const user = userEvent.setup();
+        renderAt(<EventDetailRender pk={1} />, "/events/1");
+
+        expect(await screen.findByText("The grades of the event could not be loaded.")).toBeInTheDocument();
+        responses["/api/events/1/grades/"] = [];
+        await user.click(screen.getByRole("button", { name: "Try again" }));
+        await waitFor(() =>
+            expect(screen.queryByText("The grades of the event could not be loaded.")).not.toBeInTheDocument(),
+        );
+    });
 });
 
 describe("EventApplications", () => {
@@ -324,6 +350,10 @@ describe("EventForm", () => {
         renderAt(<EventForm />);
 
         expect(await screen.findByRole("combobox", { name: "Venue" })).toHaveAttribute("aria-required", "true");
+        // The legend has the same mark as the labels of required fields.
+        expect(
+            screen.getByRole("group", { name: /^Location/ }).querySelector('legend [title="Required"]'),
+        ).not.toBeNull();
         await user.click(screen.getByLabelText("New location"));
         expect(screen.getByLabelText(/^Street/)).toHaveAttribute("autocomplete", "address-line1");
         expect(screen.getByLabelText("Postal code")).toHaveAttribute("autocomplete", "postal-code");

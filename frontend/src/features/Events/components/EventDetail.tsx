@@ -1,10 +1,11 @@
 import { ReactNode } from "react";
-import { Alert, Container, Row } from "react-bootstrap";
+import { Container, Row } from "react-bootstrap";
 import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import CompetitionDetail from "./CompetitionDetail";
 import { CompetitionType } from "../../../lib/types";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useEventQuery } from "../hooks/useEventsQueries";
 import NotFound from "../../../pages/NotFound";
@@ -33,9 +34,10 @@ function EventDetailRender({ pk }: { pk: number }) {
         const status = isAxiosError(eventQuery.error) ? eventQuery.error.response?.status : undefined;
         if (status === 404) return <NotFound />;
         return (
-            <Alert variant="warning" className="mt-4">
-                {t("edit.loadError")}
-            </Alert>
+            <>
+                <h1>{t("common:titles.event")}</h1>
+                <LoadError message={t("edit.loadError")} onRetry={() => eventQuery.refetch()} />
+            </>
         );
     }
     const event = eventQuery.data;
@@ -49,7 +51,7 @@ function EventDetailRender({ pk }: { pk: number }) {
                 </div>
                 <div className="d-flex flex-wrap gap-2">
                     {event.can_view_details && (
-                        <Link to={`/events/${pk}/details`} className="btn btn-outline-secondary">
+                        <Link to={`/events/${pk}/details`} className="btn btn-outline-primary">
                             <i className="bi bi-list-check" aria-hidden="true" />{" "}
                             {t("common:titles.applicationsOverview")}
                         </Link>

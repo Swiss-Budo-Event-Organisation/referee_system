@@ -10,9 +10,10 @@ function EventCreate() {
     if (allowed === undefined) return <LoadingIndicator />;
     if (!allowed) {
         return (
-            <Alert variant="warning" className="mt-4">
-                {t("events:create.forbidden")}
-            </Alert>
+            <>
+                <h1>{t("titles.newEvent")}</h1>
+                <Alert variant="warning">{t("events:create.forbidden")}</Alert>
+            </>
         );
     }
     return <EventForm />;

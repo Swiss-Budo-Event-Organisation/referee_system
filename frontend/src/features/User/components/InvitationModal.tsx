@@ -1,7 +1,8 @@
 import { Alert, Button, Modal } from "react-bootstrap";
 import { Trans, useTranslation } from "react-i18next";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import { extractDay, extractTime } from "../../../lib/helper";
+import { extractDay, extractTime, formatTimeRange } from "../../../lib/helper";
 import { useReceivedInvitationQuery } from "../hooks/useUserQueries";
 import { ReceivedInvitationType } from "../utils/User";
 
@@ -22,12 +23,12 @@ function InvitationContent({ invitation }: { invitation: ReceivedInvitationType 
                     {t("invitation.update")}
                 </Alert>
             )}
-            {invitation.message && <p style={{ whiteSpace: "pre-line" }}>{invitation.message}</p>}
+            {invitation.message && <p className="text-pre-line">{invitation.message}</p>}
             <h3 className="h6 mb-1">{invitation.event_name}</h3>
             <dl className="row small mb-3">
                 <dt className="col-3 fw-normal text-body-secondary">{t("accounts:exams.date")}</dt>
                 <dd className="col-9 mb-1">
-                    {extractDay(invitation.start)}, {extractTime(invitation.start)}–{extractTime(invitation.end)}
+                    {extractDay(invitation.start)}, {formatTimeRange(invitation.start, invitation.end)}
                 </dd>
                 <dt className="col-3 fw-normal text-body-secondary">{t("historic.location")}</dt>
                 <dd className="col-9 mb-1">
@@ -74,13 +75,13 @@ function InvitationModal({ application, show, onHide }: Props) {
     return (
         <Modal show={show} onHide={onHide} size="lg" scrollable aria-labelledby={`invitation-title-${application}`}>
             <Modal.Header closeButton>
-                <Modal.Title id={`invitation-title-${application}`}>
+                <Modal.Title id={`invitation-title-${application}`} as="h2" className="h5">
                     {query.data?.subject ?? t("common:titles.invitation")}
                 </Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {query.isLoading && <LoadingIndicator />}
-                {query.isError && <Alert variant="warning">{t("invitation.loadFailed")}</Alert>}
+                {query.isError && <LoadError message={t("invitation.loadFailed")} onRetry={() => query.refetch()} />}
                 {query.data && <InvitationContent invitation={query.data} />}
             </Modal.Body>
             <Modal.Footer>

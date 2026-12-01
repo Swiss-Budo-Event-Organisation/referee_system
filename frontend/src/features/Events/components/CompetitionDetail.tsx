@@ -19,7 +19,7 @@ function LicenseItem({ competition }: { competition: CompetitionType }) {
     if (licenseQuery.isLoading) {
         return (
             <ListGroupItem>
-                <LoadingIndicator size="1.5rem" center={false} />
+                <LoadingIndicator size="md" center={false} />
             </ListGroupItem>
         );
     }

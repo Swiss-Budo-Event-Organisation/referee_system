@@ -32,8 +32,7 @@ function MainLayout() {
         <UserContext.Provider value={{ user, setUser, theme, setTheme }}>
             <a
                 href="#main"
-                className="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-body border rounded shadow"
-                style={{ zIndex: 1100 }}
+                className="skip-link visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-body border rounded shadow"
             >
                 {t("skipToMain")}
             </a>

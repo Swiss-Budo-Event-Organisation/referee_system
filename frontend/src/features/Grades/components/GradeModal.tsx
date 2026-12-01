@@ -42,13 +42,13 @@ export function GradeModal({ grade, title, show, onHide }: Props) {
                 {grade.feedback_note && (
                     <div className="mt-2">
                         <span className="fw-semibold">{t("grade.feedbackNote")}</span>{" "}
-                        <span style={{ whiteSpace: "pre-line" }}>{grade.feedback_note}</span>
+                        <span className="text-pre-line">{grade.feedback_note}</span>
                     </div>
                 )}
                 {grade.admin_note && (
                     <div className="mt-2">
                         <span className="fw-semibold">{t("grade.adminNoteLabel")}</span>{" "}
-                        <span style={{ whiteSpace: "pre-line" }}>{grade.admin_note}</span>
+                        <span className="text-pre-line">{grade.admin_note}</span>
                     </div>
                 )}
                 {grade.can_edit_personal_note && (

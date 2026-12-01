@@ -73,7 +73,7 @@ function HeldExamsFields({ rows, onChange, licenses, failed = false }: Props) {
                 </Row>
             ))}
             <Button
-                variant="outline-secondary"
+                variant="outline-primary"
                 size="sm"
                 disabled={failed}
                 onClick={() => onChange([...rows, emptyExamRow()])}

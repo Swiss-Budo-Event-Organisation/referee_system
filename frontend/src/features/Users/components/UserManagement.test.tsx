@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { expectNoAxeViolations } from "../../../test/axe";
@@ -50,13 +50,20 @@ beforeEach(() => {
 
 function renderList() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
-        <QueryClientProvider client={client}>
-            <MemoryRouter>
+    // A data router, as in the app: the edit dialog asks before leaving with changes.
+    const router = createMemoryRouter([
+        {
+            path: "*",
+            element: (
                 <main>
                     <UserList />
                 </main>
-            </MemoryRouter>
+            ),
+        },
+    ]);
+    return render(
+        <QueryClientProvider client={client}>
+            <RouterProvider router={router} />
         </QueryClientProvider>,
     );
 }
@@ -110,6 +117,32 @@ describe("Managing users from the list", () => {
             dob: null,
             language: "fr",
         });
+    });
+
+    it("asks before closing the tab with changes", async () => {
+        const user = userEvent.setup();
+        renderList();
+        await user.click(await screen.findByRole("button", { name: "Edit Beat Keller" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Edit Beat Keller" }));
+        const leaving = () => {
+            const event = new Event("beforeunload", { cancelable: true });
+            window.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        await dialog.findByLabelText("First name");
+        expect(leaving()).toBe(false);
+        await user.type(dialog.getByLabelText("First name"), "x");
+        expect(leaving()).toBe(true);
+    });
+
+    it("marks the required fields", async () => {
+        const user = userEvent.setup();
+        renderList();
+        await user.click(await screen.findByRole("button", { name: "Edit Beat Keller" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Edit Beat Keller" }));
+        expect(await dialog.findByLabelText(/^Username/)).toHaveAttribute("aria-required", "true");
+        expect(dialog.getByLabelText(/^E-mail address/)).toHaveAttribute("aria-required", "true");
+        expect(dialog.getByLabelText("First name")).not.toHaveAttribute("aria-required");
     });
 
     it("requires the e-mail address", async () => {
@@ -190,6 +223,7 @@ describe("Resetting the login security", () => {
         (api.post as Mock).mockResolvedValue({ data: { detail: "The second factors were removed.", removed: 4 } });
         const { user, dialog } = await openEdit();
         const section = within(dialog.getByRole("region", { name: "Security" }));
+        expect(section.getByRole("heading", { level: 3, name: "Security" })).toBeInTheDocument();
         expect(
             section.getByText("Beat Keller has set up an authenticator app, recovery codes and 2 passkeys."),
         ).toBeInTheDocument();
@@ -216,6 +250,10 @@ describe("Resetting the login security", () => {
         const button = dialog.getByRole("button", { name: "Send password link" });
         expect(button).toHaveAccessibleDescription(/Links sent before stop working/);
         await user.click(button);
+        // It asks first, naming the address.
+        expect(api.post).not.toHaveBeenCalled();
+        expect(dialog.getByText(/Send a link to set a new password to beat@example.com\?/)).toBeInTheDocument();
+        await user.click(dialog.getByRole("button", { name: "Send" }));
         expect(api.post).toHaveBeenCalledWith("/api/users/2/security/password-link/");
         expect(api.patch).not.toHaveBeenCalled();
     });
@@ -227,6 +265,7 @@ describe("Resetting the login security", () => {
         );
         const { user, dialog } = await openEdit();
         await user.click(dialog.getByRole("button", { name: "Send password link" }));
+        await user.click(dialog.getByRole("button", { name: "Send" }));
         expect(await dialog.findByRole("alert")).toHaveTextContent(/Only staff members/);
     });
 

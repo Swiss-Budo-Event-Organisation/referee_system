@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Modal, Table } from "react-bootstrap";
+import { Alert, Button, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import ConfirmModal from "../../../components/ConfirmModal";
+import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
 import { useCanApproveAccounts, useCanViewPendingAccounts } from "../../User/hooks/useUserQueries";
@@ -42,7 +44,7 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
                 <td className="text-end text-nowrap">
                     <Button
                         size="sm"
-                        variant="success"
+                        variant="outline-success"
                         className="me-2"
                         onClick={() => setApproving(true)}
                         aria-label={t("approve.title", { name })}
@@ -58,26 +60,20 @@ function AccountRow({ account, canApprove }: { account: PendingAccountType; canA
                         <i className="bi bi-trash me-1" aria-hidden="true" /> {t("common:actions.delete")}
                     </Button>
                     <ApproveModal account={account} show={approving} onHide={() => setApproving(false)} />
-                    <Modal
+                    <ConfirmModal
                         show={deleting}
-                        onHide={() => setDeleting(false)}
-                        aria-labelledby={`delete-title-${account.id}`}
-                    >
-                        <Modal.Header closeButton>
-                            <Modal.Title id={`delete-title-${account.id}`}>{t("pending.deleteTitle")}</Modal.Title>
-                        </Modal.Header>
-                        <Modal.Body className="text-start text-break">
-                            {t("pending.deleteBody", { name, email: account.email })}
-                        </Modal.Body>
-                        <Modal.Footer>
-                            <Button variant="secondary" onClick={() => setDeleting(false)}>
-                                {t("common:actions.cancel")}
-                            </Button>
-                            <Button variant="danger" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
-                                {t("common:actions.delete")}
-                            </Button>
-                        </Modal.Footer>
-                    </Modal>
+                        title={t("pending.deleteTitle")}
+                        body={
+                            <span className="text-break">
+                                {t("pending.deleteBody", { name, email: account.email })}
+                            </span>
+                        }
+                        confirmLabel={t("common:actions.delete")}
+                        busy={mutation.isPending}
+                        busyLabel={t("pending.deleting")}
+                        onConfirm={() => mutation.mutate()}
+                        onCancel={() => setDeleting(false)}
+                    />
                 </td>
             )}
         </tr>
@@ -92,7 +88,14 @@ function PendingAccounts() {
     const accounts = usePendingAccountsQuery(canView === true);
 
     if (canView === undefined) return <LoadingIndicator />;
-    if (!canView) return <Alert variant="warning">{t("pending.forbidden")}</Alert>;
+    if (!canView) {
+        return (
+            <>
+                <h1>{t("common:titles.pendingAccounts")}</h1>
+                <Alert variant="warning">{t("pending.forbidden")}</Alert>
+            </>
+        );
+    }
     return (
         <>
             <h1>{t("common:titles.pendingAccounts")}</h1>
@@ -100,7 +103,7 @@ function PendingAccounts() {
                 <Trans t={t} i18nKey="pending.intro" components={{ anchor: <Link to="/profile" /> }} />
             </p>
             {accounts.isLoading && <LoadingIndicator />}
-            {accounts.isError && <Alert variant="warning">{t("pending.loadFailed")}</Alert>}
+            {accounts.isError && <LoadError message={t("pending.loadFailed")} onRetry={() => accounts.refetch()} />}
             {accounts.data?.length === 0 && <p>{t("pending.none")}</p>}
             {accounts.data && accounts.data.length > 0 && (
                 <Table responsive hover className="align-middle">

@@ -99,7 +99,7 @@ function NotesModal({ row, entry, canEditAdminNote, licenses, examinable, onAppl
                     )}
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="outline-secondary" onClick={onHide}>
+                    <Button variant="secondary" onClick={onHide}>
                         {t("common:actions.cancel")}
                     </Button>
                     <Button type="submit">{t("notes.apply")}</Button>

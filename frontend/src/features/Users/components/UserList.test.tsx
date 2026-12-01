@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { getRequest } from "../../../lib/api";
 import { expectNoAxeViolations } from "../../../test/axe";
@@ -36,13 +36,20 @@ beforeEach(() => {
 
 function renderList() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
-        <QueryClientProvider client={client}>
-            <MemoryRouter>
+    // A data router, as in the app: the edit dialog asks before leaving with changes.
+    const router = createMemoryRouter([
+        {
+            path: "*",
+            element: (
                 <main>
                     <UserList />
                 </main>
-            </MemoryRouter>
+            ),
+        },
+    ]);
+    return render(
+        <QueryClientProvider client={client}>
+            <RouterProvider router={router} />
         </QueryClientProvider>,
     );
 }
@@ -56,7 +63,8 @@ describe("UserList", () => {
         expect(screen.getAllByRole("row")).toHaveLength(4);
 
         const anna = row("Anna Muster");
-        expect(anna.getByText("National A")).toBeInTheDocument();
+        // A license is information, not a status: neutral grey, not the blue of "waiting".
+        expect(anna.getByText("National A")).toHaveClass("text-bg-secondary");
         expect(anna.getByRole("link", { name: "anna@example.com" })).toHaveAttribute("href", "mailto:anna@example.com");
         expect(anna.getByRole("link", { name: "079 123 45 67" })).toHaveAttribute("href", "tel:0791234567");
         expect(anna.getAllByText("Not shared")).toHaveLength(2);

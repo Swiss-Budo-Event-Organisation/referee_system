@@ -44,7 +44,7 @@ function AddReferee({
     }
 
     return (
-        <Form.Group controlId="attendance-add" className="mb-3" style={{ maxWidth: "32rem" }}>
+        <Form.Group controlId="attendance-add" className="mb-3 form-narrow">
             <Form.Label>{t("attendanceStep.add")}</Form.Label>
             <InputGroup>
                 <Form.Select
@@ -62,7 +62,7 @@ function AddReferee({
                         </option>
                     ))}
                 </Form.Select>
-                <Button variant="outline-secondary" onClick={add} disabled={disabled || !selected}>
+                <Button variant="outline-primary" onClick={add} disabled={disabled || !selected}>
                     {t("attendanceStep.addAsAttended")}
                 </Button>
             </InputGroup>
@@ -183,7 +183,7 @@ function AttendanceContent({ data }: { data: AttendanceOverviewType }) {
                                 <td>
                                     <Form.Select
                                         size="sm"
-                                        style={{ minWidth: "9rem" }}
+                                        className="table-select-wide"
                                         aria-label={t("attendanceStep.attendanceOf", { name: row.name })}
                                         value={form.choices[row.application] ?? ""}
                                         isInvalid={showMissing && !form.choices[row.application]}

@@ -79,7 +79,7 @@ function UserRow({ user, actions }: { user: UserProfileType; actions: boolean })
             </th>
             <td>
                 {user.highest_license ? (
-                    <span className="badge text-bg-primary">{user.highest_license.name}</span>
+                    <span className="badge text-bg-secondary">{user.highest_license.name}</span>
                 ) : (
                     <span className="text-body-secondary">{t("list.noLicense")}</span>
                 )}

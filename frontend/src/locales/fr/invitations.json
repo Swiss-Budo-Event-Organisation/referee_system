@@ -104,9 +104,8 @@
     "copyEmail": "Copier l'e-mail…",
     "markMenu": "Marquer comme envoyée sans e-mail…",
     "emailFailed": "L'e-mail n'a pas pu être créé.",
-    "notFound": "Cette compétition n'existe pas.",
     "forbidden": "Seul l'organisateur de cette compétition peut convoquer des arbitres.",
-    "loadFailed": "La convocation n'a pas pu être chargée. Veuillez recharger la page.",
-    "refereesFailed": "Les arbitres n'ont pas pu être chargés. Veuillez recharger la page."
+    "loadFailed": "La convocation n'a pas pu être chargée.",
+    "refereesFailed": "Les arbitres n'ont pas pu être chargés."
   }
 }

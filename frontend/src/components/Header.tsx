@@ -60,23 +60,23 @@ function AccountMenu({ pk }: { pk: number }) {
                     <NavDropdown.Divider />
                 </>
             )}
-            <NavDropdown.Item as={Link} to="/profile" eventKey="/profile" active={within(pathname, "/profile")}>
-                <i className="bi bi-person me-2" aria-hidden="true" />
-                {t("nav.profile")}
-            </NavDropdown.Item>
-            <NavDropdown.Item
-                as={Link}
-                to="/applications"
-                eventKey="/applications"
-                active={within(pathname, "/applications")}
-            >
-                <i className="bi bi-card-checklist me-2" aria-hidden="true" />
-                {t("nav.applications")}
-            </NavDropdown.Item>
-            <NavDropdown.Item as={Link} to="/security" eventKey="/security" active={within(pathname, "/security")}>
-                <i className="bi bi-shield-lock me-2" aria-hidden="true" />
-                {t("nav.security")}
-            </NavDropdown.Item>
+            {[
+                { to: "/profile", icon: "bi-person", label: t("nav.profile") },
+                { to: "/applications", icon: "bi-card-checklist", label: t("nav.applications") },
+                { to: "/security", icon: "bi-shield-lock", label: t("nav.security") },
+            ].map(({ to, icon, label }) => (
+                <NavDropdown.Item
+                    key={to}
+                    as={Link}
+                    to={to}
+                    eventKey={to}
+                    active={within(pathname, to)}
+                    aria-current={within(pathname, to) ? "page" : undefined}
+                >
+                    <i className={`bi ${icon} me-2`} aria-hidden="true" />
+                    {label}
+                </NavDropdown.Item>
+            ))}
             <NavDropdown.Divider />
             <NavDropdown.Item as={Link} to="/logout" eventKey="/logout">
                 <i className="bi bi-box-arrow-right me-2" aria-hidden="true" />

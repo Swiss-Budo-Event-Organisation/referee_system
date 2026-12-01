@@ -1,4 +1,5 @@
-import i18n, { locale, type Language } from "../../../i18n";
+import i18n, { type Language } from "../../../i18n";
+import { formatDate } from "../../../lib/helper";
 import api, { getRequest } from "../../../lib/api";
 import { AddressType } from "../../../lib/types";
 import { HeldExamination } from "../../Accounts/utils/Accounts";
@@ -128,8 +129,7 @@ export function formatAddress(address: AddressType): string {
 
 /** A date of birth (YYYY-MM-DD) as it is shown, e.g. "1 Jan 1990", the same in every time zone. */
 export function formatBirthday(dob: string): string {
-    const [year, month, day] = dob.split("-").map(Number);
-    return new Date(year, month - 1, day).toLocaleDateString(locale(), { dateStyle: "medium" });
+    return formatDate(dob);
 }
 
 /** Everything a search can find a user by, in lower case. */

@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { currentLanguage, type Language } from "../../../i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import FormField from "../../Events/components/FormField";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
+import { useConfirm } from "../../../hooks/useConfirm";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useLicenseQuery } from "../../../hooks/useQueries";
 import { LicenseType } from "../../../lib/types";
@@ -15,6 +16,7 @@ import HeldExamsFields from "../../Accounts/components/HeldExamsFields";
 import LanguageOptions from "./LanguageOptions";
 import { ExamRow, examsIncomplete, heldExaminations } from "../../Accounts/utils/HeldExams";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
+import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
 import { useHasPermission } from "../../User/hooks/useUserQueries";
 import { ADD_USERS, createUser, getCreateUserOptions, NewUserData } from "../utils/Users";
 
@@ -45,6 +47,14 @@ function CreateUserForm() {
     useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
     const queryClient = useQueryClient();
     const navigate = useNavigate();
+    // Asks before leaving with entries; once the user is created, it leaves to the list.
+    const [changed, setChanged] = useState(false);
+    const [created, setCreated] = useState(false);
+    const { confirm, dialog } = useConfirm();
+    useUnsavedChangesGuard(changed && !created, confirm);
+    useEffect(() => {
+        if (created) navigate("/users");
+    }, [created, navigate]);
     const options = useQuery({
         queryKey: ["users", "create", "options"],
         queryFn: (obj) => getCreateUserOptions(obj.signal),
@@ -80,7 +90,7 @@ function CreateUserForm() {
             toast.success(
                 t("create.done", { name: `${data.first_name} ${data.last_name}`, username: created.username }),
             );
-            navigate("/users");
+            setCreated(true);
         } catch (error) {
             const found = fieldErrors(error);
             // Examination errors concern the section, not a single field.
@@ -96,6 +106,7 @@ function CreateUserForm() {
             <Form
                 ref={formRef}
                 onSubmit={handleSubmit}
+                onChange={() => setChanged(true)}
                 noValidate
                 className="mt-3"
                 aria-label={t("common:titles.addUser")}
@@ -147,13 +158,19 @@ function CreateUserForm() {
                         <p className="small text-body-secondary">{t("create.examsHelp")}</p>
                         <HeldExamsFields
                             rows={exams}
-                            onChange={setExams}
+                            onChange={(rows) => {
+                                setExams(rows);
+                                setChanged(true);
+                            }}
                             licenses={examinable}
                             failed={options.isError || licenses.isError}
                         />
                     </fieldset>
                 )}
                 <div className="d-flex flex-wrap align-items-center gap-2">
+                    <Link to="/users" className="btn btn-secondary">
+                        {t("common:actions.cancel")}
+                    </Link>
                     <SubmitButton
                         busy={saving}
                         busyLabel={t("create.creating")}
@@ -162,14 +179,12 @@ function CreateUserForm() {
                     >
                         {t("create.submit")}
                     </SubmitButton>
-                    <Link to="/users" className="btn btn-secondary">
-                        {t("common:actions.cancel")}
-                    </Link>
                     {incomplete && (
                         <Form.Text id="new-user-exams-hint">{t("accounts:approve.examsIncomplete")}</Form.Text>
                     )}
                 </div>
             </Form>
+            {dialog}
         </>
     );
 }

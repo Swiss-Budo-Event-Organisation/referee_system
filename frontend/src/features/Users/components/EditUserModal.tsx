@@ -1,13 +1,16 @@
 import { FormEvent, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Col, Form, Modal, Row } from "react-bootstrap";
+import { Alert, Button, Form, Modal, Row } from "react-bootstrap";
+import FormField from "../../Events/components/FormField";
 import { useTranslation } from "react-i18next";
 import type { Language } from "../../../i18n";
 import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import SubmitButton from "../../../components/SubmitButton";
+import { useConfirm } from "../../../hooks/useConfirm";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../Accounts/utils/Accounts";
+import { useUnsavedChangesGuard } from "../../Invitations/hooks/useUnsavedChangesGuard";
 import { useManagedUserQuery } from "../hooks/useUserProfilesQuery";
 import LanguageOptions from "./LanguageOptions";
 import SecuritySection from "./SecuritySection";
@@ -42,6 +45,9 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
     const formRef = useRef<HTMLFormElement>(null);
     useFocusOnError(formRef, errors, Object.keys(errors).length > 0);
     const queryClient = useQueryClient();
+    // Asks before leaving the page, e.g. with the browser's back button, with changes.
+    const { confirm, dialog } = useConfirm();
+    useUnsavedChangesGuard(JSON.stringify(data) !== JSON.stringify(initial(user)), confirm);
     const mutation = useMutation({
         mutationFn: () => updateManagedUser(user.id, { ...data, dob: data.dob || null }),
         onSuccess: () => {
@@ -70,50 +76,45 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
                         {general.join(" ")}
                     </Alert>
                 )}
-                <Row className="g-3">
-                    {FIELDS.map(({ name, type = "text", required, md }) => {
-                        const id = `edit-user-${user.id}-${name}`;
-                        const fieldErrors = errors[name] ?? [];
-                        return (
-                            <Form.Group as={Col} md={md} key={name} controlId={id}>
-                                <Form.Label>
-                                    {t(`common:fields.${name}`)}
-                                    {required && <span aria-hidden="true"> *</span>}
-                                </Form.Label>
-                                <Form.Control
-                                    type={type}
-                                    value={data[name] ?? ""}
-                                    required={required}
-                                    isInvalid={fieldErrors.length > 0}
-                                    aria-invalid={fieldErrors.length > 0 || undefined}
-                                    aria-describedby={fieldErrors.length > 0 ? `${id}-error` : undefined}
-                                    onChange={(e) => setData((current) => ({ ...current, [name]: e.target.value }))}
-                                />
-                                <Form.Control.Feedback type="invalid" id={`${id}-error`}>
-                                    {fieldErrors.join(" ")}
-                                </Form.Control.Feedback>
-                            </Form.Group>
-                        );
-                    })}
-                    <Form.Group as={Col} md={6} controlId={`edit-user-${user.id}-language`}>
-                        <Form.Label>{t("common:fields.language")}</Form.Label>
+                <Row>
+                    {FIELDS.map(({ name, type = "text", required, md }) => (
+                        <FormField
+                            key={name}
+                            id={`edit-user-${user.id}-${name}`}
+                            label={t(`common:fields.${name}`)}
+                            md={md}
+                            required={required}
+                            errors={errors[name]}
+                        >
+                            <Form.Control
+                                type={type}
+                                value={data[name] ?? ""}
+                                required={required}
+                                isInvalid={Boolean(errors[name]?.length)}
+                                onChange={(e) => setData((current) => ({ ...current, [name]: e.target.value }))}
+                            />
+                        </FormField>
+                    ))}
+                    <FormField
+                        id={`edit-user-${user.id}-language`}
+                        label={t("common:fields.language")}
+                        md={6}
+                        help={t("edit.languageHelp")}
+                        errors={errors.language}
+                    >
                         <Form.Select
                             value={data.language}
-                            isInvalid={(errors.language ?? []).length > 0}
-                            aria-describedby={`edit-user-${user.id}-language-help`}
+                            isInvalid={Boolean(errors.language?.length)}
                             onChange={(e) =>
                                 setData((current) => ({ ...current, language: e.target.value as Language }))
                             }
                         >
                             <LanguageOptions unset={data.language === "" ? t("edit.languageUnset") : undefined} />
                         </Form.Select>
-                        <Form.Text id={`edit-user-${user.id}-language-help`}>{t("edit.languageHelp")}</Form.Text>
-                        <Form.Control.Feedback type="invalid">
-                            {(errors.language ?? []).join(" ")}
-                        </Form.Control.Feedback>
-                    </Form.Group>
+                    </FormField>
                 </Row>
                 {user.security && <SecuritySection user={user} security={user.security} />}
+                {dialog}
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onDone}>
@@ -138,7 +139,9 @@ function EditUserModal({ user, show, onHide }: { user: UserProfileType; show: bo
     return (
         <Modal show={show} onHide={onHide} aria-labelledby={titleId} size="lg">
             <Modal.Header closeButton>
-                <Modal.Title id={titleId}>{t("edit.title", { name: user.name })}</Modal.Title>
+                <Modal.Title id={titleId} as="h2" className="h5">
+                    {t("edit.title", { name: user.name })}
+                </Modal.Title>
             </Modal.Header>
             {query.isError && (
                 <Modal.Body>

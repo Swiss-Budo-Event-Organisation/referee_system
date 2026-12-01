@@ -22,6 +22,7 @@
     "confirmed": "Confirmée",
     "notConfirmed": "Non confirmée",
     "send": "Envoyer le lien de confirmation",
+    "sending": "Envoi…",
     "pending": "{{email}} la remplacera dès que vous l'aurez confirmée avec le lien que nous y avons envoyé."
   },
   "register": {
@@ -76,6 +77,7 @@
   },
   "pending": {
     "deleted": "L'inscription de {{name}} a été supprimée.",
+    "deleting": "Suppression…",
     "deleteName": "Supprimer l'inscription de {{name}}",
     "deleteTitle": "Supprimer l'inscription ?",
     "deleteBody": "L'inscription de {{name}} ({{email}}) sera supprimée. Cette action est irréversible.",

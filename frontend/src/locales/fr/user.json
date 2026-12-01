@@ -8,7 +8,8 @@
     "bank": "Coordonnées bancaires",
     "sharing": "Visible par les autres utilisateurs",
     "notificationsTitle": "Notifications",
-    "blocked": "Enregistrez ou annulez d'abord « {{section}} »."
+    "blocked": "Enregistrez ou annulez d'abord « {{section}} ».",
+    "saved": "« {{section}} » a été enregistré."
   },
   "applications": {
     "tabs": {

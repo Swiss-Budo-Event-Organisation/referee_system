@@ -1,10 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { extractDay, extractTime, formatDate, formattedDateRange, license } from "./helper";
+import {
+    extractDay,
+    extractTime,
+    formatDate,
+    formatDateTime,
+    formatTimeRange,
+    formattedDateRange,
+    license,
+} from "./helper";
 import i18n from "../i18n";
 
 describe("helper", () => {
     it("formats dates in en-GB", () => {
         expect(formatDate(new Date(2024, 11, 1))).toBe("1 Dec 2024");
+    });
+
+    it("takes a day without time as written, in every time zone", () => {
+        expect(formatDate("2024-05-01")).toBe("1 May 2024");
+        expect(formatDate("2024-12-01T09:05")).toBe("1 Dec 2024");
+    });
+
+    it("formats dates with the time", () => {
+        expect(formatDateTime("2024-12-01T09:05")).toBe("1 Dec 2024, 09:05");
+    });
+
+    it("formats time ranges", () => {
+        expect(formatTimeRange("2024-12-01T09:00", "2024-12-01T17:30")).toBe("09:00–17:30");
     });
 
     it("formats date ranges", () => {
@@ -27,6 +48,8 @@ describe("helper", () => {
         await i18n.changeLanguage("de");
         expect(extractDay("2024-12-01T09:05")).toMatch(/^Sonntag \(1\. Dez/);
         expect(formatDate(new Date(2024, 11, 1))).toBe("01.12.2024");
+        expect(formatDateTime("2024-12-01T09:05")).toBe("01.12.2024, 09:05");
+        expect(formatTimeRange("2024-12-01T09:00", "2024-12-01T17:30")).toMatch(/^09:00–17:30/);
         await i18n.changeLanguage("fr");
         expect(extractDay("2024-12-01T09:05")).toMatch(/^dimanche \(1 déc/);
         expect(extractTime("2024-12-01T09:05")).toBe("09:05");
