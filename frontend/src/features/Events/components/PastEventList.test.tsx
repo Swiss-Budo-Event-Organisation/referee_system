@@ -1,12 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { getRequest } from "../../../lib/api";
 import { clearTokens } from "../../../lib/auth";
 import { expectNoAxeViolations } from "../../../test/axe";
-import { logInAs } from "../../../test/utils";
+import { logInAs, renderWithProviders } from "../../../test/utils";
 import PastEventList from "./PastEventList";
 
 vi.mock("../../../lib/api", () => {
@@ -64,15 +62,10 @@ beforeEach(() => {
 afterEach(() => clearTokens());
 
 function renderList() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
-        <QueryClientProvider client={client}>
-            <MemoryRouter>
-                <main>
-                    <PastEventList />
-                </main>
-            </MemoryRouter>
-        </QueryClientProvider>,
+    return renderWithProviders(
+        <main>
+            <PastEventList />
+        </main>,
     );
 }
 

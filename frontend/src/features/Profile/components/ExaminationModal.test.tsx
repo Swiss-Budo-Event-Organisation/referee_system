@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import ExaminationCard from "./ExaminationCard";
 import { getRequest } from "../../../lib/api";
+import { renderWithProviders } from "../../../test/utils";
 
 vi.mock("../../../lib/api", () => {
     const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
@@ -46,12 +46,7 @@ const responses: Record<string, unknown> = {
 };
 
 function renderCard() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
-        <QueryClientProvider client={client}>
-            <ExaminationCard user={3} />
-        </QueryClientProvider>,
-    );
+    return renderWithProviders(<ExaminationCard user={3} />);
 }
 
 describe("ExaminationModal", () => {

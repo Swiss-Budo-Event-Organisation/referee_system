@@ -1,10 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { getRequest } from "../../../lib/api";
 import { expectNoAxeViolations } from "../../../test/axe";
+import { renderWithProviders } from "../../../test/utils";
 import { profile } from "../test/fixtures";
 import UserList from "./UserList";
 
@@ -35,22 +34,11 @@ beforeEach(() => {
 });
 
 function renderList() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    // A data router, as in the app: the edit dialog asks before leaving with changes.
-    const router = createMemoryRouter([
-        {
-            path: "*",
-            element: (
-                <main>
-                    <UserList />
-                </main>
-            ),
-        },
-    ]);
-    return render(
-        <QueryClientProvider client={client}>
-            <RouterProvider router={router} />
-        </QueryClientProvider>,
+    return renderWithProviders(
+        <main>
+            <UserList />
+        </main>,
+        { route: "*" },
     );
 }
 

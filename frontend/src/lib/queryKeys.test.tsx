@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 import { describe, expect, it, vi, type Mock } from "vitest";
 import api from "./api";
 import { queryKeys } from "./queryKeys";
+import { createTestQueryClient } from "../test/utils";
 import { useApproveAccountMutation } from "../features/Accounts/hooks/useAccountQueries";
 import { useCreateUserMutation } from "../features/UserAdmin/hooks/useUserAdminQueries";
 
@@ -13,7 +14,7 @@ vi.mock("./api", () => {
 });
 
 function setup() {
-    const client = new QueryClient();
+    const client = createTestQueryClient();
     const invalidate = vi.spyOn(client, "invalidateQueries");
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>

@@ -1,10 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { ToastContainer } from "react-toastify";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
+import { renderWithProviders } from "../../../test/utils";
 import ProfilePage from "./ProfilePage";
 
 vi.mock("../../../lib/api", () => {
@@ -62,20 +60,11 @@ beforeEach(() => {
 });
 
 function renderPage() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const router = createMemoryRouter(
-        [
-            { path: "/profile", element: <ProfilePage pk={9} /> },
-            { path: "/events", element: <h1>Events</h1> },
-        ],
-        { initialEntries: ["/profile"] },
-    );
-    render(
-        <QueryClientProvider client={client}>
-            <RouterProvider router={router} />
-            <ToastContainer />
-        </QueryClientProvider>,
-    );
+    const { router } = renderWithProviders(<ProfilePage pk={9} />, {
+        path: "/profile",
+        routes: [{ path: "/events", element: <h1>Events</h1> }],
+        toasts: true,
+    });
     return router;
 }
 

@@ -1,11 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api from "../../../lib/api";
 import { login } from "../../../lib/allauth";
-import { UserContext } from "../../../layouts/UserContext";
-import { makeToken, solveBotCheck } from "../../../test/utils";
+import { makeToken, renderWithProviders, solveBotCheck } from "../../../test/utils";
 import LoginForm from "./LoginForm";
 
 vi.mock("../../../lib/api", () => {
@@ -21,13 +19,7 @@ vi.mock("../../../lib/allauth", async (importOriginal) => ({
 const WRONG = { status: 400, errors: [{ code: "invalid_login", message: "The username or password is wrong." }] };
 
 function renderLogin(setUser = vi.fn<(value: unknown) => void>()) {
-    render(
-        <UserContext.Provider value={{ user: {}, setUser, theme: "light", setTheme: () => {} }}>
-            <MemoryRouter>
-                <LoginForm next={null} />
-            </MemoryRouter>
-        </UserContext.Provider>,
-    );
+    renderWithProviders(<LoginForm next={null} />, { context: { setUser } });
     return setUser;
 }
 

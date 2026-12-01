@@ -1,13 +1,11 @@
 import { ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient } from "@tanstack/react-query";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { ToastContainer } from "react-toastify";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { CompetitionType } from "../../../lib/types";
-import { logInAs } from "../../../test/utils";
+import { logInAs, renderWithProviders } from "../../../test/utils";
 import { expectNoAxeViolations } from "../../../test/axe";
 import CompetitionDetail from "./CompetitionDetail";
 import EventApplications from "./EventApplications";
@@ -105,22 +103,10 @@ beforeEach(() => {
 
 /** Renders the element at the path, with other paths showing their name. */
 function renderAt(element: ReactNode, path = "/events/new") {
-    const router = createMemoryRouter(
-        [
-            { path, element },
-            { path: "*", element: <h1>Elsewhere</h1> },
-        ],
-        { initialEntries: [path] },
-    );
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-        <QueryClientProvider client={client}>
-            {/* MainLayout's landmark, for axe. */}
-            <main>
-                <RouterProvider router={router} />
-            </main>
-            <ToastContainer />
-        </QueryClientProvider>,
+    const { router } = renderWithProviders(
+        // MainLayout's landmark, for axe.
+        <main>{element}</main>,
+        { path, routes: [{ path: "*", element: <h1>Elsewhere</h1> }], toasts: true },
     );
     return router;
 }

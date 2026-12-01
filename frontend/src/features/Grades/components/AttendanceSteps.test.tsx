@@ -1,10 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { expectNoAxeViolations } from "../../../test/axe";
+import { renderWithProviders } from "../../../test/utils";
 import { sample } from "../test/fixtures";
 import { AttendanceOverviewType } from "../utils/Grades";
 import AttendanceStep from "./AttendanceStep";
@@ -29,34 +28,26 @@ beforeEach(() => {
 });
 
 function renderAt(path: string) {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const router = createMemoryRouter(
-        [
-            {
-                path: "/competitions/3/attendance",
-                element: (
-                    <main>
-                        <AttendanceStep pk={3} />
-                    </main>
-                ),
-            },
-            {
-                path: "/competitions/3/attendance/grades",
-                element: (
-                    <main>
-                        <GradesStep pk={3} />
-                    </main>
-                ),
-            },
-        ],
-        { initialEntries: [path] },
+    // Both steps, as the attendance step leads to the grades.
+    return renderWithProviders(
+        <main>
+            <AttendanceStep pk={3} />
+        </main>,
+        {
+            path,
+            route: "/competitions/3/attendance",
+            routes: [
+                {
+                    path: "/competitions/3/attendance/grades",
+                    element: (
+                        <main>
+                            <GradesStep pk={3} />
+                        </main>
+                    ),
+                },
+            ],
+        },
     );
-    const view = render(
-        <QueryClientProvider client={client}>
-            <RouterProvider router={router} />
-        </QueryClientProvider>,
-    );
-    return { ...view, router };
 }
 
 describe("attendance step", () => {
