@@ -104,9 +104,9 @@ function EventForm({ event }: Props) {
 
     const disabled = mutation.isPending;
     const options = {
-        categories: categories.data,
-        referees: referees.data,
-        licenses: licenses.data,
+        categories: categories.data ?? [],
+        referees: referees.data ?? [],
+        licenses: licenses.data ?? [],
     };
 
     const update = (patch: Partial<EventFormState>) => setForm((prev) => ({ ...prev, ...patch }));

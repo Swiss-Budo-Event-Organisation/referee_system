@@ -26,7 +26,7 @@ function ExaminationCard({ user }: { user: number }) {
             ) : examinationQuery.data.length === 0 ? (
                 <CardText className="text-body-secondary">{t("exams.none")}</CardText>
             ) : (
-                examinationQuery.data.map((elem: ExamType) => <Examination exam={elem} key={elem.id} />)
+                examinationQuery.data.map((elem) => <Examination exam={elem} key={elem.id} />)
             )}
         </CollapsibleCard>
     );

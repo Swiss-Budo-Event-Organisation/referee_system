@@ -1,7 +1,40 @@
 import { getRequest } from "../../../lib/api";
-import { ApplicationType } from "../../../lib/types";
+import { ApplicationType, ExamType } from "../../../lib/types";
+import type { AccountStateType } from "../../Accounts/utils/Accounts";
 
-export async function getProfile(pk: number, signal: AbortSignal) {
+/** The referee profile in the user's full profile (profile.referee). */
+export type RefereeProfileType = {
+    id: number;
+    address: number | null;
+    dob: string | null;
+    iban: string;
+    phone: string;
+    mobile: string;
+    share_email: boolean;
+    share_phone: boolean;
+    share_mobile: boolean;
+    share_dob: boolean;
+    share_address: boolean;
+};
+
+/**
+ * The full profile of a user (api/user/<pk>/): the user's own, or for those
+ * who may see it. Each user has a referee profile and an account.
+ */
+export type ProfileType = {
+    id: number;
+    first_name: string;
+    last_name: string;
+    username: string;
+    email: string;
+    referee: RefereeProfileType | null;
+    /** Model permissions, such as "competition.add_event". */
+    permissions: string[];
+    is_staff: boolean;
+    account: AccountStateType;
+};
+
+export async function getProfile(pk: number, signal: AbortSignal): Promise<ProfileType> {
     return getRequest(`/api/user/${pk}`, signal);
 }
 /** A page of the user's own applications, the latest competition first. */
@@ -66,7 +99,7 @@ export async function getApplications(
 ): Promise<ApplicationPageType> {
     return getRequest(`/api/applications/${applicationQuery(page, criteria)}`, signal);
 }
-export async function getExaminations(signal: AbortSignal) {
+export async function getExaminations(signal: AbortSignal): Promise<ExamType[]> {
     return getRequest("/api/examinations/user/", signal);
 }
 

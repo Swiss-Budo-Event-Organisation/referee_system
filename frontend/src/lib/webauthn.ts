@@ -4,7 +4,7 @@
  * natively, and takes the credential back as JSON.
  */
 
-type JSONOptions = { publicKey: Record<string, unknown> };
+export type JSONOptions = { publicKey: Record<string, unknown> };
 
 // Not yet in TypeScript's DOM types.
 type PublicKeyCredentialJSONStatics = {

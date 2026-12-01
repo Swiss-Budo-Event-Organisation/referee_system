@@ -6,10 +6,10 @@ import LoadError from "../../../components/LoadError";
 import QueryStatus from "../../../components/QueryStatus";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery, useRefereesQuery } from "../../../hooks/useQueries";
-import { EventType, LicenseType, RefereeOptionType } from "../../../lib/types";
+import { EventType } from "../../../lib/types";
 import { useCategoriesQuery, useEventApplicationsQuery } from "../hooks/useEventFormQueries";
 import { useEventQuery } from "../hooks/useEventsQueries";
-import { CategoryType, EventApplicationType } from "../utils/EventForm";
+import { EventApplicationType } from "../utils/EventForm";
 import EventSummary from "./EventSummary";
 import CompetitionDay, { ApplicationStatus } from "./CompetitionDay";
 
@@ -59,9 +59,9 @@ function EventDetailsContent({ event }: { event: EventType }) {
     const term = search.trim();
     const matches = term ? all.filter((a) => a.name.toLowerCase().includes(term.toLowerCase())) : all;
     const lookups = {
-        categories: categories.data as CategoryType[],
-        licenses: licenses.data as LicenseType[],
-        referees: referees.data as RefereeOptionType[],
+        categories: categories.data ?? [],
+        licenses: licenses.data ?? [],
+        referees: referees.data ?? [],
     };
 
     return (

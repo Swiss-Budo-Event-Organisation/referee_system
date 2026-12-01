@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUser } from "../lib/auth";
 import { queryKeys } from "../lib/queryKeys";
-import { getProfile } from "../features/Profile/utils/User";
+import { getProfile, type ProfileType } from "../features/Profile/utils/User";
 
-type CurrentUser = { permissions?: string[]; is_staff?: boolean };
+/** What the permission checks read of a profile. */
+type CurrentUser = Partial<Pick<ProfileType, "permissions" | "is_staff">>;
 
 /**
  * A fact about the logged-in user, false without one and undefined while

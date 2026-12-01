@@ -236,7 +236,7 @@ function EventApplications({ eventId, competitions }: Props) {
                     eventId={eventId}
                     competition={competition}
                     applications={(applications.data ?? []).filter((a) => a.competition === competition.id)}
-                    referees={referees.data as RefereeOptionType[]}
+                    referees={referees.data ?? []}
                 />
             ))}
         </>

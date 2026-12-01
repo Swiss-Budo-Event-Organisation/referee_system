@@ -7,7 +7,6 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useDirtyState } from "../../../hooks/useDirtyState";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { LicenseType } from "../../../lib/types";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import { useSaveGradesMutation } from "../hooks/useGradeQueries";
 import {
@@ -30,7 +29,7 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
     const { t } = useTranslation(["grades", "accounts", "common", "user"]);
     const competition = data.competition;
     const licenseQuery = useLicenseQuery();
-    const licenses = (licenseQuery.data ?? []) as LicenseType[];
+    const licenses = licenseQuery.data ?? [];
     const [form, setForm] = useState(() => gradesForm(data));
     const [errors, setErrors] = useState<string[]>([]);
     const [notesFor, setNotesFor] = useState<number | null>(null);

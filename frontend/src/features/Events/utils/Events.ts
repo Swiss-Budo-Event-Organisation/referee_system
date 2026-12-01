@@ -22,10 +22,10 @@ export function filterWrapperText(text: string) {
     };
 }
 
-export async function getEvents(signal: AbortSignal) {
+export async function getEvents(signal: AbortSignal): Promise<EventType[]> {
     return getRequest("/api/events/future/", signal);
 }
 
-export async function getEvent(pk: number, signal: AbortSignal) {
+export async function getEvent(pk: number, signal: AbortSignal): Promise<EventType> {
     return getRequest(`/api/events/${pk}`, signal);
 }

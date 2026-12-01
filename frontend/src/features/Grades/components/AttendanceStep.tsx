@@ -36,7 +36,7 @@ function AddReferee({
 }) {
     const { t } = useTranslation(["grades", "common"]);
     const query = useRefereesQuery();
-    const options = (query.data ?? []).filter((r: RefereeOptionType) => !listed.has(r.id));
+    const options = (query.data ?? []).filter((r) => !listed.has(r.id));
     return (
         <RefereePicker
             id="attendance-add"

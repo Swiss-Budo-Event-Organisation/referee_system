@@ -1,3 +1,4 @@
+import type { RefereeProfileType } from "../../Profile/utils/User";
 import { FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -72,7 +73,7 @@ function OnboardingForm({ pk }: { pk: number }) {
     }
     if (profile.isLoading || profile.data == null || address.isLoading) return <LoadingIndicator />;
     const data = profile.data;
-    const referee = data.referee ?? {};
+    const referee: Partial<RefereeProfileType> = data.referee ?? {};
     const current: Partial<AddressType> = address.data ?? {};
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {

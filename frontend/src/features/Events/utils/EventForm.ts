@@ -1,6 +1,6 @@
 import i18n from "../../../i18n";
 import { getRequest } from "../../../lib/api";
-import { CompetitionType } from "../../../lib/types";
+import { CompetitionType, LocationType } from "../../../lib/types";
 
 export type CompetitionDayForm = {
     /** Id of a saved competition day, null for a new one. */
@@ -427,11 +427,11 @@ export function parseServerErrors(data: unknown): EventFormErrors {
     return errors;
 }
 
-export async function getLocations(signal: AbortSignal) {
+export async function getLocations(signal: AbortSignal): Promise<LocationType[]> {
     return getRequest("/api/locations/", signal);
 }
 
-export async function getCategories(signal: AbortSignal) {
+export async function getCategories(signal: AbortSignal): Promise<CategoryType[]> {
     return getRequest("/api/categories/", signal);
 }
 

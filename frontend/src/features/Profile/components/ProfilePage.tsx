@@ -1,3 +1,4 @@
+import type { RefereeProfileType } from "../utils/User";
 import { useState } from "react";
 import { Alert, Button, Stack } from "react-bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
@@ -61,8 +62,10 @@ const BANK = (): SectionField[] => [
     },
 ];
 
+const SHARE_FIELDS = ["share_email", "share_phone", "share_mobile", "share_dob", "share_address"] as const;
+
 const SHARING = (): SectionField[] =>
-    ["share_email", "share_phone", "share_mobile", "share_dob", "share_address"].map((name) => ({
+    SHARE_FIELDS.map((name) => ({
         name,
         label: label(name),
         type: "switch",
@@ -116,7 +119,7 @@ function ProfilePage({ pk }: { pk: number }) {
         return <LoadingIndicator />;
     }
     const data = profileQuery.data;
-    const referee = data.referee ?? {};
+    const referee: Partial<RefereeProfileType> = data.referee ?? {};
     const address: Partial<AddressType> = addressQuery.data ?? {};
 
     async function refresh() {
@@ -234,7 +237,7 @@ function ProfilePage({ pk }: { pk: number }) {
                 <ProfileSection
                     {...editable("sharing")}
                     fields={SHARING()}
-                    values={Object.fromEntries(SHARING().map(({ name }) => [name, Boolean(referee[name])]))}
+                    values={Object.fromEntries(SHARE_FIELDS.map((name) => [name, Boolean(referee[name])]))}
                     onSave={(values) => save({}, values)}
                     footer={<p className="text-body-secondary small mt-2 mb-0">{t("common:fields.sharingHelp")}</p>}
                 />

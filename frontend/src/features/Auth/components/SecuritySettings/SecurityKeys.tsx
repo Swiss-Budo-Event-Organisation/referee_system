@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import SubmitButton from "../../../../components/SubmitButton";
 import {
     addWebAuthn,
+    creationOptions,
     Authenticator,
     deleteWebAuthn,
     errorMessage,
@@ -158,7 +159,7 @@ function SecurityKeys({ keys, withReauth, confirm }: { keys: Authenticator[]; wi
                 toast.error(errorMessage(options));
                 return;
             }
-            const credential = await createCredential(options.data.creation_options);
+            const credential = await createCredential(creationOptions(options));
             const res = await withReauth(() => addWebAuthn(name, credential));
             if (res.status !== 200) {
                 toast.error(errorMessage(res, t("security.keys.addFailed")));

@@ -10,7 +10,6 @@ import SubmitButton from "../../../components/SubmitButton";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { LicenseType } from "../../../lib/types";
 import HeldExamsFields from "../../Accounts/components/HeldExamsFields";
 import LanguageOptions from "./LanguageOptions";
 import { ExamRow, examsIncomplete, heldExaminations } from "../../Accounts/utils/HeldExams";
@@ -59,7 +58,7 @@ function CreateUserForm() {
     const licenses = useLicenseQuery();
     const examinable = useMemo(() => {
         const ids = options.data?.examinable_licenses;
-        return ids && licenses.data ? licenses.data.filter((l: LicenseType) => ids.includes(l.id)) : undefined;
+        return ids && licenses.data ? licenses.data.filter((l) => ids.includes(l.id)) : undefined;
     }, [options.data, licenses.data]);
 
     if (allowed === undefined) return <LoadingIndicator />;

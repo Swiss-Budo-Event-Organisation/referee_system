@@ -1,7 +1,7 @@
 import { Button, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { formatDate, license } from "../../../lib/helper";
-import { AddressType, ExamType, RefereeOptionType } from "../../../lib/types";
+import { AddressType, ExamType } from "../../../lib/types";
 import { useAddressQuery, useLicenseQuery, useRefereesQuery } from "../../../hooks/useQueries";
 
 function formatAddress(address: AddressType): string {
@@ -18,7 +18,7 @@ function Unknown() {
 function ChiefExaminer({ id, enabled }: { id: number; enabled: boolean }) {
     const query = useRefereesQuery(enabled);
     if (query.isLoading) return <>…</>;
-    const referee = (query.data as RefereeOptionType[] | undefined)?.find((r) => r.id === id);
+    const referee = query.data?.find((r) => r.id === id);
     return <>{referee?.name ?? <Unknown />}</>;
 }
 
@@ -26,7 +26,7 @@ function ExamAddress({ id, enabled }: { id: number; enabled: boolean }) {
     const query = useAddressQuery(id, enabled);
     if (query.isLoading) return <>…</>;
     if (query.data == null) return <Unknown />;
-    return <>{formatAddress(query.data as AddressType)}</>;
+    return <>{formatAddress(query.data)}</>;
 }
 
 type Props = { exam: ExamType; show: boolean; onHide: () => void };
