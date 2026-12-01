@@ -71,6 +71,7 @@
     "invitation": "Convocation",
     "grades": "Évaluations",
     "attendance": "Présence",
+    "attendanceAndGrades": "Présence et évaluations",
     "addUser": "Ajouter un utilisateur",
     "users": "Utilisateurs",
     "profile": "Profil",

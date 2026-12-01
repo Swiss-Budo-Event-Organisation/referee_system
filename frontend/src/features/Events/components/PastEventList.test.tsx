@@ -102,7 +102,7 @@ describe("PastEventList", () => {
         expect(card.getByText("Attendance missing")).toHaveClass("text-bg-warning");
         // The own tab doesn't name the head referee.
         expect(card.queryByText(/Head referee/)).not.toBeInTheDocument();
-        expect(card.getByRole("link", { name: /Confirm attendance/ })).toHaveAttribute(
+        expect(card.getByRole("link", { name: /^Attendance and grades ?of/ })).toHaveAttribute(
             "href",
             "/competitions/7/attendance",
         );
@@ -122,7 +122,7 @@ describe("PastEventList", () => {
         const card = within(await screen.findByRole("article", { name: "Swiss Open" }));
         expect(card.getByText(/Head referee: Hanna Head/)).toBeInTheDocument();
         expect(card.getByText(/Head referee: Ben/)).toBeInTheDocument();
-        expect(card.getAllByRole("link", { name: /Confirm attendance/ })).toHaveLength(2);
+        expect(card.getAllByRole("link", { name: /^Attendance and grades ?of/ })).toHaveLength(2);
     });
 
     it("searches the past events on the server", async () => {

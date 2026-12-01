@@ -67,7 +67,7 @@
     "withoutAttendance_other": "{{count}} arbitres sans présence",
     "withoutAttendance_many": "{{count}} arbitres sans présence",
     "headReferee": "Arbitre en chef : {{name}}",
-    "confirm": "Confirmer la présence",
+    "confirm": "Présence et évaluations",
     "confirmOf": "de {{name}}, {{day}}",
     "empty": {
       "mine": "Il ne vous reste aucune présence à confirmer.",

@@ -66,7 +66,7 @@
     "withoutAttendance_one": "{{count}} referee without attendance",
     "withoutAttendance_other": "{{count}} referees without attendance",
     "headReferee": "Head referee: {{name}}",
-    "confirm": "Confirm attendance",
+    "confirm": "Attendance and grades",
     "confirmOf": "of {{name}}, {{day}}",
     "empty": {
       "mine": "There is no attendance left for you to confirm.",
