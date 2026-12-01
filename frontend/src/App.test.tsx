@@ -269,7 +269,7 @@ describe("App", () => {
         expect(await screen.findByText("Swiss Open")).toBeInTheDocument();
         expect(screen.getByText("Zurich Cup")).toBeInTheDocument();
         expect(await screen.findByText(/Dojo Bern \(Bern\)/)).toBeInTheDocument();
-        expect(screen.getByText("1 Dec 2030 - 2 Dec 2030")).toBeInTheDocument();
+        expect(screen.getByText("1 – 2 Dec 2030")).toBeInTheDocument();
 
         await userEvent.type(screen.getByLabelText("Search events"), "zurich");
         await waitFor(() => expect(screen.queryByText("Swiss Open")).not.toBeInTheDocument(), {

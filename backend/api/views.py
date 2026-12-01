@@ -23,6 +23,7 @@ from accounts.permissions import CHANGE_USERS
 from accounts.permissions import DELETE_USERS
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
+from accounts.permissions import is_privileged
 from api.serializers import ManagedUserSerializer
 from api.serializers import ProfileSerializer
 from api.serializers import UserSerializer
@@ -96,7 +97,7 @@ class CompetitionPermission(DjangoModelPermissions):
     """
 
     def has_object_permission(self, request, view, obj):
-        if request.method in SAFE_METHODS or request.user.is_staff:
+        if request.method in SAFE_METHODS or is_privileged(request.user):
             return True
         return can_manage_competition(request.user, obj)
 
@@ -104,7 +105,7 @@ class CompetitionPermission(DjangoModelPermissions):
 def _check_categories(user, categories, current=()):
     if categories is None:
         return
-    if user.is_staff:
+    if is_privileged(user):
         if not categories:
             raise ValidationError({"category": [_("Choose at least one category.")]})
         return
@@ -122,7 +123,7 @@ def _keep_fixed_fields(serializer, instance, *fields):
 
 
 def is_admin(user) -> bool:
-    return user.is_staff or user.is_superuser
+    return is_privileged(user)
 
 
 def full_profile_users(request):
@@ -371,7 +372,7 @@ class EventApplicationDetailView(EventApplicationsView, generics.UpdateAPIView):
         return get_object_or_404(self.get_queryset(), pk=self.kwargs["application"])
 
     def delete(self, request, *args, **kwargs):
-        if not (request.user.is_staff or request.user.is_superuser):
+        if not is_privileged(request.user):
             raise PermissionDenied(
                 detail=_(
                     "Only members of the commission may delete applications. "
@@ -422,10 +423,15 @@ class ListPastEventsView(generics.ListAPIView):
         )
 
 
-class DetailEventView(generics.RetrieveUpdateDestroyAPIView):
+class DetailEventView(generics.RetrieveAPIView):
+    """
+    An event, for reading. It is changed through ``events/<pk>/edit/``, which
+    checks the event's categories; the model permissions alone don't.
+    """
+
     queryset = Event.objects.all()
     serializer_class = EventSerializer
-    permission_classes = [DjangoModelPermissions]
+    permission_classes = [IsAuthenticated]
 
 
 class CreateCompetitionView(generics.CreateAPIView):
@@ -822,19 +828,13 @@ class AddressView(generics.RetrieveUpdateDestroyAPIView):
         instance.delete()
 
 
-class CreateLocationView(generics.CreateAPIView):
-    queryset = Location.objects.all()
-    serializer_class = LocationSerializer
-    permission_classes = [DjangoModelPermissions]
-
-
 class ListLocationsView(generics.ListAPIView):
     queryset = Location.objects.all()
     serializer_class = LocationSerializer
     permission_classes = [IsAuthenticated]
 
 
-class DetailLocationView(generics.RetrieveUpdateAPIView):
+class DetailLocationView(generics.RetrieveAPIView):
     queryset = Location.objects.all()
     serializer_class = LocationSerializer
     permission_classes = [IsAuthenticated]
