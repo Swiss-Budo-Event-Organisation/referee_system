@@ -26,6 +26,15 @@ jobs:
           version: "0.13.9"
           python-version: "3.13"
           enable-cache: true
+      - name: Install dependencies
+        # Fails if uv.lock is out of date, instead of uv run updating it.
+        working-directory: ./backend
+        run: uv sync --locked
+      - name: Cache the hook environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
       - name: Run all hooks
         working-directory: ./backend
         run: uv run pre-commit run --all-files --show-diff-on-failure
