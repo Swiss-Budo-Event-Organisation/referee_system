@@ -73,6 +73,10 @@ A separate production setup is included and serves the app over HTTPS.
    ```
    Pass `--env-file .env.prod -f docker-compose.production.yml` to every other `docker compose` command for production too, such as `logs`, `exec` or `down`. Without `--env-file`, Compose stops with an error.
 
+By default the frontend and the backend share one domain (`DOMAIN`), with the API under `/api`. To serve the backend from a domain of its own, such as `api.example.ch` next to `example.ch`, set `API_DOMAIN` as well, point both domains at the server and rebuild with `--build`: the frontend is built with the API address. Caddy then serves only the frontend on `DOMAIN` and only the backend on `API_DOMAIN`.
+
+The Django admin (`/admin`) has a section of its own in the [Caddyfile](compose/production/caddy/Caddyfile). To allow it only from some addresses, such as an office or a VPN, set `ADMIN_ALLOWED_IPS`; everyone else gets 403, while the API stays reachable.
+
 The comments in `.env.prod.example` and `docker-compose.production.yml` give the details.
 
 ## Contributing

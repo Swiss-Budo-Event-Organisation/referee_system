@@ -29,7 +29,11 @@ DEBUG = False
 SECRET_KEY = required("SECRET_KEY")
 
 DOMAIN = required("DOMAIN")
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[DOMAIN])
+# Optional domain of its own for the API, e.g. api.example.ch.
+API_DOMAIN = env.str("API_DOMAIN", default="") or DOMAIN
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS", default=list(dict.fromkeys([DOMAIN, API_DOMAIN]))
+)
 FRONTEND_URL = env.str("FRONTEND_URL", default=f"https://{DOMAIN}").rstrip("/")
 
 # Security
@@ -98,9 +102,12 @@ MFA_ENCRYPTION_KEYS = [
 
 # CORS
 # ------------------------------------------------------------------------------
-# The frontend is served from the same domain, so no cross-origin access.
+# Only the frontend may call the API from another origin, which it does when
+# API_DOMAIN differs from DOMAIN.
 CORS_ALLOW_ALL_ORIGINS = False
-CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS", default=[] if API_DOMAIN == DOMAIN else [FRONTEND_URL]
+)
 
 # E-mail
 # ------------------------------------------------------------------------------
