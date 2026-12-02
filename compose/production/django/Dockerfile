@@ -1,6 +1,6 @@
 # Production image for Django, the Celery worker and beat.
 # Build context: ./backend
-FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
+FROM ghcr.io/astral-sh/uv:python3.15-alpine AS builder
 
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
