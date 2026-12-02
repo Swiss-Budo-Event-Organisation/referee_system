@@ -60,7 +60,7 @@ CI (`.github/workflows/django.yml`) runs these checks on every pull request. Run
 | Check | Run locally |
 |---|---|
 | Pre-commit hooks: Ruff, uv lock file, file checks | `cd backend && uv run pre-commit run --all-files` |
-| Backend tests, on Python 3.13 and 3.14 (3.15 as a trial that may fail, weekly and by hand only) | `cd backend && uv sync --locked && uv run manage.py test` |
+| Backend tests, on Python 3.13, 3.14 and 3.15 (3.14 is the version of development and the images) | `cd backend && uv sync --locked && uv run manage.py test` |
 | Backend tests on Postgres | `cd backend && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres uv run manage.py test`, with a Postgres server running (the development stack's works) |
 | No missing migrations | `cd backend && uv run manage.py makemigrations --check --dry-run --settings=ref_sys.settings.test` |
 | Frontend lint, including the accessibility rules | `cd frontend && npm run lint` |

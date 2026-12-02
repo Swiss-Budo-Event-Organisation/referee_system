@@ -1,6 +1,8 @@
-# Caddy serving the built frontend.
-# Build context: ./frontend, plus the Caddyfile from the "caddy" context.
-FROM node:25-alpine AS build
+# Caddy serving the built frontend. Published as swissref-frontend.
+# Build context: ./frontend. The Caddyfile isn't part of the image:
+# docker-compose.production.yml mounts the Caddyfile next to this file.
+# Same major Node version as CI.
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
@@ -19,5 +21,4 @@ RUN npm run build
 
 FROM caddy:2-alpine
 
-COPY --from=caddy Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
