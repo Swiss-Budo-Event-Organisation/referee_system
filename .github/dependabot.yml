@@ -28,6 +28,13 @@ updates:
       - /compose/production/django
     schedule:
       interval: weekly
+    # The images stay on Python 3.14; CI also tests 3.13 and 3.15.
+    # Dependabot can't move the
+    # builder's uv image along with the runtime image, so newer versions of
+    # Python are updated by hand, in all the Dockerfiles together.
+    ignore:
+      - dependency-name: python
+        versions: [">= 3.15"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

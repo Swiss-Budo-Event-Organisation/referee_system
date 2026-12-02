@@ -6,9 +6,6 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
-  # Weekly, for the experimental Python version below.
-  schedule:
-    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
@@ -28,7 +25,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0 # no moving v10 tag is published
         with:
           version: "0.13.9"
-          python-version: "3.13"
+          python-version: "3.14"
           enable-cache: true
       - name: Install dependencies
         # Fails if uv.lock is out of date, instead of uv run updating it.
@@ -49,14 +46,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 3.13 is the version in the Docker images; Django 6.0 supports
-        # 3.12 to 3.14, and the project requires at least 3.13.
-        python-version: ["3.13", "3.14"]
-        experimental: [false]
-        # Not yet supported by Django 6.0, so only in the weekly run and when
-        # started by hand; a failure here doesn't fail CI.
-        include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"python-version":"3.15","experimental":true}]' || '[]') }}
-    continue-on-error: ${{ matrix.experimental }}
+        # 3.14 is the version of development and the Docker images, 3.13
+        # the oldest the project supports, and 3.15 the newest Python.
+        python-version: ["3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0 # no moving v10 tag is published
@@ -98,7 +90,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0 # no moving v10 tag is published
         with:
           version: "0.13.9"
-          python-version: "3.13"
+          python-version: "3.14"
           enable-cache: true
       - name: Install dependencies
         working-directory: ./backend
