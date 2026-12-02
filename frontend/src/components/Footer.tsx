@@ -12,11 +12,12 @@ export function Footer() {
                     components={{
                         // The texts of the links come from the translation.
                         // eslint-disable-next-line jsx-a11y-x/anchor-has-content
-                        sbeo: <a href="https://sbeo.ch" className={LINK_CLASS} />,
+                        sbeo: <a href="https://sbeo.ch" target="_blank" className={LINK_CLASS} />,
                         authors: (
                             // eslint-disable-next-line jsx-a11y-x/anchor-has-content
                             <a
                                 href="https://github.com/Swiss-Budo-Event-Organisation/referee_system/graphs/contributors"
+                                target="_blank"
                                 className={LINK_CLASS}
                             />
                         ),
