@@ -112,11 +112,19 @@ services:
       dockerfile: ../compose/production/caddy/Dockerfile
       additional_contexts:
         caddy: ./compose/production/caddy
+      args:
+        # With API_DOMAIN, the frontend calls the API there instead of on
+        # its own domain.
+        VITE_API_URL: ${API_DOMAIN:+https://${API_DOMAIN}}
     image: referee-system-production-caddy
     restart: unless-stopped
     environment:
-      # The only variable the Caddyfile reads.
+      # The only variables the Caddyfile reads.
       DOMAIN: ${DOMAIN?run docker compose with --env-file .env.prod}
+      API_DOMAIN: ${API_DOMAIN:-}
+      # Picks the sites in the Caddyfile: one domain, or two with API_DOMAIN.
+      CADDY_SITES: ${API_DOMAIN:+-split}
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
     ports:
       - "80:80"
       - "443:443"

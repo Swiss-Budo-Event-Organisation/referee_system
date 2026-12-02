@@ -102,6 +102,29 @@ class TestProductionSettings(SimpleTestCase):
             "['https://referee.example.ch'] False False",
         )
 
+    def test_api_on_a_domain_of_its_own(self):
+        result = run_manage(
+            "shell",
+            "-c",
+            "print(settings.ALLOWED_HOSTS, settings.CSRF_TRUSTED_ORIGINS, "
+            "settings.CORS_ALLOWED_ORIGINS, settings.FRONTEND_URL)",
+            **{**PRODUCTION_ENV, "API_DOMAIN": "api.referee.example.ch"},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout.strip().splitlines()[-1],
+            "['referee.example.ch', 'api.referee.example.ch'] "
+            "['https://referee.example.ch', 'https://api.referee.example.ch'] "
+            "['https://referee.example.ch'] https://referee.example.ch",
+        )
+
+    def test_no_cross_origin_requests_on_one_domain(self):
+        result = run_manage(
+            "shell", "-c", "print(settings.CORS_ALLOWED_ORIGINS)", **PRODUCTION_ENV
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip().splitlines()[-1], "[]")
+
     def test_missing_secret_key_fails(self):
         result = run_manage("check", **{**PRODUCTION_ENV, "SECRET_KEY": ""})
         self.assertNotEqual(result.returncode, 0)
