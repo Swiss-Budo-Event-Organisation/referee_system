@@ -31,7 +31,7 @@ RUN DJANGO_SETTINGS_MODULE=ref_sys.settings.production \
     /opt/venv/bin/python manage.py collectstatic --noinput
 
 
-FROM python:3.13-alpine
+FROM python:3.15-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
