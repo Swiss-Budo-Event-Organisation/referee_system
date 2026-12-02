@@ -75,8 +75,8 @@ Each [release](https://github.com/Swiss-Budo-Event-Organisation/referee_system/r
 1. Put these files from the release you deploy into one folder on the server:
    - [`docker-compose.production.yml`](docker-compose.production.yml)
    - [`.env.prod.example`](.env.prod.example), saved as `.env.prod`
-   - the Caddyfile for your setup (see below): [`Caddyfile.single`](compose/production/caddy/Caddyfile.single) or [`Caddyfile.split`](compose/production/caddy/Caddyfile.split)
-2. Fill in every value in `.env.prod`. It contains secrets and is never committed. `SWISSREF_VERSION` picks the images, and `CADDYFILE` is the path of the Caddyfile, such as `./Caddyfile.single`. Compose mounts it into the Caddy container; without it, Compose stops with an error.
+   - [`compose/production/caddy/Caddyfile`](compose/production/caddy/Caddyfile), next to the compose file
+2. Fill in every value in `.env.prod`. It contains secrets and is never committed. `SWISSREF_VERSION` picks the images. Set `CADDYFILE=./Caddyfile`, so Compose mounts the Caddyfile next to the compose file into the Caddy container. Without the file, the container doesn't start.
 3. Get the images and start:
    ```sh
    docker compose --env-file .env.prod -f docker-compose.production.yml pull
@@ -96,16 +96,16 @@ To update, set `SWISSREF_VERSION` to the new version and run `pull` and `up -d` 
 
 ### One domain or two
 
-- **One domain**, the default: the frontend and the backend share `DOMAIN`, with the API under `/api`. Use `Caddyfile.single`. This works with the published images.
-- **Two domains**: the backend gets a domain of its own, such as `api.example.ch` next to `example.ch`. Set `API_DOMAIN`, point both domains at the server and use `Caddyfile.split`. Caddy then serves only the frontend on `DOMAIN` and only the backend on `API_DOMAIN`. The frontend is built with the API address, so the published frontend image doesn't work here: deploy from a clone and add `--build` to `up`, also after changing `API_DOMAIN`.
+The one Caddyfile covers both setups, depending on `API_DOMAIN`:
 
-Nothing checks that the Caddyfile matches `API_DOMAIN`, so pick the one that fits.
+- **One domain**, the default: leave `API_DOMAIN` empty or set it to `DOMAIN`. The frontend and the backend share `DOMAIN`, with the API under `/api`. This works with the published images.
+- **Two domains**: set `API_DOMAIN` to a domain of its own, such as `api.example.ch` next to `example.ch`, and point both domains at the server. Caddy then serves only the frontend on `DOMAIN` and only the backend on `API_DOMAIN`. The frontend is built with the API address, so the published frontend image doesn't work here: deploy from a clone and add `--build` to `up`, also after changing `API_DOMAIN`.
 
-The Django admin (`/admin`) has a section of its own in both Caddyfiles. To allow it only from some addresses, such as an office or a VPN, set `ADMIN_ALLOWED_IPS`; everyone else gets 403, while the API stays reachable.
+The Django admin (`/admin`) has a section of its own in the [Caddyfile](compose/production/caddy/Caddyfile). To allow it only from some addresses, such as an office or a VPN, set `ADMIN_ALLOWED_IPS`; everyone else gets 403, while the API stays reachable.
 
 ### Building the images yourself
 
-From a clone, `up -d --build` builds both images instead of pulling them, still under the names of `SWISSREF_VERSION`. Point `CADDYFILE` at the template in `compose/production/caddy/`.
+From a clone, `up -d --build` builds both images instead of pulling them, still under the names of `SWISSREF_VERSION`. Leave `CADDYFILE` empty: the Caddyfile is then mounted from its place in the clone.
 
 The comments in `.env.prod.example` and `docker-compose.production.yml` give the details.
 

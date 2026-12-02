@@ -1,0 +1,70 @@
+# DOMAIN, API_DOMAIN and ADMIN_ALLOWED_IPS come from .env.prod (see
+# docker-compose.production.yml, which mounts this file into the caddy
+# container). API_DOMAIN defaults to DOMAIN. Caddy gets and renews the HTTPS
+# certificates automatically and redirects HTTP to HTTPS.
+#
+# With one domain, the backend paths go to Django and everything else to the
+# frontend. With API_DOMAIN set, only API_DOMAIN answers the backend paths
+# and answers everything else with 404, while DOMAIN serves only the frontend.
+
+# "?" only sets a header when the response has none yet, so Django's own
+# headers win for the backend.
+(headers) {
+	encode zstd gzip
+
+	header {
+		?X-Content-Type-Options nosniff
+		?X-Frame-Options DENY
+		?Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# Backend: the API and the login API of allauth, plus the static files of
+# Django (the admin and the browsable API).
+(api) {
+	@api {
+		host {$API_DOMAIN}
+		path /api/* /_allauth/* /static/*
+	}
+	handle @api {
+		reverse_proxy django:8000
+	}
+}
+
+# Backend: the Django admin, only from the addresses in ADMIN_ALLOWED_IPS.
+(admin) {
+	@admin {
+		host {$API_DOMAIN}
+		path /admin /admin/*
+	}
+	handle @admin {
+		@denied not remote_ip {$ADMIN_ALLOWED_IPS}
+		respond @denied "Forbidden" 403
+		reverse_proxy django:8000
+	}
+}
+
+# Frontend: the React app, only on DOMAIN. Unknown paths get index.html, so
+# client-side routes such as /events/2 also work on reload.
+(frontend) {
+	@frontend host {$DOMAIN}
+	handle @frontend {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# When DOMAIN and API_DOMAIN are the same, Caddy makes one site of them.
+{$DOMAIN}, {$API_DOMAIN} {
+	import headers
+	import api
+	import admin
+	import frontend
+	handle {
+		respond 404
+	}
+}

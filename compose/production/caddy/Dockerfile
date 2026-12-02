@@ -1,6 +1,6 @@
 # Caddy serving the built frontend. Published as swissref-frontend.
 # Build context: ./frontend. The Caddyfile isn't part of the image:
-# docker-compose.production.yml mounts one of the templates next to this file.
+# docker-compose.production.yml mounts the Caddyfile next to this file.
 # Same major Node version as CI.
 FROM node:24-alpine AS build
 

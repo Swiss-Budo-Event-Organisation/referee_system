@@ -148,7 +148,6 @@ jobs:
         run: |
           {
             echo "SWISSREF_VERSION=ci"
-            echo "CADDYFILE=compose/production/caddy/Caddyfile.single"
             echo "DOMAIN=localhost"
             echo "SECRET_KEY=$(openssl rand -hex 32)"
             echo "JWT_PRIVATE_KEY=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 | awk '{printf "%s\\n", $0}')"

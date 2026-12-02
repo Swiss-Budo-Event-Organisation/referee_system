@@ -121,21 +121,21 @@ services:
     image: ghcr.io/swiss-budo-event-organisation/swissref-frontend:${SWISSREF_VERSION?set SWISSREF_VERSION in .env.prod}
     restart: unless-stopped
     environment:
-      # The only variables the Caddyfile reads.
+      # The only variables the Caddyfile reads. Without API_DOMAIN, the
+      # backend is on DOMAIN too.
       DOMAIN: ${DOMAIN?run docker compose with --env-file .env.prod}
-      API_DOMAIN: ${API_DOMAIN:-}
+      API_DOMAIN: ${API_DOMAIN:-${DOMAIN}}
       ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
-      # Caddyfile.single or Caddyfile.split from compose/production/caddy,
-      # whichever matches API_DOMAIN; nothing checks that they match. The
-      # path is relative to this file. Without the file, compose stops
-      # instead of mounting an empty directory.
+      # compose/production/caddy/Caddyfile, or the copy that CADDYFILE
+      # names, relative to this file. Without the file, the container
+      # doesn't start instead of mounting an empty directory.
       - type: bind
-        source: ${CADDYFILE:-./Caddyfile}
+        source: ${CADDYFILE:-./compose/production/caddy/Caddyfile}
         target: /etc/caddy/Caddyfile
         read_only: true
         bind:
