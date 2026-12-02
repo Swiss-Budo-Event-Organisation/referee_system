@@ -167,6 +167,9 @@ jobs:
         # layers cached in the GitHub Actions cache, and loads them into
         # Docker under the names compose uses. The other Django services
         # share the django image.
+        # Pull requests from forks may only read the cache: their token
+        # can't write it, so a failed write is ignored instead of failing
+        # the build.
         uses: docker/bake-action@v7
         with:
           source: .
@@ -175,9 +178,9 @@ jobs:
           load: true
           set: |
             django.cache-from=type=gha,scope=production-django
-            django.cache-to=type=gha,scope=production-django,mode=max
+            django.cache-to=type=gha,scope=production-django,mode=max,ignore-error=true
             caddy.cache-from=type=gha,scope=production-caddy
-            caddy.cache-to=type=gha,scope=production-caddy,mode=max
+            caddy.cache-to=type=gha,scope=production-caddy,mode=max,ignore-error=true
       - name: Start the production stack
         run: docker compose up -d --no-build
       - name: Smoke test

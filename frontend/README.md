@@ -27,7 +27,7 @@ Run them in `frontend/`, or in the container with `docker compose exec app-front
 | `npm run build`        | Type-checks and builds into `dist/`                  |
 | `npm run preview`      | Serves the build from `dist/` on port 8080           |
 
-The app reads the API address from `VITE_API_URL`. The Docker setup sets it to `http://localhost:8000`.
+The app reads the API address from `VITE_API_URL` when it is built. The Docker setup sets it to `http://localhost:8000`. In production it is empty, so the app calls the API on its own domain, or `https://` plus `API_DOMAIN` from `.env.prod` when the backend has a domain of its own.
 
 ## Structure of `src/`
 
