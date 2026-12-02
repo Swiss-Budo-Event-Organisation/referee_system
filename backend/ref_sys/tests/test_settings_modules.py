@@ -153,7 +153,7 @@ class TestProductionSettings(SimpleTestCase):
         self.assertEqual(
             result.stdout.strip().splitlines()[-1],
             "False referee.example.ch 2 "
-            "django.core.cache.backends.redis.RedisCache redis://redis:6379/1",
+            "django_valkey.cache.ValkeyCache valkey://valkey:6379/1",
         )
 
 

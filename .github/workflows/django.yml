@@ -213,7 +213,7 @@ jobs:
           expect 200 https://localhost/static/admin/css/base.css 'body'
 
           running=$(docker compose ps --status running --services)
-          for service in django celeryworker celerybeat caddy postgres redis; do
+          for service in django celeryworker celerybeat caddy postgres valkey; do
             if ! grep --quiet --line-regexp "$service" <<< "$running"; then
               echo "::error::$service is not running"
               exit 1
