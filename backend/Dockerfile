@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:python3.13-alpine
+FROM ghcr.io/astral-sh/uv:python3.14-alpine
 
 # The venv lives outside /app so the ./backend bind mount (and a host .venv
 # created on Windows) can't shadow or clobber it.

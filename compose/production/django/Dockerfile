@@ -1,6 +1,8 @@
 # Production image for Django, the Celery worker and beat.
 # Build context: ./backend
-FROM ghcr.io/astral-sh/uv:python3.15-alpine AS builder
+# Both stages use the same Python: the virtual environment of the builder
+# only works with the Python it was made with.
+FROM ghcr.io/astral-sh/uv:python3.14-alpine AS builder
 
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
@@ -31,7 +33,7 @@ RUN DJANGO_SETTINGS_MODULE=ref_sys.settings.production \
     /opt/venv/bin/python manage.py collectstatic --noinput
 
 
-FROM python:3.15-alpine
+FROM python:3.14-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
