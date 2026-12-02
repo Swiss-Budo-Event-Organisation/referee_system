@@ -1,0 +1,281 @@
+# SwissRef v0.2.0-alpha.1 – Deployment on a VPS
+
+This guide deploys release `v0.2.0-alpha.1` on one VPS with two domains: the frontend on `ref.example.org` and the backend (API, admin) on `api.example.org`. Replace both with the real domains. For the one-domain setup with the published images, see [Deployment in the README](../README.md#deployment).
+
+## Overview
+
+SwissRef runs as one Docker Compose stack on the VPS, built from the release tag `v0.2.0-alpha.1`. Caddy is the only public entry point and gets the HTTPS certificates for both domains automatically.
+
+> **Important:** with two domains, the frontend image must be **built on the server** (`--build`). The published `swissref-frontend` image is built for the one-domain setup and would call the API on `ref.example.org`, where it doesn't exist.
+
+| Domain | Serves | Everything else |
+| --- | --- | --- |
+| `ref.example.org` | The React app (frontend) | – |
+| `api.example.org` | `/api/*`, `/_allauth/*` (login API), `/static/*`, `/admin` (Django admin) | 404 |
+
+| Service | Role |
+| --- | --- |
+| `caddy` | Reverse proxy, HTTPS, serves the built frontend. Ports 80, 443/tcp, 443/udp |
+| `migrate` | Runs the database migrations once, then exits |
+| `django` | Backend (Gunicorn), only reachable through Caddy |
+| `celeryworker` | Background jobs, including sending most e-mail |
+| `celerybeat` | Scheduled jobs |
+| `postgres` | Database (PostgreSQL 19), volume `postgres_data` |
+| `valkey` | Job queue and cache, volume `valkey_data` |
+| `flower` | Optional Celery monitor, only with `--profile flower`, only on 127.0.0.1:5555 |
+
+## 1. Prerequisites
+
+The VPS needs a public IP, Docker with Compose v2 and git. The frontend is built on the server, so plan at least 2 GB RAM (or add swap).
+
+- Linux VPS (e.g. Debian 13 or Ubuntu 24.04), SSH access with sudo
+- Docker Engine and the Compose plugin, from [docs.docker.com/engine/install](https://docs.docker.com/engine/install/). Check: `docker compose version`
+- git: `sudo apt install git`
+- Firewall (provider firewall and `ufw`, if used), inbound: **80/tcp**, **443/tcp**, **443/udp** (HTTP/3), plus SSH. Nothing else needs to be open: Postgres, Valkey and Django are only on the internal Docker network.
+- Outbound: the SMTP port of the mail provider (**587** or **465**). Some VPS providers block outgoing mail ports on new accounts; ask them to unblock it if the mail test in step 7 times out.
+
+## 2. DNS records
+
+Both domains point at the same VPS. Set them up **before** the first start: Caddy requests the certificates right away and fails (and may hit Let's Encrypt's rate limits on retries) if the names don't resolve yet.
+
+| Name | Type | Value | Needed |
+| --- | --- | --- | --- |
+| `ref.example.org` | A | IPv4 of the VPS | Yes |
+| `api.example.org` | A | IPv4 of the VPS | Yes |
+| `ref.example.org` | AAAA | IPv6 of the VPS | Only if the VPS has working IPv6 and 80/443 are open on it |
+| `api.example.org` | AAAA | IPv6 of the VPS | Same as above |
+| `example.org` | CAA | `0 issue "letsencrypt.org"` and `0 issue "zerossl.com"` | Optional; only if you use CAA. Caddy falls back to ZeroSSL |
+
+A TTL of 300 s makes later changes quick. Check from your own machine before starting:
+
+```sh
+dig +short A ref.example.org
+dig +short A api.example.org
+```
+
+Both must print the VPS's IP. A wrong or stale AAAA record breaks certificate issuance even when the A record is right.
+
+**Records for the sender domain of the e-mail** (the domain in `DEFAULT_FROM_EMAIL`, see step 5). Without them, invitations and password resets often land in spam or are rejected. The mail provider gives the exact values:
+
+| Name | Type | Value (example) |
+| --- | --- | --- |
+| `example.org` | TXT (SPF) | `v=spf1 include:<provider's SPF domain> ~all`; merge with an existing SPF record, there may be only one |
+| `<selector>._domainkey.example.org` | TXT or CNAME (DKIM) | Key or target from the mail provider |
+| `_dmarc.example.org` | TXT (DMARC) | `v=DMARC1; p=none; rua=mailto:dmarc@example.org` (tighten to `p=quarantine` later) |
+
+No MX record is needed for sending; it only matters if replies to the sender address should be received.
+
+## 3. Get the release
+
+Clone exactly the release tag into `/opt/swissref` and create the settings file from the template.
+
+```sh
+sudo git clone --branch v0.2.0-alpha.1 --depth 1 \
+  https://github.com/Swiss-Budo-Event-Organisation/referee_system.git /opt/swissref
+sudo chown -R $USER: /opt/swissref
+cd /opt/swissref
+cp .env.prod.example .env.prod
+chmod 600 .env.prod
+```
+
+All later commands run in `/opt/swissref`. Every Compose command needs `--env-file .env.prod -f docker-compose.production.yml`; without `--env-file`, Compose stops with an error. An alias saves typing:
+
+```sh
+echo "alias dcp='docker compose --env-file .env.prod -f docker-compose.production.yml'" >> ~/.bashrc
+source ~/.bashrc
+```
+
+The rest of this guide writes the full command; `dcp` works the same.
+
+## 4. Fill in .env.prod
+
+Every value below must be set; Django refuses to start (`ImproperlyConfigured: X must be set in .env.prod`) if one is missing. Generate the secrets first, then edit the file with `nano .env.prod`.
+
+**Generate the secrets** (a throwaway Python container, so nothing needs to be installed):
+
+```sh
+# SECRET_KEY, ALTCHA_HMAC_KEY, POSTGRES_PASSWORD: run once per value
+docker run --rm python:3.14-slim python -c "import secrets; print(secrets.token_urlsafe(50))"
+
+# MFA_ENCRYPTION_KEYS
+docker run --rm python:3.14-slim sh -c "pip install -q cryptography && python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'"
+
+# JWT_PRIVATE_KEY: RSA key on one line, line breaks written as \n
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 | awk 'NF {printf "%s\\n", $0}'; echo
+```
+
+**The file** (replace every `<…>`; keep the lines on one line each, no quotes needed):
+
+```sh
+SWISSREF_VERSION=0.2.0-alpha.1
+
+# Leave CADDYFILE unset: the Caddyfile is mounted from its place in the clone.
+
+DOMAIN=ref.example.org
+API_DOMAIN=api.example.org
+
+# Optional: only these addresses may open https://api.example.org/admin (others get 403).
+# ADMIN_ALLOWED_IPS=203.0.113.7 192.0.2.0/24
+
+SECRET_KEY=<token_urlsafe output>
+JWT_PRIVATE_KEY=<the one line printed by the openssl command, with its \n>
+MFA_ENCRYPTION_KEYS=<Fernet key>
+ALTCHA_HMAC_KEY=<token_urlsafe output>
+
+POSTGRES_DB=swissref
+POSTGRES_USER=swissref
+POSTGRES_PASSWORD=<token_urlsafe output>
+
+EMAIL=smtp+tls://<user>:<url-encoded password>@<smtp host>:587
+DEFAULT_FROM_EMAIL=SwissRef <noreply@example.org>
+
+FLOWER_BASIC_AUTH=admin:<password>
+```
+
+What follows from these values without further settings:
+
+- Django accepts requests for both domains and allows cross-origin API calls only from `https://ref.example.org`.
+- Links in e-mails point to `https://ref.example.org`.
+- Passkeys are bound to `ref.example.org` (`WEBAUTHN_RP_ID`). Don't change it later: that invalidates every registered passkey.
+- The frontend is built to call `https://api.example.org`.
+
+Rules for the values:
+
+- **Avoid `$`** in passwords and secrets (Compose and Django both treat it as a variable reference). The generators above never produce one.
+- `POSTGRES_PASSWORD` only takes effect when the database volume is first created. Changing it later needs `ALTER USER` in Postgres too.
+- **Back up `.env.prod` securely** (password manager or vault). Losing `MFA_ENCRYPTION_KEYS` makes every authenticator app and recovery code unusable; changing `JWT_PRIVATE_KEY` logs everyone out.
+
+## 5. SMTP settings
+
+SwissRef needs an SMTP account that may send as the address in `DEFAULT_FROM_EMAIL`. Registration confirmation, account approval, invitations, password resets, e-mail changes and the notices about pending accounts all go out this way, sent by the `django` and `celeryworker` containers. Without working mail, nobody can register or reset a password.
+
+| Setting | Value |
+| --- | --- |
+| `EMAIL`, port 587 (STARTTLS, most providers) | `smtp+tls://<user>:<password>@<host>:587` |
+| `EMAIL`, port 465 (implicit TLS) | `smtp+ssl://<user>:<password>@<host>:465` |
+| `DEFAULT_FROM_EMAIL` | `SwissRef <noreply@example.org>`: display name and an address the SMTP account may send from |
+
+Everything goes into the one `EMAIL` URL, so **URL-encode special characters** in the user name and password:
+
+| Character | Write |
+| --- | --- |
+| `@` | `%40` |
+| `:` | `%3A` |
+| `/` | `%2F` |
+| `#` | `%23` |
+| `?` | `%3F` |
+| `%` | `%25` |
+| space | `%20` |
+
+A user name that is an e-mail address becomes e.g. `noreply%40example.org`. Example: `smtp+tls://noreply%40example.org:p%40ss%3Aword@mail.example.org:587`.
+
+Ask the mail provider for: SMTP host, port and TLS mode, user name and password (often an app password), and the SPF/DKIM values for step 2. Prefer a provider built for application mail (e.g. the organisation's mail host or a transactional service) over a personal mailbox, which may limit daily sends.
+
+## 6. Build and start
+
+One command builds both images from the tag and starts the stack. The first build takes several minutes.
+
+```sh
+cd /opt/swissref
+docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
+```
+
+`--build` is what bakes `https://api.example.org` into the frontend. Never use `pull` for this setup: it replaces the local frontend image with the published one-domain image.
+
+The start order is automatic: Postgres and Valkey → `migrate` (runs the migrations, exits) → `django`, `celeryworker`, `celerybeat` → `caddy` once Django is healthy. Check it:
+
+```sh
+docker compose --env-file .env.prod -f docker-compose.production.yml ps -a
+```
+
+Expected: `migrate` *Exited (0)*, `django` *Up (healthy)*, all others *Up*. Then watch Caddy get the certificates:
+
+```sh
+docker compose --env-file .env.prod -f docker-compose.production.yml logs -f caddy
+```
+
+Look for `certificate obtained successfully` for both `ref.example.org` and `api.example.org` (Ctrl+C to stop following). If `caddy` isn't starting, `django` isn't healthy yet: see `logs django migrate`.
+
+## 7. First administrator and mail test
+
+Create the first administrator, then send a test e-mail to an address you can read.
+
+```sh
+docker compose --env-file .env.prod -f docker-compose.production.yml exec django python manage.py createsuperuser
+docker compose --env-file .env.prod -f docker-compose.production.yml exec django python manage.py sendtestemail you@example.org
+```
+
+The test mail must arrive, and not in spam. If the command hangs or fails, see Troubleshooting. The administrator logs in to the admin at `https://api.example.org/admin/`.
+
+## 8. Smoke test
+
+Tick these off before handing the system over.
+
+- [ ] `https://ref.example.org` shows the app with a valid certificate; the footer shows version 0.2.0-alpha.1
+- [ ] `http://ref.example.org` redirects to HTTPS
+- [ ] `https://api.example.org/admin/` opens the admin login, and the administrator can log in (or 403 from addresses outside `ADMIN_ALLOWED_IPS`, if set)
+- [ ] `https://api.example.org/` and `https://ref.example.org/api/` both answer 404 (expected: each domain serves only its own part)
+- [ ] In the browser's developer tools (Network tab) on `ref.example.org`, the API requests go to `api.example.org` and the console shows no CORS errors
+- [ ] Registering a test account sends the confirmation e-mail, and its link opens `https://ref.example.org`
+- [ ] Password reset of the test account sends an e-mail that works
+
+## 9. After it works
+
+**HSTS.** Django starts with a 60-second HSTS header, so a mistake with HTTPS is quickly undone. Once everything in step 8 works, add this line to `.env.prod` and apply it with `up -d` (no `--build` needed):
+
+```sh
+SECURE_HSTS_SECONDS=31536000
+```
+
+**Backups.** Back up the database daily, e.g. from cron, and copy the files off the server. Keep `.env.prod` in a safe place too (step 4).
+
+```sh
+cd /opt/swissref
+docker compose --env-file .env.prod -f docker-compose.production.yml exec -T postgres \
+  pg_dump -U swissref -d swissref | gzip > /var/backups/swissref-$(date +%F).sql.gz
+```
+
+Use the `POSTGRES_USER` and `POSTGRES_DB` values from `.env.prod`. The `caddy_data` volume (certificates) needn't be backed up: Caddy gets new ones on its own.
+
+**Flower (optional).** Shows the Celery jobs, only reachable from the server itself:
+
+```sh
+docker compose --env-file .env.prod -f docker-compose.production.yml --profile flower up -d flower
+# on your own machine:
+ssh -L 5555:127.0.0.1:5555 <user>@<vps>
+```
+
+Then open `http://localhost:5555` and log in with `FLOWER_BASIC_AUTH`.
+
+## 10. Updates
+
+Check out the new tag, set the version, and rebuild. The migrations run on their own before the app starts. Read the release notes first and take a database backup.
+
+```sh
+cd /opt/swissref
+git fetch --depth 1 origin tag vX.Y.Z
+git checkout vX.Y.Z
+# compare .env.prod with the new .env.prod.example for new settings
+nano .env.prod   # SWISSREF_VERSION=X.Y.Z
+docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
+```
+
+A change of `API_DOMAIN` or `DOMAIN` also needs `up -d --build`, since the frontend has the API address built in.
+
+## Troubleshooting
+
+Most problems show in the logs: `docker compose --env-file .env.prod -f docker-compose.production.yml logs <service>` (`caddy`, `django`, `migrate`, `celeryworker`).
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Compose stops with `set SWISSREF_VERSION in .env.prod` or `run docker compose with --env-file` | `--env-file .env.prod` missing | Add it (or use the `dcp` alias) |
+| `django` keeps restarting, log shows `ImproperlyConfigured: X must be set in .env.prod` | That value is empty | Fill it in, run `up -d` |
+| `caddy` never starts | `django` isn't healthy (often a failed `migrate` or a wrong Postgres password) | `logs migrate django` |
+| Browser shows a certificate error; Caddy log shows ACME/challenge errors | DNS not pointing at the VPS (check AAAA too), or 80/443 blocked | Fix DNS or firewall, then `restart caddy` |
+| Django answers `Bad Request (400)` | Request for a host other than `DOMAIN`/`API_DOMAIN` | Check both values in `.env.prod` |
+| App loads, but login fails; Network tab shows requests to `ref.example.org/api/...` (404) | Frontend image built without `API_DOMAIN` (published image pulled, or no `--build`) | `up -d --build` |
+| CORS errors in the browser console | `DOMAIN` differs from the address in the browser (e.g. `www.`) | Open exactly `https://ref.example.org`, or fix `DOMAIN` |
+| `sendtestemail` hangs, then times out | Outgoing SMTP port blocked by the VPS provider, or wrong port/TLS mode | Ask the provider; try 587 with `smtp+tls://` or 465 with `smtp+ssl://` |
+| `sendtestemail` fails with an authentication error | Wrong credentials, or special characters not URL-encoded | Encode as in step 5 |
+| Mails arrive in spam | SPF, DKIM or DMARC missing for the sender domain | Records in step 2 |
+| `sendtestemail` works, but registration mails don't arrive | `celeryworker` not running | `ps`, then `logs celeryworker` |
