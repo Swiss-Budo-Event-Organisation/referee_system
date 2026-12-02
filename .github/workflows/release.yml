@@ -1,0 +1,58 @@
+name: Release
+
+# Builds the production images and publishes them on GitHub's registry
+# when a version tag such as v0.2.0-alpha.1 is pushed:
+#   ghcr.io/swiss-budo-event-organisation/swissref-backend:0.2.0-alpha.1
+#   ghcr.io/swiss-budo-event-organisation/swissref-frontend:0.2.0-alpha.1
+# The names come from docker-compose.production.yml, with SWISSREF_VERSION
+# set to the tag without the "v". The frontend image is built without
+# API_DOMAIN, for the one-domain setup.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    name: Publish production images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Settings for reading the compose file
+        # Bake reads docker-compose.production.yml, which needs these values
+        # and the env file to exist. None of them ends up in the images.
+        run: |
+          {
+            echo "SWISSREF_VERSION=${GITHUB_REF_NAME#v}"
+            echo "DOMAIN=localhost"
+            echo "POSTGRES_DB=unused"
+            echo "POSTGRES_USER=unused"
+            echo "POSTGRES_PASSWORD=unused"
+          } > .env.prod
+          cat .env.prod >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        # Same cache scopes as the production-images job of CI.
+        uses: docker/bake-action@v7
+        with:
+          source: .
+          files: docker-compose.production.yml
+          targets: django,caddy
+          push: true
+          set: |
+            *.labels.org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            *.labels.org.opencontainers.image.version=${{ env.SWISSREF_VERSION }}
+            *.labels.org.opencontainers.image.revision=${{ github.sha }}
+            *.labels.org.opencontainers.image.licenses=GPL-3.0-only
+            django.cache-from=type=gha,scope=production-django
+            django.cache-to=type=gha,scope=production-django,mode=max,ignore-error=true
+            caddy.cache-from=type=gha,scope=production-caddy
+            caddy.cache-to=type=gha,scope=production-caddy,mode=max,ignore-error=true
