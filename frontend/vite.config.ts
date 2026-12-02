@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import packageJson from "./package.json" with { type: "json" };
 
 // Node's process, without needing @types/node.
 const { env } = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process;
@@ -9,6 +10,10 @@ const usePolling = env.VITE_USE_POLLING === "true";
 export default defineConfig({
     base: "/",
     plugins: [react()],
+    // The version shown in the footer, from package.json.
+    define: {
+        __APP_VERSION__: JSON.stringify(packageJson.version),
+    },
     preview: {
         port: 8080,
         strictPort: true,
