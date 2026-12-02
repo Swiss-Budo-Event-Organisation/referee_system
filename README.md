@@ -1,5 +1,10 @@
 # SwissRef
 
+[![CI](https://github.com/Swiss-Budo-Event-Organisation/referee_system/actions/workflows/django.yml/badge.svg?branch=main)](https://github.com/Swiss-Budo-Event-Organisation/referee_system/actions/workflows/django.yml?query=branch%3Amain)
+[![Release](https://github.com/Swiss-Budo-Event-Organisation/referee_system/actions/workflows/release.yml/badge.svg)](https://github.com/Swiss-Budo-Event-Organisation/referee_system/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/Swiss-Budo-Event-Organisation/referee_system?include_prereleases&sort=semver)](https://github.com/Swiss-Budo-Event-Organisation/referee_system/releases)
+[![Docker images](https://img.shields.io/badge/ghcr.io-images-2496ED?logo=docker&logoColor=white)](https://github.com/orgs/Swiss-Budo-Event-Organisation/packages?repo_name=referee_system)
+
 > [!WARNING]
 > **Work in progress.** This project is under active development and not yet stable. Features, structure and setup can change at any time, including breaking changes, without prior notice.
 
@@ -60,22 +65,47 @@ The frontend has its own notes in [frontend/README.md](frontend/README.md).
 
 ## Deployment
 
-A separate production setup is included and serves the app over HTTPS.
+The production setup runs the published images from GitHub's registry and serves the app over HTTPS. The server needs Docker with Compose, but no clone of the repository:
 
-1. Copy the settings template and fill in every value:
+- `ghcr.io/swiss-budo-event-organisation/swissref-backend`: Django, the Celery worker and beat
+- `ghcr.io/swiss-budo-event-organisation/swissref-frontend`: Caddy with the built frontend
+
+Each [release](https://github.com/Swiss-Budo-Event-Organisation/referee_system/releases) publishes both with its version as the tag, such as `0.2.0-alpha.1`.
+
+1. Put these files from the release you deploy into one folder on the server:
+   - [`docker-compose.production.yml`](docker-compose.production.yml)
+   - [`.env.prod.example`](.env.prod.example), saved as `.env.prod`
+   - the Caddyfile for your setup (see below): [`Caddyfile.single`](compose/production/caddy/Caddyfile.single) or [`Caddyfile.split`](compose/production/caddy/Caddyfile.split)
+2. Fill in every value in `.env.prod`. It contains secrets and is never committed. `SWISSREF_VERSION` picks the images, and `CADDYFILE` is the path of the Caddyfile, such as `./Caddyfile.single`. Compose mounts it into the Caddy container; without it, Compose stops with an error.
+3. Get the images and start:
    ```sh
-   cp .env.prod.example .env.prod
-   ```
-   `.env.prod` contains secrets and is never committed.
-2. Build and start:
-   ```sh
-   docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
+   docker compose --env-file .env.prod -f docker-compose.production.yml pull
+   docker compose --env-file .env.prod -f docker-compose.production.yml up -d
    ```
    Pass `--env-file .env.prod -f docker-compose.production.yml` to every other `docker compose` command for production too, such as `logs`, `exec` or `down`. Without `--env-file`, Compose stops with an error.
+4. Create the first administrator:
+   ```sh
+   docker compose --env-file .env.prod -f docker-compose.production.yml exec django python manage.py createsuperuser
+   ```
+5. Check that e-mail works, since registration, invitations and password resets depend on it:
+   ```sh
+   docker compose --env-file .env.prod -f docker-compose.production.yml exec django python manage.py sendtestemail you@example.ch
+   ```
 
-By default the frontend and the backend share one domain (`DOMAIN`), with the API under `/api`. To serve the backend from a domain of its own, such as `api.example.ch` next to `example.ch`, set `API_DOMAIN` as well, point both domains at the server and rebuild with `--build`: the frontend is built with the API address. Caddy then serves only the frontend on `DOMAIN` and only the backend on `API_DOMAIN`.
+To update, set `SWISSREF_VERSION` to the new version and run `pull` and `up -d` again. The migrations run on their own before the app starts.
 
-The Django admin (`/admin`) has a section of its own in the [Caddyfile](compose/production/caddy/Caddyfile). To allow it only from some addresses, such as an office or a VPN, set `ADMIN_ALLOWED_IPS`; everyone else gets 403, while the API stays reachable.
+### One domain or two
+
+- **One domain**, the default: the frontend and the backend share `DOMAIN`, with the API under `/api`. Use `Caddyfile.single`. This works with the published images.
+- **Two domains**: the backend gets a domain of its own, such as `api.example.ch` next to `example.ch`. Set `API_DOMAIN`, point both domains at the server and use `Caddyfile.split`. Caddy then serves only the frontend on `DOMAIN` and only the backend on `API_DOMAIN`. The frontend is built with the API address, so the published frontend image doesn't work here: deploy from a clone and add `--build` to `up`, also after changing `API_DOMAIN`.
+
+Nothing checks that the Caddyfile matches `API_DOMAIN`, so pick the one that fits.
+
+The Django admin (`/admin`) has a section of its own in both Caddyfiles. To allow it only from some addresses, such as an office or a VPN, set `ADMIN_ALLOWED_IPS`; everyone else gets 403, while the API stays reachable.
+
+### Building the images yourself
+
+From a clone, `up -d --build` builds both images instead of pulling them, still under the names of `SWISSREF_VERSION`. Point `CADDYFILE` at the template in `compose/production/caddy/`.
 
 The comments in `.env.prod.example` and `docker-compose.production.yml` give the details.
 

@@ -1,6 +1,9 @@
 # Production stack. All settings are read from .env.prod, which has to be
 # passed with --env-file to every command:
-#   docker compose --env-file .env.prod -f docker-compose.production.yml up -d --build
+#   docker compose --env-file .env.prod -f docker-compose.production.yml pull
+#   docker compose --env-file .env.prod -f docker-compose.production.yml up -d
+# The images are the published ones of SWISSREF_VERSION; --build builds them
+# from a clone instead.
 # The Django containers get the whole file. Postgres and Caddy only get the
 # variables they need, so they never see SECRET_KEY, JWT_PRIVATE_KEY or the
 # SMTP password.
@@ -10,7 +13,7 @@ x-django: &django
   build:
     context: ./backend
     dockerfile: ../compose/production/django/Dockerfile
-  image: referee-system-production-django
+  image: ghcr.io/swiss-budo-event-organisation/swissref-backend:${SWISSREF_VERSION?set SWISSREF_VERSION in .env.prod}
   restart: unless-stopped
   env_file: .env.prod
   environment:
@@ -110,26 +113,33 @@ services:
     build:
       context: ./frontend
       dockerfile: ../compose/production/caddy/Dockerfile
-      additional_contexts:
-        caddy: ./compose/production/caddy
       args:
         # With API_DOMAIN, the frontend calls the API there instead of on
-        # its own domain.
+        # its own domain. The published image is built without it, so a
+        # separate API domain needs --build.
         VITE_API_URL: ${API_DOMAIN:+https://${API_DOMAIN}}
-    image: referee-system-production-caddy
+    image: ghcr.io/swiss-budo-event-organisation/swissref-frontend:${SWISSREF_VERSION?set SWISSREF_VERSION in .env.prod}
     restart: unless-stopped
     environment:
       # The only variables the Caddyfile reads.
       DOMAIN: ${DOMAIN?run docker compose with --env-file .env.prod}
       API_DOMAIN: ${API_DOMAIN:-}
-      # Picks the sites in the Caddyfile: one domain, or two with API_DOMAIN.
-      CADDY_SITES: ${API_DOMAIN:+-split}
       ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
+      # Caddyfile.single or Caddyfile.split from compose/production/caddy,
+      # whichever matches API_DOMAIN; nothing checks that they match. The
+      # path is relative to this file. Without the file, compose stops
+      # instead of mounting an empty directory.
+      - type: bind
+        source: ${CADDYFILE:-./Caddyfile}
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

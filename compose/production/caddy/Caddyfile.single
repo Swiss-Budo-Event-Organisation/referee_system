@@ -1,10 +1,10 @@
-# DOMAIN, API_DOMAIN and ADMIN_ALLOWED_IPS come from .env.prod (see
-# docker-compose.production.yml). Caddy gets and renews the HTTPS
-# certificates automatically and redirects HTTP to HTTPS.
+# Caddyfile for one domain: the frontend and the backend both on DOMAIN,
+# with the API under /api. Use it when API_DOMAIN is not set in .env.prod.
 #
-# The sections below are put together into sites at the end of the file:
-# one site on DOMAIN, or with API_DOMAIN two sites, the frontend on DOMAIN
-# and only the backend on API_DOMAIN.
+# docker-compose.production.yml mounts this file into the caddy container
+# (CADDYFILE in .env.prod). DOMAIN and ADMIN_ALLOWED_IPS come from
+# .env.prod. Caddy gets and renews the HTTPS certificate automatically and
+# redirects HTTP to HTTPS.
 
 # "?" only sets a header when the response has none yet, so Django's own
 # headers win for the backend.
@@ -50,33 +50,9 @@
 	}
 }
 
-# Sites with API_DOMAIN empty: everything on DOMAIN.
-(sites) {
-	{$DOMAIN} {
-		import headers
-		import api
-		import admin
-		import frontend
-	}
+{$DOMAIN} {
+	import headers
+	import api
+	import admin
+	import frontend
 }
-
-# Sites with API_DOMAIN set: the backend has a domain of its own, which
-# answers everything except the backend paths with 404.
-(sites-split) {
-	{$DOMAIN} {
-		import headers
-		import frontend
-	}
-
-	{$API_DOMAIN} {
-		import headers
-		import api
-		import admin
-		handle {
-			respond 404
-		}
-	}
-}
-
-# CADDY_SITES is "-split" when API_DOMAIN is set, otherwise empty.
-import sites{$CADDY_SITES}
