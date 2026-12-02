@@ -33,7 +33,7 @@ updates:
         update-types: [minor, patch]
 
   # Images of the services in docker-compose.yml and
-  # docker-compose.production.yml (Postgres, Redis).
+  # docker-compose.production.yml (Postgres, Valkey).
   - package-ecosystem: docker-compose
     directory: /
     schedule:

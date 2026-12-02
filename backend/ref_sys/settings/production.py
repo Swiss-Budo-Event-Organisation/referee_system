@@ -71,8 +71,11 @@ DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 # replayed on another worker.
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": env.str("CACHE_URL", default="redis://redis:6379/1"),
+        "BACKEND": "django_valkey.cache.ValkeyCache",
+        "LOCATION": env.str("CACHE_URL", default="valkey://valkey:6379/1"),
+        "OPTIONS": {
+            "COMPRESSOR": "django_valkey.compressors.gzip.GzipCompressor",
+        },
     }
 }
 

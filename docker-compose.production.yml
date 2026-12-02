@@ -14,11 +14,12 @@ x-django: &django
   restart: unless-stopped
   env_file: .env.prod
   environment:
-    CELERY_BROKER_URL: redis://redis:6379/0
+    # Valkey speaks the Redis protocol; kombu has no valkey:// transport.
+    CELERY_BROKER_URL: redis://valkey:6379/0
   depends_on: &django-depends-on
     postgres:
       condition: service_healthy
-    redis:
+    valkey:
       condition: service_healthy
 
 services:
@@ -92,17 +93,18 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
 
-  redis:
-    image: redis:8-alpine
+  valkey:
+    image: valkey/valkey:9.2.1-alpine
     restart: unless-stopped
     healthcheck:
-      # redis-cli exits with 0 even for an error reply such as LOADING.
-      test: ["CMD-SHELL", "[ \"$$(redis-cli ping)\" = PONG ]"]
+      # valkey-cli exits with 0 even for an error reply such as LOADING.
+      test: ["CMD-SHELL", "[ \"$$(valkey-cli ping)\" = PONG ]"]
       interval: 5s
       timeout: 3s
       retries: 10
     volumes:
-      - redis_data:/data
+      # Only the Celery queue and the cache live here; task results are in Postgres.
+      - valkey_data:/data
 
   caddy:
     build:
@@ -128,6 +130,6 @@ services:
 
 volumes:
   postgres_data:
-  redis_data:
+  valkey_data:
   caddy_data:
   caddy_config:

@@ -252,7 +252,7 @@ vars().update(EMAIL_CONFIG)
 
 # Celery
 # ------------------------------------------------------------------------------
-CELERY_BROKER_URL = env.str("CELERY_BROKER_URL", default="redis://redis:6379/0")
+CELERY_BROKER_URL = env.str("CELERY_BROKER_URL", default="redis://valkey:6379/0")
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_RESULT_EXTENDED = True
 CELERY_TIMEZONE = "Europe/Zurich"

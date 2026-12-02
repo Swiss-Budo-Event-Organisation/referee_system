@@ -15,7 +15,8 @@ x-backend: &backend
     DJANGO_SETTINGS_MODULE: ref_sys.settings.local
     # Environment variables take precedence over backend/.env
     DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
-    CELERY_BROKER_URL: redis://redis:6379/0
+    # Valkey speaks the Redis protocol; kombu has no valkey:// transport.
+    CELERY_BROKER_URL: redis://valkey:6379/0
     USE_DOCKER: "yes"
 
 services:
@@ -28,7 +29,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
     healthcheck:
       # Healthy once migrations have run and runserver is listening.
@@ -84,20 +85,20 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
 
-  redis:
-    image: redis:8-alpine
-    container_name: redis-container
+  valkey:
+    image: valkey/valkey:9.2.1-alpine
+    container_name: cache-container
     restart: unless-stopped
     ports:
       - "127.0.0.1:6379:6379"
     healthcheck:
-      # redis-cli exits with 0 even for an error reply such as LOADING.
-      test: ["CMD-SHELL", "[ \"$$(redis-cli ping)\" = PONG ]"]
+      # valkey-cli exits with 0 even for an error reply such as LOADING.
+      test: ["CMD-SHELL", "[ \"$$(valkey-cli ping)\" = PONG ]"]
       interval: 5s
       timeout: 3s
       retries: 10
     volumes:
-      - redis_data:/data
+      - cache_data:/data
 
   celery:
     <<: *backend
@@ -106,7 +107,7 @@ services:
     depends_on:
       app-backend:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
 
   beat:
@@ -116,7 +117,7 @@ services:
     depends_on:
       app-backend:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
 
   flower:
@@ -128,9 +129,9 @@ services:
     depends_on:
       app-backend:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
 
 volumes:
   postgres_data:
-  redis_data:
+  cache_data:
