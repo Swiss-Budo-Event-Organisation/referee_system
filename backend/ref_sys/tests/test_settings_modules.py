@@ -79,7 +79,7 @@ PRINT_SETTINGS = (
     "print(s.DEBUG, s.EMAIL_BACKEND, s.EMAIL_HOST, s.EMAIL_PORT, s.EMAIL_USE_TLS, "
     "s.EMAIL_HOST_USER, s.EMAIL_HOST_PASSWORD, s.ALLOWED_HOSTS, "
     "s.CSRF_TRUSTED_ORIGINS, s.CORS_ALLOW_ALL_ORIGINS, "
-    "'debug_toolbar' in s.INSTALLED_APPS)"
+    "'debug_toolbar' in s.INSTALLED_APPS, 'silk' in s.INSTALLED_APPS)"
 )
 
 
@@ -99,7 +99,7 @@ class TestProductionSettings(SimpleTestCase):
             result.stdout.strip().splitlines()[-1],
             "False django.core.mail.backends.smtp.EmailBackend smtp.example.ch "
             "587 True mailer pa@ss ['referee.example.ch'] "
-            "['https://referee.example.ch'] False False",
+            "['https://referee.example.ch'] False False False",
         )
 
     def test_api_on_a_domain_of_its_own(self):
@@ -211,7 +211,7 @@ class TestLocalSettings(SimpleTestCase):
         for code in ("E001", "E003", "E004", "E005", "E006", "W001"):
             self.assertIn(f"accounts.{code}", result.stderr)
 
-    def test_debug_toolbar_and_console_mail(self):
+    def test_debug_tools_and_console_mail(self):
         result = run_manage(
             "shell",
             "-c",
@@ -225,4 +225,4 @@ class TestLocalSettings(SimpleTestCase):
             output.startswith("True django.core.mail.backends.console.EmailBackend"),
             result.stdout,
         )
-        self.assertTrue(output.endswith("True True"), result.stdout)
+        self.assertTrue(output.endswith("True True True"), result.stdout)
