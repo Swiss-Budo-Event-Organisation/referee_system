@@ -27,8 +27,11 @@ class AccountAdapter(DefaultAccountAdapter):
     def send_mail(self, template_prefix, email, context):
         """
         allauth's e-mails to a user, such as a password reset, are written
-        in their language, or else in the language of the request.
+        in their language, or else in the language of the request. Where an
+        HTML template exists, allauth adds it as an alternative; it needs
+        frontend_url for the logo header (helper/templates/email/base.html).
         """
+        context = {**context, "frontend_url": settings.FRONTEND_URL}
         with translation.override(user_language(context.get("user"), get_language())):
             super().send_mail(template_prefix, email, context)
 

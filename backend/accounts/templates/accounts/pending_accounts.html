@@ -1,0 +1,7 @@
+{% extends "email/base.html" %}{% load i18n %}
+{% block content %}
+  <p>{% translate "Hello" %}</p>
+  <p>{% blocktranslate count count=count %}{{ count }} account is awaiting approval:{% plural %}{{ count }} accounts are awaiting approval:{% endblocktranslate %}</p>
+  {% include "email/link.html" %}
+  <p>{% translate "You get this e-mail because you subscribed to it. You can change this on the page above." %}</p>
+{% endblock %}
