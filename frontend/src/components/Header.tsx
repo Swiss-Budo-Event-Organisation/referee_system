@@ -2,6 +2,7 @@ import { ReactNode, useContext } from "react";
 import { Container, Nav, Navbar, NavDropdown } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
+import { BrandMark } from "./BrandMark";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import { UserContext } from "../layouts/UserContext";
@@ -186,8 +187,8 @@ export function Header() {
     return (
         <Navbar expand="lg" className="bg-body-tertiary border-bottom shadow-sm" fixed="top" collapseOnSelect>
             <Container>
-                <Navbar.Brand as={Link} to="/" className="fw-semibold">
-                    <i className="bi bi-person-badge me-2 text-primary" aria-hidden="true" />
+                <Navbar.Brand as={Link} to="/" className="d-inline-flex align-items-center fw-semibold">
+                    <BrandMark className="me-2" />
                     {t("app")}
                 </Navbar.Brand>
                 <Navbar.Toggle aria-controls="main-navbar" />

@@ -69,6 +69,24 @@ main {
     text-decoration: line-through;
 }
 
+/* The logo mark, see BrandMark.tsx. The blue is lighter in the dark theme, as in the logo. */
+.brand-mark {
+    width: $brand-mark-size;
+    height: $brand-mark-size;
+    flex-shrink: 0;
+}
+.brand-mark-ippon {
+    fill: $brand-red;
+}
+.brand-mark-waza-ari {
+    fill: $brand-blue;
+}
+@include color-mode(dark) {
+    .brand-mark-waza-ari {
+        fill: $brand-blue-dark;
+    }
+}
+
 /* Utilities for the tokens in _tokens.scss; see DESIGN.md. */
 .skip-link {
     z-index: $zindex-skip-link;
