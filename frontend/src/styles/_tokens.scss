@@ -10,9 +10,15 @@ $brand-blue-dark: #3d8fd9; // The blue of the logo on dark backgrounds.
 $brand-ink: #15191f;
 $brand-mark-size: 1.75rem; // The logo mark in the navigation bar.
 
-// Colour. Bootstrap derives $primary and $danger and their theme variables from these.
+// Accent: the red of the logo, for decoration only, never for errors. Lighter as text in the dark theme.
+$accent: $brand-red;
+$accent-text-dark: #e56960;
+
+// Colour. Bootstrap derives $primary and $danger and their theme variables from these. The red of
+// errors is a crimson, cooler than the accent so the two aren't confused, and with more contrast
+// than Bootstrap's #dc3545.
 $blue: $brand-blue;
-$red: $brand-red;
+$red: #d0304f;
 
 // Dark theme surfaces, in the ink of the logo: page, bars and footer, raised areas.
 $body-bg-dark: $brand-ink;

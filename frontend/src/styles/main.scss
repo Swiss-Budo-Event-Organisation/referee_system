@@ -87,6 +87,25 @@ main {
     }
 }
 
+/* The accent colour, for decoration only; see DESIGN.md. */
+:root {
+    --app-accent: #{$accent};
+    --app-accent-text: #{$accent};
+}
+@include color-mode(dark) {
+    --app-accent-text: #{$accent-text-dark};
+}
+.text-accent {
+    color: var(--app-accent-text);
+}
+.bg-accent {
+    background-color: var(--app-accent);
+    color: $white;
+}
+.border-accent {
+    border-color: var(--app-accent);
+}
+
 /* Utilities for the tokens in _tokens.scss; see DESIGN.md. */
 .skip-link {
     z-index: $zindex-skip-link;

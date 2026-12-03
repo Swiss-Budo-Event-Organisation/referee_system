@@ -14,7 +14,7 @@ The wordmark "**Swiss**Ref" is set in Inter Display Bold and Regular, the claim 
 
 | Name                | Hex       | Use                                                        |
 | ------------------- | --------- | ---------------------------------------------------------- |
-| Swiss red           | `#DA291C` | Vertical bar of the mark; `danger` in the app              |
+| Swiss red           | `#DA291C` | Vertical bar of the mark; accent in the app                |
 | Referee blue        | `#0A63AE` | Horizontal bars on light backgrounds; `primary` in the app |
 | Referee blue (dark) | `#3D8FD9` | Horizontal bars on dark backgrounds                        |
 | Ink                 | `#15191F` | Wordmark, dark backgrounds, favicon tile                   |
