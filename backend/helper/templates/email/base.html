@@ -1,0 +1,25 @@
+{% load i18n %}{% get_current_language as language %}<!DOCTYPE html>
+<html lang="{{ language|slice:':2' }}">
+  <body style="margin: 0; padding: 0; font-family: sans-serif; line-height: 1.4;">
+    {% comment %}
+      The layout of the HTML e-mails: the header of the logo, then the content,
+      at most 600 px wide. Tables, as e-mail programs need them. The header is
+      served by the frontend (frontend/public/email/), so the context needs
+      frontend_url (settings.FRONTEND_URL). E-mail programs don't show SVG.
+    {% endcomment %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px;">
+            <tr>
+              <td><img src="{{ frontend_url }}/email/swissref-header@2x.png" width="600" height="112" alt="SwissRef – Swiss Referees" style="display: block; border: 0; width: 100%; max-width: 600px; height: auto;"></td>
+            </tr>
+            <tr>
+              <td style="padding: 16px 24px;">{% block content %}{% endblock %}</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

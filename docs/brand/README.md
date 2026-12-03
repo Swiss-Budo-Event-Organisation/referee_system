@@ -39,11 +39,11 @@ The wordmark "**Swiss**Ref" is set in Inter Display Bold and Regular, the claim 
 
 ## E-mails
 
-Most e-mail programs don't show SVG, so e-mails use the PNGs the app serves from `/email/`:
+Most e-mail programs don't show SVG, so e-mails use the PNGs the frontend serves from `/email/`. The HTML e-mails extend [`email/base.html`](../../backend/helper/templates/email/base.html), which puts the header on top and builds its address from `settings.FRONTEND_URL`, like every link in the e-mails:
 
 ```html
 <img
-  src="https://DOMAIN/email/swissref-header@2x.png"
+  src="{{ frontend_url }}/email/swissref-header@2x.png"
   width="600"
   height="112"
   alt="SwissRef – Swiss Referees"
