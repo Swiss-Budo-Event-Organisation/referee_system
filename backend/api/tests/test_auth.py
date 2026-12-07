@@ -21,7 +21,7 @@ from rest_framework.test import APITestCase
 from accounts.adapter import fallback_key
 from api.tests.helpers import guard_fields
 from api.tests.helpers import login_data
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import make_user
 
 APP = "/_allauth/app/v1"
 

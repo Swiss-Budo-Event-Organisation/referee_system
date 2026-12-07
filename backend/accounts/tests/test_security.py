@@ -6,8 +6,8 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from accounts.tokens import make_password_token
-from api.tests.helpers import grant
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import grant
+from ref_sys.tests.factories import make_user
 
 NEW_PASSWORD = "an0ther-Pa55word"
 

@@ -13,8 +13,8 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from accounts.tasks import delete_expired_email_changes
-from api.tests.helpers import grant
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import grant
+from ref_sys.tests.factories import make_user
 
 
 class TestOwnEmailChange(APITestCase):

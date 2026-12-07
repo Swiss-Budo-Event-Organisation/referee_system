@@ -11,9 +11,9 @@ from rest_framework.test import APITestCase
 
 from accounts.tokens import make_password_token
 from accounts.users import free_username
-from api.tests.helpers import grant
 from api.tests.helpers import login_data
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import grant
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
 

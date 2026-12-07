@@ -11,7 +11,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import make_user
 
 
 class TestMiddleware(APITestCase):

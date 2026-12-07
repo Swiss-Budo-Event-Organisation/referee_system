@@ -13,9 +13,6 @@ from pywebpush import WebPushException
 from accounts.models import Account
 from accounts.tests.test_accounts import make_pending
 from accounts.tests.test_accounts import make_staff
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
@@ -24,6 +21,9 @@ from competition.models import InvitedReferee
 from push import notify
 from push.models import Notification
 from push.models import PushSubscription
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 
 Status = Application.Status
 Role = InvitedReferee.Role

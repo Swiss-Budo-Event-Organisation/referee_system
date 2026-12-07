@@ -4,9 +4,6 @@ from datetime import timedelta
 from django.test import TestCase
 from django.utils import timezone
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
@@ -14,6 +11,9 @@ from competition.models import Event
 from competition.models import InvitedReferee
 from competition.tasks import archive_past_events
 from competition.tasks import months_before
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 
 Status = Event.Status
 

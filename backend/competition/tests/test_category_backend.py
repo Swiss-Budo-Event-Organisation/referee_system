@@ -1,23 +1,16 @@
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.auth.models import Group
-from django.contrib.auth.models import User
 from django.test import TestCase
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition import permissions
 from competition.backends import has_event_perm
 from competition.backends import with_category_roles
 from competition.models import CompetitionCategory
 from competition.models import Event
-
-
-def member_of(username, *group_names, **kwargs):
-    user = make_user(username, **kwargs)
-    user.groups.add(*Group.objects.filter(name__in=group_names))
-    # A fresh instance, so no permissions are cached.
-    return User.objects.get(pk=user.pk)
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
+from ref_sys.tests.factories import member_of
 
 
 class TestCategoryPermissionBackend(TestCase):

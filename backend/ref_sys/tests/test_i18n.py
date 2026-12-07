@@ -18,11 +18,11 @@ from django.utils import translation
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.models import Application
 from helper.models import Address
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 from referee.models import Referee
 
 PLACEHOLDER = re.compile(r"%\(\w+\)[sdr]")

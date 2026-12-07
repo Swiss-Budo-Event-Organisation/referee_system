@@ -5,15 +5,15 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_location
-from api.tests.helpers import make_user
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
 from competition.models import CompetitionCategory
 from competition.models import InvitedReferee
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_location
+from ref_sys.tests.factories import make_user
 
 Status = Application.Status
 Role = InvitedReferee.Role

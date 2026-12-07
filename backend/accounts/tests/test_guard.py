@@ -18,8 +18,8 @@ from accounts.guard import FormProblem
 from accounts.guard import Purpose
 from api.tests.helpers import guard_fields
 from api.tests.helpers import login_data
-from api.tests.helpers import make_user
 from api.tests.helpers import solved_challenge
+from ref_sys.tests.factories import make_user
 
 LOGIN = "/_allauth/app/v1/auth/login"
 PASSWORD = "s3cret-Pa55word"

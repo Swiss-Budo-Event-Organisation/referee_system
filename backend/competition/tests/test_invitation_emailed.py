@@ -6,15 +6,15 @@ without e-mails, and the e-mail text to copy.
 from django.core import mail
 from django.test import TestCase
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.invitations import email_text
 from competition.invitations import invitation_email_text
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
 from competition.models import InvitedReferee
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 
 Role = InvitedReferee.Role
 Status = Application.Status
