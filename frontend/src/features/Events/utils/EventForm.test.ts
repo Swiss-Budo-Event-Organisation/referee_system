@@ -111,6 +111,35 @@ describe("validateEventForm", () => {
         expect(Object.keys(errors.newLocation).sort()).toEqual(["city", "name", "street"]);
         expect(errors.competitions[0].applicationClose).toEqual(["Registration must close before the start."]);
     });
+
+    it("requires the venue name, street and city of a new location, even when only blanks are entered", () => {
+        const form = filledForm();
+        form.locationMode = "new";
+        form.newLocation = { ...form.newLocation, name: " ", street: " ", city: " " };
+        expect(Object.keys(validateEventForm(form).newLocation).sort()).toEqual(["city", "name", "street"]);
+    });
+
+    it("leaves the house number, postal code and country of a new location optional", () => {
+        const form = filledForm();
+        form.locationMode = "new";
+        form.newLocation = {
+            ...form.newLocation,
+            name: "Hall",
+            street: "Main",
+            houseNumber: "",
+            areaCode: "",
+            city: "Bern",
+            country: "",
+        };
+        expect(validateEventForm(form).newLocation).toEqual({});
+        expect(buildEventPayload(form).new_location?.address).toEqual({
+            street: "Main",
+            house_number: "",
+            area_code: "",
+            city: "Bern",
+            country: "",
+        });
+    });
 });
 
 describe("buildEventPayload", () => {
