@@ -917,3 +917,68 @@ msgstr "Deine neue E-Mail-Adresse ist bestätigt und ersetzt die bisherige."
 
 msgid "You cannot remove your e-mail address, only replace it."
 msgstr "Du kannst deine E-Mail-Adresse nicht entfernen, nur ersetzen."
+
+msgid "Push notification about invitations"
+msgstr "Push-Benachrichtigung zu Aufgeboten"
+
+msgid "When an invitation to a competition is sent to the user."
+msgstr "Wenn der Person ein Aufgebot zu einem Wettkampf geschickt wird."
+
+msgid "Push notification about applications"
+msgstr "Push-Benachrichtigung zu Anmeldungen"
+
+msgid "When someone else changes the status of the user's application."
+msgstr "Wenn jemand anderes den Status einer Anmeldung der Person ändert."
+
+msgid "Push notification about accounts awaiting approval"
+msgstr "Push-Benachrichtigung zu Konten, die auf Freigabe warten"
+
+msgid "Only sent to those who may approve accounts."
+msgstr "Wird nur an Personen gesendet, die Konten freigeben dürfen."
+
+msgid "Push notifications"
+msgstr "Push-Benachrichtigungen"
+
+msgid "Endpoint"
+msgstr "Endpunkt"
+
+msgid "Public key"
+msgstr "Öffentlicher Schlüssel"
+
+msgid "Authentication secret"
+msgstr "Authentifizierungsgeheimnis"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Created"
+msgstr "Erstellt"
+
+msgid "Push subscription"
+msgstr "Push-Abonnement"
+
+msgid "Push subscriptions"
+msgstr "Push-Abonnemente"
+
+msgid "Push services are reached over https."
+msgstr "Push-Dienste werden über https erreicht."
+
+msgid "Push notifications are not available."
+msgstr "Push-Benachrichtigungen sind nicht verfügbar."
+
+msgid "New invitation"
+msgstr "Neues Aufgebot"
+
+msgid "You are invited to %(event)s on %(date)s."
+msgstr "Du bist für %(event)s am %(date)s aufgeboten."
+
+msgid "Application updated"
+msgstr "Anmeldung aktualisiert"
+
+msgid "%(event)s on %(date)s: %(status)s"
+msgstr "%(event)s am %(date)s: %(status)s"
+
+msgid "%(count)d account awaits approval."
+msgid_plural "%(count)d accounts await approval."
+msgstr[0] "%(count)d Konto wartet auf Freigabe."
+msgstr[1] "%(count)d Konten warten auf Freigabe."

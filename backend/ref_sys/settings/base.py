@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "referee",
     "competition",
     "helper",
+    "push",
     "rest_framework",
     "corsheaders",
     "allauth",
@@ -249,6 +250,15 @@ CORS_ALLOW_HEADERS = (*default_headers, "x-session-token")
 # env.email() returns EMAIL_BACKEND, EMAIL_HOST, ... which are set here.
 EMAIL_CONFIG = env.email("EMAIL", default="consolemail://")
 vars().update(EMAIL_CONFIG)
+
+# Push notifications (see push.notify)
+# ------------------------------------------------------------------------------
+# The key pair (VAPID) the push services know the server by, and a contact
+# for them (mailto: or https: URL). Push notifications are off while any of
+# them is empty. `manage.py vapid_keys` generates a key pair.
+VAPID_PUBLIC_KEY = env.str("VAPID_PUBLIC_KEY", default="")
+VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
+VAPID_SUBJECT = env.str("VAPID_SUBJECT", default="")
 
 # Celery
 # ------------------------------------------------------------------------------

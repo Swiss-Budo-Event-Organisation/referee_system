@@ -78,6 +78,7 @@ from helper.permissions import may_manage_addresses
 from helper.serializers import AddressSerializer
 from helper.serializers import LocationSerializer
 from helper.serializers import NewAddressSerializer
+from push import notify
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
@@ -120,6 +121,17 @@ def _keep_fixed_fields(serializer, instance, *fields):
         value = serializer.validated_data.get(field, getattr(instance, field))
         if value != getattr(instance, field):
             raise ValidationError({field: _("This field cannot be changed.")})
+
+
+def _save_and_notify(serializer, user):
+    """
+    Save the changed application and tell the referee by push notification
+    if its status changed (see push.notify.status_changed).
+    """
+    before = serializer.instance.status
+    application = serializer.save()
+    if application.status != before:
+        notify.status_changed(application, by=user)
 
 
 class DetailUserView(generics.RetrieveUpdateAPIView):
@@ -340,6 +352,9 @@ class EventApplicationDetailView(EventApplicationsView, generics.UpdateAPIView):
     def get_object(self):
         return get_object_or_404(self.get_queryset(), pk=self.kwargs["application"])
 
+    def perform_update(self, serializer):
+        _save_and_notify(serializer, self.request.user)
+
     def delete(self, request, *args, **kwargs):
         if not is_privileged(request.user):
             raise PermissionDenied(
@@ -553,7 +568,7 @@ class ManageApplicationView(generics.RetrieveUpdateAPIView):
 
     def perform_update(self, serializer):
         _keep_fixed_fields(serializer, serializer.instance, "user", "competition")
-        serializer.save()
+        _save_and_notify(serializer, self.request.user)
 
 
 class CancelOwnApplicationView(APIView):

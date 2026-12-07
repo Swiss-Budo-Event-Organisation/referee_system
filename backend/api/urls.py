@@ -53,6 +53,8 @@ from api.views import MarkCompetitionInvitationSentView
 from api.views import OwnApplicationInvitationView
 from api.views import OwnGradesView
 from api.views import SendCompetitionInvitationView
+from push.views import PushKeyView
+from push.views import PushSubscriptionView
 
 urlpatterns = [
     path("user/register/", RegisterView.as_view(), name="user-register"),
@@ -189,6 +191,12 @@ urlpatterns = [
         "applications/<int:pk>/manage/",
         ManageApplicationView.as_view(),
         name="application-manage",
+    ),
+    path("push/", PushKeyView.as_view(), name="push-key"),
+    path(
+        "push/subscriptions/",
+        PushSubscriptionView.as_view(),
+        name="push-subscriptions",
     ),
     path("address/", CreateAddressView.as_view(), name="address-create"),
     path("address/<int:pk>/", AddressView.as_view(), name="address-detail"),

@@ -925,3 +925,68 @@ msgstr "Votre nouvelle adresse e-mail est confirmée et remplace l'ancienne."
 
 msgid "You cannot remove your e-mail address, only replace it."
 msgstr "Vous ne pouvez pas supprimer votre adresse e-mail, seulement la remplacer."
+
+msgid "Push notification about invitations"
+msgstr "Notification push sur les convocations"
+
+msgid "When an invitation to a competition is sent to the user."
+msgstr "Lorsqu'une convocation à une compétition est envoyée à la personne."
+
+msgid "Push notification about applications"
+msgstr "Notification push sur les candidatures"
+
+msgid "When someone else changes the status of the user's application."
+msgstr "Lorsqu'une autre personne modifie le statut d'une de ses candidatures."
+
+msgid "Push notification about accounts awaiting approval"
+msgstr "Notification push sur les comptes en attente d'approbation"
+
+msgid "Only sent to those who may approve accounts."
+msgstr "Envoyée uniquement aux personnes pouvant approuver des comptes."
+
+msgid "Push notifications"
+msgstr "Notifications push"
+
+msgid "Endpoint"
+msgstr "Point de terminaison"
+
+msgid "Public key"
+msgstr "Clé publique"
+
+msgid "Authentication secret"
+msgstr "Secret d'authentification"
+
+msgid "Browser"
+msgstr "Navigateur"
+
+msgid "Created"
+msgstr "Créé"
+
+msgid "Push subscription"
+msgstr "Abonnement push"
+
+msgid "Push subscriptions"
+msgstr "Abonnements push"
+
+msgid "Push services are reached over https."
+msgstr "Les services push sont joints via https."
+
+msgid "Push notifications are not available."
+msgstr "Les notifications push ne sont pas disponibles."
+
+msgid "New invitation"
+msgstr "Nouvelle convocation"
+
+msgid "You are invited to %(event)s on %(date)s."
+msgstr "Vous êtes convoqué·e pour %(event)s le %(date)s."
+
+msgid "Application updated"
+msgstr "Candidature mise à jour"
+
+msgid "%(event)s on %(date)s: %(status)s"
+msgstr "%(event)s le %(date)s : %(status)s"
+
+msgid "%(count)d account awaits approval."
+msgid_plural "%(count)d accounts await approval."
+msgstr[0] "%(count)d compte attend une approbation."
+msgstr[1] "%(count)d comptes attendent une approbation."
