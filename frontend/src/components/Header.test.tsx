@@ -59,6 +59,16 @@ describe("Header", () => {
         expect(menu.getByRole("link", { name: "Past" })).toHaveAttribute("href", "/events/past");
         expect(menu.getByRole("link", { name: "New" })).toHaveAttribute("href", "/events/new");
         expect(menu.getByRole("link", { name: "Past" })).not.toHaveAttribute("aria-current");
+        expect(menu.queryByRole("link", { name: "Search" })).not.toBeInTheDocument();
+    });
+
+    it("offers the search before New to those who may delete events", async () => {
+        renderHeader(["competition.add_event", "competition.delete_event"], [], "/events");
+        await userEvent.setup().click(await screen.findByRole("button", { name: "Events" }));
+        const menu = within(document.getElementById("events-menu")!.nextElementSibling as HTMLElement);
+        const links = menu.getAllByRole("link").map((link) => link.textContent);
+        expect(links).toEqual(["Upcoming", "Past", "Search", "New"]);
+        expect(menu.getByRole("link", { name: "Search" })).toHaveAttribute("href", "/events/search");
     });
 
     it("marks only the most specific event page", async () => {

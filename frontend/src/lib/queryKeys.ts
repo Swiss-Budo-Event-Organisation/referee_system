@@ -4,6 +4,7 @@
  * invalidates eventApplications(1).
  */
 import type { HistoricSearchType } from "../features/Profile/utils/User";
+import type { EventSearchType } from "../features/Events/utils/EventSearch";
 import type { PastEventsFilterType, PastEventsTab } from "../features/Events/utils/PastEvents";
 
 export const queryKeys = {
@@ -31,6 +32,8 @@ export const queryKeys = {
     pastEvents: () => ["events", "past"] as const,
     pastEventsPage: (tab: PastEventsTab, search: string, filter: PastEventsFilterType) =>
         ["events", "past", tab, search, filter] as const,
+    eventSearch: () => ["events", "search"] as const,
+    eventSearchResults: (criteria: EventSearchType | null) => ["events", "search", criteria] as const,
     allEvents: () => ["event"] as const,
     event: (pk: number) => ["event", pk] as const,
     editableEvent: (pk: number) => ["event", pk, "edit"] as const,

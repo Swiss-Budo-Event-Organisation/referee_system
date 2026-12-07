@@ -917,3 +917,38 @@ msgstr "Deine neue E-Mail-Adresse ist bestätigt und ersetzt die bisherige."
 
 msgid "You cannot remove your e-mail address, only replace it."
 msgstr "Du kannst deine E-Mail-Adresse nicht entfernen, nur ersetzen."
+
+msgid "Deleted"
+msgstr "Gelöscht"
+
+msgid "Archived"
+msgstr "Archiviert"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Hidden"
+msgstr "Verborgen"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "You may not delete this event."
+msgstr "Du darfst diesen Anlass nicht löschen."
+
+msgid "Archive the selected events"
+msgstr "Ausgewählte Anlässe archivieren"
+
+msgid "Mark the selected events as deleted"
+msgstr "Ausgewählte Anlässe als gelöscht markieren"
+
+msgid "This event is archived and can't be changed. Set it to active first."
+msgstr ""
+"Dieser Anlass ist archiviert und kann nicht geändert werden. Setze ihn "
+"zuerst auf aktiv."
+
+msgid "You may not search the events."
+msgstr "Du darfst die Anlässe nicht durchsuchen."

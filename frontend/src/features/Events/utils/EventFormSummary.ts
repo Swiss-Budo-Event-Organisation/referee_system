@@ -8,6 +8,7 @@ const label = (key: string) => i18n.t(`events:${key}` as "events:form.name");
 const EVENT_FIELDS: Record<string, [string, string]> = {
     name: ["event-name", "form.name"],
     info: ["event-info", "day.info"],
+    status: ["event-status", "form.status"],
 };
 const LOCATION_FIELDS: Record<string, [string, string]> = {
     name: ["location-name", "form.venueName"],

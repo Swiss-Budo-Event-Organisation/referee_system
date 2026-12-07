@@ -71,6 +71,7 @@ def past_events() -> QuerySet[Event]:
     ).filter(open_attendance__gt=0)
     return (
         Event.objects.filter(start__lt=timezone.now())
+        .exclude(status=Event.Status.DELETED)
         .annotate(attendance_complete=~Exists(open_days))
         .select_related("location")
         .order_by("-start", "-pk")

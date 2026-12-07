@@ -84,6 +84,7 @@ export const responses: Record<string, unknown> = {
         name: "Swiss Open",
         info: "Annual tournament",
         location: 1,
+        status: 0,
         competitions: [competition],
     },
     "/api/events/1/grades/": [],

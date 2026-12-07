@@ -143,7 +143,22 @@ class InvitedRefereeAdmin(CompetitionScopedAdmin):
         )
 
 
-admin.site.register(Event)
+@admin.register(Event)
+class EventAdmin(admin.ModelAdmin):
+    list_display = ["name", "start", "location", "status"]
+    list_filter = ["status"]
+    search_fields = ["name"]
+    actions = ["archive", "mark_deleted"]
+
+    @admin.action(description=_("Archive the selected events"))
+    def archive(self, request, queryset):
+        queryset.update(status=Event.Status.ARCHIVED)
+
+    @admin.action(description=_("Mark the selected events as deleted"))
+    def mark_deleted(self, request, queryset):
+        queryset.update(status=Event.Status.DELETED)
+
+
 admin.site.register(CompetitionCategory)
 admin.site.register(Accommodation)
 
