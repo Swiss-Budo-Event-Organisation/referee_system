@@ -926,23 +926,29 @@ msgstr "Votre nouvelle adresse e-mail est confirmée et remplace l'ancienne."
 msgid "You cannot remove your e-mail address, only replace it."
 msgstr "Vous ne pouvez pas supprimer votre adresse e-mail, seulement la remplacer."
 
-msgid "Push notification about invitations"
-msgstr "Notification push sur les convocations"
+msgid "Notification"
+msgstr "Notification"
 
-msgid "When an invitation to a competition is sent to the user."
-msgstr "Lorsqu'une convocation à une compétition est envoyée à la personne."
+msgid "Notifications"
+msgstr "Notifications"
 
-msgid "Push notification about applications"
-msgstr "Notification push sur les candidatures"
+msgid "Key"
+msgstr "Clé"
 
-msgid "When someone else changes the status of the user's application."
-msgstr "Lorsqu'une autre personne modifie le statut d'une de ses candidatures."
+msgid "Permission"
+msgstr "Permission"
 
-msgid "Push notification about accounts awaiting approval"
-msgstr "Notification push sur les comptes en attente d'approbation"
+msgid "Only users with this permission (app_label.codename) may get it."
+msgstr ""
+"Seules les personnes ayant cette permission (app_label.codename) peuvent "
+"la recevoir."
 
-msgid "Only sent to those who may approve accounts."
-msgstr "Envoyée uniquement aux personnes pouvant approuver des comptes."
+msgid "Subscribers"
+msgstr "Abonné·e·s"
+
+#, python-format
+msgid "These notifications can't be chosen: %(keys)s."
+msgstr "Ces notifications ne peuvent pas être choisies : %(keys)s."
 
 msgid "Push notifications"
 msgstr "Notifications push"
@@ -990,3 +996,10 @@ msgid "%(count)d account awaits approval."
 msgid_plural "%(count)d accounts await approval."
 msgstr[0] "%(count)d compte attend une approbation."
 msgstr[1] "%(count)d comptes attendent une approbation."
+
+msgid "Attendance still open"
+msgstr "Présence pas encore confirmée"
+
+#, python-format
+msgid "Please confirm the attendance at %(event)s on %(date)s."
+msgstr "Veuillez confirmer la présence à %(event)s le %(date)s."

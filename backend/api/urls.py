@@ -53,6 +53,7 @@ from api.views import MarkCompetitionInvitationSentView
 from api.views import OwnApplicationInvitationView
 from api.views import OwnGradesView
 from api.views import SendCompetitionInvitationView
+from push.views import NotificationsView
 from push.views import PushKeyView
 from push.views import PushSubscriptionView
 
@@ -197,6 +198,11 @@ urlpatterns = [
         "push/subscriptions/",
         PushSubscriptionView.as_view(),
         name="push-subscriptions",
+    ),
+    path(
+        "push/notifications/",
+        NotificationsView.as_view(),
+        name="push-notifications",
     ),
     path("address/", CreateAddressView.as_view(), name="address-create"),
     path("address/<int:pk>/", AddressView.as_view(), name="address-detail"),

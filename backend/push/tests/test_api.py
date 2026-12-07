@@ -1,9 +1,11 @@
+from django.contrib.auth.models import Permission
 from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.tests.helpers import make_user
+from push.models import Notification
 from push.models import PushSubscription
 
 KEYS = {
@@ -109,17 +111,63 @@ class TestPushApi(APITestCase):
         self.assertEqual(list(PushSubscription.objects.all()), [other])
 
 
-class TestPreferences(APITestCase):
-    def test_saved_on_the_profile(self):
-        user = make_user("anna")
-        self.client.force_authenticate(user)
-        response = self.client.patch(
-            reverse("user", args=[user.pk]),
-            {"account": {"push_invitations": False}},
-            format="json",
+class TestNotifications(APITestCase):
+    def setUp(self):
+        self.user = make_user("anna")
+        self.client.force_authenticate(self.user)
+        self.url = reverse("push-notifications")
+
+    def keys(self, response, subscribed=None):
+        return [
+            item["key"]
+            for item in response.data
+            if subscribed is None or item["subscribed"] == subscribed
+        ]
+
+    def test_none_chosen_at_first(self):
+        response = self.client.get(self.url)
+        self.assertEqual(
+            self.keys(response), ["invitations", "applications", "attendance"]
+        )
+        self.assertEqual(self.keys(response, subscribed=True), [])
+        self.assertEqual(response.data[0]["name"], "Invitations")
+
+    def test_approvers_are_also_offered_pending_accounts(self):
+        self.user.user_permissions.add(
+            Permission.objects.get(codename="approve_account")
+        )
+        self.assertIn("pending_accounts", self.keys(self.client.get(self.url)))
+
+    def test_choose(self):
+        response = self.client.put(
+            self.url, {"subscribed": ["invitations", "attendance"]}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        user.account.refresh_from_db()
-        self.assertFalse(user.account.push_invitations)
-        self.assertTrue(user.account.push_applications)
-        self.assertFalse(response.data["account"]["push_invitations"])
+        self.assertEqual(
+            self.keys(response, subscribed=True), ["invitations", "attendance"]
+        )
+        self.assertEqual(
+            sorted(self.user.push_notifications.values_list("key", flat=True)),
+            ["attendance", "invitations"],
+        )
+
+        response = self.client.put(
+            self.url, {"subscribed": ["applications"]}, format="json"
+        )
+        self.assertEqual(self.keys(response, subscribed=True), ["applications"])
+        self.assertEqual(
+            list(Notification.objects.get(key="applications").subscribers.all()),
+            [self.user],
+        )
+
+    def test_only_the_offered_ones(self):
+        response = self.client.put(
+            self.url, {"subscribed": ["pending_accounts", "nonsense"]}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(self.user.push_notifications.exists())
+
+    def test_only_for_logged_in_users(self):
+        self.client.force_authenticate(None)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

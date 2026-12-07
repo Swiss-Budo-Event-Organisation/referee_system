@@ -5,8 +5,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from push.models import Notification
 from push.models import PushSubscription
 from push.notify import enabled
+from push.serializers import ChosenNotificationsSerializer
+from push.serializers import NotificationSerializer
 from push.serializers import PushSubscriptionSerializer
 
 
@@ -58,3 +61,54 @@ class PushSubscriptionView(APIView):
             user=request.user, endpoint=str(request.data.get("endpoint", ""))
         ).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class NotificationsView(APIView):
+    """
+    The kinds of push notification the user may choose and whether they
+    chose them (GET), or the keys of those they choose now (PUT); the others
+    are switched off. They apply to every device the user turned push
+    notifications on for.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def listing(self, user):
+        chosen = set(user.push_notifications.values_list("pk", flat=True))
+        return NotificationSerializer(
+            [
+                {
+                    "key": kind.key,
+                    "name": kind.name,
+                    "description": kind.description,
+                    "subscribed": kind.pk in chosen,
+                }
+                for kind in Notification.offered_to(user)
+            ],
+            many=True,
+        ).data
+
+    def get(self, request):
+        return Response(self.listing(request.user))
+
+    def put(self, request):
+        serializer = ChosenNotificationsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        keys = set(serializer.validated_data["subscribed"])
+        offered = {kind.key: kind for kind in Notification.offered_to(request.user)}
+        unknown = sorted(keys - offered.keys())
+        if unknown:
+            return Response(
+                {
+                    "subscribed": [
+                        _("These notifications can't be chosen: %(keys)s.")
+                        % {"keys": ", ".join(unknown)}
+                    ]
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        request.user.push_notifications.remove(
+            *[kind for key, kind in offered.items() if key not in keys]
+        )
+        request.user.push_notifications.add(*[offered[key] for key in keys])
+        return Response(self.listing(request.user))

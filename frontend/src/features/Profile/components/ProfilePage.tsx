@@ -1,7 +1,7 @@
 import type { RefereeProfileType } from "../utils/User";
 import { useState } from "react";
 import { Alert, Button, Stack } from "react-bootstrap";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../i18n";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -17,6 +17,7 @@ import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
 import PushDevice from "./PushDevice";
+import { getPushNotifications, PushNotificationKind, savePushNotifications } from "../../../lib/push";
 import { notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
 import { FieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
@@ -82,14 +83,17 @@ const NOTIFICATIONS = (): SectionField[] => [
     },
 ];
 
-/** The push notifications the user chooses; only approvers get those about accounts. */
-const PUSH = (approver: boolean): SectionField[] => [
-    { name: "push_invitations", label: i18n.t("user:push.invitations"), type: "switch" },
-    { name: "push_applications", label: i18n.t("user:push.applications"), type: "switch" },
-    ...(approver
-        ? [{ name: "push_pending_accounts", label: i18n.t("user:push.pendingAccounts"), type: "switch" as const }]
-        : []),
-];
+/**
+ * A switch for each kind of push notification the user may choose. The
+ * kinds come from the server, so a new one shows up without a change here;
+ * its English name is the label until the interface has its own.
+ */
+const PUSH = (kinds: PushNotificationKind[]): SectionField[] =>
+    kinds.map((kind) => ({
+        name: kind.key,
+        label: i18n.t(`user:push.kinds.${kind.key}` as "user:push.kinds.invitations", { defaultValue: kind.name }),
+        type: "switch",
+    }));
 
 /** The address is optional, but once begun it needs a street and a city. */
 function validateAddress(values: SectionValues): FieldErrors {
@@ -103,6 +107,10 @@ function ProfilePage({ pk }: { pk: number }) {
     const { t } = useTranslation(["user", "accounts", "common"]);
     const queryClient = useQueryClient();
     const profileQuery = useProfileQuery(pk);
+    const pushQuery = useQuery({
+        queryKey: queryKeys.pushNotifications(),
+        queryFn: ({ signal }) => getPushNotifications(signal),
+    });
     // The section being edited: one at a time.
     const [editing, setEditing] = useState<string | null>(null);
     // Whether the section being edited was changed; the page asks before leaving it.
@@ -140,6 +148,11 @@ function ProfilePage({ pk }: { pk: number }) {
     async function save(user: object, refereeData?: object) {
         await updateUser(pk, refereeData ? { ...user, referee: refereeData } : user);
         await refresh();
+    }
+
+    async function savePush(values: SectionValues) {
+        const kinds = await savePushNotifications(Object.keys(values).filter((key) => values[key] === true));
+        queryClient.setQueryData(queryKeys.pushNotifications(), kinds);
     }
 
     async function saveAddress(values: SectionValues) {
@@ -260,17 +273,15 @@ function ProfilePage({ pk }: { pk: number }) {
                         onSave={(values) => save({ account: values })}
                     />
                 )}
-                <ProfileSection
-                    {...editable("push")}
-                    fields={PUSH(canApproveAccounts(data))}
-                    values={{
-                        push_invitations: data.account?.push_invitations ?? true,
-                        push_applications: data.account?.push_applications ?? true,
-                        push_pending_accounts: data.account?.push_pending_accounts ?? true,
-                    }}
-                    onSave={(values) => save({ account: values })}
-                    footer={<PushDevice />}
-                />
+                {pushQuery.data !== undefined && (
+                    <ProfileSection
+                        {...editable("push")}
+                        fields={PUSH(pushQuery.data)}
+                        values={Object.fromEntries(pushQuery.data.map((kind) => [kind.key, kind.subscribed]))}
+                        onSave={savePush}
+                        footer={<PushDevice />}
+                    />
+                )}
                 <ExaminationCard user={data.id} />
                 <OwnGradesCard />
             </Stack>

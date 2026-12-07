@@ -43,6 +43,11 @@ const home = {
 
 let responses: Record<string, unknown>;
 
+/** The kinds of push notification offered, as the server lists them. */
+function kinds(subscribed: string[] = [], keys = ["invitations", "applications", "attendance"]) {
+    return keys.map((key) => ({ key, name: `Name of ${key}`, description: "", subscribed: subscribed.includes(key) }));
+}
+
 beforeEach(() => {
     responses = {
         "/api/user/9/": profile,
@@ -50,6 +55,7 @@ beforeEach(() => {
         "/api/examinations/user/": [],
         "/api/grades/user/": [],
         "/api/licenses/": [],
+        "/api/push/notifications/": kinds(),
     };
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (!(url in responses)) throw new Error(`Unexpected request ${url}`);
@@ -57,6 +63,7 @@ beforeEach(() => {
     });
     (api.patch as Mock).mockResolvedValue({ data: {} });
     (api.post as Mock).mockResolvedValue({ data: {} });
+    (api.put as Mock).mockResolvedValue({ data: kinds(["applications"]) });
 });
 
 function renderPage() {
@@ -437,30 +444,30 @@ describe("ProfilePage", () => {
 
 describe("ProfilePage push notifications", () => {
     it("saves which push notifications the user gets", async () => {
+        responses["/api/push/notifications/"] = kinds(["invitations"]);
         const user = userEvent.setup();
         renderPage();
         const push = await section("Push notifications");
         await user.click(push.getByRole("button", { name: "Edit Push notifications" }));
         expect(push.queryByLabelText("When an account awaits approval")).not.toBeInTheDocument();
+        expect(push.getByLabelText("When I am invited to a competition")).toBeChecked();
         await user.click(push.getByLabelText("When I am invited to a competition"));
+        await user.click(push.getByLabelText("When someone else changes the status of my application"));
         await user.click(push.getByRole("button", { name: "Save" }));
 
-        expect(api.patch).toHaveBeenCalledWith("/api/user/9/", {
-            account: { push_invitations: false, push_applications: true },
-        });
+        expect(api.put).toHaveBeenCalledWith("/api/push/notifications/", { subscribed: ["applications"] });
+        expect(api.patch).not.toHaveBeenCalled();
     });
 
-    it("offers those about accounts to approvers", async () => {
-        responses["/api/user/9/"] = {
-            ...profile,
-            permissions: ["accounts.approve_account"],
-            account: { ...profile.account, push_pending_accounts: false },
-        };
+    it("offers what the server offers, e.g. those about accounts to approvers", async () => {
+        responses["/api/push/notifications/"] = kinds([], ["invitations", "pending_accounts", "new_kind"]);
         const user = userEvent.setup();
         renderPage();
         const push = await section("Push notifications");
         await user.click(push.getByRole("button", { name: "Edit Push notifications" }));
         expect(push.getByLabelText("When an account awaits approval")).not.toBeChecked();
+        // A kind the interface doesn't know yet shows its name from the server.
+        expect(push.getByLabelText("Name of new_kind")).not.toBeChecked();
     });
 
     it("tells when the browser can't receive them", async () => {

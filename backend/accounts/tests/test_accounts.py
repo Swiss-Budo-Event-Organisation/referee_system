@@ -681,8 +681,11 @@ class TestScheduledTasks(TestCase):
                 "accounts.tasks.send_pending_digest",
                 "accounts.tasks.delete_expired_registrations",
                 "accounts.tasks.delete_expired_email_changes",
+                "push.tasks.remind_open_attendance",
             },
         )
+        # Load the tasks modules of every app, as a worker does on start.
+        app.loader.import_default_modules()
         for task in tasks:
             self.assertIn(task, app.tasks)
 

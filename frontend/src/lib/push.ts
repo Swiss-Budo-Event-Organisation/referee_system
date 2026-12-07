@@ -99,3 +99,22 @@ export async function turnOffPush(): Promise<void> {
         await subscription.unsubscribe();
     }
 }
+
+/** A kind of push notification the user may choose, and whether they did. */
+export type PushNotificationKind = {
+    key: string;
+    /** In English; the interface shows its own label for the kinds it knows. */
+    name: string;
+    description: string;
+    subscribed: boolean;
+};
+
+/** The kinds of push notification the user may choose (see backend/push/models.py). */
+export async function getPushNotifications(signal: AbortSignal): Promise<PushNotificationKind[]> {
+    return getRequest<PushNotificationKind[]>("/api/push/notifications/", signal);
+}
+
+/** Choose these kinds, by key; all others are switched off. They apply to every device. */
+export async function savePushNotifications(keys: string[]): Promise<PushNotificationKind[]> {
+    return (await api.put("/api/push/notifications/", { subscribed: keys })).data;
+}

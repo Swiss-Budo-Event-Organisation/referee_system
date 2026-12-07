@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from push.models import Notification
 from push.models import PushSubscription
 
 
@@ -9,3 +10,10 @@ class PushSubscriptionAdmin(admin.ModelAdmin):
     search_fields = ["user__username", "user__email", "user_agent"]
     raw_id_fields = ["user"]
     readonly_fields = ["endpoint", "p256dh", "auth", "user_agent", "created"]
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ["name", "key", "permission"]
+    search_fields = ["name", "key"]
+    filter_horizontal = ["subscribers"]

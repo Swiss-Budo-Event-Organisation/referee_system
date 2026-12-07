@@ -81,9 +81,12 @@
   },
   "push": {
     "title": "Push notifications",
-    "invitations": "When I am invited to a competition",
-    "applications": "When someone else changes the status of my application",
-    "pendingAccounts": "When an account awaits approval",
+    "kinds": {
+      "invitations": "When I am invited to a competition",
+      "applications": "When someone else changes the status of my application",
+      "pending_accounts": "When an account awaits approval",
+      "attendance": "When the attendance at a competition I lead as head referee is still open 5 days after the event"
+    },
     "thisDevice": "This device:",
     "checking": "Checking…",
     "on": "push notifications are on.",

@@ -83,9 +83,12 @@
   },
   "push": {
     "title": "Notifications push",
-    "invitations": "Quand je suis convoqué·e à une compétition",
-    "applications": "Quand une autre personne modifie le statut de ma candidature",
-    "pendingAccounts": "Quand un compte attend une approbation",
+    "kinds": {
+      "invitations": "Quand je suis convoqué·e à une compétition",
+      "applications": "Quand une autre personne modifie le statut de ma candidature",
+      "pending_accounts": "Quand un compte attend une approbation",
+      "attendance": "Quand la présence à une compétition dont je suis arbitre en chef n'est toujours pas confirmée 5 jours après l'événement"
+    },
     "thisDevice": "Cet appareil :",
     "checking": "Vérification…",
     "on": "les notifications push sont activées.",

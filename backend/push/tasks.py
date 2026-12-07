@@ -41,8 +41,20 @@ def send_push(subscriptions: list[int], payload: dict) -> int:
                 subscription.delete()
             else:
                 logger.warning(
-                    "Push to subscription %s failed: %s", subscription.pk, error
+                    "Push to subscription %s of %s failed (HTTP %s), keeping it: %s",
+                    subscription.pk,
+                    subscription.user,
+                    response.status_code if response is not None else "-",
+                    error.message,
                 )
         else:
             sent += 1
     return sent
+
+
+@shared_task
+def remind_open_attendance() -> int:
+    """Daily: remind head referees of open attendance (see push.notify)."""
+    from push import notify
+
+    return notify.attendance_open()

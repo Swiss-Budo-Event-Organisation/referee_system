@@ -81,9 +81,12 @@
   },
   "push": {
     "title": "Push-Benachrichtigungen",
-    "invitations": "Wenn ich für einen Wettkampf aufgeboten werde",
-    "applications": "Wenn jemand anderes den Status meiner Anmeldung ändert",
-    "pendingAccounts": "Wenn ein Konto auf Freigabe wartet",
+    "kinds": {
+      "invitations": "Wenn ich für einen Wettkampf aufgeboten werde",
+      "applications": "Wenn jemand anderes den Status meiner Anmeldung ändert",
+      "pending_accounts": "Wenn ein Konto auf Freigabe wartet",
+      "attendance": "Wenn die Anwesenheit an einem Wettkampf, bei dem ich Hauptkampfrichter bin, 5 Tage nach dem Anlass noch offen ist"
+    },
     "thisDevice": "Dieses Gerät:",
     "checking": "Wird geprüft…",
     "on": "Push-Benachrichtigungen sind eingeschaltet.",

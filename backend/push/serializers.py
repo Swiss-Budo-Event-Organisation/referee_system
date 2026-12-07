@@ -19,3 +19,18 @@ class PushSubscriptionSerializer(serializers.Serializer):
                 _("Push services are reached over https.")
             )
         return endpoint
+
+
+class NotificationSerializer(serializers.Serializer):
+    """A kind of notification the user may choose, and whether they did."""
+
+    key = serializers.SlugField()
+    name = serializers.CharField()
+    description = serializers.CharField()
+    subscribed = serializers.BooleanField()
+
+
+class ChosenNotificationsSerializer(serializers.Serializer):
+    """The keys of the kinds the user chooses; all others are switched off."""
+
+    subscribed = serializers.ListField(child=serializers.SlugField(), allow_empty=True)

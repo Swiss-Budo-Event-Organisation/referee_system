@@ -286,6 +286,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "accounts.tasks.delete_expired_email_changes",
         "schedule": crontab(hour=3, minute=10),
     },
+    "remind-open-attendance": {
+        "task": "push.tasks.remind_open_attendance",
+        "schedule": crontab(hour=9, minute=0),
+    },
 }
 
 # Internationalization

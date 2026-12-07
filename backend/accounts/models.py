@@ -34,9 +34,6 @@ class Account(models.Model):
     E-mails to the user are written in their language, which the frontend
     keeps in step with the language it shows them. The frontend does the same
     with the theme.
-
-    Users choose which push notifications they get (push_*) on the devices
-    they turned them on for (see push.notify).
     """
 
     class Language(models.TextChoices):
@@ -111,21 +108,6 @@ class Account(models.Model):
         blank=True,
         verbose_name=_("Theme"),
         help_text=_("Of the interface. Unset, it follows the browser's setting."),
-    )
-    push_invitations = models.BooleanField(
-        default=True,
-        verbose_name=_("Push notification about invitations"),
-        help_text=_("When an invitation to a competition is sent to the user."),
-    )
-    push_applications = models.BooleanField(
-        default=True,
-        verbose_name=_("Push notification about applications"),
-        help_text=_("When someone else changes the status of the user's application."),
-    )
-    push_pending_accounts = models.BooleanField(
-        default=True,
-        verbose_name=_("Push notification about accounts awaiting approval"),
-        help_text=_("Only sent to those who may approve accounts."),
     )
 
     class Meta:

@@ -35,9 +35,8 @@ class AccountSerializer(serializers.ModelSerializer):
     is confirmed (a changed address starts unconfirmed), whether the user
     completed the onboarding, for staff members how they want to hear about
     accounts awaiting approval, the language of the interface and the
-    e-mails, the theme of the interface, and which push notifications they
-    get. A new address the user changes to waits for confirmation
-    (pending_email).
+    e-mails, and the theme of the interface. A new address the user changes
+    to waits for confirmation (pending_email).
     """
 
     email_confirmed = serializers.BooleanField(read_only=True)
@@ -51,18 +50,12 @@ class AccountSerializer(serializers.ModelSerializer):
             "approval_notifications",
             "language",
             "theme",
-            "push_invitations",
-            "push_applications",
-            "push_pending_accounts",
         ]
         extra_kwargs = {
             "onboarded": {"required": False},
             "approval_notifications": {"required": False},
             "language": {"required": False},
             "theme": {"required": False},
-            "push_invitations": {"required": False},
-            "push_applications": {"required": False},
-            "push_pending_accounts": {"required": False},
             "pending_email": {"read_only": True},
         }
 
