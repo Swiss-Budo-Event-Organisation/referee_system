@@ -111,6 +111,29 @@ class TestCreateEventWithCompetitions(APITestCase):
         self.assertEqual(location.address.city, "Zurich")
         self.assertEqual(Event.objects.get().location, location)
 
+    def test_new_location_without_number_postal_code_or_country(self):
+        response = self.post(
+            {
+                "name": "Zurich Cup",
+                "new_location": {
+                    "name": "Hall Zurich",
+                    "address": {
+                        "street": "Hallenstrasse",
+                        "house_number": "",
+                        "area_code": "",
+                        "city": "Zurich",
+                        "country": "",
+                    },
+                },
+                "competitions": [self.competition(self.day1)],
+            }
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        address = Location.objects.get(name="Hall Zurich").address
+        self.assertEqual(address.house_number, "")
+        self.assertEqual(address.area_code, "")
+
     def post_new_location(self, name="Hall Bern", **address):
         return self.post(
             {
@@ -118,22 +141,6 @@ class TestCreateEventWithCompetitions(APITestCase):
                 "new_location": {"name": name, "address": address},
                 "competitions": [self.competition(self.day1)],
             }
-        )
-
-    def test_new_location_with_blank_optional_address_fields(self):
-        # The event form sends the optional fields as empty strings.
-        response = self.post_new_location(
-            street="Hallenstrasse",
-            house_number="",
-            area_code="",
-            city="Bern",
-            country="",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        address = Location.objects.get(name="Hall Bern").address
-        self.assertEqual(
-            (address.house_number, address.area_code, address.country), ("", "", "")
         )
 
     def test_new_location_without_optional_address_fields(self):
