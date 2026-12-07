@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "referee",
     "competition",
     "helper",
+    "push",
     "rest_framework",
     "corsheaders",
     "allauth",
@@ -250,6 +251,15 @@ CORS_ALLOW_HEADERS = (*default_headers, "x-session-token")
 EMAIL_CONFIG = env.email("EMAIL", default="consolemail://")
 vars().update(EMAIL_CONFIG)
 
+# Push notifications (see push.notify)
+# ------------------------------------------------------------------------------
+# The key pair (VAPID) the push services know the server by, and a contact
+# for them (mailto: or https: URL). Push notifications are off while any of
+# them is empty. `manage.py vapid_keys` generates a key pair.
+VAPID_PUBLIC_KEY = env.str("VAPID_PUBLIC_KEY", default="")
+VAPID_PRIVATE_KEY = env.str("VAPID_PRIVATE_KEY", default="")
+VAPID_SUBJECT = env.str("VAPID_SUBJECT", default="")
+
 # Celery
 # ------------------------------------------------------------------------------
 CELERY_BROKER_URL = env.str("CELERY_BROKER_URL", default="redis://valkey:6379/0")
@@ -275,6 +285,19 @@ CELERY_BEAT_SCHEDULE = {
     "delete-expired-email-changes": {
         "task": "accounts.tasks.delete_expired_email_changes",
         "schedule": crontab(hour=3, minute=10),
+    },
+    "remind-open-attendance": {
+        "task": "push.tasks.remind_open_attendance",
+        "schedule": crontab(hour=9, minute=0),
+    },
+    "remind-due-invitations": {
+        "task": "push.tasks.remind_due_invitations",
+        "schedule": crontab(hour=8, minute=0),
+    },
+    # In batches from 8 to 10 o'clock, not all at once (push.notify).
+    "notify-weekly-invitations": {
+        "task": "push.tasks.notify_weekly_invitations",
+        "schedule": crontab(minute="*/10", hour="8-9", day_of_week="mon"),
     },
     "archive-past-events": {
         "task": "competition.tasks.archive_past_events",

@@ -94,6 +94,16 @@ Each [release](https://github.com/Swiss-Budo-Event-Organisation/referee_system/r
 
 To update, set `SWISSREF_VERSION` to the new version and run `pull` and `up -d` again. The migrations run on their own before the app starts.
 
+### Push notifications
+
+The app can be installed on phones and computers from the browser, and it sends push notifications about invitations, applications and accounts awaiting approval. Users turn them on per device in their profile and choose which ones they get. Push notifications stay off until the server has a key pair:
+
+```sh
+docker compose --env-file .env.prod -f docker-compose.production.yml run --rm django python manage.py vapid_keys
+```
+
+Put the two lines it prints into `.env.prod`, set `VAPID_SUBJECT` to a contact address such as `mailto:office@example.ch`, and run `up -d` again. Keep the keys: new ones turn push notifications off on every device until the users turn them on again. On iPhone and iPad, push notifications only work once SwissRef is added to the home screen.
+
 ### One domain or two
 
 The one Caddyfile covers both setups, depending on `API_DOMAIN`:

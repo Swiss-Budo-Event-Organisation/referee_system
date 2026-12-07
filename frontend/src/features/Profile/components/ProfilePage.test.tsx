@@ -43,6 +43,11 @@ const home = {
 
 let responses: Record<string, unknown>;
 
+/** The kinds of push notification offered, as the server lists them. */
+function kinds(subscribed: string[] = [], keys = ["invitations", "applications", "attendance"]) {
+    return keys.map((key) => ({ key, name: `Name of ${key}`, description: "", subscribed: subscribed.includes(key) }));
+}
+
 beforeEach(() => {
     responses = {
         "/api/user/9/": profile,
@@ -50,6 +55,8 @@ beforeEach(() => {
         "/api/examinations/user/": [],
         "/api/grades/user/": [],
         "/api/licenses/": [],
+        "/api/notifications/push/": kinds(),
+        "/api/notifications/email/": kinds([], ["attendance", "weekly_invitations", "due_invitations"]),
     };
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (!(url in responses)) throw new Error(`Unexpected request ${url}`);
@@ -57,6 +64,7 @@ beforeEach(() => {
     });
     (api.patch as Mock).mockResolvedValue({ data: {} });
     (api.post as Mock).mockResolvedValue({ data: {} });
+    (api.put as Mock).mockResolvedValue({ data: kinds(["applications"]) });
 });
 
 function renderPage() {
@@ -465,5 +473,62 @@ describe("ProfilePage", () => {
         expect(iban).toHaveAttribute("autocomplete", "off");
         expect(iban).toHaveAttribute("spellcheck", "false");
         expect(iban).toHaveAttribute("autocapitalize", "characters");
+    });
+});
+
+describe("ProfilePage push notifications", () => {
+    it("saves which push notifications the user gets", async () => {
+        responses["/api/notifications/push/"] = kinds(["invitations"]);
+        const user = userEvent.setup();
+        renderPage();
+        const push = await section("Push notifications");
+        await user.click(push.getByRole("button", { name: "Edit Push notifications" }));
+        expect(push.queryByLabelText("When an account awaits approval")).not.toBeInTheDocument();
+        expect(push.getByLabelText("When I am invited to a competition")).toBeChecked();
+        await user.click(push.getByLabelText("When I am invited to a competition"));
+        await user.click(push.getByLabelText("When someone else changes the status of my application"));
+        await user.click(push.getByRole("button", { name: "Save" }));
+
+        expect(api.put).toHaveBeenCalledWith("/api/notifications/push/", { subscribed: ["applications"] });
+        expect(api.patch).not.toHaveBeenCalled();
+    });
+
+    it("offers what the server offers, e.g. those about accounts to approvers", async () => {
+        responses["/api/notifications/push/"] = kinds([], ["invitations", "pending_accounts", "new_kind"]);
+        const user = userEvent.setup();
+        renderPage();
+        const push = await section("Push notifications");
+        await user.click(push.getByRole("button", { name: "Edit Push notifications" }));
+        expect(push.getByLabelText("When an account awaits approval")).not.toBeChecked();
+        // A kind the interface doesn't know yet shows its name from the server.
+        expect(push.getByLabelText("Name of new_kind")).not.toBeChecked();
+    });
+
+    it("chooses the e-mail reminders in their own section", async () => {
+        (api.put as Mock).mockResolvedValue({
+            data: kinds(["weekly_invitations"], ["attendance", "weekly_invitations", "due_invitations"]),
+        });
+        const user = userEvent.setup();
+        renderPage();
+        const email = await section("E-mail reminders");
+        await user.click(email.getByRole("button", { name: "Edit E-mail reminders" }));
+        await user.click(email.getByLabelText("A summary of the competitions I am invited to this week"));
+        await user.click(email.getByRole("button", { name: "Save" }));
+
+        expect(api.put).toHaveBeenCalledWith("/api/notifications/email/", { subscribed: ["weekly_invitations"] });
+    });
+
+    it("has no e-mail section while the server offers no e-mails", async () => {
+        responses["/api/notifications/email/"] = [];
+        renderPage();
+        await section("Push notifications");
+        expect(screen.queryByText("E-mail reminders")).not.toBeInTheDocument();
+    });
+
+    it("tells when the browser can't receive them", async () => {
+        renderPage();
+        const push = await section("Push notifications");
+        expect(await push.findByText(/this browser can't receive push notifications/)).toBeInTheDocument();
+        expect(push.queryByRole("button", { name: "Turn on for this device" })).not.toBeInTheDocument();
     });
 });

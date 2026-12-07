@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+    Shown by the service worker (src/sw/sw.ts) when a page can't be loaded
+    without a connection. Self-contained: it can't load anything else.
+-->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#15191f" />
+        <title>SwissRef – Offline</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                --ink: #15191f;
+                --muted: #5b6472;
+                --paper: #ffffff;
+                --blue: #0a63ae;
+            }
+            :root[data-theme="dark"] {
+                --ink: #f1f3f5;
+                --muted: #b9c0ca;
+                --paper: #15191f;
+                --blue: #3d8fd9;
+            }
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                padding: 1.5rem;
+                box-sizing: border-box;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                background: var(--paper);
+                color: var(--ink);
+                text-align: center;
+            }
+            main {
+                max-width: 28rem;
+            }
+            svg {
+                width: 4rem;
+                height: 4rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+                margin: 1rem 0 0.5rem;
+            }
+            p {
+                color: var(--muted);
+                line-height: 1.5;
+                margin: 0 0 1.5rem;
+            }
+            button {
+                font: inherit;
+                color: #ffffff;
+                background: var(--blue);
+                border: 0;
+                border-radius: 0.375rem;
+                padding: 0.5rem 1rem;
+                cursor: pointer;
+            }
+            button:focus-visible {
+                outline: 3px solid var(--ink);
+                outline-offset: 2px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+                <rect x="42.5" y="4.5" width="15" height="91" rx="7.5" fill="#DA291C" />
+                <rect x="4.5" y="42.5" width="34.5" height="15" rx="7.5" style="fill: var(--blue)" />
+                <rect x="61" y="42.5" width="34.5" height="15" rx="7.5" style="fill: var(--blue)" />
+            </svg>
+            <h1 id="title">You are offline</h1>
+            <p id="text">SwissRef needs a connection to the internet. Check your connection and try again.</p>
+            <button id="retry" type="button">Try again</button>
+        </main>
+        <script>
+            // The language and theme the app keeps in this browser (see src/i18n and MainLayout).
+            const TEXTS = {
+                de: {
+                    title: "Du bist offline",
+                    text: "SwissRef braucht eine Verbindung zum Internet. Prüfe deine Verbindung und versuche es nochmals.",
+                    retry: "Nochmals versuchen",
+                },
+                fr: {
+                    title: "Vous êtes hors ligne",
+                    text: "SwissRef a besoin d'une connexion à Internet. Vérifiez votre connexion et réessayez.",
+                    retry: "Réessayer",
+                },
+            };
+            function stored(key) {
+                try {
+                    return localStorage.getItem(key);
+                } catch {
+                    return null;
+                }
+            }
+            const language = (stored("language") || navigator.language || "en").slice(0, 2);
+            const texts = TEXTS[language];
+            if (texts) {
+                document.documentElement.lang = language;
+                for (const id of ["title", "text", "retry"]) document.getElementById(id).textContent = texts[id];
+                document.title = "SwissRef – " + texts.title;
+            }
+            const theme = stored("theme");
+            if (theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+                document.documentElement.dataset.theme = "dark";
+            }
+            document.getElementById("retry").addEventListener("click", () => location.reload());
+            // Back to the page as soon as the connection is.
+            addEventListener("online", () => location.reload());
+        </script>
+    </body>
+</html>

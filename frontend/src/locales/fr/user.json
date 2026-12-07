@@ -80,5 +80,33 @@
     "role": "Votre rôle : <strong>{{role}}</strong>",
     "invited": "Arbitres convoqués ({{count}})",
     "loadFailed": "La convocation n'a pas pu être chargée."
+  },
+  "push": {
+    "title": "Notifications push",
+    "thisDevice": "Cet appareil :",
+    "checking": "Vérification…",
+    "on": "les notifications push sont activées.",
+    "off": "les notifications push sont désactivées.",
+    "turnOn": "Activer sur cet appareil",
+    "turnOff": "Désactiver sur cet appareil",
+    "switching": "Modification…",
+    "stayOn": "Elles restent activées jusqu'à ce que vous les désactiviez ici ou vous déconnectiez.",
+    "unsupported": "ce navigateur ne peut pas recevoir de notifications push. Sur iPhone et iPad, ajoutez SwissRef à l'écran d'accueil et ouvrez-le depuis là.",
+    "unavailable": "les notifications push ne sont pas configurées sur ce serveur.",
+    "loadFailed": "impossible de vérifier si les notifications push sont disponibles. Rechargez la page pour réessayer.",
+    "blocked": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages de votre navigateur, puis réessayez.",
+    "failed": "Les notifications push n'ont pas pu être modifiées. Veuillez réessayer."
+  },
+  "emailNotifications": {
+    "title": "Rappels par e-mail",
+    "help": "Les e-mails sont envoyés à votre adresse e-mail."
+  },
+  "notificationKinds": {
+    "invitations": "Quand je suis convoqué·e à une compétition",
+    "applications": "Quand une autre personne modifie le statut de ma candidature",
+    "pending_accounts": "Quand un compte attend une approbation",
+    "attendance": "Quand la présence à une compétition dont je suis arbitre en chef n'est toujours pas confirmée 5 jours après l'événement",
+    "weekly_invitations": "Un récapitulatif des compétitions de la semaine auxquelles je suis convoqué·e",
+    "due_invitations": "Quand une compétition dont j'envoie la convocation commence dans 14 ou 7 jours et que la convocation n'est pas encore envoyée"
   }
 }

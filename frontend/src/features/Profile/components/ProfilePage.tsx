@@ -1,7 +1,7 @@
 import type { RefereeProfileType } from "../utils/User";
 import { useState } from "react";
 import { Alert, Button, Stack } from "react-bootstrap";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../i18n";
 import LoadingIndicator from "../../../components/LoadingIndicator";
@@ -16,6 +16,8 @@ import ExaminationCard from "./ExaminationCard";
 import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
+import PushDevice from "./PushDevice";
+import { getNotifications, NotificationChannel, NotificationKind, saveNotifications } from "../../../lib/push";
 import { notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
 import { FieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
@@ -81,6 +83,20 @@ const NOTIFICATIONS = (): SectionField[] => [
     },
 ];
 
+/**
+ * A switch for each kind of notification the user may choose on a channel.
+ * The kinds come from the server, so a new one shows up without a change
+ * here; its English name is the label until the interface has its own.
+ */
+const KINDS = (kinds: NotificationKind[]): SectionField[] =>
+    kinds.map((kind) => ({
+        name: kind.key,
+        label: i18n.t(`user:notificationKinds.${kind.key}` as "user:notificationKinds.invitations", {
+            defaultValue: kind.name,
+        }),
+        type: "switch",
+    }));
+
 /** The address is optional, but once begun it needs a street and a city. */
 function validateAddress(values: SectionValues): FieldErrors {
     if (!Object.values(values).some(Boolean)) return {};
@@ -93,6 +109,14 @@ function ProfilePage({ pk }: { pk: number }) {
     const { t } = useTranslation(["user", "accounts", "common"]);
     const queryClient = useQueryClient();
     const profileQuery = useProfileQuery(pk);
+    const pushQuery = useQuery({
+        queryKey: queryKeys.notifications("push"),
+        queryFn: ({ signal }) => getNotifications("push", signal),
+    });
+    const emailQuery = useQuery({
+        queryKey: queryKeys.notifications("email"),
+        queryFn: ({ signal }) => getNotifications("email", signal),
+    });
     // The section being edited: one at a time.
     const [editing, setEditing] = useState<string | null>(null);
     // Whether the section being edited was changed; the page asks before leaving it.
@@ -132,6 +156,14 @@ function ProfilePage({ pk }: { pk: number }) {
         await refresh();
     }
 
+    async function saveChosen(channel: NotificationChannel, values: SectionValues) {
+        const kinds = await saveNotifications(
+            channel,
+            Object.keys(values).filter((key) => values[key] === true),
+        );
+        queryClient.setQueryData(queryKeys.notifications(channel), kinds);
+    }
+
     async function saveAddress(values: SectionValues) {
         const fields = values as AddressType;
         if (!Object.values(values).some(Boolean)) {
@@ -168,6 +200,8 @@ function ProfilePage({ pk }: { pk: number }) {
         bank: t("profile.bank"),
         sharing: t("profile.sharing"),
         notifications: t("profile.notificationsTitle"),
+        push: t("push.title"),
+        email: t("emailNotifications.title"),
     };
     function editable(section: keyof typeof titles) {
         return {
@@ -247,6 +281,24 @@ function ProfilePage({ pk }: { pk: number }) {
                         fields={NOTIFICATIONS()}
                         values={{ approval_notifications: data.account?.approval_notifications ?? "never" }}
                         onSave={(values) => save({ account: values })}
+                    />
+                )}
+                {pushQuery.data !== undefined && (
+                    <ProfileSection
+                        {...editable("push")}
+                        fields={KINDS(pushQuery.data)}
+                        values={Object.fromEntries(pushQuery.data.map((kind) => [kind.key, kind.subscribed]))}
+                        onSave={(values) => saveChosen("push", values)}
+                        footer={<PushDevice />}
+                    />
+                )}
+                {emailQuery.data !== undefined && emailQuery.data.length > 0 && (
+                    <ProfileSection
+                        {...editable("email")}
+                        fields={KINDS(emailQuery.data)}
+                        values={Object.fromEntries(emailQuery.data.map((kind) => [kind.key, kind.subscribed]))}
+                        onSave={(values) => saveChosen("email", values)}
+                        footer={<p className="text-body-secondary small mt-2 mb-0">{t("emailNotifications.help")}</p>}
                     />
                 )}
                 <ExaminationCard user={data.id} />

@@ -23,12 +23,12 @@ The wordmark "**Swiss**Ref" is set in Inter Display Bold and Regular, the claim 
 
 ## Files
 
-| Folder                                       | Contents                                                                                                                                                                |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`svg/`](svg/)                               | Vector masters: `icon`, `logo-horizontal`, `logo-stacked`, each for light backgrounds, `-on-dark`, and (icon and horizontal) `-mono-black` / `-mono-white`; `icon-tile` |
-| [`png/`](png/)                               | Transparent PNGs: icons 64–512 px wide, logos by height (`-h100`, `-h200`, …)                                                                                           |
-| [`email/`](email/)                           | PNG headers for HTML e-mails, 600 px wide and @2x, light and dark, and the logo and icon @2x                                                                            |
-| [`frontend/public/`](../../frontend/public/) | Favicon set (`favicon.ico` 16/32/48, `favicon.svg`, `apple-touch-icon.png`, `android-chrome-*.png`, `site.webmanifest`) and the e-mail images served by the app         |
+| Folder                                       | Contents                                                                                                                                                                                                                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`svg/`](svg/)                               | Vector masters: `icon`, `logo-horizontal`, `logo-stacked`, each for light backgrounds, `-on-dark`, and (icon and horizontal) `-mono-black` / `-mono-white`; `icon-tile`; `icon-maskable`, the mark on ink with room to be cropped to a circle, for the installed app               |
+| [`png/`](png/)                               | Transparent PNGs: icons 64–512 px wide, logos by height (`-h100`, `-h200`, …)                                                                                                                                                                                                      |
+| [`email/`](email/)                           | PNG headers for HTML e-mails, 600 px wide and @2x, light and dark, and the logo and icon @2x                                                                                                                                                                                       |
+| [`frontend/public/`](../../frontend/public/) | Favicon set (`favicon.ico` 16/32/48, `favicon.svg`, `apple-touch-icon.png`, `android-chrome-*.png`, `maskable-*.png` from `icon-maskable`, `site.webmanifest`), `badge-96.png` from `icon-mono-white` for the status bar of notifications, and the e-mail images served by the app |
 
 ## Using the logo
 

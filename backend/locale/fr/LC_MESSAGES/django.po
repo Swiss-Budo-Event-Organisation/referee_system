@@ -926,6 +926,133 @@ msgstr "Votre nouvelle adresse e-mail est confirmée et remplace l'ancienne."
 msgid "You cannot remove your e-mail address, only replace it."
 msgstr "Vous ne pouvez pas supprimer votre adresse e-mail, seulement la remplacer."
 
+msgid "Notification"
+msgstr "Notification"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Key"
+msgstr "Clé"
+
+msgid "Permission"
+msgstr "Permission"
+
+msgid "Only users with this permission (app_label.codename) may get it."
+msgstr ""
+"Seules les personnes ayant cette permission (app_label.codename) peuvent "
+"la recevoir."
+
+msgid "Subscribers"
+msgstr "Abonné·e·s"
+
+#, python-format
+msgid "These notifications can't be chosen: %(keys)s."
+msgstr "Ces notifications ne peuvent pas être choisies : %(keys)s."
+
+msgid "Push notifications"
+msgstr "Notifications push"
+
+msgid "Push notification"
+msgstr "Notification push"
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Your competitions this week"
+msgstr "Vos compétitions cette semaine"
+
+#, python-format
+msgid "You are invited to %(count)d competition this week:"
+msgid_plural "You are invited to %(count)d competitions this week:"
+msgstr[0] "Vous êtes convoqué·e à %(count)d compétition cette semaine :"
+msgstr[1] "Vous êtes convoqué·e à %(count)d compétitions cette semaine :"
+
+#, python-format
+msgid "%(event)s on %(date)s"
+msgstr "%(event)s le %(date)s"
+
+msgid "Invitation not sent yet"
+msgstr "Convocation pas encore envoyée"
+
+#, python-format
+msgid ""
+"%(event)s on %(date)s starts in %(days)d days, and its invitation is not "
+"sent yet."
+msgstr ""
+"%(event)s le %(date)s commence dans %(days)d jours, et sa convocation n'est "
+"pas encore envoyée."
+
+#, python-format
+msgid ""
+"You get this e-mail because you subscribed to it. You can change this in "
+"your <a href=\"%(profile_url)s\">profile</a>."
+msgstr ""
+"Vous recevez cet e-mail parce que vous vous y êtes abonné·e. Vous pouvez "
+"modifier cela dans votre <a href=\"%(profile_url)s\">profil</a>."
+
+#, python-format
+msgid ""
+"You get this e-mail because you subscribed to it. You can change this in "
+"your profile: %(profile_url)s"
+msgstr ""
+"Vous recevez cet e-mail parce que vous vous y êtes abonné·e. Vous pouvez "
+"modifier cela dans votre profil : %(profile_url)s"
+
+msgid "Endpoint"
+msgstr "Point de terminaison"
+
+msgid "Public key"
+msgstr "Clé publique"
+
+msgid "Authentication secret"
+msgstr "Secret d'authentification"
+
+msgid "Browser"
+msgstr "Navigateur"
+
+msgid "Created"
+msgstr "Créé"
+
+msgid "Push subscription"
+msgstr "Abonnement push"
+
+msgid "Push subscriptions"
+msgstr "Abonnements push"
+
+msgid "Push services are reached over https."
+msgstr "Les services push sont joints via https."
+
+msgid "Push notifications are not available."
+msgstr "Les notifications push ne sont pas disponibles."
+
+msgid "New invitation"
+msgstr "Nouvelle convocation"
+
+msgid "You are invited to %(event)s on %(date)s."
+msgstr "Vous êtes convoqué·e pour %(event)s le %(date)s."
+
+msgid "Application updated"
+msgstr "Candidature mise à jour"
+
+msgid "%(event)s on %(date)s: %(status)s"
+msgstr "%(event)s le %(date)s : %(status)s"
+
+msgid "%(count)d account awaits approval."
+msgid_plural "%(count)d accounts await approval."
+msgstr[0] "%(count)d compte attend une approbation."
+msgstr[1] "%(count)d comptes attendent une approbation."
+
+msgid "Attendance still open"
+msgstr "Présence pas encore confirmée"
+
+#, python-format
+msgid "Please confirm the attendance at %(event)s on %(date)s."
+msgstr "Veuillez confirmer la présence à %(event)s le %(date)s."
+
 msgid "Deleted"
 msgstr "Supprimé"
 

@@ -682,8 +682,13 @@ class TestScheduledTasks(TestCase):
                 "accounts.tasks.delete_expired_registrations",
                 "accounts.tasks.delete_expired_email_changes",
                 "competition.tasks.archive_past_events",
+                "push.tasks.remind_open_attendance",
+                "push.tasks.remind_due_invitations",
+                "push.tasks.notify_weekly_invitations",
             },
         )
+        # Load the tasks modules of every app, as a worker does on start.
+        app.loader.import_default_modules()
         for task in tasks:
             self.assertIn(task, app.tasks)
 

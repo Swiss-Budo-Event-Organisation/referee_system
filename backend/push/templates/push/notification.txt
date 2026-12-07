@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello" %}
+
+{{ body }}
+{% for line in lines %}
+- {{ line }}{% endfor %}
+
+{{ url }}
+
+{% blocktranslate %}You get this e-mail because you subscribed to it. You can change this in your profile: {{ profile_url }}{% endblocktranslate %}
+{% endautoescape %}

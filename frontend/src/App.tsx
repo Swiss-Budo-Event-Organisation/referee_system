@@ -12,6 +12,7 @@ import LoadingIndicator from "./components/LoadingIndicator";
 import { UserContext } from "./layouts/UserContext";
 import { logout } from "./lib/allauth";
 import { clearTokens } from "./lib/auth";
+import { turnOffPush } from "./lib/push";
 
 const CompetitionAttendance = lazy(() => import("./pages/CompetitionAttendance"));
 const CompetitionGrades = lazy(() => import("./pages/CompetitionGrades"));
@@ -41,8 +42,9 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 /**
- * Ends the session on the server, which also revokes the tokens, then
- * forgets everything loaded for the user; the theme is kept.
+ * Turns push notifications off on this device, ends the session on the
+ * server, which also revokes the tokens, then forgets everything loaded
+ * for the user; the theme is kept.
  */
 function Logout() {
     const { setUser } = useContext(UserContext);
@@ -50,7 +52,11 @@ function Logout() {
     const navigate = useNavigate();
     // The user is forgotten before leaving, or the login page would still see them.
     useEffect(() => {
-        logout()
+        turnOffPush()
+            .catch(() => {
+                /* The device may still get notifications until the server drops it. */
+            })
+            .then(logout)
             .catch(() => {
                 /* The tokens are cleared locally anyway. */
             })

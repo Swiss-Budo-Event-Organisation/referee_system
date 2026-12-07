@@ -179,7 +179,13 @@ def _applications(competition, referees) -> list[Application]:
     return applications
 
 
-def _update_statuses(competition, invited, selected_status, other_status, others):
+def _update_statuses(
+    competition, invited, selected_status, other_status, others
+) -> list[Application]:
+    """
+    Update the statuses; returns the applications that were not invited and
+    changed to other_status.
+    """
     # Who may invite which application is checked before.
     invited_pks = [a.pk for a in invited]
     applications = competition.applications
@@ -188,11 +194,15 @@ def _update_statuses(competition, invited, selected_status, other_status, others
     ):
         application.status = selected_status(application)
         application.save(update_fields=["status", "modified"])
+    changed = []
     for application in applications.exclude(pk__in=invited_pks).filter(
         status__in=others
     ):
+        if application.status != other_status:
+            changed.append(application)
         application.status = other_status
         application.save(update_fields=["status", "modified"])
+    return changed
 
 
 def _with_roles(
@@ -271,9 +281,10 @@ def send_invitation(invitation: Invitation, sender=None, email=True) -> Invitati
     invitation.emailed = email
     invitation.save(update_fields=["sent", "sender", "emailed", "modified"])
 
-    _update_statuses(
+    invited = list(invitation.invited.all())
+    declined = _update_statuses(
         competition,
-        list(invitation.invited.all()),
+        invited,
         selected_status=lambda a: Status.INVITED,
         other_status=Status.DECLINED,
         others=[Status.APPLIED, Status.SELECTED, Status.NOTSELECTED, Status.INVITED],
@@ -283,6 +294,16 @@ def send_invitation(invitation: Invitation, sender=None, email=True) -> Invitati
         from competition.tasks import send_invitation_mails
 
         transaction.on_commit(lambda: send_invitation_mails.delay(invitation.pk))
+    # Push notifications go out either way: the statuses changed.
+    from push import notify
+
+    notify.invited(
+        competition.applications.filter(
+            pk__in=[a.pk for a in invited], status=Status.INVITED
+        ).select_related("user__user__account", "competition__event")
+    )
+    for application in declined:
+        notify.status_changed(application, by=sender)
     return invitation
 
 

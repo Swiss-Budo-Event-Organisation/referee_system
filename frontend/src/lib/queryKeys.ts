@@ -26,6 +26,8 @@ export const queryKeys = {
     pendingAccounts: () => ["accounts", "pending"] as const,
     groups: () => ["accounts", "groups"] as const,
     authenticators: () => ["authenticators"] as const,
+    pushKey: () => ["push", "key"] as const,
+    notifications: (channel: "push" | "email") => ["notifications", channel] as const,
 
     // Events: the upcoming ones, also the prefix of the past ones.
     events: () => ["events"] as const,
