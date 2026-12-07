@@ -22,6 +22,7 @@ dependencies = [
     "flower>=2.2.0",
     "packaging>=25",
     "psycopg2-binary>=2.9.13",
+    "pywebpush>=2.5.0",
     "redis>=8.1.0",
     "whitenoise>=6",
 ]
