@@ -595,6 +595,16 @@ class OwnApplicationPagination(PageNumberPagination):
     page_size = 20
 
 
+def own_applications(user):
+    """
+    The user's own applications, leaving out those of deleted events, which
+    the user no longer sees.
+    """
+    return Application.objects.filter(user__user=user).exclude(
+        competition__event__status=Event.Status.DELETED
+    )
+
+
 class CreateListApplicationView(generics.ListCreateAPIView):
     """
     The referee's own applications, the latest competition first and in
@@ -607,9 +617,8 @@ class CreateListApplicationView(generics.ListCreateAPIView):
     pagination_class = OwnApplicationPagination
 
     def get_queryset(self):
-        user = self.request.user.referee
         return with_has_invitation(
-            Application.objects.filter(user=user)
+            own_applications(self.request.user)
             .select_related("competition__event__location")
             .order_by("-competition__start", "-pk")
         )
@@ -618,7 +627,10 @@ class CreateListApplicationView(generics.ListCreateAPIView):
         return search_applications(queryset, self.request.query_params)
 
     def perform_create(self, serializer):
-        ensure_not_archived(serializer.validated_data["competition"].event)
+        event = serializer.validated_data["competition"].event
+        if event.status == Event.Status.DELETED:
+            raise ValidationError({"competition": [_("This event was deleted.")]})
+        ensure_not_archived(event)
         check_application(
             self.request.user,
             serializer.validated_data.get("user"),
@@ -636,7 +648,7 @@ class DetailOwnApplicationView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Application.objects.filter(user=self.request.user.referee)
+        return own_applications(self.request.user)
 
     def perform_update(self, serializer):
         ensure_not_archived(serializer.instance.competition.event)
@@ -654,9 +666,10 @@ class OwnApplicationInvitationView(APIView):
 
     def get(self, request, *args, **kwargs):
         application = get_object_or_404(
-            Application.objects.select_related("competition__event__location__address"),
+            own_applications(request.user).select_related(
+                "competition__event__location__address"
+            ),
             pk=self.kwargs["pk"],
-            user__user=request.user,
         )
         invitation = current_invitation(application)
         if invitation is None:
@@ -692,7 +705,7 @@ class CancelOwnApplicationView(APIView):
 
     def post(self, request, *args, **kwargs):
         application = get_object_or_404(
-            Application, pk=self.kwargs["pk"], user__user=request.user
+            own_applications(request.user), pk=self.kwargs["pk"]
         )
         ensure_not_archived(application.competition.event)
         if not application.can_be_cancelled():
