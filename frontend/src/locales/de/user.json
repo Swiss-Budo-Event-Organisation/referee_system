@@ -78,5 +78,24 @@
     "role": "Deine Rolle: <strong>{{role}}</strong>",
     "invited": "Aufgebotene Kampfrichter ({{count}})",
     "loadFailed": "Das Aufgebot konnte nicht geladen werden."
+  },
+  "push": {
+    "title": "Push-Benachrichtigungen",
+    "invitations": "Wenn ich für einen Wettkampf aufgeboten werde",
+    "applications": "Wenn jemand anderes den Status meiner Anmeldung ändert",
+    "pendingAccounts": "Wenn ein Konto auf Freigabe wartet",
+    "thisDevice": "Dieses Gerät:",
+    "checking": "Wird geprüft…",
+    "on": "Push-Benachrichtigungen sind eingeschaltet.",
+    "off": "Push-Benachrichtigungen sind ausgeschaltet.",
+    "turnOn": "Auf diesem Gerät einschalten",
+    "turnOff": "Auf diesem Gerät ausschalten",
+    "switching": "Wird umgeschaltet…",
+    "stayOn": "Sie bleiben eingeschaltet, bis du sie hier ausschaltest oder dich abmeldest.",
+    "unsupported": "Dieser Browser kann keine Push-Benachrichtigungen empfangen. Auf iPhone und iPad fügst du SwissRef zum Home-Bildschirm hinzu und öffnest es von dort.",
+    "unavailable": "Push-Benachrichtigungen sind auf diesem Server nicht eingerichtet.",
+    "loadFailed": "Es konnte nicht geprüft werden, ob Push-Benachrichtigungen verfügbar sind. Lade die Seite neu, um es nochmals zu versuchen.",
+    "blocked": "Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Einstellungen deines Browsers und versuche es dann nochmals.",
+    "failed": "Push-Benachrichtigungen konnten nicht umgeschaltet werden. Bitte versuche es nochmals."
   }
 }

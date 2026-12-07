@@ -16,6 +16,7 @@ import ExaminationCard from "./ExaminationCard";
 import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
+import PushDevice from "./PushDevice";
 import { notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
 import { FieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
@@ -79,6 +80,15 @@ const NOTIFICATIONS = (): SectionField[] => [
         options: notificationChoices(),
         help: i18n.t("user:profile.notificationsHelp"),
     },
+];
+
+/** The push notifications the user chooses; only approvers get those about accounts. */
+const PUSH = (approver: boolean): SectionField[] => [
+    { name: "push_invitations", label: i18n.t("user:push.invitations"), type: "switch" },
+    { name: "push_applications", label: i18n.t("user:push.applications"), type: "switch" },
+    ...(approver
+        ? [{ name: "push_pending_accounts", label: i18n.t("user:push.pendingAccounts"), type: "switch" as const }]
+        : []),
 ];
 
 /** The address is optional, but once begun it needs a street and a city. */
@@ -168,6 +178,7 @@ function ProfilePage({ pk }: { pk: number }) {
         bank: t("profile.bank"),
         sharing: t("profile.sharing"),
         notifications: t("profile.notificationsTitle"),
+        push: t("push.title"),
     };
     function editable(section: keyof typeof titles) {
         return {
@@ -249,6 +260,17 @@ function ProfilePage({ pk }: { pk: number }) {
                         onSave={(values) => save({ account: values })}
                     />
                 )}
+                <ProfileSection
+                    {...editable("push")}
+                    fields={PUSH(canApproveAccounts(data))}
+                    values={{
+                        push_invitations: data.account?.push_invitations ?? true,
+                        push_applications: data.account?.push_applications ?? true,
+                        push_pending_accounts: data.account?.push_pending_accounts ?? true,
+                    }}
+                    onSave={(values) => save({ account: values })}
+                    footer={<PushDevice />}
+                />
                 <ExaminationCard user={data.id} />
                 <OwnGradesCard />
             </Stack>

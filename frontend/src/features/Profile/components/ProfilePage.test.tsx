@@ -434,3 +434,39 @@ describe("ProfilePage", () => {
         expect(iban).toHaveAttribute("autocapitalize", "characters");
     });
 });
+
+describe("ProfilePage push notifications", () => {
+    it("saves which push notifications the user gets", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        const push = await section("Push notifications");
+        await user.click(push.getByRole("button", { name: "Edit Push notifications" }));
+        expect(push.queryByLabelText("When an account awaits approval")).not.toBeInTheDocument();
+        await user.click(push.getByLabelText("When I am invited to a competition"));
+        await user.click(push.getByRole("button", { name: "Save" }));
+
+        expect(api.patch).toHaveBeenCalledWith("/api/user/9/", {
+            account: { push_invitations: false, push_applications: true },
+        });
+    });
+
+    it("offers those about accounts to approvers", async () => {
+        responses["/api/user/9/"] = {
+            ...profile,
+            permissions: ["accounts.approve_account"],
+            account: { ...profile.account, push_pending_accounts: false },
+        };
+        const user = userEvent.setup();
+        renderPage();
+        const push = await section("Push notifications");
+        await user.click(push.getByRole("button", { name: "Edit Push notifications" }));
+        expect(push.getByLabelText("When an account awaits approval")).not.toBeChecked();
+    });
+
+    it("tells when the browser can't receive them", async () => {
+        renderPage();
+        const push = await section("Push notifications");
+        expect(await push.findByText(/this browser can't receive push notifications/)).toBeInTheDocument();
+        expect(push.queryByRole("button", { name: "Turn on for this device" })).not.toBeInTheDocument();
+    });
+});

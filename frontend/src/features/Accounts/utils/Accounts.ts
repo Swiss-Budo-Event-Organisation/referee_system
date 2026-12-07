@@ -31,6 +31,11 @@ export type AccountStateType = {
     language: Language | "";
     /** Of the interface; empty until the frontend saves the one shown. */
     theme: ThemeLiteral | "";
+    /** Which push notifications the user gets on the devices they turned them on for. */
+    push_invitations: boolean;
+    push_applications: boolean;
+    /** Only sent to those who may approve accounts. */
+    push_pending_accounts: boolean;
 };
 
 const NOTIFICATIONS: NotificationChoice[] = ["never", "immediate", "daily", "weekly"];

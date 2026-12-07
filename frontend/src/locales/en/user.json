@@ -78,5 +78,24 @@
     "role": "Your role: <strong>{{role}}</strong>",
     "invited": "Invited referees ({{count}})",
     "loadFailed": "The invitation could not be loaded."
+  },
+  "push": {
+    "title": "Push notifications",
+    "invitations": "When I am invited to a competition",
+    "applications": "When someone else changes the status of my application",
+    "pendingAccounts": "When an account awaits approval",
+    "thisDevice": "This device:",
+    "checking": "Checking…",
+    "on": "push notifications are on.",
+    "off": "push notifications are off.",
+    "turnOn": "Turn on for this device",
+    "turnOff": "Turn off for this device",
+    "switching": "Switching…",
+    "stayOn": "They stay on until you turn them off here or log out.",
+    "unsupported": "this browser can't receive push notifications. On iPhone and iPad, add SwissRef to the home screen and open it from there.",
+    "unavailable": "push notifications are not set up on this server.",
+    "loadFailed": "it could not be checked whether push notifications are available. Reload the page to try again.",
+    "blocked": "Notifications are blocked for this site. Allow them in the settings of your browser, then try again.",
+    "failed": "Push notifications could not be switched. Please try again."
   }
 }
