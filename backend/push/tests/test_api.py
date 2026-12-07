@@ -115,7 +115,7 @@ class TestNotifications(APITestCase):
     def setUp(self):
         self.user = make_user("anna")
         self.client.force_authenticate(self.user)
-        self.url = reverse("push-notifications")
+        self.url = reverse("notifications", args=["push"])
 
     def keys(self, response, subscribed=None):
         return [
@@ -127,7 +127,14 @@ class TestNotifications(APITestCase):
     def test_none_chosen_at_first(self):
         response = self.client.get(self.url)
         self.assertEqual(
-            self.keys(response), ["invitations", "applications", "attendance"]
+            self.keys(response),
+            [
+                "invitations",
+                "applications",
+                "attendance",
+                "weekly_invitations",
+                "due_invitations",
+            ],
         )
         self.assertEqual(self.keys(response, subscribed=True), [])
         self.assertEqual(response.data[0]["name"], "Invitations")
@@ -147,7 +154,7 @@ class TestNotifications(APITestCase):
             self.keys(response, subscribed=True), ["invitations", "attendance"]
         )
         self.assertEqual(
-            sorted(self.user.push_notifications.values_list("key", flat=True)),
+            sorted(self.user.notifications.values_list("key", flat=True)),
             ["attendance", "invitations"],
         )
 
@@ -156,7 +163,11 @@ class TestNotifications(APITestCase):
         )
         self.assertEqual(self.keys(response, subscribed=True), ["applications"])
         self.assertEqual(
-            list(Notification.objects.get(key="applications").subscribers.all()),
+            list(
+                Notification.objects.get(
+                    key="applications", channel="push"
+                ).subscribers.all()
+            ),
             [self.user],
         )
 
@@ -165,9 +176,29 @@ class TestNotifications(APITestCase):
             self.url, {"subscribed": ["pending_accounts", "nonsense"]}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertFalse(self.user.push_notifications.exists())
+        self.assertFalse(self.user.notifications.exists())
 
     def test_only_for_logged_in_users(self):
         self.client.force_authenticate(None)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_e_mails_are_chosen_apart(self):
+        url = reverse("notifications", args=["email"])
+        response = self.client.get(url)
+        self.assertEqual(
+            self.keys(response), ["attendance", "weekly_invitations", "due_invitations"]
+        )
+        self.client.put(url, {"subscribed": ["attendance"]}, format="json")
+        self.client.put(self.url, {"subscribed": ["invitations"]}, format="json")
+        self.assertEqual(
+            sorted(self.user.notifications.values_list("key", "channel")),
+            [("attendance", "email"), ("invitations", "push")],
+        )
+        # Invitations are e-mailed anyway; there is no e-mail kind for them.
+        response = self.client.put(url, {"subscribed": ["invitations"]}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_unknown_channel(self):
+        response = self.client.get(reverse("notifications", args=["fax"]))
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

@@ -1,7 +1,10 @@
 import json
+from datetime import datetime
+from datetime import time
 from datetime import timedelta
 from unittest import mock
 
+from django.core import mail
 from django.test import TestCase
 from django.test import override_settings
 from django.utils import timezone
@@ -16,6 +19,7 @@ from api.tests.helpers import make_user
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
+from competition.models import Event
 from competition.models import InvitedReferee
 from push import notify
 from push.models import Notification
@@ -36,13 +40,17 @@ def subscribe(user, name="device"):
     Register a device of the user, who also chooses every kind of push
     notification: nobody gets one until they choose it.
     """
-    user.push_notifications.add(*Notification.objects.all())
+    user.notifications.add(*Notification.objects.filter(channel="push"))
     return PushSubscription.objects.create(
         user=user,
         endpoint=f"https://push.example.com/{user.username}/{name}",
         p256dh="p256dh-key",
         auth="auth-key",
     )
+
+
+def unsubscribe(user, key, channel="push"):
+    Notification.objects.get(key=key, channel=channel).subscribers.remove(user)
 
 
 def sent(webpush) -> list[tuple[str, dict]]:
@@ -99,8 +107,8 @@ class TestInvitations(TestCase):
         self.assertIn("https://push.example.com/anna/device", dict(sent(webpush)))
 
     def test_switched_off(self, webpush):
-        Notification.objects.get(key="invitations").subscribers.remove(self.anna)
-        Notification.objects.get(key="applications").subscribers.remove(self.bert)
+        unsubscribe(self.anna, "invitations")
+        unsubscribe(self.bert, "applications")
         self.send([self.anna.referee])
         self.assertEqual(sent(webpush), [])
 
@@ -197,7 +205,7 @@ class TestPendingAccounts(TestCase):
         webpush.assert_not_called()
 
     def test_switched_off(self, webpush):
-        Notification.objects.get(key="pending_accounts").subscribers.remove(self.staff)
+        unsubscribe(self.staff, "pending_accounts")
         make_pending()
         with self.captureOnCommitCallbacks(execute=True):
             notify.accounts_pending()
@@ -261,7 +269,7 @@ class TestOpenAttendance(TestCase):
         webpush.assert_not_called()
 
     def test_switched_off(self, webpush):
-        Notification.objects.get(key="attendance").subscribers.remove(self.anna)
+        unsubscribe(self.anna, "attendance")
         self.remind()
         webpush.assert_not_called()
 
@@ -286,12 +294,17 @@ class TestOpenAttendance(TestCase):
 class TestKinds(TestCase):
     def test_the_current_kinds_are_in_the_table(self, webpush):
         self.assertEqual(
-            list(Notification.objects.values_list("key", flat=True)),
+            list(Notification.objects.values_list("key", "channel")),
             [
-                notify.INVITATIONS,
-                notify.APPLICATIONS,
-                notify.PENDING_ACCOUNTS,
-                notify.ATTENDANCE,
+                (notify.INVITATIONS, "push"),
+                (notify.APPLICATIONS, "push"),
+                (notify.PENDING_ACCOUNTS, "push"),
+                (notify.ATTENDANCE, "push"),
+                (notify.WEEKLY_INVITATIONS, "push"),
+                (notify.DUE_INVITATIONS, "push"),
+                (notify.ATTENDANCE, "email"),
+                (notify.WEEKLY_INVITATIONS, "email"),
+                (notify.DUE_INVITATIONS, "email"),
             ],
         )
 
@@ -312,3 +325,216 @@ class TestKinds(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             sent_to = notify.notify([anna], "unknown", lambda _user: {"title": "Hi"})
         self.assertEqual(sent_to, 0)
+
+
+def at(day, hour=10):
+    """That day at that hour, local time."""
+    return timezone.make_aware(datetime.combine(day, time(hour)))
+
+
+def competition_on(day, name="Swiss Open", invitor=None, **event_fields):
+    event = make_event(name=name, start=at(day), **event_fields)
+    invitor = invitor or make_user(f"invitor-{name}-{day}".lower().replace(" ", "-"))
+    return make_competition(event, invitor.referee, start=at(day))
+
+
+def e_mails(user):
+    user.notifications.add(*Notification.objects.filter(channel="email"))
+
+
+@override_settings(**KEYS)
+@mock.patch("push.tasks.webpush")
+class TestWeeklyInvitations(TestCase):
+    def setUp(self):
+        today = timezone.localdate()
+        self.monday = today - timedelta(days=today.weekday())
+        self.anna = make_user("anna")
+        subscribe(self.anna)
+
+    def invite(self, day, status=Status.INVITED, **kwargs):
+        competition = competition_on(day, **kwargs)
+        Application.objects.create(
+            user=self.anna.referee, competition=competition, status=status
+        )
+        return competition
+
+    def notify(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            return notify.weekly_invitations(self.monday)
+
+    def test_the_competitions_of_this_week_in_one_message(self, webpush):
+        self.invite(self.monday + timedelta(days=5), name="Swiss Open")
+        self.invite(self.monday + timedelta(days=2), name="Zurich Cup")
+        self.invite(self.monday + timedelta(days=7), name="Next Week")
+        self.invite(self.monday + timedelta(days=3), Status.APPLIED, name="Applied")
+        self.invite(
+            self.monday + timedelta(days=4),
+            name="Deleted",
+            status=Event.Status.DELETED,
+        )
+        self.assertEqual(self.notify(), 1)
+        [(_endpoint, message)] = sent(webpush)
+        self.assertEqual(message["title"], "Your competitions this week")
+        lines = message["body"].split("\n")
+        self.assertEqual(lines[0], "You are invited to 2 competitions this week:")
+        self.assertTrue(lines[1].startswith("Zurich Cup on "))
+        self.assertTrue(lines[2].startswith("Swiss Open on "))
+        self.assertEqual(message["url"], "/applications")
+
+    def test_nothing_without_invitations(self, webpush):
+        self.assertEqual(self.notify(), 0)
+        webpush.assert_not_called()
+
+    def test_switched_off(self, webpush):
+        unsubscribe(self.anna, "weekly_invitations")
+        self.invite(self.monday + timedelta(days=2))
+        self.assertEqual(self.notify(), 0)
+
+    def test_in_batches(self, webpush):
+        self.invite(self.monday + timedelta(days=2))
+        part = notify.batch(self.anna.pk, notify.WEEKLY_BATCHES)
+        other = (part + 1) % notify.WEEKLY_BATCHES
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(notify.weekly_invitations(self.monday, other), 0)
+            self.assertEqual(notify.weekly_invitations(self.monday, part), 1)
+
+    def test_batches_differ_and_stay(self, webpush):
+        parts = [notify.batch(pk, 12) for pk in range(1, 101)]
+        self.assertEqual(set(parts), set(range(12)))
+        self.assertEqual(parts, [notify.batch(pk, 12) for pk in range(1, 101)])
+
+    def test_the_task_sends_the_batch_of_the_time(self, webpush):
+        from push.tasks import notify_weekly_invitations
+
+        self.invite(self.monday + timedelta(days=2))
+        part = notify.batch(self.anna.pk, notify.WEEKLY_BATCHES)
+        for minutes, expected in [(part * 10, 1), (part * 10 + 5, 1), (-10, 0)]:
+            now = at(self.monday, 8) + timedelta(minutes=minutes)
+            with (
+                mock.patch("django.utils.timezone.now", return_value=now),
+                self.captureOnCommitCallbacks(execute=True),
+            ):
+                self.assertEqual(notify_weekly_invitations(), expected)
+        # Only once for the right batch, not for the other runs.
+        self.assertEqual(len(sent(webpush)), 2)
+
+    def test_scheduled_on_monday_at_8(self, webpush):
+        from django.conf import settings
+
+        entry = settings.CELERY_BEAT_SCHEDULE["notify-weekly-invitations"]
+        self.assertEqual(entry["task"], "push.tasks.notify_weekly_invitations")
+        self.assertEqual(entry["schedule"].hour, {8, 9})
+        self.assertEqual(entry["schedule"].minute, set(range(0, 60, 10)))
+        self.assertEqual(entry["schedule"].day_of_week, {1})
+        self.assertEqual(notify.WEEKLY_BATCHES, 12)
+
+
+@override_settings(**KEYS)
+@mock.patch("push.tasks.webpush")
+class TestDueInvitations(TestCase):
+    def setUp(self):
+        self.today = timezone.localdate()
+        self.invitor = make_user("ines")
+        subscribe(self.invitor)
+
+    def remind(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            return notify.invitations_due(self.today)
+
+    def test_14_and_7_days_before(self, webpush):
+        in_14 = competition_on(self.today + timedelta(days=14), invitor=self.invitor)
+        competition_on(
+            self.today + timedelta(days=7), name="Zurich Cup", invitor=self.invitor
+        )
+        competition_on(
+            self.today + timedelta(days=10), name="Other", invitor=self.invitor
+        )
+        self.assertEqual(self.remind(), 2)
+        messages = [message for _endpoint, message in sent(webpush)]
+        self.assertEqual(messages[0]["title"], "Invitation not sent yet")
+        self.assertIn("Swiss Open", messages[0]["body"])
+        self.assertIn("starts in 14 days", messages[0]["body"])
+        self.assertEqual(messages[0]["url"], f"/competitions/{in_14.pk}/invitation")
+        self.assertIn("starts in 7 days", messages[1]["body"])
+
+    def test_not_once_the_invitation_is_sent(self, webpush):
+        competition = competition_on(
+            self.today + timedelta(days=7), invitor=self.invitor
+        )
+        referee = make_user("anna").referee
+        invitation = save_invitation(competition, [referee], subject="Invitation")
+        send_invitation(invitation, email=False)
+        self.assertEqual(self.remind(), 0)
+
+    def test_a_draft_is_not_sent(self, webpush):
+        competition = competition_on(
+            self.today + timedelta(days=7), invitor=self.invitor
+        )
+        save_invitation(competition, [make_user("anna").referee], subject="Draft")
+        self.assertEqual(self.remind(), 1)
+
+    def test_not_for_deleted_or_archived_events(self, webpush):
+        competition_on(
+            self.today + timedelta(days=7),
+            invitor=self.invitor,
+            status=Event.Status.DELETED,
+        )
+        self.assertEqual(self.remind(), 0)
+
+    def test_only_the_invitor(self, webpush):
+        competition_on(self.today + timedelta(days=7))
+        self.assertEqual(self.remind(), 0)
+
+
+@override_settings(**KEYS, FRONTEND_URL="https://swissref.example.ch")
+@mock.patch("push.tasks.webpush")
+class TestEmails(TestCase):
+    def setUp(self):
+        today = timezone.localdate()
+        self.monday = today - timedelta(days=today.weekday())
+        self.anna = make_user("anna", email="anna@example.com")
+        e_mails(self.anna)
+        competition = competition_on(self.monday + timedelta(days=2))
+        Application.objects.create(
+            user=self.anna.referee, competition=competition, status=Status.INVITED
+        )
+
+    def test_weekly_invitations_by_e_mail(self, webpush):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(notify.weekly_invitations(self.monday), 1)
+        webpush.assert_not_called()
+        [message] = mail.outbox
+        self.assertEqual(message.to, ["anna@example.com"])
+        self.assertEqual(message.subject, "Your competitions this week")
+        self.assertIn("You are invited to 1 competition this week:", message.body)
+        self.assertIn("- Swiss Open on ", message.body)
+        self.assertIn("https://swissref.example.ch/applications", message.body)
+        self.assertIn("https://swissref.example.ch/profile", message.body)
+        html = message.alternatives[0][0]
+        self.assertIn("<li>Swiss Open on ", html)
+
+    def test_push_and_e_mail(self, webpush):
+        subscribe(self.anna)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(notify.weekly_invitations(self.monday), 1)
+        self.assertEqual(len(sent(webpush)), 1)
+        self.assertEqual(len(mail.outbox), 1)
+
+    @override_settings(VAPID_PRIVATE_KEY="")
+    def test_e_mails_also_while_push_is_off(self, webpush):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(notify.weekly_invitations(self.monday), 1)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_in_the_language_of_the_recipient(self, webpush):
+        Account.objects.filter(user=self.anna).update(language="de")
+        with self.captureOnCommitCallbacks(execute=True):
+            notify.weekly_invitations(self.monday)
+        self.assertEqual(mail.outbox[0].subject, "Deine Wettkämpfe diese Woche")
+
+    def test_no_address(self, webpush):
+        User = type(self.anna)
+        User.objects.filter(pk=self.anna.pk).update(email="")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(notify.weekly_invitations(self.monday), 0)
+        self.assertEqual(mail.outbox, [])

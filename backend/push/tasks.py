@@ -58,3 +58,29 @@ def remind_open_attendance() -> int:
     from push import notify
 
     return notify.attendance_open()
+
+
+@shared_task
+def notify_weekly_invitations() -> int:
+    """
+    Mondays, every 10 minutes from 8 to 10 o'clock: the competitions of the
+    week referees are invited to, for one batch of them each time (see
+    push.notify.WEEKLY_BATCHES).
+    """
+    from django.utils import timezone
+
+    from push import notify
+
+    now = timezone.localtime()
+    part = ((now.hour - 8) * 60 + now.minute) // 10
+    if not 0 <= part < notify.WEEKLY_BATCHES:
+        return 0
+    return notify.weekly_invitations(now.date(), part)
+
+
+@shared_task
+def remind_due_invitations() -> int:
+    """Daily: remind invitors of invitations not sent in time."""
+    from push import notify
+
+    return notify.invitations_due()

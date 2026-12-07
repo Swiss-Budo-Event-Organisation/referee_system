@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}{% load i18n %}
+{% block content %}
+  <p>{% translate "Hello" %}</p>
+  <p>{{ body }}</p>
+  {% if lines %}<ul>{% for line in lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% include "email/link.html" %}
+  <p>{% blocktranslate %}You get this e-mail because you subscribed to it. You can change this in your <a href="{{ profile_url }}">profile</a>.{% endblocktranslate %}</p>
+{% endblock %}

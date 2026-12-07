@@ -83,12 +83,6 @@
   },
   "push": {
     "title": "Notifications push",
-    "kinds": {
-      "invitations": "Quand je suis convoqué·e à une compétition",
-      "applications": "Quand une autre personne modifie le statut de ma candidature",
-      "pending_accounts": "Quand un compte attend une approbation",
-      "attendance": "Quand la présence à une compétition dont je suis arbitre en chef n'est toujours pas confirmée 5 jours après l'événement"
-    },
     "thisDevice": "Cet appareil :",
     "checking": "Vérification…",
     "on": "les notifications push sont activées.",
@@ -102,5 +96,17 @@
     "loadFailed": "impossible de vérifier si les notifications push sont disponibles. Rechargez la page pour réessayer.",
     "blocked": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages de votre navigateur, puis réessayez.",
     "failed": "Les notifications push n'ont pas pu être modifiées. Veuillez réessayer."
+  },
+  "emailNotifications": {
+    "title": "Rappels par e-mail",
+    "help": "Les e-mails sont envoyés à votre adresse e-mail."
+  },
+  "notificationKinds": {
+    "invitations": "Quand je suis convoqué·e à une compétition",
+    "applications": "Quand une autre personne modifie le statut de ma candidature",
+    "pending_accounts": "Quand un compte attend une approbation",
+    "attendance": "Quand la présence à une compétition dont je suis arbitre en chef n'est toujours pas confirmée 5 jours après l'événement",
+    "weekly_invitations": "Un récapitulatif des compétitions de la semaine auxquelles je suis convoqué·e",
+    "due_invitations": "Quand une compétition dont j'envoie la convocation commence dans 14 ou 7 jours et que la convocation n'est pas encore envoyée"
   }
 }

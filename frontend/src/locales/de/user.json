@@ -81,12 +81,6 @@
   },
   "push": {
     "title": "Push-Benachrichtigungen",
-    "kinds": {
-      "invitations": "Wenn ich für einen Wettkampf aufgeboten werde",
-      "applications": "Wenn jemand anderes den Status meiner Anmeldung ändert",
-      "pending_accounts": "Wenn ein Konto auf Freigabe wartet",
-      "attendance": "Wenn die Anwesenheit an einem Wettkampf, bei dem ich Hauptkampfrichter bin, 5 Tage nach dem Anlass noch offen ist"
-    },
     "thisDevice": "Dieses Gerät:",
     "checking": "Wird geprüft…",
     "on": "Push-Benachrichtigungen sind eingeschaltet.",
@@ -100,5 +94,17 @@
     "loadFailed": "Es konnte nicht geprüft werden, ob Push-Benachrichtigungen verfügbar sind. Lade die Seite neu, um es nochmals zu versuchen.",
     "blocked": "Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Einstellungen deines Browsers und versuche es dann nochmals.",
     "failed": "Push-Benachrichtigungen konnten nicht umgeschaltet werden. Bitte versuche es nochmals."
+  },
+  "emailNotifications": {
+    "title": "Erinnerungen per E-Mail",
+    "help": "Die E-Mails gehen an deine E-Mail-Adresse."
+  },
+  "notificationKinds": {
+    "invitations": "Wenn ich für einen Wettkampf aufgeboten werde",
+    "applications": "Wenn jemand anderes den Status meiner Anmeldung ändert",
+    "pending_accounts": "Wenn ein Konto auf Freigabe wartet",
+    "attendance": "Wenn die Anwesenheit an einem Wettkampf, bei dem ich Hauptkampfrichter bin, 5 Tage nach dem Anlass noch offen ist",
+    "weekly_invitations": "Eine Übersicht über die Wettkämpfe dieser Woche, für die ich aufgeboten bin",
+    "due_invitations": "Wenn ein Wettkampf, für den ich die einladende Person bin, in 14 oder 7 Tagen beginnt und das Aufgebot noch nicht verschickt ist"
   }
 }

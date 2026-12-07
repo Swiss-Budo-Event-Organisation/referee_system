@@ -945,6 +945,55 @@ msgstr "Diese Benachrichtigungen können nicht gewählt werden: %(keys)s."
 msgid "Push notifications"
 msgstr "Push-Benachrichtigungen"
 
+msgid "Push notification"
+msgstr "Push-Benachrichtigung"
+
+msgid "E-mail"
+msgstr "E-Mail"
+
+msgid "Channel"
+msgstr "Kanal"
+
+msgid "Your competitions this week"
+msgstr "Deine Wettkämpfe diese Woche"
+
+#, python-format
+msgid "You are invited to %(count)d competition this week:"
+msgid_plural "You are invited to %(count)d competitions this week:"
+msgstr[0] "Du bist diese Woche für %(count)d Wettkampf aufgeboten:"
+msgstr[1] "Du bist diese Woche für %(count)d Wettkämpfe aufgeboten:"
+
+#, python-format
+msgid "%(event)s on %(date)s"
+msgstr "%(event)s am %(date)s"
+
+msgid "Invitation not sent yet"
+msgstr "Aufgebot noch nicht verschickt"
+
+#, python-format
+msgid ""
+"%(event)s on %(date)s starts in %(days)d days, and its invitation is not "
+"sent yet."
+msgstr ""
+"%(event)s am %(date)s beginnt in %(days)d Tagen, und das Aufgebot ist noch "
+"nicht verschickt."
+
+#, python-format
+msgid ""
+"You get this e-mail because you subscribed to it. You can change this in "
+"your <a href=\"%(profile_url)s\">profile</a>."
+msgstr ""
+"Du erhältst diese E-Mail, weil du sie abonniert hast. Du kannst das in "
+"deinem <a href=\"%(profile_url)s\">Profil</a> ändern."
+
+#, python-format
+msgid ""
+"You get this e-mail because you subscribed to it. You can change this in "
+"your profile: %(profile_url)s"
+msgstr ""
+"Du erhältst diese E-Mail, weil du sie abonniert hast. Du kannst das in "
+"deinem Profil ändern: %(profile_url)s"
+
 msgid "Endpoint"
 msgstr "Endpunkt"
 

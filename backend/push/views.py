@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -65,16 +66,23 @@ class PushSubscriptionView(APIView):
 
 class NotificationsView(APIView):
     """
-    The kinds of push notification the user may choose and whether they
-    chose them (GET), or the keys of those they choose now (PUT); the others
-    are switched off. They apply to every device the user turned push
-    notifications on for.
+    The kinds of notification the user may choose on the channel (`push` or
+    `email`) and whether they chose them (GET), or the keys of those they
+    choose now (PUT); the others of the channel are switched off. Push
+    notifications go to every device the user turned them on for, e-mails
+    to their address.
     """
 
     permission_classes = [IsAuthenticated]
 
+    def channel(self):
+        channel = self.kwargs["channel"]
+        if channel not in Notification.Channel.values:
+            raise NotFound()
+        return channel
+
     def listing(self, user):
-        chosen = set(user.push_notifications.values_list("pk", flat=True))
+        chosen = set(user.notifications.values_list("pk", flat=True))
         return NotificationSerializer(
             [
                 {
@@ -83,19 +91,22 @@ class NotificationsView(APIView):
                     "description": kind.description,
                     "subscribed": kind.pk in chosen,
                 }
-                for kind in Notification.offered_to(user)
+                for kind in Notification.offered_to(user, self.channel())
             ],
             many=True,
         ).data
 
-    def get(self, request):
+    def get(self, request, channel):
         return Response(self.listing(request.user))
 
-    def put(self, request):
+    def put(self, request, channel):
         serializer = ChosenNotificationsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         keys = set(serializer.validated_data["subscribed"])
-        offered = {kind.key: kind for kind in Notification.offered_to(request.user)}
+        offered = {
+            kind.key: kind
+            for kind in Notification.offered_to(request.user, self.channel())
+        }
         unknown = sorted(keys - offered.keys())
         if unknown:
             return Response(
@@ -107,8 +118,8 @@ class NotificationsView(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        request.user.push_notifications.remove(
+        request.user.notifications.remove(
             *[kind for key, kind in offered.items() if key not in keys]
         )
-        request.user.push_notifications.add(*[offered[key] for key in keys])
+        request.user.notifications.add(*[offered[key] for key in keys])
         return Response(self.listing(request.user))

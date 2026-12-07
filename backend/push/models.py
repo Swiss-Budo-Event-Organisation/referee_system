@@ -43,15 +43,26 @@ class PushSubscription(models.Model):
 
 class Notification(models.Model):
     """
-    A kind of push notification users may choose to get, e.g. about
-    invitations. The code that sends one finds it by its key (see
-    push.notify); the table is filled with the kinds the code knows by the
+    A kind of notification users may choose to get on a channel, by push or
+    by e-mail, e.g. about invitations. The code that sends one finds it by
+    its key (see push.notify); a kind offered on both channels has a row for
+    each. The table is filled with the kinds the code knows by the
     migrations. A user who chooses one becomes one of its subscribers, so
     nobody gets a kind until they choose it. Kinds with a permission are
     only offered to, and sent to, the users who have it.
     """
 
-    key = models.SlugField(max_length=50, unique=True, verbose_name=_("Key"))
+    class Channel(models.TextChoices):
+        PUSH = "push", _("Push notification")
+        EMAIL = "email", _("E-mail")
+
+    key = models.SlugField(max_length=50, verbose_name=_("Key"))
+    channel = models.CharField(
+        max_length=10,
+        choices=Channel,
+        default=Channel.PUSH,
+        verbose_name=_("Channel"),
+    )
     name = models.CharField(max_length=200, verbose_name=_("Name"))
     description = models.TextField(blank=True, verbose_name=_("Description"))
     permission = models.CharField(
@@ -63,23 +74,30 @@ class Notification(models.Model):
     subscribers = models.ManyToManyField(
         User,
         blank=True,
-        related_name="push_notifications",
+        related_name="notifications",
         verbose_name=_("Subscribers"),
     )
 
     class Meta:
         ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["key", "channel"], name="unique_notification_per_channel"
+            )
+        ]
         verbose_name = _("Notification")
         verbose_name_plural = _("Notifications")
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.name} ({self.get_channel_display()})"
 
     def allowed(self, user: User) -> bool:
         """May the user get it?"""
         return not self.permission or user.has_perm(self.permission)
 
     @classmethod
-    def offered_to(cls, user: User) -> list["Notification"]:
-        """The kinds the user may choose, in their order."""
-        return [kind for kind in cls.objects.all() if kind.allowed(user)]
+    def offered_to(cls, user: User, channel: str) -> list["Notification"]:
+        """The kinds the user may choose on the channel, in their order."""
+        return [
+            kind for kind in cls.objects.filter(channel=channel) if kind.allowed(user)
+        ]

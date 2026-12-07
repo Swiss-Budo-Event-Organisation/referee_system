@@ -290,6 +290,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "push.tasks.remind_open_attendance",
         "schedule": crontab(hour=9, minute=0),
     },
+    "remind-due-invitations": {
+        "task": "push.tasks.remind_due_invitations",
+        "schedule": crontab(hour=8, minute=0),
+    },
+    # In batches from 8 to 10 o'clock, not all at once (push.notify).
+    "notify-weekly-invitations": {
+        "task": "push.tasks.notify_weekly_invitations",
+        "schedule": crontab(minute="*/10", hour="8-9", day_of_week="mon"),
+    },
     "archive-past-events": {
         "task": "competition.tasks.archive_past_events",
         # Weekly is enough: early on Tuesday morning.

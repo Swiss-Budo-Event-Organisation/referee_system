@@ -204,9 +204,9 @@ urlpatterns = [
         name="push-subscriptions",
     ),
     path(
-        "push/notifications/",
+        "notifications/<str:channel>/",
         NotificationsView.as_view(),
-        name="push-notifications",
+        name="notifications",
     ),
     path("address/", CreateAddressView.as_view(), name="address-create"),
     path("address/<int:pk>/", AddressView.as_view(), name="address-detail"),

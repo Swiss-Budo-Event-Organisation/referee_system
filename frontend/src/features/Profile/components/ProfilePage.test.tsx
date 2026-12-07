@@ -55,7 +55,8 @@ beforeEach(() => {
         "/api/examinations/user/": [],
         "/api/grades/user/": [],
         "/api/licenses/": [],
-        "/api/push/notifications/": kinds(),
+        "/api/notifications/push/": kinds(),
+        "/api/notifications/email/": kinds([], ["attendance", "weekly_invitations", "due_invitations"]),
     };
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (!(url in responses)) throw new Error(`Unexpected request ${url}`);
@@ -444,7 +445,7 @@ describe("ProfilePage", () => {
 
 describe("ProfilePage push notifications", () => {
     it("saves which push notifications the user gets", async () => {
-        responses["/api/push/notifications/"] = kinds(["invitations"]);
+        responses["/api/notifications/push/"] = kinds(["invitations"]);
         const user = userEvent.setup();
         renderPage();
         const push = await section("Push notifications");
@@ -455,12 +456,12 @@ describe("ProfilePage push notifications", () => {
         await user.click(push.getByLabelText("When someone else changes the status of my application"));
         await user.click(push.getByRole("button", { name: "Save" }));
 
-        expect(api.put).toHaveBeenCalledWith("/api/push/notifications/", { subscribed: ["applications"] });
+        expect(api.put).toHaveBeenCalledWith("/api/notifications/push/", { subscribed: ["applications"] });
         expect(api.patch).not.toHaveBeenCalled();
     });
 
     it("offers what the server offers, e.g. those about accounts to approvers", async () => {
-        responses["/api/push/notifications/"] = kinds([], ["invitations", "pending_accounts", "new_kind"]);
+        responses["/api/notifications/push/"] = kinds([], ["invitations", "pending_accounts", "new_kind"]);
         const user = userEvent.setup();
         renderPage();
         const push = await section("Push notifications");
@@ -468,6 +469,27 @@ describe("ProfilePage push notifications", () => {
         expect(push.getByLabelText("When an account awaits approval")).not.toBeChecked();
         // A kind the interface doesn't know yet shows its name from the server.
         expect(push.getByLabelText("Name of new_kind")).not.toBeChecked();
+    });
+
+    it("chooses the e-mail reminders in their own section", async () => {
+        (api.put as Mock).mockResolvedValue({
+            data: kinds(["weekly_invitations"], ["attendance", "weekly_invitations", "due_invitations"]),
+        });
+        const user = userEvent.setup();
+        renderPage();
+        const email = await section("E-mail reminders");
+        await user.click(email.getByRole("button", { name: "Edit E-mail reminders" }));
+        await user.click(email.getByLabelText("A summary of the competitions I am invited to this week"));
+        await user.click(email.getByRole("button", { name: "Save" }));
+
+        expect(api.put).toHaveBeenCalledWith("/api/notifications/email/", { subscribed: ["weekly_invitations"] });
+    });
+
+    it("has no e-mail section while the server offers no e-mails", async () => {
+        responses["/api/notifications/email/"] = [];
+        renderPage();
+        await section("Push notifications");
+        expect(screen.queryByText("E-mail reminders")).not.toBeInTheDocument();
     });
 
     it("tells when the browser can't receive them", async () => {

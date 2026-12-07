@@ -14,6 +14,7 @@ class PushSubscriptionAdmin(admin.ModelAdmin):
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
-    list_display = ["name", "key", "permission"]
+    list_display = ["name", "key", "channel", "permission"]
+    list_filter = ["channel"]
     search_fields = ["name", "key"]
     filter_horizontal = ["subscribers"]

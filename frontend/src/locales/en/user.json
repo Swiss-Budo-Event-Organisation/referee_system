@@ -81,12 +81,6 @@
   },
   "push": {
     "title": "Push notifications",
-    "kinds": {
-      "invitations": "When I am invited to a competition",
-      "applications": "When someone else changes the status of my application",
-      "pending_accounts": "When an account awaits approval",
-      "attendance": "When the attendance at a competition I lead as head referee is still open 5 days after the event"
-    },
     "thisDevice": "This device:",
     "checking": "Checking…",
     "on": "push notifications are on.",
@@ -100,5 +94,17 @@
     "loadFailed": "it could not be checked whether push notifications are available. Reload the page to try again.",
     "blocked": "Notifications are blocked for this site. Allow them in the settings of your browser, then try again.",
     "failed": "Push notifications could not be switched. Please try again."
+  },
+  "emailNotifications": {
+    "title": "E-mail reminders",
+    "help": "The e-mails go to your e-mail address."
+  },
+  "notificationKinds": {
+    "invitations": "When I am invited to a competition",
+    "applications": "When someone else changes the status of my application",
+    "pending_accounts": "When an account awaits approval",
+    "attendance": "When the attendance at a competition I lead as head referee is still open 5 days after the event",
+    "weekly_invitations": "A summary of the competitions I am invited to this week",
+    "due_invitations": "When a competition I am the invitor of starts in 14 or 7 days and its invitation is not sent yet"
   }
 }
