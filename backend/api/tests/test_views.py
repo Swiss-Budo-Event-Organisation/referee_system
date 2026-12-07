@@ -259,6 +259,68 @@ class TestAddress(AuthenticatedTestCase):
         # The previous personal address is gone.
         self.assertFalse(Address.objects.filter(pk=old.pk).exists())
 
+    def test_create_personal_address_with_blank_optional_fields(self):
+        # The profile form sends the optional fields as empty strings.
+        response = self.create(house_number="", area_code="", country="")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        address = Address.objects.get(pk=response.data["id"])
+        self.assertEqual(str(address), "Home Street, Bern, ")
+
+    def test_create_address_requires_street_and_city(self):
+        for field in ("street", "city"):
+            with self.subTest(field=field, missing="blank"):
+                response = self.create(**{field: ""})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(list(response.data), [field])
+            with self.subTest(field=field, missing="omitted"):
+                data = {"street": "Home Street", "city": "Bern"}
+                del data[field]
+                response = self.client.post(
+                    reverse("address-create"), data, format="json"
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(list(response.data), [field])
+        self.assertFalse(Address.objects.exists())
+
+    def test_update_clears_optional_fields(self):
+        referee = self.user.referee
+        referee.address = Address.objects.create(
+            street="Home Street",
+            house_number="1",
+            area_code="3000",
+            city="Bern",
+            country="Switzerland",
+        )
+        referee.save()
+        url = reverse("address-detail", args=[referee.address_id])
+        response = self.client.put(
+            url,
+            {
+                "street": "Home Street",
+                "house_number": "",
+                "area_code": "",
+                "city": "Bern",
+                "country": "",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        referee.address.refresh_from_db()
+        self.assertEqual(str(referee.address), "Home Street, Bern, ")
+
+    def test_update_keeps_street_and_city(self):
+        referee = self.user.referee
+        referee.address = Address.objects.create(street="Home Street", city="Bern")
+        referee.save()
+        url = reverse("address-detail", args=[referee.address_id])
+        for field in ("street", "city"):
+            with self.subTest(field=field):
+                response = self.client.patch(url, {field: ""}, format="json")
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(list(response.data), [field])
+        referee.address.refresh_from_db()
+        self.assertEqual(str(referee.address), "Home Street, Bern, ")
+
     def test_create_public_address_requires_permission(self):
         response = self.create(personal=False)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

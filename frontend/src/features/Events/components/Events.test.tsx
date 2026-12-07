@@ -349,6 +349,27 @@ describe("EventForm", () => {
         expect(screen.getByRole("button", { name: "Save and continue editing" })).toBeInTheDocument();
     });
 
+    it("marks only the venue name, street and city of a new location as required", async () => {
+        const user = userEvent.setup();
+        renderAt(<EventForm />);
+
+        await user.click(await screen.findByLabelText("New location"));
+        for (const label of [/^Venue name/, /^Street/, /^City/]) {
+            expect(screen.getByLabelText(label)).toHaveAttribute("aria-required", "true");
+        }
+        for (const label of ["Description", "Number", "Postal code", "Country"]) {
+            expect(screen.getByLabelText(label)).not.toHaveAttribute("aria-required", "true");
+        }
+
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        for (const label of [/^Venue name/, /^Street/, /^City/]) {
+            expect(screen.getByLabelText(label)).toHaveAttribute("aria-invalid", "true");
+        }
+        for (const label of ["Number", "Postal code", "Country"]) {
+            expect(screen.getByLabelText(label)).not.toHaveAttribute("aria-invalid", "true");
+        }
+    });
+
     it("describes the categories toggle and counts the chosen ones", async () => {
         const user = userEvent.setup();
         renderAt(<EventForm />);

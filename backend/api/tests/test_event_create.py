@@ -134,6 +134,50 @@ class TestCreateEventWithCompetitions(APITestCase):
         self.assertEqual(address.house_number, "")
         self.assertEqual(address.area_code, "")
 
+    def post_new_location(self, name="Hall Bern", **address):
+        return self.post(
+            {
+                "name": "Bern Cup",
+                "new_location": {"name": name, "address": address},
+                "competitions": [self.competition(self.day1)],
+            }
+        )
+
+    def test_new_location_without_optional_address_fields(self):
+        response = self.post_new_location(street="Hallenstrasse", city="Bern")
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(
+            str(Location.objects.get(name="Hall Bern").address), "Hallenstrasse, Bern, "
+        )
+
+    def test_new_location_requires_name_street_and_city(self):
+        location = {"name": "Hall Bern", "street": "Hallenstrasse", "city": "Bern"}
+        for field in location:
+            for missing in ("blank", "omitted"):
+                with self.subTest(field=field, missing=missing):
+                    data = {k: v for k, v in location.items() if k != field}
+                    if missing == "blank":
+                        data[field] = ""
+                    name = data.pop("name", None)
+                    new_location = {"address": data}
+                    if name is not None:
+                        new_location["name"] = name
+                    response = self.post(
+                        {
+                            "name": "Bern Cup",
+                            "new_location": new_location,
+                            "competitions": [self.competition(self.day1)],
+                        }
+                    )
+                    self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                    errors = response.data["new_location"]
+                    if field != "name":
+                        errors = errors["address"]
+                    self.assertEqual(list(errors), [field])
+        self.assertFalse(Event.objects.exists())
+        self.assertFalse(Location.objects.exists())
+
     def event(self, *categories):
         return {
             "name": "Open Event",

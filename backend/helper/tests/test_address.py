@@ -1,6 +1,7 @@
 from datetime import date
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
@@ -32,6 +33,23 @@ class TestAddressText(TestCase):
         location = Location.objects.create(name="Dojo", address=make_address())
         self.assertEqual(location.with_address(), "Dojo, Main Street, Bern, ")
         self.assertEqual(Location(name="Hall").with_address(), "Hall")
+
+
+class TestAddressValidation(TestCase):
+    def test_optional_fields_may_be_blank(self):
+        address = Address(
+            street="Main Street", house_number="", area_code="", city="Bern", country=""
+        )
+        address.full_clean()
+
+    def test_street_and_city_are_required(self):
+        for field in ("street", "city"):
+            with self.subTest(field=field):
+                address = Address(street="Main Street", city="Bern")
+                setattr(address, field, "")
+                with self.assertRaises(ValidationError) as raised:
+                    address.full_clean()
+                self.assertEqual(list(raised.exception.message_dict), [field])
 
 
 class TestAddressIsUsed(TestCase):
