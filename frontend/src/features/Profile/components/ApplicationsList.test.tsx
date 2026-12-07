@@ -160,8 +160,8 @@ describe("ApplicationsList", () => {
         fireEvent.change(form.getByLabelText("Starting until"), { target: { value: "2015-12-31" } });
         await user.type(form.getByLabelText("Location"), "Bern Arena");
         await user.click(form.getByLabelText("Status"));
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "Participated" }));
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "Declined" }));
+        await user.click(screen.getByRole("option", { name: "Participated" }));
+        await user.click(screen.getByRole("option", { name: "Declined" }));
         await user.type(form.getByLabelText("Text"), "kata");
         await user.click(form.getByRole("button", { name: "Search" }));
 

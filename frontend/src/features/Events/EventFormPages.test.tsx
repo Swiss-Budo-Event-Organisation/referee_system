@@ -27,12 +27,12 @@ describe("the event creation and edit pages", () => {
         fireEvent.change(day1.getByLabelText(/^Date/), { target: { value: "2030-12-01" } });
         await user.click(day1.getByLabelText(/^Categories/));
         await user.type(screen.getByLabelText("Search categories"), "reg");
-        expect(screen.queryByRole("menuitemcheckbox", { name: "National" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("option", { name: "National" })).not.toBeInTheDocument();
         await user.clear(screen.getByLabelText("Search categories"));
-        const national = screen.getByRole("menuitemcheckbox", { name: "National" });
-        expect(national).toHaveAttribute("aria-checked", "false");
+        const national = screen.getByRole("option", { name: "National" });
+        expect(national).toHaveAttribute("aria-selected", "false");
         await user.click(national);
-        expect(national).toHaveAttribute("aria-checked", "true");
+        expect(national).toHaveAttribute("aria-selected", "true");
         expect(national.querySelector(".bi-check-lg")).not.toHaveClass("invisible");
         expect(day1.getByLabelText(/^Categories/)).toHaveTextContent("National");
         await user.click(day1.getByRole("button", { name: "Now" }));
@@ -90,7 +90,7 @@ describe("the event creation and edit pages", () => {
         const day1 = within(screen.getByRole("region", { name: "Day 1" }));
         fireEvent.change(day1.getByLabelText(/^Date/), { target: { value: "2030-12-01" } });
         await user.click(day1.getByLabelText(/^Categories/));
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "National" }));
+        await user.click(screen.getByRole("option", { name: "National" }));
         await user.selectOptions(day1.getByLabelText(/^Invited by/), "John Doe");
         await user.selectOptions(day1.getByLabelText(/^Desired license/), "National B");
         await user.type(day1.getByLabelText("Referees needed"), "0");
