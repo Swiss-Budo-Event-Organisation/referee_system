@@ -127,6 +127,39 @@ def head_referee(competition: Competition) -> Referee | None:
     return invitation.head_referee if invitation is not None else None
 
 
+def with_head_referee_user(
+    competitions: QuerySet[Competition],
+) -> QuerySet[Competition]:
+    """
+    Annotate `head_referee_user`: the user id of the head referee of the
+    invitation sent last (see head_referee), in the same query.
+    """
+    latest = (
+        Invitation.objects.filter(
+            competition=OuterRef(OuterRef("pk")), sent__isnull=False
+        )
+        .order_by("-sent")
+        .values("pk")[:1]
+    )
+    head = InvitedReferee.objects.filter(
+        invitation=Subquery(latest), role=InvitedReferee.Role.HEAD_REFEREE
+    )
+    return competitions.annotate(
+        head_referee_user=Subquery(head.values("application__user__user")[:1])
+    )
+
+
+def head_referee_user_id(competition: Competition) -> int | None:
+    """
+    The user id of the competition's head referee, from the annotation of
+    with_head_referee_user when the competition has it.
+    """
+    if hasattr(competition, "head_referee_user"):
+        return competition.head_referee_user
+    referee = head_referee(competition)
+    return referee.user_id if referee is not None else None
+
+
 def draft(competition: Competition) -> Invitation | None:
     """The invitation that is being prepared and not sent yet."""
     return (

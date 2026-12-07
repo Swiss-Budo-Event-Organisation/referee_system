@@ -16,7 +16,10 @@ admin and observer groups grant (see competition.groups).
 """
 
 from django.contrib.auth.backends import BaseBackend
+from django.db.models import Exists
+from django.db.models import OuterRef
 from django.db.models import Q
+from django.db.models import QuerySet
 
 from accounts.permissions import is_privileged
 
@@ -70,3 +73,42 @@ class CategoryPermissionBackend(BaseBackend):
         if perm.split(".")[1].startswith("view_"):
             allowed |= Q(observers__in=groups)
         return event_categories(event).filter(allowed).exists()
+
+
+def with_category_roles(events: QuerySet[Event], user) -> QuerySet[Event]:
+    """
+    Annotate whether the user is in the admin group (`user_admins_category`)
+    or the observer group (`user_observes_category`) of any category of the
+    event, in the same query. has_event_perm reads them; they are only true
+    for this user.
+    """
+    if not user.is_authenticated:
+        return events
+    groups = user.groups.all()
+    categories = CompetitionCategory.objects.filter(competition__event=OuterRef("pk"))
+    return events.annotate(
+        user_admins_category=Exists(categories.filter(admins__in=groups)),
+        user_observes_category=Exists(categories.filter(observers__in=groups)),
+    )
+
+
+def has_event_perm(user, perm: str, event: Event) -> bool:
+    """
+    ``user.has_perm(perm, event)``, without a query per event when the event
+    comes from with_category_roles for the same user.
+    """
+    if not hasattr(event, "user_admins_category"):
+        return user.has_perm(perm, event)
+    if not user.is_active or user.is_anonymous:
+        return False
+    if user.is_superuser:
+        return True
+    if perm not in PERMISSIONS:
+        return False
+    if is_privileged(user):
+        return True
+    if not user.has_perm(perm):
+        return False
+    if perm.split(".")[1].startswith("view_"):
+        return event.user_admins_category or event.user_observes_category
+    return event.user_admins_category
