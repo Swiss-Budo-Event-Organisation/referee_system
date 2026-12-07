@@ -23,5 +23,7 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Built on its own, for a service worker: see tsconfig.sw.json.
+  "exclude": ["src/sw/sw.ts"]
 }

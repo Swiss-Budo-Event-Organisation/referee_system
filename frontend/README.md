@@ -43,7 +43,12 @@ The app reads the API address from `VITE_API_URL` when it is built. The Docker s
 | `i18n/`                          | The i18next setup                                                       |
 | `locales/<language>/<area>.json` | The texts, one file per language and area                               |
 | `styles/`                        | The Sass entry point and the design tokens (`_tokens.scss`)             |
+| `sw/`                            | The service worker: offline page, cached build, push notifications      |
 | `test/`                          | Test setup and helpers, such as `renderWithProviders()` in `utils.tsx`  |
+
+## Installable app and push notifications
+
+The built app can be installed from the browser (`public/site.webmanifest`). Its service worker, `src/sw/sw.ts`, is built beside the app as `/sw.js` (see `vite.config.ts`, which fills in the files it caches) and has its own TypeScript settings, `tsconfig.sw.json`, because it runs in a worker. It caches the built files, shows `public/offline.html` when a page can't be loaded, and shows the push notifications of the backend. The development server has no service worker: try it with `npm run build` and `npm run preview`. `src/lib/push.ts` turns push notifications on and off for a device.
 
 ## Texts and design
 

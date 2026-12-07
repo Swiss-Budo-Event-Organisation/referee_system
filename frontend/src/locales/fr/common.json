@@ -139,5 +139,9 @@
     "error": "La vérification automatique a échoué. Veuillez recharger la page.",
     "running": "La vérification automatique est encore en cours. Patientez un instant et envoyez à nouveau le formulaire.",
     "runningLogin": "La vérification automatique est encore en cours. Patientez un instant et reconnectez-vous."
+  },
+  "update": {
+    "available": "Une nouvelle version de SwissRef est disponible.",
+    "reload": "Recharger"
   }
 }

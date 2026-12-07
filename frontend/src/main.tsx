@@ -6,6 +6,7 @@ import "./i18n";
 import App from "./App.tsx";
 import QueryDevtools from "./components/QueryDevtools.tsx";
 import { createQueryClient } from "./lib/queryClient";
+import { registerServiceWorker } from "./lib/serviceWorker";
 
 const queryClient = createQueryClient();
 
@@ -17,3 +18,5 @@ createRoot(document.getElementById("root")!).render(
         </QueryClientProvider>
     </StrictMode>,
 );
+
+registerServiceWorker();

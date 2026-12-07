@@ -139,5 +139,9 @@
     "error": "The automatic check failed. Please reload the page.",
     "running": "The automatic check is still running. Wait a moment and submit again.",
     "runningLogin": "The automatic check is still running. Wait a moment and log in again."
+  },
+  "update": {
+    "available": "A new version of SwissRef is available.",
+    "reload": "Reload"
   }
 }
