@@ -952,3 +952,6 @@ msgstr ""
 
 msgid "You may not search the events."
 msgstr "Du darfst die Anlässe nicht durchsuchen."
+
+msgid "This event was deleted."
+msgstr "Dieser Anlass wurde gelöscht."

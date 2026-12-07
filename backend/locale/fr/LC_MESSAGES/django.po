@@ -960,3 +960,6 @@ msgstr ""
 
 msgid "You may not search the events."
 msgstr "Vous n'êtes pas autorisé·e à rechercher les événements."
+
+msgid "This event was deleted."
+msgstr "Cet événement a été supprimé."
