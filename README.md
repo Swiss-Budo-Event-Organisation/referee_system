@@ -116,3 +116,7 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+---
+
+This repository was built with AI assistance.

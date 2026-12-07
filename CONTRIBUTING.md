@@ -33,7 +33,25 @@ uv run manage.py test       # tests, no other services needed
 6. CI has to pass, and a maintainer has to approve the PR before it is merged.
 7. Maintainers squash-merge: the PR becomes one commit on `main`, and the PR title becomes its subject. Write the title like a commit subject.
 
-**Commit messages:** a short subject in the imperative, such as `Add export of applications`. Explain the reason in the body when it isn't obvious. The tests should pass after every commit. The PR is squashed in the end, but working commits keep it easy to review and let `git bisect` find a fault within the PR.
+## Commit messages
+
+Commit messages and PR titles follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+- **Type:** `feat` for a new feature, `fix` for a bug fix. For other changes use `build`, `chore`, `ci`, `docs`, `perf`, `refactor`, `style` or `test`.
+- **Scope:** optional, the part that changed, such as `backend` or `frontend`.
+- **Description:** short and in the imperative, such as `feat(backend): add export of applications`.
+- **Body:** explain the reason when it isn't obvious.
+- **Breaking changes:** add `!` before the colon, or a `BREAKING CHANGE:` footer that says what breaks.
+
+The tests should pass after every commit. The PR is squashed in the end, but working commits keep it easy to review and let `git bisect` find a fault within the PR.
 
 ## Guidelines
 
