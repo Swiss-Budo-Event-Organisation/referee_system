@@ -37,13 +37,15 @@ class Address(models.Model):
 
     street = models.CharField(max_length=150, verbose_name=_("Street"))
     house_number = models.CharField(
-        max_length=10, verbose_name=_("House number"), default=""
+        max_length=10, verbose_name=_("House number"), default="", blank=True
     )
     area_code = models.CharField(
-        max_length=15, verbose_name=_("Postal code"), default=""
+        max_length=15, verbose_name=_("Postal code"), default="", blank=True
     )
     city = models.CharField(max_length=180, verbose_name=_("City"))
-    country = models.CharField(max_length=100, verbose_name=_("Country"), default="")
+    country = models.CharField(
+        max_length=100, verbose_name=_("Country"), default="", blank=True
+    )
 
     objects = AddressManager()
 

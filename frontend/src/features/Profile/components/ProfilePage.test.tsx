@@ -317,6 +317,39 @@ describe("ProfilePage", () => {
         });
     });
 
+    it("requires the street and the city of the address", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        const address = await section("Address");
+        await user.click(address.getByRole("button", { name: "Edit Address" }));
+        await user.clear(address.getByLabelText("Street"));
+        await user.clear(address.getByLabelText("City"));
+        await user.click(address.getByRole("button", { name: "Save" }));
+        expect(await address.findAllByText("This field is required.")).toHaveLength(2);
+        expect(address.getByLabelText("Street")).toHaveAttribute("aria-invalid", "true");
+        expect(address.getByLabelText("City")).toHaveAttribute("aria-invalid", "true");
+        expect(api.patch).not.toHaveBeenCalled();
+    });
+
+    it("saves the address without house number, postal code and country", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        const address = await section("Address");
+        await user.click(address.getByRole("button", { name: "Edit Address" }));
+        for (const field of ["House number", "Postal code", "Country"]) {
+            await user.clear(address.getByLabelText(field));
+        }
+        await user.click(address.getByRole("button", { name: "Save" }));
+        expect(api.patch).toHaveBeenCalledWith("/api/address/12/", {
+            street: "Main Street",
+            house_number: "",
+            area_code: "",
+            city: "Bern",
+            country: "",
+        });
+        expect(address.queryByText("This field is required.")).not.toBeInTheDocument();
+    });
+
     it("removes the address once all its fields are emptied", async () => {
         const user = userEvent.setup();
         renderPage();
