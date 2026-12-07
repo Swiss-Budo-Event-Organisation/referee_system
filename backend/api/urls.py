@@ -15,7 +15,6 @@ from accounts.views import SendConfirmationView
 from accounts.views import SendPasswordLinkView
 from accounts.views import SetPasswordView
 from api.views import AddressView
-from api.views import ArchiveEventView
 from api.views import CancelOwnApplicationView
 from api.views import CompetitionApplicationsView
 from api.views import CompetitionAttendanceView
@@ -38,6 +37,7 @@ from api.views import EditEventWithCompetitionsView
 from api.views import EventApplicationDetailView
 from api.views import EventApplicationsView
 from api.views import EventGradesView
+from api.views import EventStatusView
 from api.views import GradeDetailView
 from api.views import ListCompetitionCategoriesView
 from api.views import ListEventsView
@@ -53,6 +53,7 @@ from api.views import ManageUserView
 from api.views import MarkCompetitionInvitationSentView
 from api.views import OwnApplicationInvitationView
 from api.views import OwnGradesView
+from api.views import SearchEventsView
 from api.views import SendCompetitionInvitationView
 
 urlpatterns = [
@@ -102,6 +103,7 @@ urlpatterns = [
     ),
     path("events/future/", ListFutureEventsView.as_view(), name="event-list-future"),
     path("events/past/", ListPastEventsView.as_view(), name="event-list-past"),
+    path("events/search/", SearchEventsView.as_view(), name="event-search"),
     path("events/<int:pk>/", DetailEventView.as_view(), name="event-detail"),
     path(
         "events/<int:pk>/edit/",
@@ -118,7 +120,7 @@ urlpatterns = [
         EventApplicationDetailView.as_view(),
         name="event-application-detail",
     ),
-    path("events/<int:pk>/archive/", ArchiveEventView.as_view(), name="event-archive"),
+    path("events/<int:pk>/status/", EventStatusView.as_view(), name="event-status"),
     path("events/<int:pk>/grades/", EventGradesView.as_view(), name="event-grades"),
     path("competition/", CreateCompetitionView.as_view(), name="competition-create"),
     path(

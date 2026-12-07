@@ -59,11 +59,13 @@
     "events": "Anlässe",
     "upcomingEvents": "Kommende",
     "pastEvents": "Vergangene",
+    "searchEvents": "Suche",
     "newEvent": "Neu"
   },
   "titles": {
     "newEvent": "Neuer Anlass",
     "pastEvents": "Vergangene Anlässe",
+    "eventSearch": "Anlässe suchen",
     "applicationsOverview": "Übersicht der Anmeldungen",
     "editEvent": "Anlass bearbeiten",
     "event": "Anlass",

@@ -350,6 +350,59 @@ class EventSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class EventStatusSerializer(serializers.ModelSerializer):
+    """The status of an event, changed on its own."""
+
+    class Meta:
+        model = Event
+        fields = ["id", "status"]
+        read_only_fields = ["id"]
+        extra_kwargs = {"status": {"required": True}}
+
+
+class EventSearchSerializer(serializers.ModelSerializer):
+    """
+    An event found by the search, with the categories of its competitions
+    and what the user may do with it.
+    """
+
+    location = LocationSerializer(read_only=True)
+    categories = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Event
+        fields = [
+            "id",
+            "name",
+            "location",
+            "start",
+            "end",
+            "status",
+            "categories",
+            "can_edit",
+            "can_delete",
+        ]
+
+    def get_categories(self, event) -> list[str]:
+        names = {
+            category.name
+            for competition in event.competitions.all()
+            for category in competition.category.all()
+        }
+        return sorted(names)
+
+    def _user_may(self, perm, event) -> bool:
+        return self.context["request"].user.has_perm(perm, event)
+
+    def get_can_edit(self, event) -> bool:
+        return self._user_may("competition.change_event", event)
+
+    def get_can_delete(self, event) -> bool:
+        return self._user_may("competition.delete_event", event)
+
+
 class EventOverviewSerializer(serializers.ModelSerializer):
     location = LocationSerializer(many=False, read_only=True)
 
@@ -581,20 +634,6 @@ class EventFormSerializer(serializers.ModelSerializer):
         extra_kwargs = {"info": {"required": False, "allow_blank": True}}
         # The slug is derived from the name and made unique in Event.create.
         validators = []
-
-    def validate_status(self, value):
-        return Event.Status(value)
-
-    def to_internal_value(self, data):
-        # An archived event may be saved with its status unchanged.
-        if (
-            self.instance is not None
-            and hasattr(data, "get")
-            and str(data.get("status")) == str(self.instance.status)
-            and self.instance.status not in SELECTABLE_EVENT_STATUSES
-        ):
-            data = {key: value for key, value in data.items() if key != "status"}
-        return super().to_internal_value(data)
 
     def validate(self, attrs):
         attrs = super().validate(attrs)

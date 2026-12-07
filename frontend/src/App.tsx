@@ -21,6 +21,7 @@ const EventOverview = lazy(() => import("./pages/EventOverview"));
 const EventCreate = lazy(() => import("./pages/EventCreate"));
 const EventDetail = lazy(() => import("./pages/EventDetail"));
 const EventEdit = lazy(() => import("./pages/EventEdit"));
+const EventSearch = lazy(() => import("./pages/EventSearch"));
 const EventApplicationsOverview = lazy(() => import("./pages/EventApplicationsOverview"));
 const Login = lazy(() => import("./pages/Login"));
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
@@ -94,6 +95,7 @@ const routes = createRoutesFromElements(
         {protectedRoute("events/", EventOverview)}
         {protectedRoute("events/new", EventCreate)}
         {protectedRoute("events/past", PastEvents)}
+        {protectedRoute("events/search", EventSearch)}
         {protectedRoute("events/:pk/details", EventApplicationsOverview)}
         {protectedRoute("events/:pk/edit", EventEdit)}
         {protectedRoute("events/:pk", EventDetail)}

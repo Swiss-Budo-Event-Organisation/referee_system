@@ -186,11 +186,11 @@ class TestEditStatus(EventEditTestCase):
         response = self.save(data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_archived_event_may_be_saved_unchanged(self):
+    def test_archived_event_is_read_only(self):
+        data = self.form_data()
         self.event.archive()
-        data = {**self.form_data(), "status": Status.ARCHIVED}
         response = self.save(data)
-        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
         self.event.refresh_from_db()
         self.assertEqual(self.event.status, Status.ARCHIVED)
 
@@ -202,11 +202,30 @@ class TestEditStatus(EventEditTestCase):
         self.assertEqual(self.event.competitions.count(), 2)
         self.assertEqual(self.client.get(self.url()).status_code, 404)
 
-    def test_archive_sets_status(self):
-        response = self.client.post(reverse("event-archive", args=[self.event.pk]))
+    def set_status(self, value, event=None):
+        url = reverse("event-status", args=[(event or self.event).pk])
+        return self.client.patch(url, {"status": value}, format="json")
+
+    def test_archive_and_reactivate(self):
+        response = self.set_status(Status.ARCHIVED)
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.event.refresh_from_db()
         self.assertEqual(self.event.status, Status.ARCHIVED)
+        response = self.set_status(Status.ACTIVE)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.status, Status.ACTIVE)
+
+    def test_restore_a_deleted_event(self):
+        self.event.mark_deleted()
+        response = self.set_status(Status.ACTIVE)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.status, Status.ACTIVE)
+
+    def test_status_must_be_known(self):
+        response = self.set_status(7)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_others_may_not_delete_or_archive(self):
         other = member_of("other", "Region 2 Admin")
@@ -214,7 +233,8 @@ class TestEditStatus(EventEditTestCase):
         self.assertEqual(
             self.client.delete(self.url()).status_code, status.HTTP_403_FORBIDDEN
         )
-        response = self.client.post(reverse("event-archive", args=[self.event.pk]))
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(
+            self.set_status(Status.ARCHIVED).status_code, status.HTTP_403_FORBIDDEN
+        )
         self.event.refresh_from_db()
         self.assertEqual(self.event.status, Status.ACTIVE)

@@ -74,14 +74,14 @@ The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)
 
 One meaning per colour, everywhere in the app. Same variant in light and dark; Bootstrap's theme variables adjust the shade.
 
-| Colour           | Meaning               | Used for                                                                              |
-| ---------------- | --------------------- | ------------------------------------------------------------------------------------- |
-| `success` green  | Done, confirmed       | Application _participated_, _invited_; attendance recorded; e-mail confirmed; approve |
-| `info` cyan      | Chosen, informational | Application _selected_; passkey; informational notes                                  |
-| `primary` blue   | Waiting, in progress  | Application _applied_; main actions                                                   |
-| `warning` yellow | Needs attention       | Application _declined_; attendance missing; e-mail unconfirmed                        |
-| `danger` red     | Problem, irreversible | Application _no-show_; errors; delete; count of accounts waiting for approval         |
-| `secondary` grey | Inactive, closed      | Application _not selected_, _cancelled_ (title struck through)                        |
+| Colour           | Meaning               | Used for                                                                                              |
+| ---------------- | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `success` green  | Done, confirmed       | Application _participated_, _invited_; attendance recorded; e-mail confirmed; approve; event _active_ |
+| `info` cyan      | Chosen, informational | Application _selected_; passkey; informational notes; event _preview_                                 |
+| `primary` blue   | Waiting, in progress  | Application _applied_; main actions                                                                   |
+| `warning` yellow | Needs attention       | Application _declined_; attendance missing; e-mail unconfirmed                                        |
+| `danger` red     | Problem, irreversible | Application _no-show_; errors; delete; count of accounts waiting for approval; event _deleted_        |
+| `secondary` grey | Inactive, closed      | Application _not selected_, _cancelled_ (title struck through); event _hidden_, _archived_            |
 
 Rules:
 
@@ -145,7 +145,7 @@ Click map (desktop, logged in, starting on _Upcoming events_). Paths use the lab
 | 0      | Upcoming events                                 | Start page                                                                       |
 | 1      | Event                                           | Event card → _Open event_                                                        |
 | 1–2    | Language · Theme                                | Language menu → language · Theme button                                          |
-| 2      | Past events · New event                         | _Events_ menu → _Past_ · _New_                                                   |
+| 2      | Past events · Search events · New event         | _Events_ menu → _Past_ · _Search_ · _New_                                        |
 | 2      | Profile · My applications · Security · Log out  | Account menu → item                                                              |
 | 2      | All users · Add user · Pending accounts         | _Users_ menu → item                                                              |
 | 2      | Applications overview · Edit event · Invitation | Event → button (_Invitation_ per competition day)                                |
@@ -197,6 +197,7 @@ For every pull request that changes the interface:
 
 The maintainers own this guideline. Change it in the same pull request as the code it describes.
 
+- **2026-12** — Event statuses: colours and icons in `EVENT_STATUS` ([`EventSearch.ts`](src/features/Events/utils/EventSearch.ts)); _Search_ in the _Events_ menu for those who may delete events.
 - **2026-12** — Logo and brand: the signal cross, the wordmark "SwissRef" and the claim "Swiss Referees", with the assets in `docs/brand/`, a favicon set and e-mail images. Theme colours from the logo: `primary` the referee blue `#0a63ae` (was `#0072bc`), the Swiss red `#da291c` as a decorative accent with its own utilities, dark-theme surfaces in its ink. `danger` a crimson `#d0304f` (was Bootstrap's `#dc3545`), told apart from the accent and with more contrast. New section [Brand](#brand); brand tokens added.
 - **2026-12** — Click map matched to the app: real labels, _Past_ and _New_ inside the _Events_ menu, attendance and grades through _Past events_, the status of an application through _Edit_ → _Remove_. Documented exceptions: one main button per card in a list, the neutral chip badge, the white background of the QR code. New rules: button order everywhere, the `h1` in error states, every save confirms visibly. `$blue` written as in `_tokens.scss`.
 - **2026-11** — First version, written from the existing design; design tokens added in `_tokens.scss`.

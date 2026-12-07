@@ -22,8 +22,11 @@
       "deleteTitle": "Delete {{name}}?",
       "deleteBody": "The event is no longer shown anywhere. Only an administrator can restore it.",
       "deleted": "{{name}} was deleted.",
-      "failed": "The event could not be changed. Please try again."
-    }
+      "failed": "The event could not be changed. Please try again.",
+      "reactivate": "Reactivate",
+      "reactivated": "{{name}} is active again."
+    },
+    "archived": "This event is archived and can't be changed. Reactivate it to change it again."
   },
   "status": {
     "participated": {
@@ -270,5 +273,23 @@
     "active": "Active",
     "hidden": "Hidden",
     "preview": "Preview"
+  },
+  "search": {
+    "forbidden": "Only those who may delete events can search them.",
+    "criteria": "Search criteria",
+    "intro": "Searches all events, whatever their status. Every field is optional; empty fields are ignored.",
+    "from": "Taking place from",
+    "until": "Taking place until",
+    "anyStatus": "Any status",
+    "searchStatus": "Search status…",
+    "failed": "The search failed. Please try again.",
+    "results": "Search results",
+    "found_one": "{{count}} event found.",
+    "found_other": "{{count}} events found.",
+    "date": "Date",
+    "actions": "Actions",
+    "edit": "Edit",
+    "archive": "Archive",
+    "delete": "Delete"
   }
 }

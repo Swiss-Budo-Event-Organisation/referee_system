@@ -22,8 +22,11 @@
       "deleteTitle": "Supprimer {{name}} ?",
       "deleteBody": "L'événement n'est plus affiché nulle part. Seul·e un·e administrateur·rice peut le restaurer.",
       "deleted": "{{name}} a été supprimé.",
-      "failed": "L'événement n'a pas pu être modifié. Veuillez réessayer."
-    }
+      "failed": "L'événement n'a pas pu être modifié. Veuillez réessayer.",
+      "reactivate": "Réactiver",
+      "reactivated": "{{name}} est à nouveau actif."
+    },
+    "archived": "Cet événement est archivé et ne peut pas être modifié. Réactivez-le pour le modifier à nouveau."
   },
   "status": {
     "participated": {
@@ -276,5 +279,24 @@
     "active": "Actif",
     "hidden": "Masqué",
     "preview": "Aperçu"
+  },
+  "search": {
+    "forbidden": "Seules les personnes autorisées à supprimer des événements peuvent les rechercher.",
+    "criteria": "Critères de recherche",
+    "intro": "Recherche tous les événements, quel que soit leur statut. Chaque champ est facultatif ; les champs vides sont ignorés.",
+    "from": "A lieu à partir du",
+    "until": "A lieu jusqu'au",
+    "anyStatus": "Tout statut",
+    "searchStatus": "Rechercher un statut…",
+    "failed": "La recherche a échoué. Veuillez réessayer.",
+    "results": "Résultats de la recherche",
+    "found_one": "{{count}} événement trouvé.",
+    "found_other": "{{count}} événements trouvés.",
+    "found_many": "{{count}} événements trouvés.",
+    "date": "Date",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "archive": "Archiver",
+    "delete": "Supprimer"
   }
 }

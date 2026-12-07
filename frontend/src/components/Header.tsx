@@ -137,13 +137,15 @@ function PageMenu({ id, title, pages }: { id: string; title: ReactNode; pages: M
     );
 }
 
-/** The menu of the events: upcoming and past ones, and creating one for those who may. */
+/** The menu of the events: upcoming and past ones, and searching and creating them for those who may. */
 function EventsMenu() {
     const { t } = useTranslation();
     const canCreate = useHasPermission("competition.add_event") === true;
+    const canSearch = useHasPermission("competition.delete_event") === true;
     const pages = [
         { to: "/events", icon: "bi-calendar-event", title: t("nav.upcomingEvents"), show: true },
         { to: "/events/past", icon: "bi-clock-history", title: t("nav.pastEvents"), show: true },
+        { to: "/events/search", icon: "bi-search", title: t("nav.searchEvents"), show: canSearch },
         { to: "/events/new", icon: "bi-calendar-plus", title: t("nav.newEvent"), show: canCreate },
     ];
     return <PageMenu id="events-menu" title={t("nav.events")} pages={pages} />;

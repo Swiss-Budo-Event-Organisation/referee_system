@@ -22,8 +22,11 @@
       "deleteTitle": "{{name}} löschen?",
       "deleteBody": "Der Anlass wird nirgends mehr angezeigt. Nur eine Administratorin oder ein Administrator kann ihn wiederherstellen.",
       "deleted": "{{name}} wurde gelöscht.",
-      "failed": "Der Anlass konnte nicht geändert werden. Bitte versuche es nochmals."
-    }
+      "failed": "Der Anlass konnte nicht geändert werden. Bitte versuche es nochmals.",
+      "reactivate": "Reaktivieren",
+      "reactivated": "{{name}} ist wieder aktiv."
+    },
+    "archived": "Dieser Anlass ist archiviert und kann nicht geändert werden. Reaktiviere ihn, um ihn wieder zu ändern."
   },
   "status": {
     "participated": {
@@ -270,5 +273,23 @@
     "active": "Aktiv",
     "hidden": "Verborgen",
     "preview": "Vorschau"
+  },
+  "search": {
+    "forbidden": "Nur wer Anlässe löschen darf, kann sie durchsuchen.",
+    "criteria": "Suchkriterien",
+    "intro": "Durchsucht alle Anlässe, unabhängig von ihrem Status. Jedes Feld ist optional; leere Felder werden ignoriert.",
+    "from": "Findet statt ab",
+    "until": "Findet statt bis",
+    "anyStatus": "Jeder Status",
+    "searchStatus": "Status suchen…",
+    "failed": "Die Suche ist fehlgeschlagen. Bitte versuche es nochmals.",
+    "results": "Suchergebnisse",
+    "found_one": "{{count}} Anlass gefunden.",
+    "found_other": "{{count}} Anlässe gefunden.",
+    "date": "Datum",
+    "actions": "Aktionen",
+    "edit": "Bearbeiten",
+    "archive": "Archivieren",
+    "delete": "Löschen"
   }
 }

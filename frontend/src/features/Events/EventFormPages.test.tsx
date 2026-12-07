@@ -320,7 +320,7 @@ describe("the event creation and edit pages", () => {
     });
 
     it("archives an event after confirming", async () => {
-        (api.post as Mock).mockResolvedValue({ data: { id: 1, status: -1 } });
+        (api.patch as Mock).mockResolvedValue({ data: { id: 1, status: -1 } });
         logIn();
         renderApp("/events/1/edit");
         const user = userEvent.setup();
@@ -329,7 +329,7 @@ describe("the event creation and edit pages", () => {
         const dialog = await screen.findByRole("dialog", { name: "Archive Swiss Open?" });
         await user.click(within(dialog).getByRole("button", { name: "Archive event" }));
 
-        await waitFor(() => expect(api.post).toHaveBeenCalledWith("/api/events/1/archive/"));
+        await waitFor(() => expect(api.patch).toHaveBeenCalledWith("/api/events/1/status/", { status: -1 }));
         expect(await screen.findByText("Swiss Open was archived.")).toBeInTheDocument();
         await waitFor(() => expect(window.location.pathname).toBe("/events"));
     });
@@ -352,6 +352,24 @@ describe("the event creation and edit pages", () => {
 
         await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/api/events/1/edit/"));
         expect(await screen.findByText("Swiss Open was deleted.")).toBeInTheDocument();
+    });
+
+    it("shows an archived event read only until it is reactivated", async () => {
+        (api.patch as Mock).mockResolvedValue({ data: { id: 1, status: 0 } });
+        const getEdit = (getRequest as Mock).getMockImplementation()!;
+        (getRequest as Mock).mockImplementation(async (url: string, signal: AbortSignal) =>
+            url === "/api/events/1/edit/" ? { ...(responses[url] as object), status: -1 } : getEdit(url, signal),
+        );
+        logIn();
+        renderApp("/events/1/edit");
+        const user = userEvent.setup();
+
+        expect(await screen.findByText(/This event is archived/)).toBeInTheDocument();
+        expect(screen.queryByLabelText(/^Name/)).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Reactivate" }));
+
+        await waitFor(() => expect(api.patch).toHaveBeenCalledWith("/api/events/1/status/", { status: 0 }));
+        expect(await screen.findByText("Swiss Open is active again.")).toBeInTheDocument();
     });
 
     it("refuses the edit page without the permission", async () => {

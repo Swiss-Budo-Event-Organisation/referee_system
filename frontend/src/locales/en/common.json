@@ -59,11 +59,13 @@
     "events": "Events",
     "upcomingEvents": "Upcoming",
     "pastEvents": "Past",
+    "searchEvents": "Search",
     "newEvent": "New"
   },
   "titles": {
     "newEvent": "New event",
     "pastEvents": "Past events",
+    "eventSearch": "Search events",
     "applicationsOverview": "Applications overview",
     "editEvent": "Edit event",
     "event": "Event",
