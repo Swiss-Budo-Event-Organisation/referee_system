@@ -27,14 +27,18 @@ Who may do what with a grade:
 
 from decimal import Decimal
 
+from django.db.models import Exists
+from django.db.models import OuterRef
 from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from accounts.permissions import is_privileged
-from competition.invitations import head_referee
+from competition.invitations import head_referee_user_id
+from competition.invitations import with_head_referee_user
 from competition.models import Application
 from competition.models import Competition
+from competition.models import CompetitionCategory
 from competition.models import Event
 from competition.models import Grade
 from referee.models import Referee
@@ -62,8 +66,7 @@ def head_referee_competitions(user, event: Event) -> list[Competition]:
     return [
         competition
         for competition in event.competitions.all()
-        if (referee := head_referee(competition)) is not None
-        and referee.user_id == user.pk
+        if head_referee_user_id(competition) == user.pk
     ]
 
 
@@ -80,8 +83,7 @@ def can_confirm_attendance(user, competition: Competition) -> bool:
         return False
     if is_staff(user):
         return True
-    referee = head_referee(competition)
-    return referee is not None and referee.user_id == user.pk
+    return head_referee_user_id(competition) == user.pk
 
 
 def attended(referee: Referee, event: Event) -> bool:
@@ -108,7 +110,9 @@ def can_change_grade(user, grade: Grade) -> bool:
     examiners of the exam's license.
     """
     if grade.event is not None:
-        return can_grade(user, grade.event, grade.referee)
+        if not _active(user) or grade.referee.user_id == user.pk:
+            return False
+        return is_staff(user) or _heads_event_of(user, grade)
     if not _active(user) or grade.referee.user_id == user.pk:
         return False
     return is_staff(user) or any(
@@ -139,8 +143,29 @@ def can_edit_admin_note(user, event: Event | None) -> bool:
     return event is not None and is_head_referee_of_event(user, event)
 
 
+def _heads_event_of(user, grade: Grade) -> bool:
+    """Is the user a head referee of the grade's event? See with_user_roles."""
+    if hasattr(grade, "user_heads_event"):
+        return grade.user_heads_event
+    return grade.event is not None and is_head_referee_of_event(user, grade.event)
+
+
+def _admins_event_of(user, grade: Grade) -> bool:
+    """is_event_admin for the grade's event. See with_user_roles."""
+    if not hasattr(grade, "user_admins_event"):
+        return is_event_admin(user, grade.event)
+    if not _active(user):
+        return False
+    return is_staff(user) or (
+        grade.user_admins_event and user.has_perm("competition.change_event")
+    )
+
+
 def can_see_admin_note(user, grade: Grade) -> bool:
-    return can_edit_admin_note(user, grade.event)
+    """See can_edit_admin_note."""
+    if _admins_event_of(user, grade):
+        return True
+    return grade.event is not None and _active(user) and _heads_event_of(user, grade)
 
 
 def can_see_feedback_note(user, grade: Grade) -> bool:
@@ -149,7 +174,7 @@ def can_see_feedback_note(user, grade: Grade) -> bool:
     return (
         grade.referee.user_id == user.pk
         or grade.entered_by_id == user.pk
-        or can_edit_admin_note(user, grade.event)
+        or can_see_admin_note(user, grade)
     )
 
 
@@ -157,12 +182,33 @@ def can_edit_personal_note(user, grade: Grade) -> bool:
     return _active(user) and grade.referee.user_id == user.pk
 
 
+def with_user_roles(grades: QuerySet[Grade], user) -> QuerySet[Grade]:
+    """
+    Annotate whether the user is a head referee of the grade's event
+    (`user_heads_event`) and in the admin group of one of its categories
+    (`user_admins_event`), in the same query, so the checks above need no
+    query per grade. They are only true for this user.
+    """
+    if not _active(user):
+        return grades
+    heads = with_head_referee_user(
+        Competition.objects.filter(event=OuterRef("event"))
+    ).filter(head_referee_user=user.pk)
+    admins = CompetitionCategory.objects.filter(
+        competition__event=OuterRef("event"), admins__in=user.groups.all()
+    )
+    return grades.annotate(
+        user_heads_event=Exists(heads), user_admins_event=Exists(admins)
+    )
+
+
 def visible_grades(user) -> QuerySet[Grade]:
     """The grades the user may read: every grade for a logged-in user."""
     if not _active(user):
         return Grade.objects.none()
-    return (
+    grades = (
         Grade.objects.select_related("event", "referee__user", "entered_by")
         .prefetch_related("examinations__license")
         .order_by("-event__start", "referee__user__last_name", "pk")
     )
+    return with_user_roles(grades, user)

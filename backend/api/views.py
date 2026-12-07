@@ -47,6 +47,7 @@ from competition.models import Application
 from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
+from competition.models import Grade
 from competition.past_events import past_events
 from competition.past_events import search_past_events
 from competition.permissions import administers_any
@@ -965,8 +966,11 @@ class ListExaminationsView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return Examination.objects.filter(candidate=user.referee).select_related(
-            "grade__referee", "grade__event"
+        exam_grades = grades.with_user_roles(
+            Grade.objects.select_related("referee", "event"), user
+        )
+        return Examination.objects.filter(candidate=user.referee).prefetch_related(
+            Prefetch("grade", queryset=exam_grades)
         )
 
 

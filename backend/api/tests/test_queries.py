@@ -95,6 +95,35 @@ class TestEventListQueries(QueryCountTestCase):
         self.client.force_authenticate(make_user("staff", is_staff=True))
         self.assert_constant(reverse("event-list"), self.add_event)
 
+    def test_events_for_category_admin(self):
+        self.user.groups.add(Group.objects.get(name="Region 1 Admin"))
+        self.assert_constant(reverse("event-list"), self.add_event)
+
+    def test_events_for_category_observer(self):
+        self.user.groups.add(Group.objects.get(name="Region 1 Observer"))
+        self.assert_constant(reverse("event-list"), self.add_event)
+
+    def add_started_event(self):
+        """An event that has started, with John as its head referee."""
+        start = timezone.now() - timedelta(hours=1)
+        event = make_event("Swiss Open", start=start, end=start + timedelta(days=1))
+        competition = make_competition(event, self.invitor, start=start)
+        referees = [(self.user.referee, Role.HEAD_REFEREE), self.new_user().referee]
+        invitation = save_invitation(competition, referees, "Invitation")
+        send_invitation(invitation, self.invitor.user, email=False)
+
+    def test_started_events(self):
+        url = reverse("event-list")
+        self.assert_constant(url, self.add_started_event)
+        response = self.client.get(url)
+        self.assertTrue(
+            all(
+                c["can_confirm_attendance"]
+                for e in self.rows(response)
+                for c in e["competitions"]
+            )
+        )
+
 
 class TestOwnApplicationQueries(QueryCountTestCase):
     def add_application(self):
@@ -128,6 +157,34 @@ class TestOwnExaminationQueries(QueryCountTestCase):
 
     def test_own_examinations(self):
         self.assert_constant(reverse("examinations-user"), self.add_examination)
+
+    def add_event_examination(self):
+        """An exam graded at an event whose head referee is someone else."""
+        event = make_event("Swiss Open")
+        competition = make_competition(event, self.invitor)
+        head = self.new_user().referee
+        referees = [(head, Role.HEAD_REFEREE), self.user.referee]
+        send_invitation(
+            save_invitation(competition, referees, "Invitation"), email=False
+        )
+        grade = Grade.objects.create(
+            referee=self.user.referee, event=event, grade=Decimal("4.5")
+        )
+        Examination.create(
+            self.user,
+            license=RefereeLicense.objects.get(name="Regional"),
+            date=date(2024, 1, 1),
+            grade=grade,
+        )
+
+    def test_own_examinations_at_events(self):
+        url = reverse("examinations-user")
+        self.assert_constant(url, self.add_event_examination)
+        response = self.client.get(url)
+        self.assertTrue(all("admin_note" not in e for e in self.rows(response)))
+
+    def test_own_grades_at_events(self):
+        self.assert_constant(reverse("grades-user"), self.add_event_examination)
 
 
 class TestProfileQueries(QueryCountTestCase):
