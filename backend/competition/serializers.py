@@ -7,8 +7,11 @@ from rest_framework.validators import UniqueTogetherValidator
 
 from competition import attendance
 from competition import grades
+from competition.backends import has_event_perm
+from competition.backends import with_category_roles
 from competition.invitations import current_invitation
 from competition.invitations import locked_referees
+from competition.invitations import with_head_referee_user
 from competition.models import Accommodation
 from competition.models import Application
 from competition.models import Competition
@@ -322,7 +325,7 @@ class EventSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if request is None:
             return False
-        return request.user.has_perm(perm, event)
+        return has_event_perm(request.user, perm, event)
 
     def get_can_edit(self, event) -> bool:
         """Whether the requesting user may edit the event."""
@@ -912,15 +915,15 @@ class GradesFormSerializer(serializers.Serializer):
 def events_for_list(events, user):
     """
     The events with what EventSerializer shows of them loaded in a few
-    queries, whatever their number: the location, the accommodations and
-    the competitions with their categories, invitor and the user's own
-    application.
+    queries, whatever their number: the location, the accommodations, the
+    user's permissions from the categories and the competitions with their
+    categories, invitor, head referee and the user's own application.
     """
+    competitions = with_head_referee_user(Competition.objects.select_related("invitor"))
+    events = with_category_roles(events, user)
     return events.select_related("location").prefetch_related(
         "accommodations",
-        Prefetch(
-            "competitions", queryset=Competition.objects.select_related("invitor")
-        ),
+        Prefetch("competitions", queryset=competitions),
         "competitions__category",
         Prefetch(
             "competitions__applications",

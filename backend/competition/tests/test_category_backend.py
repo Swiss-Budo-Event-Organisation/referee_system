@@ -7,7 +7,10 @@ from api.tests.helpers import make_competition
 from api.tests.helpers import make_event
 from api.tests.helpers import make_user
 from competition import permissions
+from competition.backends import has_event_perm
+from competition.backends import with_category_roles
 from competition.models import CompetitionCategory
+from competition.models import Event
 
 
 def member_of(username, *group_names, **kwargs):
@@ -149,3 +152,32 @@ class TestCreateAndApply(TestCase):
         self.assertFalse(permissions.can_apply(AnonymousUser(), self.competition))
         inactive = member_of("inactive", "Region 1", is_active=False)
         self.assertFalse(permissions.can_apply(inactive, self.competition))
+
+
+class TestHasEventPerm(TestCategoryPermissionBackend):
+    """has_event_perm on annotated events answers like has_perm."""
+
+    def test_same_answer_as_has_perm(self):
+        superuser = member_of("root", is_superuser=True)
+        inactive = member_of("inactive", "Region 1 Admin", is_active=False)
+        users = [self.admin, self.observer, self.member, self.staff, self.nobody]
+        users += [superuser, inactive]
+        perms = ["change_event", "delete_event", "view_event", "add_event"]
+        perms += ["view_competition", "view_user"]
+        for user in users:
+            events = with_category_roles(Event.objects.all(), user)
+            for event in events:
+                for perm in perms:
+                    with self.subTest(user=user.username, event=event.name, perm=perm):
+                        expected = user.has_perm(f"competition.{perm}", event)
+                        self.assertEqual(
+                            has_event_perm(user, f"competition.{perm}", event),
+                            expected,
+                        )
+
+    def test_anonymous_user_gets_nothing(self):
+        events = with_category_roles(Event.objects.all(), AnonymousUser())
+        for event in events:
+            self.assertFalse(
+                has_event_perm(AnonymousUser(), "competition.view_event", event)
+            )
