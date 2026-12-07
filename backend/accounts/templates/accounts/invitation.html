@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}{% load i18n %}
+{% block content %}
+  <p>{% blocktranslate %}Dear {{ name }}{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed %}{{ inviter }} has created an account for you in SwissRef. Please open this link to set your password:{% endblocktranslate %}</p>
+  {% include "email/link.html" %}
+  <p>{% blocktranslate trimmed %}Your username is {{ username }}. After setting your password you will be asked to complete your profile.{% endblocktranslate %}</p>
+  <p>{% translate "The link is valid for 14 days and can be used once." %}</p>
+{% endblock %}

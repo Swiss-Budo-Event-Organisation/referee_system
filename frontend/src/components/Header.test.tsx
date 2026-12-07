@@ -148,6 +148,12 @@ describe("Header", () => {
             }
         });
 
+        it("shows the logo mark next to the name, hidden from screen readers", () => {
+            renderHeader([], [], "/", { ...account, language: "en" });
+            const mark = screen.getByRole("link", { name: "SwissRef" }).querySelector("svg.brand-mark");
+            expect(mark).toHaveAttribute("aria-hidden", "true");
+        });
+
         it("saves the language shown on a profile without one", async () => {
             await i18n.changeLanguage("de");
             renderHeader([], [], "/", { ...account, language: "" });

@@ -38,6 +38,17 @@ class TestPasswordReset(APITestCase):
         self.assertIn("Your username is jane.", message.body)
         self.assertIn("http://frontend.test/reset-password?key=", message.body)
 
+    def test_html_version_with_the_logo_header(self):
+        self.request_link()
+        message = mail.outbox[-1]
+        html, mimetype = message.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn(
+            '<img src="http://frontend.test/email/swissref-header@2x.png"', html
+        )
+        self.assertIn("Dear Jane Roe", html)
+        self.assertIn('<a href="http://frontend.test/reset-password?key=', html)
+
     def test_link_in_the_language_of_the_user(self):
         self.user.account.language = "de"
         self.user.account.save()

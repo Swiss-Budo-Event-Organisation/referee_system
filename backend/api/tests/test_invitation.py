@@ -332,6 +332,20 @@ class TestSendInvitation(InvitationTestCase):
             html.index("<li>Cleo Clinch</li>"), html.index("<li>Dan Dojo</li>")
         )
 
+    def test_html_mail_has_the_logo_header_from_the_frontend(self):
+        self.send(self.anna, head_referee=self.anna)
+        message = next(m for m in mail.outbox if m.to == ["anna@example.ch"])
+        html = message.alternatives[0].content
+        self.assertIn(
+            '<img src="http://frontend.test/email/swissref-header@2x.png"', html
+        )
+        self.assertIn('alt="SwissRef \u2013 Swiss Referees"', html)
+        # The content is still there, inside the layout.
+        self.assertIn("See you on the mat.", html)
+        self.assertLess(
+            html.index("swissref-header"), html.index("See you on the mat.")
+        )
+
     def test_reports_referees_without_email(self):
         response = self.send(self.anna, self.dan, head_referee=self.anna)
         self.assertEqual(response.data["missing_email"], ["Dan Dojo"])

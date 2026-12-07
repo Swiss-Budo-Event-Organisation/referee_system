@@ -9,9 +9,17 @@ from accounts.models import UNCONFIRMED_HOURS
 
 
 @shared_task
-def send_plain_mail(subject: str, body: str, to: list[str]):
-    """One plain text e-mail to each recipient."""
-    messages = [mail.EmailMessage(subject, body, to=[address]) for address in to]
+def send_plain_mail(subject: str, body: str, to: list[str], html: str = ""):
+    """
+    One e-mail to each recipient: the plain text, with the HTML version as an
+    alternative if there is one. The name stays for the tasks queued before.
+    """
+    messages = []
+    for address in to:
+        message = mail.EmailMultiAlternatives(subject, body, to=[address])
+        if html:
+            message.attach_alternative(html, "text/html")
+        messages.append(message)
     mail.get_connection().send_messages(messages)
 
 

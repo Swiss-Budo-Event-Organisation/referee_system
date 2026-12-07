@@ -419,6 +419,8 @@ def _context(
         "end": competition.start + competition.duration,
         "groups": groups,
         "is_update": is_update,
+        # For the header of the HTML e-mail, see helper/templates/email/base.html.
+        "frontend_url": settings.FRONTEND_URL,
     }
 
 

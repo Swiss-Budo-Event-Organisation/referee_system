@@ -1,24 +1,22 @@
-{% load i18n %}{% get_current_language as language %}<!DOCTYPE html>
-<html lang="{{ language|slice:':2' }}">
-  <body style="font-family: sans-serif; line-height: 1.4;">
-    <p>{% if recipient %}{% blocktranslate %}Dear {{ recipient }}{% endblocktranslate %}{% else %}{% translate "Hello" %}{% endif %}</p>
-    {% if is_update %}
-    <p><strong>{% translate "This is an update of the invitation sent before. Only this invitation is valid." %}</strong></p>
-    {% endif %}
-    {% if message %}<p>{{ message|linebreaksbr }}</p>{% endif %}
-    <h2 style="font-size: 1.2em; margin-bottom: 0.3em;">{{ event.name }}</h2>
-    <table cellpadding="2">
-      <tr><td>{% translate "Date" %}</td><td>{{ competition.start|date:"l, d.m.Y" }}, {{ competition.start|time:"H:i" }}–{{ end|time:"H:i" }}</td></tr>
-      <tr><td>{% translate "Location" %}</td><td>{{ event.location.name }}, {{ event.location.address }}</td></tr>
-      {% if competition.info %}<tr><td></td><td>{{ competition.info }}</td></tr>{% endif %}
-    </table>
-    {% for group in groups %}
-    <h3 style="font-size: 1em; margin-bottom: 0.3em;">{{ group.label }} ({{ group.referees|length }})</h3>
-    <ul>
-      {% for referee in group.referees %}
-      <li>{{ referee.name }}</li>
-      {% endfor %}
-    </ul>
+{% extends "email/base.html" %}{% load i18n %}
+{% block content %}
+  <p>{% if recipient %}{% blocktranslate %}Dear {{ recipient }}{% endblocktranslate %}{% else %}{% translate "Hello" %}{% endif %}</p>
+  {% if is_update %}
+  <p><strong>{% translate "This is an update of the invitation sent before. Only this invitation is valid." %}</strong></p>
+  {% endif %}
+  {% if message %}<p>{{ message|linebreaksbr }}</p>{% endif %}
+  <h2 style="font-size: 1.2em; margin-bottom: 0.3em;">{{ event.name }}</h2>
+  <table cellpadding="2">
+    <tr><td>{% translate "Date" %}</td><td>{{ competition.start|date:"l, d.m.Y" }}, {{ competition.start|time:"H:i" }}–{{ end|time:"H:i" }}</td></tr>
+    <tr><td>{% translate "Location" %}</td><td>{{ event.location.name }}, {{ event.location.address }}</td></tr>
+    {% if competition.info %}<tr><td></td><td>{{ competition.info }}</td></tr>{% endif %}
+  </table>
+  {% for group in groups %}
+  <h3 style="font-size: 1em; margin-bottom: 0.3em;">{{ group.label }} ({{ group.referees|length }})</h3>
+  <ul>
+    {% for referee in group.referees %}
+    <li>{{ referee.name }}</li>
     {% endfor %}
-  </body>
-</html>
+  </ul>
+  {% endfor %}
+{% endblock %}

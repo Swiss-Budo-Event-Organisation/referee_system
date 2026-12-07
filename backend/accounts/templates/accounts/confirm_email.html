@@ -1,0 +1,7 @@
+{% extends "email/base.html" %}{% load i18n %}
+{% block content %}
+  <p>{% blocktranslate %}Dear {{ name }}{% endblocktranslate %}</p>
+  <p>{% translate "Please open this link to confirm your e-mail address:" %}</p>
+  {% include "email/link.html" %}
+  <p>{% translate "The link is valid for 14 days. If you did not ask for it, you can ignore this e-mail." %}</p>
+{% endblock %}
