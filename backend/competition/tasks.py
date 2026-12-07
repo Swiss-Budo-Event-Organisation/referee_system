@@ -41,7 +41,7 @@ def months_before(moment, months: int):
 @shared_task
 def archive_past_events() -> int:
     """
-    Archive the events that ended ARCHIVE_AFTER_MONTHS months ago or longer
+    Run weekly (see CELERY_BEAT_SCHEDULE). Archive the events that ended ARCHIVE_AFTER_MONTHS months ago or longer
     and whose attendance is recorded (see competition.past_events). Deleted
     and archived events stay as they are. Returns how many were archived.
     """

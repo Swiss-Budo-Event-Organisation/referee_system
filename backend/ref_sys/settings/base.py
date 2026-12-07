@@ -278,7 +278,8 @@ CELERY_BEAT_SCHEDULE = {
     },
     "archive-past-events": {
         "task": "competition.tasks.archive_past_events",
-        "schedule": crontab(hour=3, minute=20),
+        # Weekly is enough: early on Tuesday morning.
+        "schedule": crontab(hour=3, minute=20, day_of_week="tue"),
     },
 }
 
