@@ -61,7 +61,7 @@ describe("PastEventFilterForm", () => {
         // Before the category menu opens: its items lack a role="menu" parent (see MultiSelectDropdown.test.tsx).
         await expectNoAxeViolations();
         await user.click(await form().findByRole("button", { name: "Category" }));
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "Region 1" }));
+        await user.click(screen.getByRole("option", { name: "Region 1" }));
 
         await user.click(form().getByRole("button", { name: "Apply filter" }));
         expect(onFilter).toHaveBeenLastCalledWith({

@@ -155,7 +155,7 @@ describe("PastEventList", () => {
         fireEvent.change(form.getByLabelText("Starting until"), { target: { value: "2020-12-31" } });
         await user.type(form.getByLabelText("Location"), "Bern");
         await user.click(form.getByLabelText("Category"));
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "National" }));
+        await user.click(screen.getByRole("option", { name: "National" }));
         await user.click(form.getByRole("button", { name: "Apply filter" }));
 
         expect(await screen.findByText("Bern Open")).toBeInTheDocument();

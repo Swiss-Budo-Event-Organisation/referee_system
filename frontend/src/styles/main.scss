@@ -136,6 +136,11 @@ main {
     max-height: $choice-menu-max-height;
     overflow-y: auto;
 }
+/* The option the arrow keys moved to, like a hovered item. */
+.choice-menu .choice-active {
+    background-color: var(--bs-dropdown-link-hover-bg);
+    color: var(--bs-dropdown-link-hover-color);
+}
 /* The level comes from --level, set on the element. */
 .choice-level {
     padding-left: calc(var(--level, 0) * #{$choice-level-indent});

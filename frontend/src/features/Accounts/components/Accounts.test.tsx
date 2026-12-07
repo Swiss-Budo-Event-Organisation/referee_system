@@ -371,7 +371,7 @@ describe("PendingAccounts", () => {
             within(dialog).getByRole("heading", { level: 3, name: "Examinations already passed" }),
         ).toBeInTheDocument();
         await user.click(await within(dialog).findByRole("button", { name: "Groups" }));
-        await user.click(await screen.findByRole("menuitemcheckbox", { name: "Region 1" }));
+        await user.click(await screen.findByRole("option", { name: "Region 1" }));
         await user.click(within(dialog).getByRole("button", { name: "Add examination" }));
         const approve = within(dialog).getByRole("button", { name: "Approve" });
         expect(approve).toBeDisabled();

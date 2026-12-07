@@ -64,17 +64,17 @@ describe("MultiSelectDropdown", () => {
         render(<Picker />);
         await user.click(toggle());
         // The search field takes the focus.
-        expect(screen.getByRole("searchbox", { name: "Search…" })).toHaveFocus();
+        expect(screen.getByRole("combobox", { name: "Search…" })).toHaveFocus();
 
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "Region 2" }));
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "National" }));
-        expect(screen.getByRole("menuitemcheckbox", { name: "National" })).toHaveAttribute("aria-checked", "true");
-        expect(screen.getByRole("menuitemcheckbox", { name: "Region 1" })).toHaveAttribute("aria-checked", "false");
+        await user.click(screen.getByRole("option", { name: "Region 2" }));
+        await user.click(screen.getByRole("option", { name: "National" }));
+        expect(screen.getByRole("option", { name: "National" })).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByRole("option", { name: "Region 1" })).toHaveAttribute("aria-selected", "false");
         expect(screen.getByLabelText("Selected")).toHaveTextContent("3,1");
         // In the order of the options, with their number.
         expect(toggle()).toHaveTextContent("2 selected: National, Region 2");
 
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "Region 2" }));
+        await user.click(screen.getByRole("option", { name: "Region 2" }));
         expect(screen.getByLabelText("Selected")).toHaveTextContent(/^1$/);
         expect(toggle()).toHaveTextContent("1 selected: National");
     });
@@ -92,11 +92,11 @@ describe("MultiSelectDropdown", () => {
         const user = userEvent.setup();
         render(<Picker onSubmit={onSubmit} searchPlaceholder="Search category…" />);
         await user.click(toggle());
-        const search = screen.getByRole("searchbox", { name: "Search category…" });
+        const search = screen.getByRole("combobox", { name: "Search category…" });
 
         await user.type(search, "REG");
-        expect(screen.queryByRole("menuitemcheckbox", { name: "National" })).not.toBeInTheDocument();
-        expect(screen.getAllByRole("menuitemcheckbox")).toHaveLength(2);
+        expect(screen.queryByRole("option", { name: "National" })).not.toBeInTheDocument();
+        expect(screen.getAllByRole("option")).toHaveLength(2);
         await user.type(search, "{Enter}");
         expect(screen.getByLabelText("Selected")).toHaveTextContent(/^2$/);
         expect(onSubmit).not.toHaveBeenCalled();
@@ -112,11 +112,11 @@ describe("MultiSelectDropdown", () => {
         const user = userEvent.setup();
         render(<Picker />);
         await user.click(toggle());
-        await user.type(screen.getByRole("searchbox"), "zurich");
+        await user.type(screen.getByRole("combobox"), "zurich");
         await user.keyboard("{Escape}");
         await user.click(toggle());
-        expect(screen.getByRole("searchbox")).toHaveValue("");
-        expect(screen.getAllByRole("menuitemcheckbox")).toHaveLength(3);
+        expect(screen.getByRole("combobox")).toHaveValue("");
+        expect(screen.getAllByRole("option")).toHaveLength(3);
     });
 
     it("can be disabled", () => {
@@ -138,8 +138,59 @@ describe("MultiSelectDropdown", () => {
         expect(toggle()).toHaveTextContent("1 selected: Region 1");
     });
 
-    // axe finds "aria-required-parent" with the menu open: the menuitemcheckbox
-    // items are not inside an element with role="menu". Left for a fix in the
-    // component, as the menu also holds the search field.
-    it.todo("has no axe violations with the menu open");
+    it("has no axe violations with the menu open", async () => {
+        const user = userEvent.setup();
+        render(
+            <main>
+                <Picker initial={[1]} />
+            </main>,
+        );
+        await user.click(toggle());
+        await user.keyboard("{ArrowDown}");
+        await expectNoAxeViolations();
+    });
+
+    it("offers the options as a listbox named by the field, controlled by the search", async () => {
+        const user = userEvent.setup();
+        render(<Picker />);
+        await user.click(toggle());
+        const listbox = screen.getByRole("listbox", { name: "Categories" });
+        expect(listbox).toHaveAttribute("aria-multiselectable", "true");
+        const search = screen.getByRole("combobox", { name: "Search…" });
+        expect(search).toHaveAttribute("aria-controls", listbox.id);
+    });
+
+    it("moves through the options with the arrow keys and picks the active one with Enter", async () => {
+        const user = userEvent.setup();
+        render(<Picker />);
+        await user.click(toggle());
+        const search = screen.getByRole("combobox");
+        const active = () => document.getElementById(search.getAttribute("aria-activedescendant")!);
+        expect(active()).toHaveTextContent("National");
+
+        await user.keyboard("{ArrowDown}{ArrowDown}");
+        expect(active()).toHaveTextContent("Region 2");
+        expect(active()).toHaveClass("choice-active");
+        await user.keyboard("{Enter}");
+        expect(screen.getByLabelText("Selected")).toHaveTextContent(/^3$/);
+        expect(search).toHaveFocus();
+
+        // From the last option to the first and back.
+        await user.keyboard("{ArrowDown}");
+        expect(active()).toHaveTextContent("National");
+        await user.keyboard("{ArrowUp}");
+        expect(active()).toHaveTextContent("Region 2");
+        await user.keyboard("{Enter}");
+        expect(screen.getByLabelText("Selected")).toHaveTextContent(/^$/);
+    });
+
+    it("starts again at the first match when the search changes", async () => {
+        const user = userEvent.setup();
+        render(<Picker />);
+        await user.click(toggle());
+        await user.keyboard("{ArrowDown}{ArrowDown}");
+        await user.type(screen.getByRole("combobox"), "reg");
+        const search = screen.getByRole("combobox");
+        expect(document.getElementById(search.getAttribute("aria-activedescendant")!)).toHaveTextContent("Region 1");
+    });
 });

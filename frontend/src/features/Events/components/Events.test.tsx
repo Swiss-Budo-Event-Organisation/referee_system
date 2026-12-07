@@ -380,7 +380,7 @@ describe("EventForm", () => {
         expect(toggle).toHaveAccessibleDescription(/Required.*Choose at least one category\./);
 
         await user.click(toggle);
-        await user.click(screen.getByRole("menuitemcheckbox", { name: "National" }));
+        await user.click(screen.getByRole("option", { name: "National" }));
         expect(toggle).toHaveTextContent("1 selected: National");
     });
 });
