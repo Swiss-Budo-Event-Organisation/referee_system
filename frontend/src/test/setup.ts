@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterAll, afterEach, vi } from "vitest";
 import { clearTokens } from "../lib/auth";
 import i18n from "../i18n";
 
@@ -37,4 +37,12 @@ afterEach(async () => {
     localStorage.clear();
     sessionStorage.clear();
     document.documentElement.removeAttribute("data-bs-theme");
+});
+
+// React-Bootstrap's modals and fades end their transitions with a timer, which
+// unmounting does not cancel. Let those run before jsdom is torn down, or they
+// fail the run with "document is not defined".
+afterAll(async () => {
+    vi.useRealTimers();
+    await new Promise((resolve) => setTimeout(resolve, 50));
 });
