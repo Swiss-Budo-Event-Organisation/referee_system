@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../../lib/api";
 import { expectNoAxeViolations } from "../../../../test/axe";
 import { renderWithProviders } from "../../../../test/utils";
+import i18n from "../../../../i18n";
+import { useRefetchOnLanguageChange } from "../../../../hooks/useRefetchOnLanguageChange";
 import InvitationView from "./InvitationView";
 
 vi.mock("../../../../lib/api", () => {
@@ -202,5 +204,46 @@ describe("InvitationView", () => {
         expect(screen.getByRole("combobox", { name: "Role of John Doe" })).toHaveClass("table-select-wide");
         expect(screen.getByRole("button", { name: "Remove John Doe" })).toHaveClass("px-2", "py-1");
         await expectNoAxeViolations();
+    });
+
+    describe("language", () => {
+        afterEach(async () => {
+            await i18n.changeLanguage("en");
+        });
+
+        /** The page as the app shows it, which loads the data again in a new language. */
+        function Page() {
+            useRefetchOnLanguageChange();
+            return <InvitationView pk={3} />;
+        }
+
+        it("shows the roles in the new language and keeps the changes", async () => {
+            const original = (getRequest as Mock).getMockImplementation()!;
+            (getRequest as Mock).mockImplementation(async (url: string, signal?: AbortSignal) => {
+                if (url === "/api/competition/3/invitation/" && i18n.language === "de") {
+                    return {
+                        ...invitation,
+                        roles: [
+                            { value: "head_referee", label: "Hauptschiedsrichter:in" },
+                            { value: "referee", label: "Schiedsrichter:in" },
+                        ],
+                    };
+                }
+                return original(url, signal);
+            });
+            const user = userEvent.setup();
+            renderWithProviders(
+                <main>
+                    <Page />
+                </main>,
+                { path: "/competitions/3/invitation" },
+            );
+            await user.click(await screen.findByRole("checkbox", { name: "Invite Jane Roe" }));
+            expect(screen.getByRole("option", { name: "Referee" })).toBeInTheDocument();
+
+            await i18n.changeLanguage("de");
+            expect(await screen.findByRole("option", { name: "Schiedsrichter:in" })).toBeInTheDocument();
+            expect(screen.getByRole("checkbox", { name: /Jane Roe/ })).toBeChecked();
+        });
     });
 });

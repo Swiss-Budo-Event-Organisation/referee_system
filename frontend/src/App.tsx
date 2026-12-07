@@ -13,6 +13,7 @@ import { UserContext } from "./layouts/UserContext";
 import { logout } from "./lib/allauth";
 import { clearTokens } from "./lib/auth";
 import { turnOffPush } from "./lib/push";
+import { useRefetchOnLanguageChange } from "./hooks/useRefetchOnLanguageChange";
 
 const CompetitionAttendance = lazy(() => import("./pages/CompetitionAttendance"));
 const CompetitionGrades = lazy(() => import("./pages/CompetitionGrades"));
@@ -127,6 +128,7 @@ const routes = createRoutesFromElements(
 );
 
 function App() {
+    useRefetchOnLanguageChange();
     // Created once: a new router on every render would lose the navigation state.
     const [router] = useState(() => createBrowserRouter(routes));
     return <RouterProvider router={router} />;
