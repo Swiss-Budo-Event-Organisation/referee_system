@@ -4,9 +4,9 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import make_user
 from push.models import Notification
 from push.models import PushSubscription
+from ref_sys.tests.factories import make_user
 
 KEYS = {
     "VAPID_PUBLIC_KEY": "public-key",

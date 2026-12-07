@@ -3,13 +3,13 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.invitations import head_referee as competition_head_referee
 from competition.models import Application
 from competition.models import Invitation
 from competition.models import InvitedReferee
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 
 Status = Application.Status
 Role = InvitedReferee.Role

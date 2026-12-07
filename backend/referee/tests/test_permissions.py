@@ -2,7 +2,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.contrib.auth.models import Group
 from django.test import TestCase
 
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import make_user
 from referee import permissions
 from referee.models import RefereeLicense
 

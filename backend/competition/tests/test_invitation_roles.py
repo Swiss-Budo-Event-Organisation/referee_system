@@ -7,9 +7,6 @@ from django.db import IntegrityError
 from django.db import transaction
 from django.test import TestCase
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.invitations import ROLE_ORDER
 from competition.invitations import grouped_referees
 from competition.invitations import head_referee
@@ -19,6 +16,9 @@ from competition.invitations import send_invitation
 from competition.models import Application
 from competition.models import InvitedReferee
 from competition.serializers import InvitationFormSerializer
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 
 Role = InvitedReferee.Role
 

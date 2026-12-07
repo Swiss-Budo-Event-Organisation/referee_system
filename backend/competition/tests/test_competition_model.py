@@ -6,11 +6,11 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.models import Event
 from helper.models import Location
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
 

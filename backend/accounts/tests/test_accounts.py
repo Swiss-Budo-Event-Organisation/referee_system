@@ -21,10 +21,10 @@ from accounts.models import unconfirmed_registrations
 from accounts.tasks import delete_expired_registrations
 from accounts.tasks import send_pending_digest
 from accounts.tokens import make_token
-from api.tests.helpers import grant
 from api.tests.helpers import guard_fields
 from api.tests.helpers import login_data
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import grant
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
 

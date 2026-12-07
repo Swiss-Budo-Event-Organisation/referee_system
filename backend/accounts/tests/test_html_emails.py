@@ -7,7 +7,7 @@ from django.core import mail
 from django.test import TestCase
 
 from accounts import emails
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import make_user
 
 HEADER = '<img src="http://frontend.test/email/swissref-header@2x.png"'
 

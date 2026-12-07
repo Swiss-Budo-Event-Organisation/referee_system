@@ -5,7 +5,7 @@ from urllib.parse import unquote
 from django.core import mail
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import make_user
+from ref_sys.tests.factories import make_user
 
 REQUEST = "/_allauth/app/v1/auth/password/request"
 RESET = "/_allauth/app/v1/auth/password/reset"

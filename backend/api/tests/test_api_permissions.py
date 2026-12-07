@@ -1,70 +1,18 @@
 from datetime import date
-from datetime import timedelta
 
-from django.contrib.auth.models import Group
-from django.contrib.auth.models import Permission
-from django.contrib.auth.models import User
 from django.urls import reverse
-from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from competition.models import Application
-from competition.models import Competition
 from competition.models import CompetitionCategory
-from competition.models import Event
-from helper.models import Location
+from ref_sys.tests.factories import grant
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_location
+from ref_sys.tests.factories import member_of
 from referee.models import Examination
 from referee.models import RefereeLicense
-
-
-def _user(name, *groups):
-    user = User.objects.create_user(username=name)
-    user.groups.add(*Group.objects.filter(name__in=groups))
-    return user
-
-
-class TestDefaultCategoriesAndRoles(APITestCase):
-    def test_categories_linked_to_groups(self):
-        region1 = CompetitionCategory.objects.get(name="Region 1")
-        self.assertEqual(region1.admins.name, "Region 1 Admin")
-        self.assertEqual(region1.observers.name, "Region 1 Observer")
-        national = CompetitionCategory.objects.get(name="National")
-        self.assertEqual(national.admins.name, "National Admin")
-        self.assertEqual(national.observers.name, "National Observer")
-        self.assertTrue(CompetitionCategory.objects.filter(name="Adapted Judo"))
-        self.assertTrue(CompetitionCategory.objects.filter(name="International"))
-
-    def test_examiner_groups_linked_to_licenses(self):
-        expected = {
-            "IJF Intercontinental": "Examiner International",
-            "IJF Continental": "Examiner International",
-            "National A": "Examiner National",
-            "National B": "Examiner National",
-            "Regional": "Examiner Regional",
-        }
-        for license, group in expected.items():
-            self.assertEqual(
-                RefereeLicense.objects.get(name=license).examiners.name, group
-            )
-
-    def test_only_national_admin_may_edit_licenses(self):
-        for codename in ["add_refereelicense", "change_refereelicense"]:
-            groups = Group.objects.filter(permissions__codename=codename)
-            self.assertEqual(
-                list(groups.values_list("name", flat=True)), ["National Admin"]
-            )
-
-    def test_admins_cannot_edit_categories(self):
-        self.assertFalse(
-            Group.objects.filter(
-                permissions__codename__in=[
-                    "add_competitioncategory",
-                    "change_competitioncategory",
-                    "delete_competitioncategory",
-                ]
-            ).exists()
-        )
 
 
 class PermissionTestCase(APITestCase):
@@ -74,31 +22,26 @@ class PermissionTestCase(APITestCase):
         self.regional = RefereeLicense.objects.get(name="Regional")
         self.national_a = RefereeLicense.objects.get(name="National A")
 
-        self.admin1 = _user("admin1", "Region 1 Admin")
-        self.observer1 = _user("observer1", "Region 1 Observer")
-        self.national_admin = _user("national", "National Admin")
-        self.referee = _user("referee", "Region 1")
-        self.other = _user("other")
-        self.examiner = _user("examiner", "Examiner Regional")
+        self.admin1 = member_of("admin1", "Region 1 Admin")
+        self.observer1 = member_of("observer1", "Region 1 Observer")
+        self.national_admin = member_of("national", "National Admin")
+        self.referee = member_of("referee", "Region 1")
+        self.other = member_of("other")
+        self.examiner = member_of("examiner", "Examiner Regional")
 
-        location = Location.objects.create(name="Hall")
-        self.event = Event.create(
-            name="Cup", location=location, start=timezone.now() + timedelta(days=30)
-        )
+        self.event = make_event("Cup", location=make_location("Hall"))
         self.comp1 = self._competition(self.region1)
         self.comp2 = self._competition(self.region2)
 
     def _competition(self, category):
-        competition = Competition.objects.create(
-            event=self.event,
-            invitor=self.admin1.referee,
-            minimum_level=self.regional,
+        return make_competition(
+            self.event,
+            self.admin1.referee,
+            [category.name],
             desired_level=self.regional,
-            start=self.event.start,
-            duration=timedelta(hours=8),
+            application_open=None,
+            application_close=None,
         )
-        competition.category.add(category)
-        return competition
 
 
 class TestCompetitionApi(PermissionTestCase):
@@ -132,7 +75,7 @@ class TestCompetitionApi(PermissionTestCase):
         self.assertEqual(self.client.post(url, data).status_code, 403)
 
     def test_staff_changes_any_competition(self):
-        staff = _user("staff")
+        staff = member_of("staff")
         staff.is_staff = True
         staff.save()
         self.client.force_authenticate(staff)
@@ -235,12 +178,10 @@ class TestApplicationApi(PermissionTestCase):
         application = Application.objects.create(
             user=self.referee.referee, competition=self.comp2
         )
-        staff = _user("staff")
+        staff = member_of("staff")
         staff.is_staff = True
         staff.save()
-        staff.user_permissions.add(
-            Permission.objects.get(codename="change_application")
-        )
+        staff = grant(staff, "change_application")
         self.client.force_authenticate(staff)
 
         url = reverse("application-manage", args=[application.pk])

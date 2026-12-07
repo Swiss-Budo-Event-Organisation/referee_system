@@ -6,12 +6,12 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import make_location
-from api.tests.helpers import make_user
 from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
 from helper.models import Location
+from ref_sys.tests.factories import make_location
+from ref_sys.tests.factories import make_user
 from referee.models import RefereeLicense
 
 

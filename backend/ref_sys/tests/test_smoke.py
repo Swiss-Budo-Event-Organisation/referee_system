@@ -13,15 +13,15 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition.models import Accommodation
 from competition.models import Application
 from competition.models import Grade
 from competition.models import Invitation
 from competition.tasks import send_mails
 from helper.models import Address
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense

@@ -17,11 +17,6 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.helpers import grant
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_location
-from api.tests.helpers import make_user
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
@@ -30,6 +25,11 @@ from competition.models import Grade
 from competition.models import Invitation
 from competition.models import InvitedReferee
 from helper.models import Location
+from ref_sys.tests.factories import grant
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_location
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense

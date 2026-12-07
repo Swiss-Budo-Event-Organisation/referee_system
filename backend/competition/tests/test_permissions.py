@@ -2,12 +2,12 @@ from django.contrib.auth.models import AnonymousUser
 from django.contrib.auth.models import Group
 from django.test import TestCase
 
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_user
 from competition import permissions
 from competition.models import Application
 from competition.models import CompetitionCategory
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
 
 
 class TestCompetitionPermissions(TestCase):

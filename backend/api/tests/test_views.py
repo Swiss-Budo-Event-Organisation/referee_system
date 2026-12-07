@@ -11,11 +11,6 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from accounts.serializers import UserSerializer
-from api.tests.helpers import grant
-from api.tests.helpers import make_competition
-from api.tests.helpers import make_event
-from api.tests.helpers import make_location
-from api.tests.helpers import make_user
 from competition.models import Application
 from competition.models import CompetitionCategory
 from competition.models import Event
@@ -25,6 +20,11 @@ from competition.serializers import AccommodationSerializer
 from competition.serializers import EventSerializer
 from helper.models import Address
 from helper.models import Location
+from ref_sys.tests.factories import grant
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_location
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
 from referee.serializers import ExaminationSerializer
