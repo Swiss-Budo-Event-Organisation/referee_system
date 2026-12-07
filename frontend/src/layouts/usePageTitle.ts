@@ -7,6 +7,7 @@ import i18n from "../i18n";
 const TITLES: [RegExp, string][] = [
     [/^\/events\/new$/, "newEvent"],
     [/^\/events\/past$/, "pastEvents"],
+    [/^\/events\/search$/, "eventSearch"],
     [/^\/events\/\d+\/details$/, "applicationsOverview"],
     [/^\/events\/\d+\/edit$/, "editEvent"],
     [/^\/events\/\d+$/, "event"],

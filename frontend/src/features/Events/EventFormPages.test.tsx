@@ -71,6 +71,38 @@ describe("the event creation and edit pages", () => {
         ]);
     });
 
+    it("creates an event as a preview", async () => {
+        (api.post as Mock).mockResolvedValue({ data: { id: 1, name: "Swiss Open" } });
+        logIn();
+        renderApp("/events/new");
+        const user = userEvent.setup();
+
+        const statusSelect = await screen.findByRole("combobox", { name: "Status" });
+        expect(statusSelect).toHaveValue("0");
+        expect(
+            within(statusSelect)
+                .getAllByRole("option")
+                .map((o) => o.textContent),
+        ).toEqual(["Active", "Hidden", "Preview"]);
+        await user.selectOptions(statusSelect, "Preview");
+        await user.type(screen.getByLabelText(/^Name/), "Swiss Open");
+        await user.selectOptions(screen.getByRole("combobox", { name: "Venue" }), "Dojo Bern");
+        const day1 = within(screen.getByRole("region", { name: "Day 1" }));
+        fireEvent.change(day1.getByLabelText(/^Date/), { target: { value: "2030-12-01" } });
+        await user.click(day1.getByLabelText(/^Categories/));
+        await user.click(screen.getByRole("menuitemcheckbox", { name: "National" }));
+        await user.selectOptions(day1.getByLabelText(/^Invited by/), "John Doe");
+        await user.selectOptions(day1.getByLabelText(/^Desired license/), "National B");
+        await user.type(day1.getByLabelText("Referees needed"), "0");
+
+        await user.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+        const [, payload] = (api.post as Mock).mock.calls[0];
+        expect(payload).toMatchObject({ status: 2 });
+        expect(payload.competitions[0]).toMatchObject({ referees: 0 });
+    });
+
     it("cancels the creation", async () => {
         logIn();
         renderApp("/events/new");
@@ -188,6 +220,7 @@ describe("the event creation and edit pages", () => {
             name: "Swiss Open 2",
             info: "",
             location: 1,
+            status: 0,
             competitions: [{ ...competition, info: "Masters" }],
         };
         (api.put as Mock).mockResolvedValue({ data: saved });
@@ -284,6 +317,59 @@ describe("the event creation and edit pages", () => {
         await user.click(within(dialog).getByRole("button", { name: "Delete" }));
         await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/api/events/1/applications/9/"));
         expect(await screen.findByText("The application of Jane Roe was deleted.")).toBeInTheDocument();
+    });
+
+    it("archives an event after confirming", async () => {
+        (api.patch as Mock).mockResolvedValue({ data: { id: 1, status: -1 } });
+        logIn();
+        renderApp("/events/1/edit");
+        const user = userEvent.setup();
+
+        await user.click(await screen.findByRole("button", { name: "Archive event" }));
+        const dialog = await screen.findByRole("dialog", { name: "Archive Swiss Open?" });
+        await user.click(within(dialog).getByRole("button", { name: "Archive event" }));
+
+        await waitFor(() => expect(api.patch).toHaveBeenCalledWith("/api/events/1/status/", { status: -1 }));
+        expect(await screen.findByText("Swiss Open was archived.")).toBeInTheDocument();
+        await waitFor(() => expect(window.location.pathname).toBe("/events"));
+    });
+
+    it("deletes an event after confirming", async () => {
+        (api.delete as Mock).mockResolvedValue({ data: null });
+        logIn();
+        renderApp("/events/1/edit");
+        const user = userEvent.setup();
+
+        await user.click(await screen.findByRole("button", { name: "Delete event" }));
+        let dialog = await screen.findByRole("dialog", { name: "Delete Swiss Open?" });
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(api.delete).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole("button", { name: "Delete event" }));
+        dialog = await screen.findByRole("dialog", { name: "Delete Swiss Open?" });
+        await user.click(within(dialog).getByRole("button", { name: "Delete event" }));
+
+        await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/api/events/1/edit/"));
+        expect(await screen.findByText("Swiss Open was deleted.")).toBeInTheDocument();
+    });
+
+    it("shows an archived event read only until it is reactivated", async () => {
+        (api.patch as Mock).mockResolvedValue({ data: { id: 1, status: 0 } });
+        const getEdit = (getRequest as Mock).getMockImplementation()!;
+        (getRequest as Mock).mockImplementation(async (url: string, signal: AbortSignal) =>
+            url === "/api/events/1/edit/" ? { ...(responses[url] as object), status: -1 } : getEdit(url, signal),
+        );
+        logIn();
+        renderApp("/events/1/edit");
+        const user = userEvent.setup();
+
+        expect(await screen.findByText(/This event is archived/)).toBeInTheDocument();
+        expect(screen.queryByLabelText(/^Name/)).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Reactivate" }));
+
+        await waitFor(() => expect(api.patch).toHaveBeenCalledWith("/api/events/1/status/", { status: 0 }));
+        expect(await screen.findByText("Swiss Open is active again.")).toBeInTheDocument();
     });
 
     it("refuses the edit page without the permission", async () => {

@@ -9,7 +9,9 @@ import {
     getEditableEvent,
     getEventApplications,
     getLocations,
+    EventStatus,
 } from "../utils/EventForm";
+import { EventSearchType, searchEvents } from "../utils/EventSearch";
 
 export function useLocationsQuery() {
     return useQuery({ queryKey: queryKeys.locations(), queryFn: (obj) => getLocations(obj.signal) });
@@ -99,5 +101,45 @@ export function useChangeApplicationMutation(
             callbacks.onSuccess?.(status);
         },
         onError: callbacks.onError,
+    });
+}
+
+/** What can be done to an event as a whole: each only sets its status, the data stays. */
+export type EventAction = "archive" | "delete" | "reactivate";
+
+/** Archives, deletes or reactivates (sets to active) an event. */
+export function useEventActionMutation({
+    onSuccess,
+    onError,
+}: {
+    onSuccess: (variables: { event: number; action: EventAction }) => void;
+    onError: (error: unknown) => void;
+}) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ event, action }: { event: number; action: EventAction }) => {
+            if (action === "delete") await api.delete(`/api/events/${event}/edit/`);
+            else {
+                const status = action === "archive" ? EventStatus.ARCHIVED : EventStatus.ACTIVE;
+                await api.patch(`/api/events/${event}/status/`, { status });
+            }
+        },
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.events() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.event(variables.event) });
+            queryClient.invalidateQueries({ queryKey: queryKeys.eventSearch() });
+            onSuccess(variables);
+        },
+        onError,
+    });
+}
+
+/** The events matching the criteria; nothing is asked before the first search. */
+export function useEventSearchQuery(criteria: EventSearchType | null) {
+    return useQuery({
+        queryKey: queryKeys.eventSearchResults(criteria),
+        queryFn: (obj) => searchEvents(criteria!, obj.signal),
+        enabled: criteria !== null,
+        ...REFETCH_ON_MOUNT,
     });
 }

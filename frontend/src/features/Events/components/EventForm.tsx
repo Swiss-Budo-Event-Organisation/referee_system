@@ -21,10 +21,13 @@ import {
     eventToForm,
     EventForm as EventFormState,
     EventFormErrors,
+    EventStatus,
     formChanged,
     hasErrors,
     nextCompetitionDay,
     parseServerErrors,
+    SELECTABLE_STATUSES,
+    STATUS_NAMES,
     validateEventForm,
 } from "../utils/EventForm";
 import CompetitionDayFields from "./CompetitionDayFields";
@@ -110,7 +113,7 @@ function EventForm({ event }: Props) {
     };
 
     const update = (patch: Partial<EventFormState>) => setForm((prev) => ({ ...prev, ...patch }));
-    const eventField = (field: "name" | "info") => ({
+    const eventField = (field: "name" | "info" | "status") => ({
         value: form[field],
         onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
             update({ [field]: e.target.value }),
@@ -161,6 +164,11 @@ function EventForm({ event }: Props) {
     }
 
     const items = summaryItems(errors, form, locationMode);
+    // An archived event keeps its status unless another one is chosen.
+    const statusOptions =
+        form.status === String(EventStatus.ARCHIVED)
+            ? [...SELECTABLE_STATUSES, EventStatus.ARCHIVED]
+            : SELECTABLE_STATUSES;
 
     return (
         <Form ref={formRef} noValidate onSubmit={handleSubmit} className="mb-5">
@@ -208,6 +216,20 @@ function EventForm({ event }: Props) {
                     </FormField>
                     <FormField id="event-info" label={t("day.info")} errors={errors.event.info}>
                         <Form.Control as="textarea" rows={3} {...eventField("info")} />
+                    </FormField>
+                    <FormField
+                        id="event-status"
+                        label={t("form.status")}
+                        errors={errors.event.status}
+                        help={t("form.statusHelp")}
+                    >
+                        <Form.Select {...eventField("status")}>
+                            {statusOptions.map((value) => (
+                                <option key={value} value={String(value)}>
+                                    {t(`eventStatus.${STATUS_NAMES[value]}`)}
+                                </option>
+                            ))}
+                        </Form.Select>
                     </FormField>
 
                     <LocationFields

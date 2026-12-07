@@ -1003,3 +1003,38 @@ msgstr "Présence pas encore confirmée"
 #, python-format
 msgid "Please confirm the attendance at %(event)s on %(date)s."
 msgstr "Veuillez confirmer la présence à %(event)s le %(date)s."
+
+msgid "Deleted"
+msgstr "Supprimé"
+
+msgid "Archived"
+msgstr "Archivé"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Hidden"
+msgstr "Masqué"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "You may not delete this event."
+msgstr "Vous n'êtes pas autorisé·e à supprimer cet événement."
+
+msgid "Archive the selected events"
+msgstr "Archiver les événements sélectionnés"
+
+msgid "Mark the selected events as deleted"
+msgstr "Marquer les événements sélectionnés comme supprimés"
+
+msgid "This event is archived and can't be changed. Set it to active first."
+msgstr ""
+"Cet événement est archivé et ne peut pas être modifié. Remettez-le d'abord "
+"en actif."
+
+msgid "You may not search the events."
+msgstr "Vous n'êtes pas autorisé·e à rechercher les événements."

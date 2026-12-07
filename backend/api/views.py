@@ -32,6 +32,7 @@ from competition import attendance
 from competition import grades
 from competition.application_search import search_applications
 from competition.applications import check_application
+from competition.event_search import search_events
 from competition.invitations import cancel_application
 from competition.invitations import current_invitation
 from competition.invitations import email_text
@@ -65,7 +66,9 @@ from competition.serializers import CompetitionSerializer
 from competition.serializers import EventApplicationSerializer
 from competition.serializers import EventApplicationStatusSerializer
 from competition.serializers import EventFormSerializer
+from competition.serializers import EventSearchSerializer
 from competition.serializers import EventSerializer
+from competition.serializers import EventStatusSerializer
 from competition.serializers import GradeSerializer
 from competition.serializers import GradesFormSerializer
 from competition.serializers import InvitationFormSerializer
@@ -114,6 +117,23 @@ def _check_categories(user, categories, current=()):
         raise PermissionDenied(
             detail=_("You may only assign categories you administer.")
         )
+
+
+class EventArchived(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = _(
+        "This event is archived and can't be changed. Set it to active first."
+    )
+    default_code = "event_archived"
+
+
+def ensure_not_archived(event):
+    """
+    Archived events are read only: only their status may be changed, so
+    they must be set to active before anything else can be changed.
+    """
+    if event.status == Event.Status.ARCHIVED:
+        raise EventArchived()
 
 
 def _keep_fixed_fields(serializer, instance, *fields):
@@ -283,22 +303,95 @@ class CanChangeEvent(BasePermission):
         return request.user.has_perm("competition.change_event", obj)
 
 
-class EditEventWithCompetitionsView(generics.RetrieveUpdateAPIView):
+class CanDeleteEvent(BasePermission):
+    """The user may delete the event, see competition.backends."""
+
+    message = _("You may not delete this event.")
+
+    def has_object_permission(self, request, view, obj):
+        return request.user.has_perm("competition.delete_event", obj)
+
+
+class EditEventWithCompetitionsView(generics.RetrieveUpdateDestroyAPIView):
     """
     Load and save an event with its competitions for the edit form. Admins of
     one of the event's categories and staff members may edit it; afterwards
     the user must still administer one of the categories.
+
+    Deleting the event only sets its status to deleted: it stays in the
+    database with its applications, attendance and grades, but is no longer
+    shown.
     """
 
-    queryset = Event.objects.all()
+    queryset = Event.objects.exclude(status=Event.Status.DELETED)
     serializer_class = EventFormSerializer
-    permission_classes = [IsAuthenticated, CanChangeEvent]
-    http_method_names = ["get", "put", "head", "options"]
+    http_method_names = ["get", "put", "delete", "head", "options"]
+
+    def get_permissions(self):
+        if self.request.method == "DELETE":
+            return [IsAuthenticated(), CanDeleteEvent()]
+        return [IsAuthenticated(), CanChangeEvent()]
+
+    def update(self, request, *args, **kwargs):
+        ensure_not_archived(self.get_object())
+        return super().update(request, *args, **kwargs)
 
     def perform_update(self, serializer):
         if not administers_any(self.request.user, _form_categories(serializer)):
             raise PermissionDenied(detail=NOT_CATEGORY_ADMIN)
         serializer.save()
+
+    def perform_destroy(self, instance):
+        instance.mark_deleted()
+
+
+class EventStatusView(generics.GenericAPIView):
+    """
+    Change the status of an event, also of an archived or deleted one:
+    archive it, set it back to active (reactivate it), hide it or show it
+    as a preview. Those who may edit the event may change its status;
+    deleting it, or restoring a deleted one, takes the permission to delete
+    it.
+    """
+
+    queryset = Event.objects.all()
+    serializer_class = EventStatusSerializer
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, *args, **kwargs):
+        event = self.get_object()
+        serializer = self.get_serializer(event, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        new = serializer.validated_data["status"]
+        deleting = Event.Status.DELETED in (event.status, new)
+        perm = "competition.delete_event" if deleting else "competition.change_event"
+        if not request.user.has_perm(perm, event):
+            message = CanDeleteEvent.message if deleting else CanChangeEvent.message
+            raise PermissionDenied(detail=message)
+        serializer.save()
+        return Response(serializer.data)
+
+
+class MayDeleteEvents(BasePermission):
+    message = _("You may not search the events.")
+
+    def has_permission(self, request, view):
+        return request.user.has_perm("competition.delete_event")
+
+
+class SearchEventsView(generics.ListAPIView):
+    """
+    All events matching the criteria, whatever their status, for those who
+    may delete events; see competition.event_search.search_events. Without
+    any criteria all events are listed.
+    """
+
+    serializer_class = EventSearchSerializer
+    permission_classes = [IsAuthenticated, MayDeleteEvents]
+    pagination_class = None
+
+    def get_queryset(self):
+        return search_events(self.request.query_params)
 
 
 class EventApplicationsView(generics.ListCreateAPIView):
@@ -319,6 +412,8 @@ class EventApplicationsView(generics.ListCreateAPIView):
                 raise PermissionDenied(detail=_("You may not view this event."))
         elif not self.request.user.has_perm("competition.change_event", event):
             raise PermissionDenied(detail=CanChangeEvent.message)
+        else:
+            ensure_not_archived(event)
         return event
 
     def initial(self, request, *args, **kwargs):
@@ -372,7 +467,8 @@ class ListEventsView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return events_for_list(Event.objects.all(), self.request.user)
+        events = Event.objects.filter(status=Event.Status.ACTIVE)
+        return events_for_list(events, self.request.user)
 
 
 class ListFutureEventsView(generics.ListAPIView):
@@ -381,7 +477,9 @@ class ListFutureEventsView(generics.ListAPIView):
 
     def get_queryset(self):
         # The time of the request, not the time the server started.
-        events = Event.objects.filter(start__gte=timezone.now())
+        events = Event.objects.filter(
+            start__gte=timezone.now(), status=Event.Status.ACTIVE
+        )
         return events_for_list(events, self.request.user)
 
 
@@ -414,9 +512,11 @@ class DetailEventView(generics.RetrieveAPIView):
     """
     An event, for reading. It is changed through ``events/<pk>/edit/``, which
     checks the event's categories; the model permissions alone don't.
+    Hidden, preview and archived events are reached by their link; deleted
+    ones are gone.
     """
 
-    queryset = Event.objects.all()
+    queryset = Event.objects.exclude(status=Event.Status.DELETED)
     serializer_class = EventSerializer
     permission_classes = [IsAuthenticated]
 
@@ -427,6 +527,7 @@ class CreateCompetitionView(generics.CreateAPIView):
     permission_classes = [CompetitionPermission]
 
     def perform_create(self, serializer):
+        ensure_not_archived(serializer.validated_data["event"])
         _check_categories(
             self.request.user, serializer.validated_data.get("category", [])
         )
@@ -443,12 +544,19 @@ class DetailCompetitionView(generics.RetrieveUpdateDestroyAPIView):
         return CompetitionSerializer
 
     def perform_update(self, serializer):
+        ensure_not_archived(serializer.instance.event)
+        if "event" in serializer.validated_data:
+            ensure_not_archived(serializer.validated_data["event"])
         _check_categories(
             self.request.user,
             serializer.validated_data.get("category"),
             serializer.instance.category.all(),
         )
         serializer.save()
+
+    def perform_destroy(self, instance):
+        ensure_not_archived(instance.event)
+        instance.delete()
 
 
 class CompetitionApplicationsView(generics.ListAPIView):
@@ -510,6 +618,7 @@ class CreateListApplicationView(generics.ListCreateAPIView):
         return search_applications(queryset, self.request.query_params)
 
     def perform_create(self, serializer):
+        ensure_not_archived(serializer.validated_data["competition"].event)
         check_application(
             self.request.user,
             serializer.validated_data.get("user"),
@@ -530,6 +639,7 @@ class DetailOwnApplicationView(generics.RetrieveUpdateAPIView):
         return Application.objects.filter(user=self.request.user.referee)
 
     def perform_update(self, serializer):
+        ensure_not_archived(serializer.instance.competition.event)
         _keep_fixed_fields(serializer, serializer.instance, "user", "competition")
         serializer.save()
 
@@ -567,6 +677,7 @@ class ManageApplicationView(generics.RetrieveUpdateAPIView):
         return managed_applications(self.request.user)
 
     def perform_update(self, serializer):
+        ensure_not_archived(serializer.instance.competition.event)
         _keep_fixed_fields(serializer, serializer.instance, "user", "competition")
         _save_and_notify(serializer, self.request.user)
 
@@ -583,6 +694,7 @@ class CancelOwnApplicationView(APIView):
         application = get_object_or_404(
             Application, pk=self.kwargs["pk"], user__user=request.user
         )
+        ensure_not_archived(application.competition.event)
         if not application.can_be_cancelled():
             raise ValidationError(
                 {
@@ -627,6 +739,7 @@ class CompetitionInvitationView(APIView):
         return Response(invitation_overview(self.get_competition(), request.user))
 
     def save(self, request, competition):
+        ensure_not_archived(competition.event)
         serializer = InvitationFormSerializer(
             data=request.data,
             context={
@@ -883,6 +996,7 @@ class CompetitionAttendanceView(APIView):
 
     def put(self, request, *args, **kwargs):
         competition = self.get_competition()
+        ensure_not_archived(competition.event)
         serializer = AttendanceFormSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
@@ -908,6 +1022,7 @@ class CompetitionGradesView(CompetitionAttendanceView):
 
     def put(self, request, *args, **kwargs):
         competition = self.get_competition()
+        ensure_not_archived(competition.event)
         serializer = GradesFormSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
@@ -986,6 +1101,8 @@ class GradeDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_update(self, serializer):
         grade = serializer.instance
+        if grade.event is not None:
+            ensure_not_archived(grade.event)
         value = serializer.validated_data.get("grade", grade.grade)
         if value != grade.grade and grade.event is not None:
             problem = grades.grade_problem(grade.event, grade.referee)
@@ -994,3 +1111,8 @@ class GradeDetailView(generics.RetrieveUpdateDestroyAPIView):
             serializer.save(entered_by=self.request.user)
         else:
             serializer.save()
+
+    def perform_destroy(self, instance):
+        if instance.event is not None:
+            ensure_not_archived(instance.event)
+        instance.delete()

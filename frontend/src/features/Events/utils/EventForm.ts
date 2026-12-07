@@ -32,9 +32,32 @@ export type NewLocationForm = {
     country: string;
 };
 
+/** The status of an event, stored as a number; see Event.Status in the backend. */
+export const EventStatus = {
+    DELETED: -2,
+    ARCHIVED: -1,
+    ACTIVE: 0,
+    HIDDEN: 1,
+    PREVIEW: 2,
+} as const;
+export type EventStatusValue = (typeof EventStatus)[keyof typeof EventStatus];
+
+/** The name of a status, for its texts in "events:eventStatus". */
+export const STATUS_NAMES = {
+    [EventStatus.DELETED]: "deleted",
+    [EventStatus.ARCHIVED]: "archived",
+    [EventStatus.ACTIVE]: "active",
+    [EventStatus.HIDDEN]: "hidden",
+    [EventStatus.PREVIEW]: "preview",
+} as const;
+
+/** The statuses that can be chosen in the form; deleting and archiving have their own buttons. */
+export const SELECTABLE_STATUSES: EventStatusValue[] = [EventStatus.ACTIVE, EventStatus.HIDDEN, EventStatus.PREVIEW];
+
 export type EventForm = {
     name: string;
     info: string;
+    status: string;
     locationMode: "existing" | "new";
     location: string;
     newLocation: NewLocationForm;
@@ -80,6 +103,7 @@ export function emptyEventForm(): EventForm {
     return {
         name: "",
         info: "",
+        status: String(EventStatus.ACTIVE),
         locationMode: "existing",
         location: "",
         newLocation: {
@@ -101,6 +125,7 @@ export type EditableEventType = {
     name: string;
     info: string;
     location: number;
+    status: EventStatusValue;
     competitions: CompetitionType[];
 };
 
@@ -136,6 +161,7 @@ export function eventToForm(event: EditableEventType): EventForm {
         ...emptyEventForm(),
         name: event.name,
         info: event.info,
+        status: String(event.status),
         locationMode: "existing",
         location: String(event.location),
         competitions: event.competitions.map((competition) => {
@@ -317,6 +343,7 @@ export function buildEventPayload(form: EventForm) {
     return {
         name: form.name.trim(),
         info: form.info,
+        status: Number(form.status),
         ...location,
         competitions: form.competitions.map((day) => ({
             id: day.id,
@@ -393,7 +420,7 @@ export function parseServerErrors(data: unknown): EventFormErrors {
         return errors;
     }
     for (const [field, value] of Object.entries(data as Record<string, unknown>)) {
-        if (field === "name" || field === "info" || field === "location") {
+        if (field === "name" || field === "info" || field === "location" || field === "status") {
             errors.event[field] = messages(value);
         } else if (field === "new_location" && value && typeof value === "object" && !Array.isArray(value)) {
             const { address, ...rest } = value as Record<string, unknown>;

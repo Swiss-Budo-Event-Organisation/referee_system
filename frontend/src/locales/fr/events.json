@@ -10,7 +10,23 @@
     "forbidden": "Vous n'avez pas l'autorisation de modifier cet événement.",
     "loadError": "L'événement n'a pas pu être chargé.",
     "applications": "Candidatures",
-    "savedImmediately": "Les modifications de cette section sont enregistrées immédiatement."
+    "savedImmediately": "Les modifications de cette section sont enregistrées immédiatement.",
+    "manage": {
+      "heading": "Archiver ou supprimer",
+      "help": "Les événements archivés et supprimés ne figurent plus dans l'aperçu. Leurs candidatures, présences et évaluations sont conservées.",
+      "archive": "Archiver l'événement",
+      "archiveTitle": "Archiver {{name}} ?",
+      "archiveBody": "L'événement ne figure plus dans l'aperçu.",
+      "archived": "{{name}} a été archivé.",
+      "delete": "Supprimer l'événement",
+      "deleteTitle": "Supprimer {{name}} ?",
+      "deleteBody": "L'événement n'est plus affiché nulle part. Seul·e un·e administrateur·rice peut le restaurer.",
+      "deleted": "{{name}} a été supprimé.",
+      "failed": "L'événement n'a pas pu être modifié. Veuillez réessayer.",
+      "reactivate": "Réactiver",
+      "reactivated": "{{name}} est à nouveau actif."
+    },
+    "archived": "Cet événement est archivé et ne peut pas être modifié. Réactivez-le pour le modifier à nouveau."
   },
   "status": {
     "participated": {
@@ -227,7 +243,9 @@
     "addDay": "Ajouter un jour de compétition",
     "saveAndContinue": "Enregistrer et continuer à modifier",
     "discardTitle": "Abandonner vos modifications ?",
-    "discardBody": "Vos modifications de cet événement n'ont pas été enregistrées."
+    "discardBody": "Vos modifications de cet événement n'ont pas été enregistrées.",
+    "status": "Statut",
+    "statusHelp": "Seuls les événements actifs figurent dans l'aperçu. Les événements masqués et en aperçu sont accessibles par leur lien."
   },
   "details": {
     "notPossible": "Pas possible",
@@ -254,5 +272,31 @@
     "applications_other": "{{count}} candidatures",
     "applications_many": "{{count}} candidatures",
     "forbidden": "Vous n'avez pas l'autorisation de voir les détails de cet événement."
+  },
+  "eventStatus": {
+    "deleted": "Supprimé",
+    "archived": "Archivé",
+    "active": "Actif",
+    "hidden": "Masqué",
+    "preview": "Aperçu"
+  },
+  "search": {
+    "forbidden": "Seules les personnes autorisées à supprimer des événements peuvent les rechercher.",
+    "criteria": "Critères de recherche",
+    "intro": "Recherche tous les événements, quel que soit leur statut. Chaque champ est facultatif ; les champs vides sont ignorés.",
+    "from": "A lieu à partir du",
+    "until": "A lieu jusqu'au",
+    "anyStatus": "Tout statut",
+    "searchStatus": "Rechercher un statut…",
+    "failed": "La recherche a échoué. Veuillez réessayer.",
+    "results": "Résultats de la recherche",
+    "found_one": "{{count}} événement trouvé.",
+    "found_other": "{{count}} événements trouvés.",
+    "found_many": "{{count}} événements trouvés.",
+    "date": "Date",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "archive": "Archiver",
+    "delete": "Supprimer"
   }
 }

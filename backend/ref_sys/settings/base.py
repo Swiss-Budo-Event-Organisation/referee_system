@@ -290,6 +290,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "push.tasks.remind_open_attendance",
         "schedule": crontab(hour=9, minute=0),
     },
+    "archive-past-events": {
+        "task": "competition.tasks.archive_past_events",
+        # Weekly is enough: early on Tuesday morning.
+        "schedule": crontab(hour=3, minute=20, day_of_week="tue"),
+    },
 }
 
 # Internationalization

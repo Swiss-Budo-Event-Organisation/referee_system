@@ -118,6 +118,7 @@ describe("buildEventPayload", () => {
         expect(buildEventPayload(filledForm())).toEqual({
             name: "Swiss Open",
             info: "",
+            status: 0,
             location: 3,
             competitions: [
                 {
@@ -183,8 +184,15 @@ describe("eventToForm", () => {
     };
 
     it("turns a saved event into the edit form", () => {
-        const form = eventToForm({ id: 1, name: "Swiss Open", info: "", location: 3, competitions: [competition] });
-        expect(form).toMatchObject({ name: "Swiss Open", locationMode: "existing", location: "3" });
+        const form = eventToForm({
+            id: 1,
+            name: "Swiss Open",
+            info: "",
+            location: 3,
+            status: 1,
+            competitions: [competition],
+        });
+        expect(form).toMatchObject({ name: "Swiss Open", locationMode: "existing", location: "3", status: "1" });
         const [day] = form.competitions;
         expect(day).toMatchObject({
             id: 4,
@@ -202,6 +210,7 @@ describe("eventToForm", () => {
             info: "Seniors",
         });
         // Sent back unchanged.
+        expect(buildEventPayload(form).status).toBe(1);
         expect(buildEventPayload(form).competitions[0]).toMatchObject({
             id: 4,
             start: "2030-12-01T08:30",
@@ -216,14 +225,37 @@ describe("eventToForm", () => {
             name: "Marathon",
             info: "",
             location: 3,
+            status: 0,
             competitions: [{ ...competition, duration: "1 02:00:00" }],
         });
         expect(form.competitions[0].endTime).toBe("23:59");
     });
 
     it("copies a saved day as a new one", () => {
-        const form = eventToForm({ id: 1, name: "Cup", info: "", location: 3, competitions: [competition] });
+        const form = eventToForm({ id: 1, name: "Cup", info: "", location: 3, status: 0, competitions: [competition] });
         expect(nextCompetitionDay(form.competitions[0]).id).toBeNull();
+    });
+});
+
+describe("event status", () => {
+    it("is active for a new event", () => {
+        expect(buildEventPayload(emptyEventForm()).status).toBe(0);
+    });
+
+    it("sends the chosen status", () => {
+        const form = { ...filledForm(), status: "2" };
+        expect(buildEventPayload(form).status).toBe(2);
+    });
+
+    it("accepts zero for the counts", () => {
+        const form = filledForm();
+        form.competitions[0] = { ...form.competitions[0], competitionFields: "0", referees: "0", observers: "0" };
+        expect(hasErrors(validateEventForm(form))).toBe(false);
+        expect(buildEventPayload(form).competitions[0]).toMatchObject({
+            competition_fields: 0,
+            referees: 0,
+            observers: 0,
+        });
     });
 });
 
