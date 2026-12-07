@@ -41,9 +41,10 @@ def months_before(moment, months: int):
 @shared_task
 def archive_past_events() -> int:
     """
-    Run weekly (see CELERY_BEAT_SCHEDULE). Archive the events that ended ARCHIVE_AFTER_MONTHS months ago or longer
+    Archive the events that ended ARCHIVE_AFTER_MONTHS months ago or longer
     and whose attendance is recorded (see competition.past_events). Deleted
-    and archived events stay as they are. Returns how many were archived.
+    and archived events stay as they are. Runs weekly, see
+    CELERY_BEAT_SCHEDULE. Returns how many were archived.
     """
     from django.db.models.functions import Coalesce
     from django.utils import timezone
