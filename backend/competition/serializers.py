@@ -308,11 +308,12 @@ class EventSerializer(serializers.ModelSerializer):
             "creator",
             "info",
             "slug",
+            "status",
             "accommodations",
             "can_edit",
             "can_view_details",
         ]
-        read_only_fields = ["created", "modified", "creator"]
+        read_only_fields = ["created", "modified", "creator", "status"]
         # DRF's UniqueForYearValidator makes slug and start required even on
         # partial updates, so uniqueness is checked in validate() instead.
         validators = []
@@ -531,6 +532,14 @@ class NestedCompetitionSerializer(serializers.ModelSerializer):
         return attrs
 
 
+# The statuses that can be chosen in the event form.
+SELECTABLE_EVENT_STATUSES = (
+    Event.Status.ACTIVE,
+    Event.Status.HIDDEN,
+    Event.Status.PREVIEW,
+)
+
+
 class EventFormSerializer(serializers.ModelSerializer):
     """
     Create or edit an event together with all its competitions in one
@@ -547,6 +556,12 @@ class EventFormSerializer(serializers.ModelSerializer):
     )
     new_location = NewLocationSerializer(required=False, write_only=True)
     competitions = NestedCompetitionSerializer(many=True, allow_empty=False)
+    # Deleting and archiving have their own requests; a new event is active
+    # unless the creator chooses to hide it or show it as a preview.
+    status = serializers.ChoiceField(
+        choices=[(choice.value, choice.label) for choice in SELECTABLE_EVENT_STATUSES],
+        required=False,
+    )
 
     class Meta:
         model = Event
@@ -559,12 +574,27 @@ class EventFormSerializer(serializers.ModelSerializer):
             "start",
             "end",
             "slug",
+            "status",
             "competitions",
         ]
         read_only_fields = ["start", "end", "slug"]
         extra_kwargs = {"info": {"required": False, "allow_blank": True}}
         # The slug is derived from the name and made unique in Event.create.
         validators = []
+
+    def validate_status(self, value):
+        return Event.Status(value)
+
+    def to_internal_value(self, data):
+        # An archived event may be saved with its status unchanged.
+        if (
+            self.instance is not None
+            and hasattr(data, "get")
+            and str(data.get("status")) == str(self.instance.status)
+            and self.instance.status not in SELECTABLE_EVENT_STATUSES
+        ):
+            data = {key: value for key, value in data.items() if key != "status"}
+        return super().to_internal_value(data)
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -641,7 +671,7 @@ class EventFormSerializer(serializers.ModelSerializer):
         removed = [c for pk, c in existing.items() if pk not in ids]
 
         # The slug stays, so links to the event keep working.
-        for field in ("name", "info", "location"):
+        for field in ("name", "info", "location", "status"):
             if field in validated_data:
                 setattr(instance, field, validated_data[field])
         instance.start, instance.end = self._period(competitions)

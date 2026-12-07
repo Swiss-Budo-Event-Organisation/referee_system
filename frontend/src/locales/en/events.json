@@ -10,7 +10,20 @@
     "forbidden": "You don't have the permission to edit this event.",
     "loadError": "The event could not be loaded.",
     "applications": "Applications",
-    "savedImmediately": "Changes in this section are saved immediately."
+    "savedImmediately": "Changes in this section are saved immediately.",
+    "manage": {
+      "heading": "Archive or delete",
+      "help": "Archived and deleted events are no longer listed in the overview. Their applications, attendance and grades are kept.",
+      "archive": "Archive event",
+      "archiveTitle": "Archive {{name}}?",
+      "archiveBody": "The event is no longer listed in the overview.",
+      "archived": "{{name}} was archived.",
+      "delete": "Delete event",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "The event is no longer shown anywhere. Only an administrator can restore it.",
+      "deleted": "{{name}} was deleted.",
+      "failed": "The event could not be changed. Please try again."
+    }
   },
   "status": {
     "participated": {
@@ -223,7 +236,9 @@
     "addDay": "Add competition day",
     "saveAndContinue": "Save and continue editing",
     "discardTitle": "Discard your changes?",
-    "discardBody": "Your changes to this event have not been saved."
+    "discardBody": "Your changes to this event have not been saved.",
+    "status": "Status",
+    "statusHelp": "Only active events are listed in the overview. Hidden and preview events can be reached by their link."
   },
   "details": {
     "notPossible": "Not possible",
@@ -248,5 +263,12 @@
     "applications_one": "{{count}} application",
     "applications_other": "{{count}} applications",
     "forbidden": "You don't have the permission to see the details of this event."
+  },
+  "eventStatus": {
+    "deleted": "Deleted",
+    "archived": "Archived",
+    "active": "Active",
+    "hidden": "Hidden",
+    "preview": "Preview"
   }
 }

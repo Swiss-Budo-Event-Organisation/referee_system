@@ -185,13 +185,13 @@ function CompetitionDayFields({
 
                 <Row>
                     <FormField id={id("mats")} label={t("day.mats")} md={4} errors={errors.competitionFields}>
-                        <Form.Control type="number" min={1} max={25} {...text("competitionFields")} />
+                        <Form.Control type="number" min={0} max={25} {...text("competitionFields")} />
                     </FormField>
                     <FormField id={id("referees")} label={t("day.referees")} md={4} errors={errors.referees}>
-                        <Form.Control type="number" min={1} max={100} {...text("referees")} />
+                        <Form.Control type="number" min={0} max={100} {...text("referees")} />
                     </FormField>
                     <FormField id={id("observers")} label={t("day.observers")} md={4} errors={errors.observers}>
-                        <Form.Control type="number" min={1} max={25} {...text("observers")} />
+                        <Form.Control type="number" min={0} max={25} {...text("observers")} />
                     </FormField>
                 </Row>
 

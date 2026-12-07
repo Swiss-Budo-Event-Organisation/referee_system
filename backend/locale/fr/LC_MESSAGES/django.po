@@ -925,3 +925,30 @@ msgstr "Votre nouvelle adresse e-mail est confirmée et remplace l'ancienne."
 
 msgid "You cannot remove your e-mail address, only replace it."
 msgstr "Vous ne pouvez pas supprimer votre adresse e-mail, seulement la remplacer."
+
+msgid "Deleted"
+msgstr "Supprimé"
+
+msgid "Archived"
+msgstr "Archivé"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Hidden"
+msgstr "Masqué"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "You may not delete this event."
+msgstr "Vous n'êtes pas autorisé·e à supprimer cet événement."
+
+msgid "Archive the selected events"
+msgstr "Archiver les événements sélectionnés"
+
+msgid "Mark the selected events as deleted"
+msgstr "Marquer les événements sélectionnés comme supprimés"

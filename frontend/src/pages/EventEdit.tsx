@@ -3,6 +3,7 @@ import NotFound from "../components/NotFound";
 import QueryStatus from "../components/QueryStatus";
 import EventApplications from "../features/Events/components/EventApplications";
 import EventForm from "../features/Events/components/EventForm";
+import RetireEvent from "../features/Events/components/RetireEvent";
 import { useEditableEventQuery } from "../features/Events/hooks/useEventFormQueries";
 import { usePkParam } from "../hooks/usePkParam";
 
@@ -27,6 +28,7 @@ function EventEditor({ pk }: { pk: number }) {
                         </p>
                         <EventApplications eventId={pk} competitions={event.competitions} />
                     </section>
+                    <RetireEvent event={event} />
                 </>
             )}
         </QueryStatus>

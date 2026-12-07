@@ -10,7 +10,20 @@
     "forbidden": "Du hast keine Berechtigung, diesen Anlass zu bearbeiten.",
     "loadError": "Der Anlass konnte nicht geladen werden.",
     "applications": "Anmeldungen",
-    "savedImmediately": "Änderungen in diesem Abschnitt werden sofort gespeichert."
+    "savedImmediately": "Änderungen in diesem Abschnitt werden sofort gespeichert.",
+    "manage": {
+      "heading": "Archivieren oder löschen",
+      "help": "Archivierte und gelöschte Anlässe werden in der Übersicht nicht mehr angezeigt. Ihre Anmeldungen, Anwesenheiten und Bewertungen bleiben erhalten.",
+      "archive": "Anlass archivieren",
+      "archiveTitle": "{{name}} archivieren?",
+      "archiveBody": "Der Anlass wird in der Übersicht nicht mehr angezeigt.",
+      "archived": "{{name}} wurde archiviert.",
+      "delete": "Anlass löschen",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteBody": "Der Anlass wird nirgends mehr angezeigt. Nur eine Administratorin oder ein Administrator kann ihn wiederherstellen.",
+      "deleted": "{{name}} wurde gelöscht.",
+      "failed": "Der Anlass konnte nicht geändert werden. Bitte versuche es nochmals."
+    }
   },
   "status": {
     "participated": {
@@ -223,7 +236,9 @@
     "addDay": "Wettkampftag hinzufügen",
     "saveAndContinue": "Speichern und weiter bearbeiten",
     "discardTitle": "Änderungen verwerfen?",
-    "discardBody": "Deine Änderungen an diesem Anlass wurden nicht gespeichert."
+    "discardBody": "Deine Änderungen an diesem Anlass wurden nicht gespeichert.",
+    "status": "Status",
+    "statusHelp": "In der Übersicht werden nur aktive Anlässe angezeigt. Verborgene Anlässe und Vorschauen sind über ihren Link erreichbar."
   },
   "details": {
     "notPossible": "Nicht möglich",
@@ -248,5 +263,12 @@
     "applications_one": "{{count}} Anmeldung",
     "applications_other": "{{count}} Anmeldungen",
     "forbidden": "Du hast keine Berechtigung, die Details dieses Anlasses zu sehen."
+  },
+  "eventStatus": {
+    "deleted": "Gelöscht",
+    "archived": "Archiviert",
+    "active": "Aktiv",
+    "hidden": "Verborgen",
+    "preview": "Vorschau"
   }
 }

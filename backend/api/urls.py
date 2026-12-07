@@ -15,6 +15,7 @@ from accounts.views import SendConfirmationView
 from accounts.views import SendPasswordLinkView
 from accounts.views import SetPasswordView
 from api.views import AddressView
+from api.views import ArchiveEventView
 from api.views import CancelOwnApplicationView
 from api.views import CompetitionApplicationsView
 from api.views import CompetitionAttendanceView
@@ -117,6 +118,7 @@ urlpatterns = [
         EventApplicationDetailView.as_view(),
         name="event-application-detail",
     ),
+    path("events/<int:pk>/archive/", ArchiveEventView.as_view(), name="event-archive"),
     path("events/<int:pk>/grades/", EventGradesView.as_view(), name="event-grades"),
     path("competition/", CreateCompetitionView.as_view(), name="competition-create"),
     path(

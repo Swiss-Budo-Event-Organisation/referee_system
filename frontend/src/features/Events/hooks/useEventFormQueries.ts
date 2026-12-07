@@ -101,3 +101,25 @@ export function useChangeApplicationMutation(
         onError: callbacks.onError,
     });
 }
+
+/** Archives or deletes an event: both only set its status, the data stays. */
+export function useRetireEventMutation(
+    event: number,
+    { onSuccess, onError }: { onSuccess: (action: RetireAction) => void; onError: (error: unknown) => void },
+) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (action: RetireAction) => {
+            if (action === "archive") await api.post(`/api/events/${event}/archive/`);
+            else await api.delete(`/api/events/${event}/edit/`);
+        },
+        onSuccess: (_, action) => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.events() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.event(event) });
+            onSuccess(action);
+        },
+        onError,
+    });
+}
+
+export type RetireAction = "archive" | "delete";

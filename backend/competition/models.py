@@ -56,8 +56,20 @@ class CompetitionCategory(Category):
 
 class Event(models.Model):
     """
-    Event class to store event details
+    Event class to store event details.
+
+    The status decides where the event is shown: the overview lists only
+    active events. Hidden and preview events are reached by their link.
+    Events are not removed from the database: deleting or archiving one sets
+    its status.
     """
+
+    class Status(models.IntegerChoices):
+        DELETED = -2, _("Deleted")
+        ARCHIVED = -1, _("Archived")
+        ACTIVE = 0, _("Active")
+        HIDDEN = 1, _("Hidden")
+        PREVIEW = 2, _("Preview")
 
     name = models.CharField(max_length=240, verbose_name=_("Name"))
     location = models.ForeignKey(Location, on_delete=models.PROTECT)
@@ -74,6 +86,12 @@ class Event(models.Model):
     )
     info = models.TextField(verbose_name=_("Information"), blank=True)
     slug = models.SlugField(unique_for_year="start")
+    status = models.SmallIntegerField(
+        verbose_name=_("Status"),
+        choices=Status,
+        default=Status.ACTIVE,
+        db_index=True,
+    )
 
     class Meta:
         ordering = ["start", "end", "name"]
@@ -98,6 +116,19 @@ class Event(models.Model):
         if qs.count() > 0:
             slug += f"-{qs.count()}"
         return Event.objects.create(name=name, start=start, slug=slug, **kwargs)
+
+    def archive(self) -> None:
+        """Archive the event: it stays in the database with its data."""
+        self.status = self.Status.ARCHIVED
+        self.save(update_fields=["status", "modified"])
+
+    def mark_deleted(self) -> None:
+        """
+        Delete the event by setting its status; the event and its
+        applications, attendance and grades stay in the database.
+        """
+        self.status = self.Status.DELETED
+        self.save(update_fields=["status", "modified"])
 
     @property
     def date(self) -> str:
@@ -130,7 +161,7 @@ class Competition(models.Model):
     start = models.DateTimeField()
     duration = models.DurationField()
     competition_fields = models.IntegerField(
-        validators=[MaxValueValidator(25), MinValueValidator(1)],
+        validators=[MaxValueValidator(25), MinValueValidator(0)],
         blank=True,
         null=True,
     )
@@ -138,13 +169,13 @@ class Competition(models.Model):
     info = models.TextField(verbose_name=_("Information"), blank=True)
     referees = models.IntegerField(
         verbose_name=_("Number of referees"),
-        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
         blank=True,
         null=True,
     )
     observers = models.IntegerField(
         verbose_name=_("Number of observers"),
-        validators=[MinValueValidator(1), MaxValueValidator(25)],
+        validators=[MinValueValidator(0), MaxValueValidator(25)],
         blank=True,
         null=True,
     )

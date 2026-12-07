@@ -271,22 +271,59 @@ class CanChangeEvent(BasePermission):
         return request.user.has_perm("competition.change_event", obj)
 
 
-class EditEventWithCompetitionsView(generics.RetrieveUpdateAPIView):
+class CanDeleteEvent(BasePermission):
+    """The user may delete the event, see competition.backends."""
+
+    message = _("You may not delete this event.")
+
+    def has_object_permission(self, request, view, obj):
+        return request.user.has_perm("competition.delete_event", obj)
+
+
+class EditEventWithCompetitionsView(generics.RetrieveUpdateDestroyAPIView):
     """
     Load and save an event with its competitions for the edit form. Admins of
     one of the event's categories and staff members may edit it; afterwards
     the user must still administer one of the categories.
+
+    Deleting the event only sets its status to deleted: it stays in the
+    database with its applications, attendance and grades, but is no longer
+    shown.
     """
 
-    queryset = Event.objects.all()
+    queryset = Event.objects.exclude(status=Event.Status.DELETED)
     serializer_class = EventFormSerializer
-    permission_classes = [IsAuthenticated, CanChangeEvent]
-    http_method_names = ["get", "put", "head", "options"]
+    http_method_names = ["get", "put", "delete", "head", "options"]
+
+    def get_permissions(self):
+        if self.request.method == "DELETE":
+            return [IsAuthenticated(), CanDeleteEvent()]
+        return [IsAuthenticated(), CanChangeEvent()]
 
     def perform_update(self, serializer):
         if not administers_any(self.request.user, _form_categories(serializer)):
             raise PermissionDenied(detail=NOT_CATEGORY_ADMIN)
         serializer.save()
+
+    def perform_destroy(self, instance):
+        instance.mark_deleted()
+
+
+class ArchiveEventView(generics.GenericAPIView):
+    """
+    Archive an event: its status is set to archived, so it is no longer
+    listed in the overview. Those who may edit the event may archive it.
+    """
+
+    queryset = Event.objects.exclude(status=Event.Status.DELETED)
+    permission_classes = [IsAuthenticated, CanChangeEvent]
+
+    def post(self, request, *args, **kwargs):
+        event = self.get_object()
+        event.archive()
+        return Response(
+            {"id": event.pk, "status": event.status}, status=status.HTTP_200_OK
+        )
 
 
 class EventApplicationsView(generics.ListCreateAPIView):
@@ -357,7 +394,8 @@ class ListEventsView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return events_for_list(Event.objects.all(), self.request.user)
+        events = Event.objects.filter(status=Event.Status.ACTIVE)
+        return events_for_list(events, self.request.user)
 
 
 class ListFutureEventsView(generics.ListAPIView):
@@ -366,7 +404,9 @@ class ListFutureEventsView(generics.ListAPIView):
 
     def get_queryset(self):
         # The time of the request, not the time the server started.
-        events = Event.objects.filter(start__gte=timezone.now())
+        events = Event.objects.filter(
+            start__gte=timezone.now(), status=Event.Status.ACTIVE
+        )
         return events_for_list(events, self.request.user)
 
 
@@ -399,9 +439,11 @@ class DetailEventView(generics.RetrieveAPIView):
     """
     An event, for reading. It is changed through ``events/<pk>/edit/``, which
     checks the event's categories; the model permissions alone don't.
+    Hidden, preview and archived events are reached by their link; deleted
+    ones are gone.
     """
 
-    queryset = Event.objects.all()
+    queryset = Event.objects.exclude(status=Event.Status.DELETED)
     serializer_class = EventSerializer
     permission_classes = [IsAuthenticated]
 
