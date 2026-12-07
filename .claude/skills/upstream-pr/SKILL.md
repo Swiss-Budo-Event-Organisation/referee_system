@@ -11,7 +11,7 @@ The workflow has three phases. Do whichever one matches where the work stands.
 
 ## 1. Open the pull request
 
-1. Commit on a feature branch, never on `main`. Use the commit style from `CONTRIBUTING.md`: an imperative subject, with the reason in the body.
+1. Commit on a feature branch, never on `main`. Use the commit style from `CONTRIBUTING.md`: Conventional Commits, with the reason in the body.
 2. Check that the branch starts from the current upstream `main`: run `git fetch upstream main` and `git merge-base --is-ancestor upstream/main HEAD`. If upstream has moved on, merge `upstream/main` into the branch first; CONTRIBUTING says to merge, not rebase.
 3. Push the branch to the fork: `git push -u origin <branch>`.
 4. Open the pull request against upstream, from the fork's branch:

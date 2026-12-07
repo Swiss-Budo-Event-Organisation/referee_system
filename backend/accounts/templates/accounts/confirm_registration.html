@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}{% load i18n %}
+{% block content %}
+  <p>{% blocktranslate %}Dear {{ name }}{% endblocktranslate %}</p>
+  <p>{% translate "Thank you for registering. Please open this link to confirm your e-mail address:" %}</p>
+  {% include "email/link.html" %}
+  <p>{% blocktranslate trimmed %}The link is valid for {{ hours }} hours; registrations that are not confirmed by then are deleted. Once you have confirmed your address, a member of the commission reviews your account. We will send you an e-mail as soon as it is approved; until then you cannot log in. Registrations that are not approved are deleted after {{ days }} days.{% endblocktranslate %}</p>
+  <p>{% translate "If you did not register, you can ignore this e-mail." %}</p>
+{% endblock %}

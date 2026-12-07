@@ -2,7 +2,7 @@
 
 How the Referee System looks and behaves, and the rules that keep it that way. It describes the current design; new work follows it, and changes to the design change this file in the same pull request.
 
-**Contents:** [Principles](#principles) · [Tokens](#tokens) · [Colour and themes](#colour-and-themes) · [Status colours](#status-colours) · [Typography](#typography) · [Layout](#layout) · [Components](#components) · [Navigation and the 5-click rule](#navigation-and-the-5-click-rule) · [Fewer choices](#fewer-choices) · [Swiss conventions](#swiss-conventions) · [Checklist](#checklist) · [Changes](#changes)
+**Contents:** [Principles](#principles) · [Brand](#brand) · [Tokens](#tokens) · [Colour and themes](#colour-and-themes) · [Status colours](#status-colours) · [Typography](#typography) · [Layout](#layout) · [Components](#components) · [Navigation and the 5-click rule](#navigation-and-the-5-click-rule) · [Fewer choices](#fewer-choices) · [Swiss conventions](#swiss-conventions) · [Checklist](#checklist) · [Changes](#changes)
 
 ## Principles
 
@@ -12,17 +12,39 @@ How the Referee System looks and behaves, and the rules that keep it that way. I
 4. **The same in both themes.** Light and dark carry the same meaning with the same colours.
 5. **Precise and complete.** Three languages, keyboard and screen reader, every state (loading, empty, error) designed.
 
+## Brand
+
+The logo is the _signal cross_: the referee signals of _ippon_ (vertical, Swiss red) and _waza-ari_ (horizontal, referee blue) form a Swiss cross, next to the wordmark "**Swiss**Ref" and the claim "Swiss Referees". The files, colours and rules of use are in [`docs/brand/`](../docs/brand/README.md).
+
+- **In the app:** the mark sits left of the name in the navigation bar, as [`BrandMark`](src/components/BrandMark.tsx). It is decorative (`aria-hidden`); the link is named by the text. Its colours come from the brand tokens and follow the theme.
+- **Favicon and app icons** are in [`public/`](public/), linked from [`index.html`](index.html); the tile is ink with thicker bars, so it stays legible at 16 px.
+- **E-mails** use the PNGs in [`public/email/`](public/email/), 600 px wide, with the alt text "SwissRef – Swiss Referees". E-mail programs don't show SVG. Every e-mail is sent as plain text with an HTML version that extends the layout [`email/base.html`](../backend/helper/templates/email/base.html), with the same texts (so the same translations); the layout loads the header from `FRONTEND_URL`, so its address stays the same with or without an API domain of its own and older e-mails keep their image.
+- **The blue of the logo is `primary`.** In the interface it keeps its meaning from [Status colours](#status-colours).
+- **The red of the logo is the accent,** the second colour of the theme, for decoration only: a highlight, a rule, an emphasised heading. It is never an error or a status; errors are `danger`, a cooler crimson.
+- **Don't** recolour, stretch or rebuild the logo; use the files in `docs/brand/`.
+
 ## Tokens
 
 The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)). Our own values are named in [`src/styles/_tokens.scss`](src/styles/_tokens.scss); everything else is Bootstrap's.
 
-| Token                       | Value                  | Use                                               |
-| --------------------------- | ---------------------- | ------------------------------------------------- |
-| `$blue`                     | `rgba(0, 114, 188, 1)` | Brand colour; Bootstrap derives `primary` from it |
-| `$header-offset`            | `5rem`                 | Space for the fixed navigation bar                |
-| `$status-card-radius`       | `0.5rem`               | Corners of application cards                      |
-| `$status-card-border-width` | `3px`                  | Coloured border of application cards              |
-| `$application-statuses`     | map                    | Colour of each application status, see below      |
+| Token                       | Value         | Use                                          |
+| --------------------------- | ------------- | -------------------------------------------- |
+| `$brand-red`                | `#da291c`     | Red of the logo                              |
+| `$brand-blue`               | `#0a63ae`     | Blue of the logo                             |
+| `$brand-blue-dark`          | `#3d8fd9`     | Blue of the logo on dark backgrounds         |
+| `$brand-ink`                | `#15191f`     | Ink of the logo                              |
+| `$brand-mark-size`          | `1.75rem`     | Logo mark in the navigation bar              |
+| `$accent`                   | `$brand-red`  | Accent colour, decoration only               |
+| `$accent-text-dark`         | `#e56960`     | Accent as text in the dark theme             |
+| `$blue`                     | `$brand-blue` | Bootstrap derives `primary` from it          |
+| `$red`                      | `#d0304f`     | Bootstrap derives `danger` from it           |
+| `$body-bg-dark`             | `$brand-ink`  | Page background in the dark theme            |
+| `$body-tertiary-bg-dark`    | `#1c2129`     | Bars and footer in the dark theme            |
+| `$body-secondary-bg-dark`   | `#272d36`     | Raised areas in the dark theme               |
+| `$header-offset`            | `5rem`        | Space for the fixed navigation bar           |
+| `$status-card-radius`       | `0.5rem`      | Corners of application cards                 |
+| `$status-card-border-width` | `3px`         | Coloured border of application cards         |
+| `$application-statuses`     | map           | Colour of each application status, see below |
 
 - **Do** use Bootstrap utilities (`mb-3`, `gap-2`, `text-body-secondary`) and theme variables (`var(--bs-success-bg-subtle)`).
 - **Don't** write colours, sizes or spacing as raw values in components or `style={…}`. Add a token if Bootstrap has none.
@@ -31,9 +53,22 @@ The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)
 
 - Two themes, light and dark, set with `data-bs-theme` on `<html>` ([`MainLayout.tsx`](src/layouts/MainLayout.tsx)). The default follows the system setting; the user's choice is kept in the browser and on the profile ([`ThemeToggle.tsx`](src/components/ThemeToggle.tsx)).
 - Use only Bootstrap's semantic colours (`primary`, `secondary`, `success`, `info`, `warning`, `danger`) and their theme variables (`-bg-subtle`, `-border-subtle`, `-text-emphasis`). They adapt to the theme by themselves ([Bootstrap colour modes](https://getbootstrap.com/docs/5.3/customize/color-modes/)).
-- Surfaces: page `bg-body`, bars and footer `bg-body-tertiary` with a border, cards with Bootstrap's default border.
+- Surfaces: page `bg-body`, bars and footer `bg-body-tertiary` with a border, cards with Bootstrap's default border. In the dark theme they are shades of the logo's ink instead of Bootstrap's grey.
+- The colours come from the logo: `primary` is the referee blue, and the Swiss red is the accent. Bootstrap derives the subtle backgrounds, borders and emphasis text of `primary` for both themes.
+- **Accent:** `text-accent`, `bg-accent` (with white text) and `border-accent` ([`main.scss`](src/styles/main.scss)). For decoration only, never for a state, an error or the only main action; as text it is lighter in the dark theme. It is not a Bootstrap variant, so there is no `btn-accent` or `alert-accent`.
+- **`danger` is a crimson (`#d0304f`),** cooler than the accent so an error never looks like decoration ([ΔE₀₀](https://en.wikipedia.org/wiki/Color_difference#CIEDE2000) about 13 between them).
 - **Exception:** the QR code of the authenticator app keeps a white background (`bg-white`) in both themes, so it scans reliably ([`AuthenticatorApp.tsx`](src/features/Auth/components/SecuritySettings/AuthenticatorApp.tsx)).
 - Contrast meets [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/#contrast-minimum): 4.5:1 for text, 3:1 for icons and borders that carry meaning. jsdom can't test it, so check new colours by hand in both themes.
+
+  | Pair                                                  | Contrast |
+  | ----------------------------------------------------- | -------- |
+  | `primary` text on white · white on a `primary` button | 6.2:1    |
+  | `danger` text on white · white on a `danger` button   | 5.0:1    |
+  | Accent text on white · white on `bg-accent`           | 4.9:1    |
+  | Accent text on the dark page                          | 5.5:1    |
+  | Link and `primary` emphasis text on the dark page     | 6.4:1    |
+  | `danger` emphasis text on the dark page               | 6.7:1    |
+  | Body text on the dark page                            | 13.5:1   |
 
 ## Status colours
 
@@ -58,7 +93,7 @@ Rules:
 
 ## Typography
 
-- Bootstrap's system font stack; no web fonts.
+- Bootstrap's system font stack; no web fonts. The wordmark of the logo is Inter Display, converted to outlines; it is not a font of the interface.
 - One `h1` per page, the page title (the browser title comes from [`usePageTitle.ts`](src/layouts/usePageTitle.ts)), then `h2` for sections and card titles, `h3` for sub-sections. Don't skip levels.
 - The `h1` is shown in the error, forbidden and not-found states too, so the user always knows where they are.
 - Sentence case for titles, buttons and labels ("Add competition day", not "Add Competition Day"). No text in capitals, except language codes.
@@ -162,5 +197,6 @@ For every pull request that changes the interface:
 
 The maintainers own this guideline. Change it in the same pull request as the code it describes.
 
+- **2026-12** — Logo and brand: the signal cross, the wordmark "SwissRef" and the claim "Swiss Referees", with the assets in `docs/brand/`, a favicon set and e-mail images. Theme colours from the logo: `primary` the referee blue `#0a63ae` (was `#0072bc`), the Swiss red `#da291c` as a decorative accent with its own utilities, dark-theme surfaces in its ink. `danger` a crimson `#d0304f` (was Bootstrap's `#dc3545`), told apart from the accent and with more contrast. New section [Brand](#brand); brand tokens added.
 - **2026-12** — Click map matched to the app: real labels, _Past_ and _New_ inside the _Events_ menu, attendance and grades through _Past events_, the status of an application through _Edit_ → _Remove_. Documented exceptions: one main button per card in a list, the neutral chip badge, the white background of the QR code. New rules: button order everywhere, the `h1` in error states, every save confirms visibly. `$blue` written as in `_tokens.scss`.
 - **2026-11** — First version, written from the existing design; design tokens added in `_tokens.scss`.

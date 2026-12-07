@@ -26,14 +26,23 @@ from accounts.tokens import set_password_url
 
 
 def _queue(template: str, subject: str, to: User, address: str = "", **context) -> None:
-    """Queues the e-mail to the user, at their address unless another is given."""
+    """
+    Queues the e-mail to the user, at their address unless another is given:
+    the plain text, and the HTML version with the logo header.
+    """
     from accounts.tasks import send_plain_mail
 
     with translation.override(user_language(to)):
         subject = str(subject)
         body = render_to_string(f"accounts/{template}.txt", context)
+        html = render_to_string(
+            f"accounts/{template}.html",
+            {**context, "frontend_url": settings.FRONTEND_URL},
+        )
     address = address or to.email
-    transaction.on_commit(lambda: send_plain_mail.delay(subject, body, [address]))
+    transaction.on_commit(
+        lambda: send_plain_mail.delay(subject, body, [address], html=html)
+    )
 
 
 def _name(user: User) -> str:
