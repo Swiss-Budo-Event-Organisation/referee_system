@@ -61,7 +61,10 @@ class Event(models.Model):
     The status decides where the event is shown: the overview lists only
     active events. Hidden and preview events are reached by their link.
     Events are not removed from the database: deleting or archiving one sets
-    its status.
+    its status. `deleted_at` records when an event was deleted; it is set
+    and cleared with the status. Superusers restore deleted events in the
+    Django admin; those who may delete an event may also set it back to
+    active (see api.views.EventStatusView).
     """
 
     class Status(models.IntegerChoices):
@@ -92,6 +95,13 @@ class Event(models.Model):
         default=Status.ACTIVE,
         db_index=True,
     )
+    deleted_at = models.DateTimeField(
+        verbose_name=_("Deleted"),
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=_("When the event was deleted."),
+    )
 
     class Meta:
         ordering = ["start", "end", "name"]
@@ -103,6 +113,15 @@ class Event(models.Model):
         Return the name as the string representation.
         """
         return f"{self.name}"
+
+    def save(self, *args, **kwargs):
+        deleted = self.status == self.Status.DELETED
+        if deleted != (self.deleted_at is not None):
+            self.deleted_at = timezone.now() if deleted else None
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None:
+                kwargs["update_fields"] = {*update_fields, "deleted_at"}
+        super().save(*args, **kwargs)
 
     def get_absolute_url(self):
         return reverse(
@@ -128,6 +147,11 @@ class Event(models.Model):
         applications, attendance and grades stay in the database.
         """
         self.status = self.Status.DELETED
+        self.save(update_fields=["status", "modified"])
+
+    def restore(self) -> None:
+        """Restore a deleted event; it becomes active again."""
+        self.status = self.Status.ACTIVE
         self.save(update_fields=["status", "modified"])
 
     @property

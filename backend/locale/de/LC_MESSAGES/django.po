@@ -1175,3 +1175,15 @@ msgstr "Nur Mitglieder der Kommission dürfen Benutzer deaktivieren oder reaktiv
 
 msgid "You cannot deactivate your own account."
 msgstr "Du kannst dein eigenes Konto nicht deaktivieren."
+
+msgid "When the event was deleted."
+msgstr "Wann der Anlass gelöscht wurde."
+
+msgid "Restore the selected deleted events"
+msgstr "Ausgewählte gelöschte Anlässe wiederherstellen"
+
+#, python-format
+msgid "%(count)d event was restored."
+msgid_plural "%(count)d events were restored."
+msgstr[0] "%(count)d Anlass wurde wiederhergestellt."
+msgstr[1] "%(count)d Anlässe wurden wiederhergestellt."
