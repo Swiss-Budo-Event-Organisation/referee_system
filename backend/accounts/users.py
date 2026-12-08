@@ -1,8 +1,17 @@
-"""Checks of usernames and e-mail addresses shared by the account forms."""
+"""
+Checks of usernames and e-mail addresses shared by the account forms, and
+the name users are shown by.
+"""
 
 import re
 
 from django.contrib.auth.models import User
+from django.utils.translation import gettext_lazy as _
+
+# How anonymised accounts are shown, e.g. in earlier invitations.
+DELETED_USER = _("Deleted user")
+# The usernames of anonymised accounts start with this.
+ANONYMISED_PREFIX = "deleted:"
 
 
 def email_taken(email: str, exclude: User | None = None) -> bool:
@@ -23,3 +32,24 @@ def free_username(email: str) -> str:
         number += 1
         username = f"{base}{number}"
     return username
+
+
+def anonymised_username(user: User) -> str:
+    """
+    The username of an anonymised account. The colon is not allowed in
+    usernames, so no other account can have it.
+    """
+    return f"{ANONYMISED_PREFIX}{user.pk}"
+
+
+def display_name(user: User) -> str:
+    """
+    The user's full name, or else their username; "Deleted user" once a
+    deleted account is anonymised (see accounts.deletion).
+    """
+    full = " ".join([user.first_name, user.last_name]).strip()
+    if full:
+        return full
+    if user.username.startswith(ANONYMISED_PREFIX):
+        return str(DELETED_USER)
+    return user.username

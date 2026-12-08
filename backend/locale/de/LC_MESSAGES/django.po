@@ -1112,3 +1112,60 @@ msgstr "Du darfst die Anlässe nicht durchsuchen."
 
 msgid "This event was deleted."
 msgstr "Dieser Anlass wurde gelöscht."
+
+msgid "Restore the selected deleted accounts"
+msgstr "Ausgewählte gelöschte Konten wiederherstellen"
+
+#, python-format
+msgid "%(count)d account was restored."
+msgid_plural "%(count)d accounts were restored."
+msgstr[0] "%(count)d Konto wurde wiederhergestellt."
+msgstr[1] "%(count)d Konten wurden wiederhergestellt."
+
+msgid "Your SwissRef account was deleted"
+msgstr "Dein SwissRef-Konto wurde gelöscht"
+
+msgid "Deleted accounts cannot log in and are left out of the user list and of new invitations. They are anonymised a year later."
+msgstr "Gelöschte Konten können sich nicht anmelden und erscheinen weder in der Benutzerliste noch in neuen Aufgeboten. Sie werden ein Jahr später anonymisiert."
+
+msgid "Deleted on"
+msgstr "Gelöscht am"
+
+msgid "Anonymised"
+msgstr "Anonymisiert"
+
+msgid "When the personal details of the deleted account were removed."
+msgstr "Wann die persönlichen Angaben des gelöschten Kontos entfernt wurden."
+
+#, python-format
+msgid "%(by)s deleted your SwissRef account."
+msgstr "%(by)s hat dein SwissRef-Konto gelöscht."
+
+msgid "You deleted your SwissRef account."
+msgstr "Du hast dein SwissRef-Konto gelöscht."
+
+msgid "You can no longer log in."
+msgstr "Du kannst dich nicht mehr anmelden."
+
+#, python-format
+msgid "Your name and personal details are removed %(days)s days after the deletion. Until then, contact the commission if the account should be restored."
+msgstr "Dein Name und deine persönlichen Angaben werden %(days)s Tage nach der Löschung entfernt. Melde dich bis dahin bei der Kommission, wenn das Konto wiederhergestellt werden soll."
+
+msgid "Deleted user"
+msgstr "Gelöschter Benutzer"
+
+msgid "Only members of the commission may delete other users."
+msgstr "Nur Mitglieder der Kommission dürfen andere Benutzer löschen."
+
+msgid "Delete your own account from your profile."
+msgstr "Lösche dein eigenes Konto in deinem Profil."
+
+#, python-format
+msgid "Type the name %(name)s to confirm."
+msgstr "Gib zur Bestätigung den Namen %(name)s ein."
+
+msgid "Only members of the commission may deactivate or reactivate users."
+msgstr "Nur Mitglieder der Kommission dürfen Benutzer deaktivieren oder reaktivieren."
+
+msgid "You cannot deactivate your own account."
+msgstr "Du kannst dein eigenes Konto nicht deaktivieren."

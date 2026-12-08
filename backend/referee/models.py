@@ -122,8 +122,6 @@ class Referee(models.Model):
         order_with_respect_to = "user"
 
     def __str__(self) -> str:
-        if not self.user.first_name and not self.user.last_name:
-            return self.user.username
         return self.name
 
     def save(self, *args, **kwargs):
@@ -148,9 +146,10 @@ class Referee(models.Model):
 
     @property
     def name(self) -> str:
-        if self.user.first_name or self.user.last_name:
-            return " ".join([self.user.first_name, self.user.last_name]).strip()
-        return self.user.username
+        """The full name, or the username; "Deleted user" once anonymised."""
+        from accounts.users import display_name
+
+        return display_name(self.user)
 
     def highest_license(self) -> RefereeLicense | None:
         """The highest license among the passed exams, None without one."""

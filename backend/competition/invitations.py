@@ -33,6 +33,7 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.models import user_language
 from accounts.permissions import is_privileged
+from accounts.users import display_name
 from competition.models import Application
 from competition.models import Competition
 from competition.models import Invitation
@@ -412,7 +413,7 @@ def _unique_emails(emails: Iterable[str]) -> list[str]:
 
 
 def _user_name(user: User) -> str:
-    return user.get_full_name() or user.username
+    return display_name(user)
 
 
 def _missing(referees: Iterable[Referee], copy_users: Iterable[User]) -> list[str]:
@@ -616,7 +617,7 @@ def received_invitation(invitation, application=None):
         "subject": invitation.subject,
         "message": invitation.message,
         "sent": invitation.sent,
-        "sender": (sender.get_full_name() or sender.username) if sender else None,
+        "sender": display_name(sender) if sender else None,
         "is_update": invitation.previous_invitation_id is not None,
         "event_name": event.name,
         "location": str(event.location),
@@ -648,9 +649,9 @@ def invitation_overview(competition, user=None):
 
     current = draft(competition)
     sent = latest_sent(competition)
-    applications = competition.applications.select_related("user__user").order_by(
-        "-status", "created"
-    )
+    applications = competition.applications.select_related(
+        "user__user__account"
+    ).order_by("-status", "created")
     if current is not None:
         invitation = _invitation_data(current)
     elif sent is not None:

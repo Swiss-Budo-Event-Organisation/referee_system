@@ -1,0 +1,279 @@
+"""Deactivating, deleting and anonymising accounts (#74)."""
+
+from datetime import timedelta
+
+from django.contrib.auth.models import User
+from django.core import mail
+from django.urls import reverse
+from django.utils import timezone
+from django.utils import translation
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from accounts import deletion
+from accounts.models import ANONYMISE_AFTER_DAYS
+from accounts.tasks import anonymise_deleted_accounts
+from accounts.tasks import delete_expired_registrations
+from competition.invitations import save_invitation
+from competition.invitations import send_invitation
+from competition.models import Application
+from helper.models import Address
+from ref_sys.tests.factories import make_competition
+from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_user
+
+
+class AccountsTestCase(APITestCase):
+    def setUp(self):
+        self.staff = make_user("staff", first_name="Sam", last_name="Staff")
+        self.staff.is_staff = True
+        self.staff.save()
+        self.jane = make_user(
+            "jane", first_name="Jane", last_name="Roe", email="jane@example.com"
+        )
+        self.john = make_user("john", first_name="John", last_name="Doe")
+
+    def profile_ids(self, user):
+        self.client.force_authenticate(user)
+        response = self.client.get(reverse("profile-list"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        return {row["id"]: row for row in response.data}
+
+    def referee_ids(self, user):
+        self.client.force_authenticate(user)
+        response = self.client.get(reverse("referee-list"))
+        return {row["id"] for row in response.data}
+
+    def deactivate(self, user, active=False, by=None):
+        self.client.force_authenticate(by or self.staff)
+        return self.client.post(
+            reverse("user-active", args=[user.pk]), {"active": active}, format="json"
+        )
+
+    def delete_own(self, user, confirm):
+        self.client.force_authenticate(user)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(
+                reverse("user-delete-own"), {"confirm": confirm}, format="json"
+            )
+
+
+class TestDeactivation(AccountsTestCase):
+    def test_staff_deactivate_and_reactivate(self):
+        response = self.deactivate(self.jane)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.jane.refresh_from_db()
+        self.assertFalse(self.jane.is_active)
+        self.assertTrue(self.jane.account.is_deactivated)
+        # They cannot log in.
+        self.assertFalse(self.client.login(username="jane", password="s3cret-Pa55word"))
+
+        response = self.deactivate(self.jane, active=True)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.jane.refresh_from_db()
+        self.assertTrue(self.jane.is_active)
+        self.assertTrue(self.client.login(username="jane", password="s3cret-Pa55word"))
+
+    def test_only_staff(self):
+        response = self.deactivate(self.jane, by=self.john)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.jane.refresh_from_db()
+        self.assertTrue(self.jane.is_active)
+
+    def test_not_oneself(self):
+        response = self.deactivate(self.staff)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_listed_with_their_status_for_staff_only(self):
+        self.deactivate(self.jane)
+        listed = self.profile_ids(self.staff)
+        self.assertIn(self.jane.pk, listed)
+        self.assertFalse(listed[self.jane.pk]["is_active"])
+        self.assertTrue(listed[self.john.pk]["is_active"])
+        self.assertNotIn(self.jane.pk, self.profile_ids(self.john))
+
+    def test_registrations_are_not_listed(self):
+        self.jane.is_active = False
+        self.jane.save()
+        self.jane.account.approved = None
+        self.jane.account.save()
+        self.assertNotIn(self.jane.pk, self.profile_ids(self.staff))
+
+    def test_not_offered_as_referees(self):
+        self.deactivate(self.jane)
+        self.assertNotIn(self.jane.referee.pk, self.referee_ids(self.staff))
+        self.assertIn(self.john.referee.pk, self.referee_ids(self.staff))
+
+
+class TestDeleteOwnAccount(AccountsTestCase):
+    def test_delete(self):
+        response = self.delete_own(self.jane, "Jane Roe")
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.jane.refresh_from_db()
+        self.assertTrue(self.jane.account.deleted)
+        self.assertFalse(self.jane.is_active)
+        self.assertFalse(self.client.login(username="jane", password="s3cret-Pa55word"))
+        [message] = mail.outbox
+        self.assertEqual(message.to, ["jane@example.com"])
+        self.assertIn("You deleted your SwissRef account.", message.body)
+
+    def test_needs_the_name(self):
+        response = self.delete_own(self.jane, "jane")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.jane.refresh_from_db()
+        self.assertFalse(self.jane.account.deleted)
+        self.assertTrue(self.jane.is_active)
+
+    def test_the_username_without_a_name(self):
+        user = make_user("nameless")
+        response = self.delete_own(user, "nameless")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_not_while_inviting(self):
+        make_competition(make_event("Swiss Open"), self.jane.referee)
+        response = self.delete_own(self.jane, "Jane Roe")
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertIn("Swiss Open", str(response.data["detail"]))
+
+    def test_anonymous(self):
+        response = self.client.post(reverse("user-delete-own"), {"confirm": "x"})
+        self.assertIn(
+            response.status_code,
+            [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN],
+        )
+
+
+class TestStaffDeletes(AccountsTestCase):
+    def delete(self, user, confirm, **data):
+        self.client.force_authenticate(self.staff)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.delete(
+                reverse("user-manage", args=[user.pk]),
+                {"confirm": confirm, **data},
+                format="json",
+            )
+
+    def test_notifies_the_user(self):
+        response = self.delete(self.jane, "Jane Roe")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        [message] = mail.outbox
+        self.assertIn("Sam Staff deleted your SwissRef account.", message.body)
+
+    def test_without_notification(self):
+        response = self.delete(self.jane, "Jane Roe", notify=False)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(mail.outbox, [])
+
+    def test_deleted_accounts_are_hidden(self):
+        self.delete(self.jane, "Jane Roe")
+        self.assertNotIn(self.jane.pk, self.profile_ids(self.staff))
+        self.assertNotIn(self.jane.referee.pk, self.referee_ids(self.staff))
+        # Nor can they be managed or reactivated any more.
+        response = self.deactivate(self.jane, active=True)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_deleted_accounts_are_not_pruned_as_registrations(self):
+        self.delete(self.jane, "Jane Roe")
+        self.jane.refresh_from_db()
+        self.jane.account.refresh_from_db()
+        self.jane.account.approved = None
+        self.jane.account.save()
+        User.objects.filter(pk=self.jane.pk).update(
+            date_joined=timezone.now() - timedelta(days=400)
+        )
+        delete_expired_registrations()
+        self.assertTrue(User.objects.filter(pk=self.jane.pk).exists())
+
+
+class TestAnonymisation(AccountsTestCase):
+    def setUp(self):
+        super().setUp()
+        referee = self.jane.referee
+        referee.address = Address.objects.create(street="Home Street", city="Thun")
+        referee.phone = "031 000 00 00"
+        referee.mobile = "079 000 00 00"
+        referee.iban = "CH9300762011623852957"
+        referee.dob = timezone.now().date() - timedelta(days=10000)
+        referee.share_phone = True
+        referee.save()
+
+    def delete_ago(self, user, days):
+        deletion.delete_account(user, notify=False)
+        user.account.deleted_at = timezone.now() - timedelta(days=days)
+        user.account.save()
+
+    def test_after_a_year(self):
+        address = self.jane.referee.address_id
+        self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS + 1)
+
+        self.assertEqual(anonymise_deleted_accounts.delay().get(), 1)
+
+        user = User.objects.get(pk=self.jane.pk)
+        referee = user.referee
+        self.assertEqual((user.first_name, user.last_name, user.email), ("", "", ""))
+        self.assertEqual(user.username, f"deleted:{user.pk}")
+        self.assertFalse(user.has_usable_password())
+        self.assertIsNone(referee.address)
+        self.assertFalse(Address.objects.filter(pk=address).exists())
+        self.assertEqual((referee.phone, referee.mobile, referee.iban), ("", "", ""))
+        self.assertIsNone(referee.dob)
+        self.assertFalse(referee.share_phone)
+        self.assertIsNotNone(user.account.anonymised)
+        self.assertEqual(referee.name, "Deleted user")
+        # Done once only.
+        self.assertEqual(anonymise_deleted_accounts(), 0)
+
+    def test_not_within_the_year(self):
+        self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS - 1)
+        self.assertEqual(anonymise_deleted_accounts(), 0)
+        self.jane.refresh_from_db()
+        self.assertEqual(self.jane.first_name, "Jane")
+
+    def test_never_deactivated_accounts(self):
+        deletion.set_active(self.jane, False)
+        User.objects.filter(pk=self.jane.pk).update(
+            date_joined=timezone.now() - timedelta(days=1000)
+        )
+        self.assertEqual(anonymise_deleted_accounts(), 0)
+        self.jane.refresh_from_db()
+        self.assertEqual(self.jane.referee.phone, "031 000 00 00")
+
+    def test_earlier_invitations_show_deleted_user(self):
+        competition = make_competition(make_event("Swiss Open"), self.john.referee)
+        Application.objects.create(user=self.jane.referee, competition=competition)
+        invitation = save_invitation(
+            competition,
+            [(self.john.referee, "head_referee"), self.jane.referee],
+            "Invitation",
+        )
+        send_invitation(invitation, sender=self.john, email=False)
+        url = reverse("competition-invitation", args=[competition.pk])
+        self.client.force_authenticate(self.john)
+
+        deletion.delete_account(self.jane, notify=False)
+        rows = {a["user"]: a for a in self.client.get(url).data["applications"]}
+        self.assertEqual(rows[self.jane.referee.pk]["name"], "Jane Roe")
+        self.assertEqual(rows[self.jane.referee.pk]["account"], "deleted")
+        self.assertEqual(rows[self.john.referee.pk]["account"], "active")
+
+        deletion.anonymise(self.jane)
+        rows = {a["user"]: a for a in self.client.get(url).data["applications"]}
+        self.assertEqual(rows[self.jane.referee.pk]["name"], "Deleted user")
+
+    def test_deleted_user_is_translated(self):
+        self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS + 1)
+        anonymise_deleted_accounts()
+        from django.utils import translation
+
+        with translation.override("de-ch"):
+            self.assertNotEqual(
+                User.objects.get(pk=self.jane.pk).referee.name, "Deleted user"
+            )
+
+    def test_restore_before_anonymisation(self):
+        deletion.delete_account(self.jane, notify=False)
+        deletion.restore_account(self.jane)
+        self.jane.refresh_from_db()
+        self.assertTrue(self.jane.is_active)
+        self.assertFalse(self.jane.account.deleted)
