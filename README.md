@@ -111,7 +111,7 @@ The one Caddyfile covers both setups, depending on `API_DOMAIN`:
 - **One domain**, the default: leave `API_DOMAIN` empty or set it to `DOMAIN`. The frontend and the backend share `DOMAIN`, with the API under `/api`. This works with the published images.
 - **Two domains**: set `API_DOMAIN` to a domain of its own, such as `api.example.ch` next to `example.ch`, and point both domains at the server. Caddy then serves only the frontend on `DOMAIN` and only the backend on `API_DOMAIN`. The frontend is built with the API address, so the published frontend image doesn't work here: deploy from a clone and add `--build` to `up`, also after changing `API_DOMAIN`. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) walks through this setup step by step, with the DNS records and the SMTP settings.
 
-The Django admin (`/admin`) has a section of its own in the [Caddyfile](compose/production/caddy/Caddyfile). To allow it only from some addresses, such as an office or a VPN, set `ADMIN_ALLOWED_IPS`; everyone else gets 403, while the API stays reachable.
+The Django admin (`/admin`) has a section of its own in the [Caddyfile](compose/production/caddy/Caddyfile). We recommend making it reachable only through a VPN: set `ADMIN_ALLOWED_IPS` to the VPN's address range (or other addresses, such as an office); everyone else gets 403, while the API stays reachable. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#9-after-it-works) has the details.
 
 ### Building the images yourself
 

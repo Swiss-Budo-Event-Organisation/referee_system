@@ -114,8 +114,9 @@ SWISSREF_VERSION=0.2.0-alpha.1
 DOMAIN=ref.example.org
 API_DOMAIN=api.example.org
 
-# Optional: only these addresses may open https://api.example.org/admin (others get 403).
-# ADMIN_ALLOWED_IPS=203.0.113.7 192.0.2.0/24
+# Recommended: only these addresses may open https://api.example.org/admin (others get 403),
+# such as the address range of your VPN (step 9).
+# ADMIN_ALLOWED_IPS=10.8.0.0/24
 
 SECRET_KEY=<token_urlsafe output>
 JWT_PRIVATE_KEY=<the one line printed by the openssl command, with its \n>
@@ -226,6 +227,14 @@ Tick these off before handing the system over.
 ```sh
 SECURE_HSTS_SECONDS=31536000
 ```
+
+**Admin behind a VPN (recommended).** The Django admin can change every user, group and permission, so keep it off the open internet even though its login asks for the second factor. Make it reachable only through a VPN: set `ADMIN_ALLOWED_IPS` in `.env.prod` to the address range your VPN gives its clients, then apply it with `up -d`:
+
+```sh
+ADMIN_ALLOWED_IPS=10.8.0.0/24
+```
+
+Caddy then answers `/admin` with 403 for every other address; the app and the API stay open. Caddy checks the address it sees, so the VPN must reach the server directly, not through a proxy or load balancer in front of Caddy. Without the setting, everyone may open the admin login.
 
 **Backups.** Back up the database daily, e.g. from cron, and copy the files off the server. Keep `.env.prod` in a safe place too (step 4).
 
