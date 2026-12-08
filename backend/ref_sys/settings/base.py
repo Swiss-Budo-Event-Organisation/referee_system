@@ -300,6 +300,11 @@ CELERY_BEAT_SCHEDULE = {
         # Monthly: early on the first of the month.
         "schedule": crontab(hour=3, minute=30, day_of_month=1),
     },
+    "prune-deleted": {
+        "task": "competition.tasks.prune_deleted",
+        # Monthly, after the accounts are anonymised.
+        "schedule": crontab(hour=3, minute=40, day_of_month=1),
+    },
     "remind-open-attendance": {
         "task": "push.tasks.remind_open_attendance",
         "schedule": crontab(hour=9, minute=0),
