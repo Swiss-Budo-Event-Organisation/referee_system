@@ -30,7 +30,11 @@
     "title": "Edit {{name}}",
     "loadFailed": "The user could not be loaded.",
     "languageHelp": "Of the e-mails the user gets. It also changes when they switch the language themselves.",
-    "languageUnset": "Not set (English)"
+    "languageUnset": "Not set (English)",
+    "groups": "Groups",
+    "groupsHelp": "Members get the permissions of their groups. You can't change your own groups.",
+    "noGroups": "No groups",
+    "groupsFailed": "The groups could not be loaded."
   },
   "security": {
     "intro": "These actions take effect at once, without saving.",
