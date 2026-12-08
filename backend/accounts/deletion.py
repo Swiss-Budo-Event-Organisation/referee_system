@@ -11,9 +11,9 @@ every user may delete their own account; both confirm it by typing the
 account's name. A monthly task anonymises the accounts deleted more than
 ANONYMISE_AFTER_DAYS ago: their name, contact details, address, date of
 birth, IBAN and grades are removed, only the exam of their highest license
-is kept (its license, date, place and chief examiner), and earlier
-invitations show them as "Deleted user". Deactivated accounts are never
-anonymised.
+is kept (its license, date, place, competition and chief examiner), and
+earlier invitations show them as "Deleted user". Deactivated accounts are
+never anonymised.
 """
 
 from datetime import timedelta
@@ -98,7 +98,7 @@ def anonymise(user: User) -> None:
     details, the address, the date of birth and the IBAN. The username
     becomes "deleted:<id>", and the user can never log in again. Their grades are
     deleted, and only the exam of their highest license stays, reduced to
-    its license, date, place and chief examiner. Their applications and
+    its license, date, place, competition and chief examiner. Their applications and
     invitations stay.
     """
     from competition.models import Grade
@@ -149,15 +149,15 @@ def _reduce_examinations(referee) -> None:
     """
     Keep only the exam of the highest license the referee passed (the latest
     one if they passed it more than once), with nothing but the license, the
-    date, the place and the chief examiner. The other exams are deleted, and
-    so are the grades and notes (see anonymise).
+    date, the place, the competition and the chief examiner. The other exams
+    are deleted, and so are the grades and notes (see anonymise).
     """
     from helper.models import Address
     from referee.models import highest_license
 
     exams = list(
         referee.exams.filter(passed=True)
-        .select_related("license__parent", "competition__event__location")
+        .select_related("license__parent")
         .order_by("-date", "-pk")
     )
     highest = highest_license(exam.license for exam in exams)
@@ -168,12 +168,8 @@ def _reduce_examinations(referee) -> None:
     addresses = set(others.exclude(address=None).values_list("address_id", flat=True))
     others.delete()
     if kept is not None:
-        if kept.address_id is None and kept.competition is not None:
-            # The place stays even without the competition.
-            kept.address_id = kept.competition.event.location.address_id
-        kept.competition = None
         kept.grade = None
-        kept.save()
+        kept.save(update_fields=["grade"])
     for address in addresses:
         Address.objects.delete_unused(address)
 

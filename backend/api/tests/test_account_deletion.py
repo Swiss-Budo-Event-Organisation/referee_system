@@ -277,9 +277,8 @@ class TestAnonymisation(AccountsTestCase):
         highest.refresh_from_db()
         self.assertEqual(highest.date, today - timedelta(days=100))
         self.assertEqual(highest.chief_examiner, self.john.referee)
-        # The place of the competition stays, the competition and grade go.
-        self.assertEqual(highest.address_id, event.location.address_id)
-        self.assertIsNone(highest.competition)
+        # The competition stays, the grade goes.
+        self.assertEqual(highest.competition, competition)
         self.assertIsNone(highest.grade)
         self.assertTrue(highest.passed)
 
