@@ -1184,3 +1184,24 @@ msgstr "Die Prüfung wurde vor mehr als vier Wochen erfasst; nur Mitglieder der 
 
 msgid "The grade or exam was recorded more than four weeks ago; only members of the commission may remove it now."
 msgstr "Die Note oder Prüfung wurde vor mehr als vier Wochen erfasst; nur Mitglieder der Kommission dürfen sie jetzt noch entfernen."
+
+msgid "You may not delete this examination."
+msgstr "Du darfst diese Prüfung nicht löschen."
+
+msgid "Restore the selected deleted entries"
+msgstr "Ausgewählte gelöschte Einträge wiederherstellen"
+
+msgid "Deleted entries are hidden. They can be restored, and are deleted for good a year later."
+msgstr "Gelöschte Einträge werden ausgeblendet. Sie können wiederhergestellt werden und werden ein Jahr später endgültig gelöscht."
+
+#, python-format
+msgid "%(count)d entry was restored."
+msgid_plural "%(count)d entries were restored."
+msgstr[0] "%(count)d Eintrag wurde wiederhergestellt."
+msgstr[1] "%(count)d Einträge wurden wiederhergestellt."
+
+#, python-format
+msgid "%(count)d entry was not restored, because it would conflict with an existing one."
+msgid_plural "%(count)d entries were not restored, because they would conflict with existing ones."
+msgstr[0] "%(count)d Eintrag wurde nicht wiederhergestellt, weil er mit einem bestehenden in Konflikt stünde."
+msgstr[1] "%(count)d Einträge wurden nicht wiederhergestellt, weil sie mit bestehenden in Konflikt stünden."

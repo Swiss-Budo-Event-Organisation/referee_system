@@ -19,7 +19,7 @@ def date_recorded_exams(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("referee", "0001_initial"),
+        ("referee", "0002_soft_delete"),
     ]
 
     operations = [

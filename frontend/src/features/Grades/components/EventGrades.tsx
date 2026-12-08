@@ -4,6 +4,7 @@ import LoadError from "../../../components/LoadError";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useEventGradesQuery } from "../hooks/useGradeQueries";
 import { GradeType } from "../utils/Grades";
+import DeleteGradeButton from "./DeleteGradeButton";
 import ExamsCounted from "./ExamsCounted";
 import GradeNote from "./GradeNote";
 
@@ -14,6 +15,7 @@ function EventGrade({ grade }: { grade: GradeType }) {
             <div className="d-flex flex-wrap align-items-baseline column-gap-2">
                 <span className="me-auto text-break">{grade.referee_name}</span>
                 <strong>{grade.grade ?? t("grade.noGrade")}</strong>
+                {grade.can_delete && <DeleteGradeButton grade={grade} />}
             </div>
             {grade.entered_by_name && (
                 <div className="small text-body-secondary">{t("grade.enteredBy", { name: grade.entered_by_name })}</div>

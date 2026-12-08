@@ -133,7 +133,7 @@ def anonymise(user: User) -> None:
 
     if referee is not None:
         _reduce_examinations(referee)
-    Grade.objects.filter(referee__user=user).delete()
+    Grade.all_objects.filter(referee__user=user).delete()
     EmailAddress.objects.filter(user=user).delete()
     Authenticator.objects.filter(user=user).delete()
     user.push_subscriptions.all().delete()
@@ -162,7 +162,8 @@ def _reduce_examinations(referee) -> None:
     )
     highest = highest_license(exam.license for exam in exams)
     kept = next((exam for exam in exams if exam.license == highest), None)
-    others = referee.exams.all()
+    # Deleted exams go too.
+    others = referee.exams(manager="all_objects").all()
     if kept is not None:
         others = others.exclude(pk=kept.pk)
     addresses = set(others.exclude(address=None).values_list("address_id", flat=True))

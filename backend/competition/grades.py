@@ -13,8 +13,8 @@ an event.
 Who may do what with a grade:
 
 - Every logged-in user may read the grades themselves and who entered them.
-- Head referees of the event and staff members may enter, change and
-  delete them, but nobody may grade themselves. Grades of exams held
+- Head referees of the event and staff members may enter and change
+  them, but nobody may grade themselves. Grades of exams held
   outside an event are for staff members and the examiners of the exam.
 - The administrative note may be read and changed by the admins of the
   event's categories, its head referees and staff members.
@@ -26,6 +26,10 @@ Who may do what with a grade:
 - Grades and exams can be changed for EDIT_WINDOW after they were
   recorded. After that, only staff members may change them; the personal
   note can always be changed.
+- Only users with Django's delete permission (competition.delete_grade)
+  may delete a grade. Deleting only marks it deleted (see
+  helper.models.SoftDeleteModel); superusers restore it in the Django
+  admin.
 """
 
 from datetime import timedelta
@@ -139,6 +143,11 @@ def can_change_grade(user, grade: Grade) -> bool:
     return is_staff(user) or any(
         can_examine(user, exam.license) for exam in grade.examinations.all()
     )
+
+
+def can_delete_grade(user, grade: Grade) -> bool:
+    """See the module docstring: Django's delete permission."""
+    return _active(user) and user.has_perm("competition.delete_grade")
 
 
 def grade_problem(event: Event, referee: Referee) -> str | None:

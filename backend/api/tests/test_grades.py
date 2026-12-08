@@ -446,13 +446,18 @@ class TestChangeGrade(GradeTestCase):
             response = self.patch(self.category_admin, **{field: value})
             self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, field)
 
-    def test_staff_deletes_a_grade(self):
-        self.client.force_authenticate(self.staff)
-        response = self.client.delete(
-            reverse("grade-detail", args=[self.anna_grade.pk])
-        )
+    def test_deleting_takes_the_delete_permission(self):
+        url = reverse("grade-detail", args=[self.anna_grade.pk])
+        for user in (self.staff, self.hanna.user):
+            self.client.force_authenticate(user)
+            response = self.client.delete(url)
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(grant(self.staff, "delete_grade"))
+        response = self.client.delete(url)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        # Only marked deleted.
         self.assertFalse(Grade.objects.exists())
+        self.assertTrue(Grade.all_objects.get().deleted)
 
 
 class TestExamGrade(GradeTestCase):

@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from helper.models import Address
 from helper.models import Category
+from helper.models import SoftDeleteModel
 
 
 class RefereeLicense(Category):
@@ -169,7 +170,7 @@ class Referee(models.Model):
         return False
 
 
-class Examination(models.Model):
+class Examination(SoftDeleteModel):
     """
     Examination
     Class to store information on an examination
@@ -190,6 +191,10 @@ class Examination(models.Model):
         passed (bool): Indication whether the exam was passed or not
         created (datetime): When the exam was recorded; four weeks later
             only staff members may change it (see competition.grades)
+
+    Deleting an exam only marks it deleted (see SoftDeleteModel); superusers
+    can restore it, and it is deleted for good a year later. Deleted exams
+    don't count for the licenses.
     """
 
     candidate = models.ForeignKey(
