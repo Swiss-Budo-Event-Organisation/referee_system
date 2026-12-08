@@ -149,9 +149,9 @@ class TestRestoreInAdmin(TestCase):
         )
 
     def restore(self, model, *objs):
-        info = model._meta.app_label, model._meta.model_name
+        meta = model._meta
         return self.client.post(
-            reverse("admin:{}_{}_changelist".format(*info)),
+            reverse(f"admin:{meta.app_label}_{meta.model_name}_changelist"),
             {"action": "restore", "_selected_action": [obj.pk for obj in objs]},
             follow=True,
         )
