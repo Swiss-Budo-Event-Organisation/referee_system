@@ -107,6 +107,13 @@ msgstr "Sprache"
 msgid "Of the interface and the e-mails. E-mails are English if unset."
 msgstr "Der Oberfläche und der E-Mails. Ohne Angabe sind die E-Mails englisch."
 
+msgid ""
+"Leaves the account out of the lists of users and referees in the app, e.g. a "
+"system account."
+msgstr ""
+"Blendet das Konto in den Listen der Benutzer und Kampfrichter in der App "
+"aus, z. B. ein Systemkonto."
+
 msgid "Theme"
 msgstr "Design"
 

@@ -31,6 +31,9 @@ class Account(models.Model):
 
     Staff members may subscribe to an e-mail when accounts await approval.
 
+    Hidden accounts, such as system accounts, are left out of the lists of
+    users and referees in the app; they are managed in the admin.
+
     E-mails to the user are written in their language, which the frontend
     keeps in step with the language it shows them. The frontend does the same
     with the theme.
@@ -101,6 +104,14 @@ class Account(models.Model):
         blank=True,
         verbose_name=_("Language"),
         help_text=_("Of the interface and the e-mails. E-mails are English if unset."),
+    )
+    hidden = models.BooleanField(
+        default=False,
+        verbose_name=_("Hidden"),
+        help_text=_(
+            "Leaves the account out of the lists of users and referees in the "
+            "app, e.g. a system account."
+        ),
     )
     theme = models.CharField(
         max_length=5,
