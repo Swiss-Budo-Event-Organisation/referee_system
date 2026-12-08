@@ -1,6 +1,7 @@
 """Deactivating, deleting and anonymising accounts (#74)."""
 
 from datetime import timedelta
+from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.core import mail
@@ -17,10 +18,13 @@ from accounts.tasks import delete_expired_registrations
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
+from competition.models import Grade
 from helper.models import Address
 from ref_sys.tests.factories import make_competition
 from ref_sys.tests.factories import make_event
 from ref_sys.tests.factories import make_user
+from referee.models import Examination
+from referee.models import RefereeLicense
 
 
 class AccountsTestCase(APITestCase):
@@ -224,6 +228,33 @@ class TestAnonymisation(AccountsTestCase):
         # Done once only.
         self.assertEqual(anonymise_deleted_accounts(), 0)
 
+    def test_grades_are_deleted_exams_stay(self):
+        event = make_event("Swiss Open")
+        grade = Grade.objects.create(
+            event=event, referee=self.jane.referee, grade=Decimal("8.50")
+        )
+        other = Grade.objects.create(
+            event=event, referee=self.john.referee, grade=Decimal("7.00")
+        )
+        exam = Examination.objects.create(
+            candidate=self.jane.referee,
+            license=RefereeLicense.objects.get(name="Regional"),
+            date=timezone.now().date(),
+            grade=grade,
+            passed=True,
+        )
+        self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS + 1)
+        # Kept while the account may still be restored.
+        self.assertTrue(Grade.objects.filter(pk=grade.pk).exists())
+
+        anonymise_deleted_accounts()
+
+        self.assertFalse(Grade.objects.filter(pk=grade.pk).exists())
+        self.assertTrue(Grade.objects.filter(pk=other.pk).exists())
+        exam.refresh_from_db()
+        self.assertIsNone(exam.grade)
+        self.assertTrue(exam.passed)
+
     def test_not_within_the_year(self):
         self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS - 1)
         self.assertEqual(anonymise_deleted_accounts(), 0)
@@ -264,7 +295,6 @@ class TestAnonymisation(AccountsTestCase):
     def test_deleted_user_is_translated(self):
         self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS + 1)
         anonymise_deleted_accounts()
-        from django.utils import translation
 
         with translation.override("de-ch"):
             self.assertNotEqual(

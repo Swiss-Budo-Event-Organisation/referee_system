@@ -9,8 +9,8 @@ it: it is left out of the user list and of new invitations, but stays in the
 earlier ones. Staff members delete other users, and every user may delete
 their own account; both confirm it by typing the account's name. A monthly
 task anonymises the accounts deleted more than ANONYMISE_AFTER_DAYS ago:
-their name, contact details, address, date of birth and IBAN are removed,
-and earlier invitations show them as "Deleted user". Deactivated accounts
+their name, contact details, address, date of birth, IBAN and grades are
+removed, and earlier invitations show them as "Deleted user". Deactivated accounts
 are never anonymised.
 """
 
@@ -94,9 +94,10 @@ def anonymise(user: User) -> None:
     """
     Remove the personal details of a deleted account: the name, the contact
     details, the address, the date of birth and the IBAN. The username
-    becomes "deleted:<id>", and the user can never log in again. What they
-    did (applications, invitations, grades, examinations) stays.
+    becomes "deleted:<id>", and the user can never log in again. Their grades are
+    deleted; their applications, invitations and examinations stay.
     """
+    from competition.models import Grade
     from helper.models import Address
     from referee.models import Referee
 
@@ -126,6 +127,8 @@ def anonymise(user: User) -> None:
     user.set_unusable_password()
     user.save()
 
+    # Their grades go too; examinations stay, without the grade (SET_NULL).
+    Grade.objects.filter(referee__user=user).delete()
     EmailAddress.objects.filter(user=user).delete()
     Authenticator.objects.filter(user=user).delete()
     user.push_subscriptions.all().delete()
