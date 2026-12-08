@@ -54,6 +54,9 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.mfa",
     "allauth.headless",
+    # Keeps a record of each login's session, so that a user can log out
+    # their other sessions (accounts.other_sessions).
+    "allauth.usersessions",
     # Without allauth.socialaccount: no login with other providers.
 ]
 
@@ -309,6 +312,10 @@ CELERY_BEAT_SCHEDULE = {
     "delete-expired-email-changes": {
         "task": "accounts.tasks.delete_expired_email_changes",
         "schedule": crontab(hour=3, minute=10),
+    },
+    "clear-expired-sessions": {
+        "task": "accounts.tasks.clear_expired_sessions",
+        "schedule": crontab(hour=3, minute=15),
     },
     "anonymise-deleted-accounts": {
         "task": "accounts.tasks.anonymise_deleted_accounts",

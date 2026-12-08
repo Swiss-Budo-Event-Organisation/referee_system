@@ -681,6 +681,7 @@ class TestScheduledTasks(TestCase):
                 "accounts.tasks.send_pending_digest",
                 "accounts.tasks.delete_expired_registrations",
                 "accounts.tasks.delete_expired_email_changes",
+                "accounts.tasks.clear_expired_sessions",
                 "accounts.tasks.anonymise_deleted_accounts",
                 "competition.tasks.archive_past_events",
                 "competition.tasks.prune_deleted",
