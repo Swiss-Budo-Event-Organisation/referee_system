@@ -1193,6 +1193,18 @@ msgstr "L'examen a été saisi il y a plus de quatre semaines ; seuls les membre
 msgid "The grade or exam was recorded more than four weeks ago; only members of the commission may remove it now."
 msgstr "L'évaluation ou l'examen a été saisi il y a plus de quatre semaines ; seuls les membres de la commission peuvent encore le supprimer."
 
+msgid "When the event was deleted."
+msgstr "Date à laquelle l'événement a été supprimé."
+
+msgid "Restore the selected deleted events"
+msgstr "Restaurer les événements supprimés sélectionnés"
+
+#, python-format
+msgid "%(count)d event was restored."
+msgid_plural "%(count)d events were restored."
+msgstr[0] "%(count)d événement a été restauré."
+msgstr[1] "%(count)d événements ont été restaurés."
+
 msgid "You may not delete this examination."
 msgstr "Vous ne pouvez pas supprimer cet examen."
 
