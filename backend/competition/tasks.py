@@ -62,3 +62,61 @@ def archive_past_events() -> int:
     return Event.objects.filter(
         pk__in=list(events.values_list("pk", flat=True))
     ).update(status=Event.Status.ARCHIVED, modified=timezone.now())
+
+
+# Deleted events, grades and exams are deleted for good this long after they
+# were deleted. Deleted accounts are anonymised after the same time (see
+# accounts.deletion).
+PRUNE_AFTER_DAYS = 365
+
+
+def delete_event(event) -> None:
+    """
+    Delete the event for good, with its competitions, applications,
+    invitations, accommodations and grades. Exams taken at it stay, without
+    the competition. Addresses of its accommodations go too, unless
+    something else uses them.
+    """
+    from django.db import transaction
+
+    from competition.models import Application
+    from helper.models import Address
+
+    with transaction.atomic():
+        addresses = set(event.accommodations.values_list("address_id", flat=True))
+        # Applications protect their competition and accommodation.
+        Application.objects.filter(competition__event=event).delete()
+        event.delete()
+        for address in addresses:
+            Address.objects.delete_unused(address)
+
+
+@shared_task
+def prune_deleted() -> dict[str, int]:
+    """
+    Monthly: delete for good the events, grades and exams deleted
+    PRUNE_AFTER_DAYS days ago or earlier. Returns how many of each.
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from competition.models import Event
+    from competition.models import Grade
+    from helper.models import Address
+    from referee.models import Examination
+
+    cutoff = timezone.now() - timedelta(days=PRUNE_AFTER_DAYS)
+    exams = Examination.all_objects.filter(deleted_at__lte=cutoff)
+    addresses = set(exams.exclude(address=None).values_list("address_id", flat=True))
+    pruned = {"exams": exams.delete()[1].get(Examination._meta.label, 0)}
+    for address in addresses:
+        Address.objects.delete_unused(address)
+    grades = Grade.all_objects.filter(deleted_at__lte=cutoff)
+    pruned["grades"] = grades.delete()[1].get(Grade._meta.label, 0)
+    events = Event.objects.filter(status=Event.Status.DELETED, deleted_at__lte=cutoff)
+    pruned["events"] = 0
+    for event in events:
+        delete_event(event)
+        pruned["events"] += 1
+    return pruned

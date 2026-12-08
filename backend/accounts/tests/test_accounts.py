@@ -683,6 +683,7 @@ class TestScheduledTasks(TestCase):
                 "accounts.tasks.delete_expired_email_changes",
                 "accounts.tasks.anonymise_deleted_accounts",
                 "competition.tasks.archive_past_events",
+                "competition.tasks.prune_deleted",
                 "push.tasks.remind_open_attendance",
                 "push.tasks.remind_due_invitations",
                 "push.tasks.notify_weekly_invitations",
