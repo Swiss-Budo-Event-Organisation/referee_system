@@ -1,10 +1,14 @@
 """The refresh token in an HttpOnly cookie (see accounts.refresh_cookie)."""
 
 import time
+from datetime import timedelta
+from unittest import mock
 
+from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -43,7 +47,7 @@ class TestRefreshTokenCookie(APITestCase):
         self.assertEqual(cookie["path"], REFRESH)
         self.assertFalse(cookie["secure"])
         # It outlasts the browser, as long as the refresh token is valid.
-        lifetime = 24 * 60 * 60
+        lifetime = 30 * 24 * 60 * 60
         self.assertAlmostEqual(int(cookie["max-age"]), lifetime, delta=5)
         self.assertAlmostEqual(meta[EXPIRES_AT], time.time() + lifetime, delta=5)
 
@@ -139,3 +143,44 @@ class TestCorsWithCredentials(APITestCase):
         self.assertIn(
             "x-requested-with", response.headers["Access-Control-Allow-Headers"]
         )
+
+
+class TestLoginLifetime(APITestCase):
+    """A login lasts until it has not been used for 30 days."""
+
+    LIFETIME = 30 * 24 * 60 * 60
+
+    def setUp(self):
+        cache.clear()
+        make_user("john", "s3cret-Pa55word")
+
+    def session_expiry(self):
+        session = Session.objects.get()
+        return (session.expire_date - timezone.now()).total_seconds()
+
+    def test_cookie_and_session_last_30_days(self):
+        response = self.client.post(f"{APP}/auth/login", login_data(), format="json")
+        self.assertAlmostEqual(
+            int(response.cookies[COOKIE_NAME]["max-age"]), self.LIFETIME, delta=5
+        )
+        self.assertAlmostEqual(self.session_expiry(), self.LIFETIME, delta=5)
+
+    def test_a_refresh_after_20_days_extends_the_login(self):
+        self.client.post(f"{APP}/auth/login", login_data(), format="json")
+        later = timezone.now() + timedelta(days=20)
+        with (
+            mock.patch("django.utils.timezone.now", return_value=later),
+            mock.patch("time.time", return_value=later.timestamp()),
+        ):
+            response = self.client.post(
+                REFRESH, {}, format="json", HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            # Rotated: the new token and the session last 30 days from now.
+            self.assertAlmostEqual(
+                response.json()["data"][EXPIRES_AT],
+                later.timestamp() + self.LIFETIME,
+                delta=5,
+            )
+            expires = Session.objects.get().expire_date - later
+            self.assertAlmostEqual(expires.total_seconds(), self.LIFETIME, delta=5)

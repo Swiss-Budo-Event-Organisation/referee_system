@@ -92,10 +92,11 @@ class TestSettings(TestCase):
         from allauth.headless import app_settings
 
         self.assertEqual(app_settings.JWT_ACCESS_TOKEN_EXPIRES_IN, 300)
-        self.assertEqual(app_settings.JWT_REFRESH_TOKEN_EXPIRES_IN, 86400)
+        self.assertEqual(app_settings.JWT_REFRESH_TOKEN_EXPIRES_IN, 30 * 86400)
         self.assertTrue(app_settings.JWT_STATEFUL_VALIDATION_ENABLED)
         self.assertTrue(app_settings.JWT_ROTATE_REFRESH_TOKEN)
-        self.assertEqual(type(app_settings.TOKEN_STRATEGY).__name__, "JWTTokenStrategy")
+        strategy = type(app_settings.TOKEN_STRATEGY)
+        self.assertEqual(strategy.__module__, "accounts.token_strategy")
 
     def test_mfa_settings(self):
         from allauth.mfa import app_settings

@@ -185,7 +185,9 @@ HEADLESS_CLIENTS = ("app",)
 # The OpenAPI specification of every endpoint at /_allauth/openapi.html.
 HEADLESS_SERVE_SPECIFICATION = DEBUG
 
-HEADLESS_TOKEN_STRATEGY = "allauth.headless.tokens.strategies.jwt.JWTTokenStrategy"
+# allauth's JWTs, with the server-side session kept as long as the refresh
+# token (accounts.token_strategy).
+HEADLESS_TOKEN_STRATEGY = "accounts.token_strategy.JWTTokenStrategy"
 # RS256 with a PEM private key from the environment. Without one, HS256
 # signs with SECRET_KEY, which is fine for development and tests only;
 # production requires the key. In .env files the line breaks of the PEM
@@ -194,7 +196,9 @@ JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="").replace("\\n", "\n")
 HEADLESS_JWT_ALGORITHM = "RS256" if JWT_PRIVATE_KEY else "HS256"
 HEADLESS_JWT_PRIVATE_KEY = JWT_PRIVATE_KEY
 HEADLESS_JWT_ACCESS_TOKEN_EXPIRES_IN = 5 * 60
-HEADLESS_JWT_REFRESH_TOKEN_EXPIRES_IN = 24 * 60 * 60
+# A refresh token is rotated on every use, and each new one is valid for 30
+# days. So a login lasts until it has not been used for 30 days.
+HEADLESS_JWT_REFRESH_TOKEN_EXPIRES_IN = 30 * 24 * 60 * 60
 # Tokens are checked against the server-side session, so logging out
 # revokes them at once.
 HEADLESS_JWT_STATEFUL_VALIDATION_ENABLED = True

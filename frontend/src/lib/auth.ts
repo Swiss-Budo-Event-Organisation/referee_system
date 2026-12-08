@@ -3,7 +3,7 @@
  * after the second factor.
  *
  * The access token (5 minutes) lives in memory only. The refresh token
- * (24 hours, rotated on every use) is kept by the browser in an HttpOnly
+ * (30 days, rotated on every use) is kept by the browser in an HttpOnly
  * cookie that scripts can't read (see the backend's accounts.refresh_cookie).
  * So the login survives closing the app, and all tabs share it. Which user
  * is logged in and until when is noted in localStorage, so that the app
