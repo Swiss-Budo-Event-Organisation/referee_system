@@ -188,6 +188,8 @@ class Examination(models.Model):
             are the grade's: the note to the examinee and the administrative
             note.
         passed (bool): Indication whether the exam was passed or not
+        created (datetime): When the exam was recorded; four weeks later
+            only staff members may change it (see competition.grades)
     """
 
     candidate = models.ForeignKey(
@@ -239,6 +241,7 @@ class Examination(models.Model):
         verbose_name=_("Grade"),
     )
     passed = models.BooleanField(verbose_name=_("Passed"), default=True)
+    created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = _("Examination")

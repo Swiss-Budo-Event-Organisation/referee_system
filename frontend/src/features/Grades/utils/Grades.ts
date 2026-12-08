@@ -66,6 +66,8 @@ export type AttendanceRowType = {
     /** Attended another day of the event, so the grade stays without this day. */
     attended_other_day: boolean;
     can_grade: boolean;
+    /** The grade or exam was recorded more than four weeks ago: read only, except for staff members. */
+    locked: boolean;
     grade: GradeType | null;
     exam: ExamResultType | null;
     /** For exam candidates: the license they take by default, the next higher one. */

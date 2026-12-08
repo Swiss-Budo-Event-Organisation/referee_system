@@ -1175,3 +1175,12 @@ msgstr "Nur Mitglieder der Kommission dürfen Benutzer deaktivieren oder reaktiv
 
 msgid "You cannot deactivate your own account."
 msgstr "Du kannst dein eigenes Konto nicht deaktivieren."
+
+msgid "The grade was recorded more than four weeks ago; only members of the commission may change it now."
+msgstr "Die Note wurde vor mehr als vier Wochen erfasst; nur Mitglieder der Kommission dürfen sie jetzt noch ändern."
+
+msgid "The exam was recorded more than four weeks ago; only members of the commission may change it now."
+msgstr "Die Prüfung wurde vor mehr als vier Wochen erfasst; nur Mitglieder der Kommission dürfen sie jetzt noch ändern."
+
+msgid "The grade or exam was recorded more than four weeks ago; only members of the commission may remove it now."
+msgstr "Die Note oder Prüfung wurde vor mehr als vier Wochen erfasst; nur Mitglieder der Kommission dürfen sie jetzt noch entfernen."

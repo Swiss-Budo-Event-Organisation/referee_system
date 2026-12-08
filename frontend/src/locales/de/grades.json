@@ -92,7 +92,9 @@
     "candidate": "Kandidat",
     "examResult": "Prüfungsresultat",
     "submit": "Bewertungen speichern",
-    "back": "Zurück zur Anwesenheit"
+    "back": "Zurück zur Anwesenheit",
+    "lockedShort": "(nur lesbar: vor mehr als vier Wochen erfasst)",
+    "locked": "Nur lesbar: vor mehr als vier Wochen erfasst. Nur Mitglieder der Kommission können es ändern."
   },
   "notes": {
     "enteredBy": "Bewertung erfasst von {{name}}",

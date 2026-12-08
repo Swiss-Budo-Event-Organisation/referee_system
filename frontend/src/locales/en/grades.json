@@ -92,7 +92,9 @@
     "candidate": "Candidate",
     "examResult": "Exam result",
     "submit": "Save grades",
-    "back": "Back to attendance"
+    "back": "Back to attendance",
+    "lockedShort": "(read only: recorded more than four weeks ago)",
+    "locked": "Read only: recorded more than four weeks ago. Only members of the commission can change it."
   },
   "notes": {
     "enteredBy": "Grade entered by {{name}}",

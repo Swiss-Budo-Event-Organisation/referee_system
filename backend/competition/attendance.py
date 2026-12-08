@@ -30,6 +30,7 @@ from competition.grades import attended
 from competition.grades import can_edit_admin_note
 from competition.grades import can_grade
 from competition.grades import grade_problem
+from competition.grades import is_locked
 from competition.invitations import head_referee
 from competition.invitations import latest_sent
 from competition.models import Application
@@ -63,6 +64,16 @@ ATTENDANCE_OF = {status: choice for choice, status in STATUS_OF.items()}
 # Referees added to the attendance without an invitation stay listed with
 # these statuses; once cancelled they are gone.
 ADDED_STATUSES = (Status.PARTICIPATED, Status.NOSHOW)
+
+
+LOCKED_GRADE = gettext_lazy(
+    "The grade was recorded more than four weeks ago; only members of the "
+    "commission may change it now."
+)
+LOCKED_EXAM = gettext_lazy(
+    "The exam was recorded more than four weeks ago; only members of the "
+    "commission may change it now."
+)
 
 
 class AttendanceError(Exception):
@@ -138,12 +149,15 @@ def save_attendance(
     competition: Competition,
     entries: list[dict],
     added: list[Referee],
+    user=None,
 ) -> list[str]:
     """
     Step 1: save the attendance of the listed referees (`application` and
     `attendance`, one of CHOICES; those left out stay as they are) and add
     the referees in `added` as attended. Returns the names of the referees
-    whose grade or exam was removed because they no longer attended.
+    whose grade or exam was removed because they no longer attended. A
+    grade or exam the user may no longer change (see is_locked) is not
+    removed: the attendance is not saved then.
     """
     rows = {row.application.pk: row for row in attendance_rows(competition)}
     errors = []
@@ -172,27 +186,38 @@ def save_attendance(
     if errors:
         transaction.set_rollback(True)
         raise AttendanceError(errors)
-    return _remove_grades_of_absent(competition, rows.values())
+    return _remove_grades_of_absent(competition, rows.values(), user)
 
 
-def _remove_grades_of_absent(competition, rows) -> list[str]:
+def _remove_grades_of_absent(competition, rows, user=None) -> list[str]:
     event = competition.event
     removed = []
+    errors = []
     for row in rows:
         referee = row.referee
-        changed = False
+        doomed = []
         if row.application.status != Status.PARTICIPATED:
-            changed |= bool(
-                Examination.objects.filter(
-                    competition=competition, candidate=referee
-                ).delete()[0]
+            doomed += Examination.objects.filter(
+                competition=competition, candidate=referee
             )
         if not attended(referee, event):
-            changed |= bool(
-                Grade.objects.filter(event=event, referee=referee).delete()[0]
+            doomed += Grade.objects.filter(event=event, referee=referee)
+        if user is not None and any(is_locked(user, entry) for entry in doomed):
+            errors.append(
+                f"{referee.name}: "
+                + _(
+                    "The grade or exam was recorded more than four weeks ago; "
+                    "only members of the commission may remove it now."
+                )
             )
-        if changed:
+            continue
+        for entry in doomed:
+            entry.delete()
+        if doomed:
             removed.append(referee.name)
+    if errors:
+        transaction.set_rollback(True)
+        raise AttendanceError(errors)
     return sorted(removed)
 
 
@@ -273,6 +298,8 @@ def _save_exam(competition, row, data, user) -> str | None:
         return None
     if referee.user_id == user.pk:
         return _("You can't record your own exam.")
+    if is_locked(user, exam):
+        return LOCKED_EXAM
     for license in {exam.license if exam else None, data["license"] if data else None}:
         if license is not None and not can_examine(user, license):
             return _(
@@ -317,6 +344,8 @@ def save_grade(event, referee, entry, user, may_admin) -> str | None:
     new_admin_note = admin_note != old_admin_note
     if not (new_value or new_feedback or new_admin_note):
         return None
+    if is_locked(user, grade):
+        return LOCKED_GRADE
     if (new_value or new_feedback) and not can_grade(user, event, referee):
         return _("You may not grade this referee.")
     if new_admin_note and not may_admin:
@@ -397,6 +426,8 @@ def attendance_overview(competition, user):
         application = row.application
         referee = row.referee
         grade = event_grades.get(referee.pk)
+        exam = exams.get(referee.pk)
+        locked = is_locked(user, grade) or is_locked(user, exam)
         referees.append(
             {
                 "application": application.pk,
@@ -409,13 +440,15 @@ def attendance_overview(competition, user):
                 "status_display": str(application.get_status_display()),
                 "attendance": row.attendance,
                 "attended_other_day": referee.pk in other_days,
-                "can_grade": can_grade(user, event, referee),
+                "can_grade": can_grade(user, event, referee) and not locked,
+                # Recorded more than four weeks ago: read-only for the user.
+                "locked": locked,
                 "grade": (
                     GradeSerializer(grade, context=context).data
                     if grade is not None
                     else None
                 ),
-                "exam": _exam_data(exams.get(referee.pk)),
+                "exam": _exam_data(exam),
                 "next_license": (
                     license.pk
                     if row.role == InvitedReferee.Role.EXAM_CANDIDATE

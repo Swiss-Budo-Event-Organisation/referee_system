@@ -1121,6 +1121,7 @@ class CompetitionAttendanceView(APIView):
                 competition,
                 serializer.validated_data["referees"],
                 serializer.validated_data["add"],
+                user=request.user,
             )
         except attendance.AttendanceError as error:
             raise ValidationError({"referees": error.errors}) from error
@@ -1179,7 +1180,7 @@ class OwnGradesView(generics.ListAPIView):
 GRADE_FIELD_RULES = {
     "grade": grades.can_change_grade,
     "feedback_note": grades.can_change_grade,
-    "admin_note": grades.can_see_admin_note,
+    "admin_note": grades.can_change_admin_note,
     "personal_note": grades.can_edit_personal_note,
 }
 
