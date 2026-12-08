@@ -1183,3 +1183,24 @@ msgstr "Seuls les membres de la commission peuvent désactiver ou réactiver des
 
 msgid "You cannot deactivate your own account."
 msgstr "Vous ne pouvez pas désactiver votre propre compte."
+
+msgid "You may not delete this examination."
+msgstr "Vous ne pouvez pas supprimer cet examen."
+
+msgid "Restore the selected deleted entries"
+msgstr "Restaurer les entrées supprimées sélectionnées"
+
+msgid "Deleted entries are hidden. They can be restored, and are deleted for good a year later."
+msgstr "Les entrées supprimées sont masquées. Elles peuvent être restaurées et sont supprimées définitivement un an plus tard."
+
+#, python-format
+msgid "%(count)d entry was restored."
+msgid_plural "%(count)d entries were restored."
+msgstr[0] "%(count)d entrée a été restaurée."
+msgstr[1] "%(count)d entrées ont été restaurées."
+
+#, python-format
+msgid "%(count)d entry was not restored, because it would conflict with an existing one."
+msgid_plural "%(count)d entries were not restored, because they would conflict with existing ones."
+msgstr[0] "%(count)d entrée n'a pas été restaurée, car elle entrerait en conflit avec une entrée existante."
+msgstr[1] "%(count)d entrées n'ont pas été restaurées, car elles entreraient en conflit avec des entrées existantes."

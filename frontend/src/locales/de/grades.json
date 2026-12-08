@@ -121,5 +121,13 @@
     "reset": "Filter zurücksetzen",
     "noMatches": "Nichts passt zum Filter.",
     "count": "{{count}} von {{total}}"
+  },
+  "delete": {
+    "button": "Löschen",
+    "title": "Note von {{name}} löschen?",
+    "body": "Die Note und ihre Notizen werden nicht mehr angezeigt. Die Administratoren können sie innerhalb eines Jahres wiederherstellen.",
+    "done": "Note gelöscht.",
+    "failed": "Die Note konnte nicht gelöscht werden.",
+    "busy": "Wird gelöscht…"
   }
 }

@@ -123,5 +123,13 @@
     "reset": "Réinitialiser le filtre",
     "noMatches": "Aucun résultat pour ce filtre.",
     "count": "{{count}} sur {{total}}"
+  },
+  "delete": {
+    "button": "Supprimer",
+    "title": "Supprimer l'évaluation de {{name}} ?",
+    "body": "L'évaluation et ses notes ne sont plus affichées. Les administrateurs peuvent la restaurer pendant un an.",
+    "done": "Évaluation supprimée.",
+    "failed": "L'évaluation n'a pas pu être supprimée.",
+    "busy": "Suppression…"
   }
 }

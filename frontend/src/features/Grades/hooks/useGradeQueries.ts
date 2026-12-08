@@ -79,3 +79,17 @@ export function useUpdateGradeMutation() {
         },
     });
 }
+
+/** Delete a grade; it is only marked deleted and can be restored. */
+export function useDeleteGradeMutation(grade: GradeType) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async () => {
+            await api.delete(`/api/grades/${grade.id}/`);
+        },
+        onSuccess: () => {
+            if (grade.event != null) queryClient.invalidateQueries({ queryKey: queryKeys.eventGrades(grade.event) });
+            queryClient.invalidateQueries({ queryKey: queryKeys.grades() });
+        },
+    });
+}
