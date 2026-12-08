@@ -38,10 +38,10 @@ def delete_expired_email_changes() -> int:
     users keep their current address.
     """
     from accounts.models import Account
-    from accounts.tokens import MAX_AGE
+    from accounts.tokens import CONFIRMATION_MAX_AGE
 
     return Account.objects.filter(
-        pending_email_sent__lt=timezone.now() - MAX_AGE
+        pending_email_sent__lt=timezone.now() - CONFIRMATION_MAX_AGE
     ).update(pending_email="", pending_email_sent=None)
 
 

@@ -6,5 +6,5 @@
 
 {% blocktranslate trimmed %}Your username is {{ username }}. After setting your password you will be asked to complete your profile.{% endblocktranslate %}
 
-{% translate "The link is valid for 14 days and can be used once." %}
+{% translate "The link is valid for 24 hours and can be used once." %}
 {% endautoescape %}

@@ -6,5 +6,5 @@
 
 {% blocktranslate trimmed %}Until then, your e-mails keep going to {{ current }}.{% endblocktranslate %}
 
-{% translate "The link is valid for 14 days. If you did not ask for it, you can ignore this e-mail." %}
+{% translate "The link is valid for one hour. If you did not ask for it, you can ignore this e-mail." %}
 {% endautoescape %}

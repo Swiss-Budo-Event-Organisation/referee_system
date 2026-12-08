@@ -27,7 +27,7 @@
   },
   "register": {
     "doneTitle": "Bitte bestätige deine E-Mail-Adresse",
-    "doneText": "Schau in dein Postfach und bestätige deine E-Mail-Adresse innert 48 Stunden. Danach prüft ein Mitglied der Kommission deine Registrierung, und wir schicken dir eine weitere E-Mail, sobald dein Konto freigegeben ist. Bis dahin kannst du dich nicht anmelden.",
+    "doneText": "Schau in dein Postfach und bestätige deine E-Mail-Adresse innert einer Stunde. Danach prüft ein Mitglied der Kommission deine Registrierung, und wir schicken dir eine weitere E-Mail, sobald dein Konto freigegeben ist. Bis dahin kannst du dich nicht anmelden.",
     "intro": "Du bestätigst deine E-Mail-Adresse, dann gibt ein Mitglied der Kommission dein Konto frei, bevor du dich anmelden kannst.",
     "fields": {
       "first_name": "Vorname",

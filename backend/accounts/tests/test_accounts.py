@@ -115,7 +115,7 @@ class TestRegister(APITestCase):
         self.assertEqual(message.to, ["newbie@example.com"])
         self.assertIn("confirm your registration", message.subject)
         self.assertIn("Nina Newbie", message.body)
-        self.assertIn(f"valid for {UNCONFIRMED_HOURS} hours", message.body)
+        self.assertIn("valid for one hour", message.body)
         self.link_token(message)
 
     def test_confirmed_registration_waits_for_approval(self):
@@ -418,7 +418,7 @@ class TestEmailConfirmation(APITestCase):
 
     def test_bad_tokens(self):
         token = make_token(self.user)
-        with mock.patch("accounts.tokens.MAX_AGE", timedelta(seconds=-1)):
+        with mock.patch("accounts.tokens.CONFIRMATION_MAX_AGE", timedelta(seconds=-1)):
             self.assertEqual(self.confirm(token).status_code, 400)
         self.assertEqual(self.confirm(token + "x").status_code, 400)
         self.user.email = "new@example.com"

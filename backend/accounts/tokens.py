@@ -18,7 +18,11 @@ from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
 SALT = "accounts.confirm-email"
-MAX_AGE = timedelta(days=14)
+# How long a link to confirm an address works.
+CONFIRMATION_MAX_AGE = timedelta(hours=1)
+# How long a link to set a password works; settings.PASSWORD_RESET_TIMEOUT
+# is the same for the links of users who forgot theirs.
+PASSWORD_MAX_AGE = timedelta(hours=24)
 
 
 def make_token(user: User) -> str:
@@ -32,7 +36,7 @@ def confirmation_url(user: User) -> str:
 def check_token(token: str) -> User | None:
     """The active user the token confirms the current address of, else None."""
     try:
-        data = signing.loads(token, salt=SALT, max_age=MAX_AGE)
+        data = signing.loads(token, salt=SALT, max_age=CONFIRMATION_MAX_AGE)
     except signing.BadSignature:
         return None
     user = User.objects.filter(pk=data.get("user"), is_active=True).first()
@@ -56,7 +60,7 @@ def email_change_url(user: User) -> str:
 def check_email_change_token(token: str) -> User | None:
     """The active user whose new address the token confirms, else None."""
     try:
-        data = signing.loads(token, salt=CHANGE_SALT, max_age=MAX_AGE)
+        data = signing.loads(token, salt=CHANGE_SALT, max_age=CONFIRMATION_MAX_AGE)
     except signing.BadSignature:
         return None
     user = (
@@ -132,7 +136,7 @@ def check_password_token(token: str) -> User | None:
     newer link was sent.
     """
     try:
-        data = signing.loads(token, salt=PASSWORD_SALT, max_age=MAX_AGE)
+        data = signing.loads(token, salt=PASSWORD_SALT, max_age=PASSWORD_MAX_AGE)
     except signing.BadSignature:
         return None
     user = (

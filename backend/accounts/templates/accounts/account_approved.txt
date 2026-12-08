@@ -4,7 +4,7 @@
 
 {{ url }}
 
-{% translate "The link is valid for 14 days." %}{% else %}{% translate "Your account has been approved. You can now log in and complete your profile:" %}
+{% translate "The link is valid for one hour." %}{% else %}{% translate "Your account has been approved. You can now log in and complete your profile:" %}
 
 {{ login_url }}{% endif %}
 {% endautoescape %}

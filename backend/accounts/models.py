@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 # Registrations not approved within this time are deleted.
 PENDING_DAYS = 30
 # Registrations whose address is not confirmed within this time are deleted.
-UNCONFIRMED_HOURS = 48
+UNCONFIRMED_HOURS = 1
 
 
 class Account(models.Model):
