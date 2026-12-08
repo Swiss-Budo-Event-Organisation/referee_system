@@ -51,9 +51,14 @@ export type ManagedUserType = {
     language: Language | "";
     /** Null unless the current user is a staff member who may reset it. */
     security: SecurityType | null;
+    /** The ids of the user's groups; null unless the current user is a staff member who may assign them. */
+    groups: number[] | null;
 };
 
-export type ManagedUserData = Omit<ManagedUserType, "id" | "security">;
+export type ManagedUserData = Omit<ManagedUserType, "id" | "security" | "groups"> & {
+    /** Left out to keep the groups, for those who may not assign them. */
+    groups?: number[];
+};
 
 /** The permission to create users, who are then invited to set a password. */
 export const ADD_USERS = "auth.add_user";

@@ -30,7 +30,11 @@
     "title": "{{name}} bearbeiten",
     "loadFailed": "Der Benutzer konnte nicht geladen werden.",
     "languageHelp": "Der E-Mails, die die Person erhält. Sie ändert sich auch, wenn sie die Sprache selbst wechselt.",
-    "languageUnset": "Nicht festgelegt (Englisch)"
+    "languageUnset": "Nicht festgelegt (Englisch)",
+    "groups": "Gruppen",
+    "groupsHelp": "Mitglieder erhalten die Berechtigungen ihrer Gruppen. Deine eigenen Gruppen kannst du nicht ändern.",
+    "noGroups": "Keine Gruppen",
+    "groupsFailed": "Die Gruppen konnten nicht geladen werden."
   },
   "security": {
     "intro": "Diese Aktionen wirken sofort, ohne Speichern.",

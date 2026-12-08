@@ -7,12 +7,14 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from accounts import email_change
 from accounts.models import Account
 from accounts.models import request_language
 from accounts.models import unconfirmed_registrations
 from accounts.permissions import can_approve
+from accounts.permissions import can_assign_groups
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
 from accounts.permissions import can_reset_security
@@ -593,10 +595,12 @@ class ManagedUserSerializer(serializers.ModelSerializer):
     What those who may change other users edit from the user list: the
     name, username, e-mail address, phone numbers and date of birth, shared
     or not, and the language of their e-mails. The address, IBAN, sharing
-    choices, password and permissions stay with the user and the admin.
+    choices, password and single permissions stay with the user and the
+    admin.
 
     Staff members also see which second factors the user set up (security),
-    to reset them; for others it is null.
+    to reset them, and the user's groups, to assign them (see
+    accounts.permissions); for others both are null.
     """
 
     phone = serializers.CharField(
@@ -613,6 +617,9 @@ class ManagedUserSerializer(serializers.ModelSerializer):
         required=False,
     )
     security = serializers.SerializerMethodField()
+    groups = serializers.PrimaryKeyRelatedField(
+        queryset=Group.objects.all(), many=True, required=False
+    )
 
     class Meta:
         model = User
@@ -627,8 +634,24 @@ class ManagedUserSerializer(serializers.ModelSerializer):
             "dob",
             "language",
             "security",
+            "groups",
         ]
         read_only_fields = ["id"]
+
+    def _may_assign_groups(self, obj) -> bool:
+        request = self.context.get("request")
+        return request is not None and can_assign_groups(request.user, obj)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not self._may_assign_groups(instance):
+            data["groups"] = None
+        return data
+
+    def validate_groups(self, groups):
+        if self.instance is None or not self._may_assign_groups(self.instance):
+            raise PermissionDenied(_("You may not assign groups to this user."))
+        return groups
 
     def get_security(self, obj):
         request = self.context.get("request")
@@ -647,9 +670,12 @@ class ManagedUserSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         referee_data = validated_data.pop("referee", {})
         account_data = validated_data.pop("account", {})
+        groups = validated_data.pop("groups", None)
         for field, value in validated_data.items():
             setattr(instance, field, value)
         instance.save()
+        if groups is not None:
+            instance.groups.set(groups)
         if referee_data:
             UserSerializer._update_referee(instance, referee_data)
         if "language" in account_data:
