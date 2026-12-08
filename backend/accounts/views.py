@@ -21,6 +21,7 @@ from accounts.guard import Purpose
 from accounts.models import pending_users
 from accounts.permissions import can_add_users
 from accounts.permissions import can_approve
+from accounts.permissions import can_list_groups
 from accounts.permissions import can_reset_security
 from accounts.permissions import can_view_pending
 from accounts.security import remove_second_factors
@@ -202,12 +203,19 @@ class ApproveAccountView(APIView):
         return Response({"detail": _("The account has been approved.")})
 
 
+class MayListGroups(BasePermission):
+    message = _("You may not assign groups.")
+
+    def has_permission(self, request, view):
+        return can_list_groups(request.user)
+
+
 class GroupListView(generics.ListAPIView):
-    """The groups that may be assigned on approval."""
+    """The groups that may be assigned on approval or from the user list."""
 
     queryset = Group.objects.order_by("name")
     serializer_class = GroupSerializer
-    permission_classes = [MayApproveAccounts]
+    permission_classes = [MayListGroups]
 
 
 class ConfirmEmailView(APIView):

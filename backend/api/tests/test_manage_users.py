@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.contrib.auth.models import Group
 from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework import status
@@ -188,3 +189,94 @@ class TestDeleteUser(ManageUsersTestCase):
         detail = str(response.data["detail"])
         self.assertIn("einladende Person dieser Wettkämpfe", detail)
         self.assertIn("Swiss Open", detail)
+
+
+class TestAssignGroups(ManageUsersTestCase):
+    def setUp(self):
+        super().setUp()
+        self.examiners = Group.objects.create(name="Examiners")
+        self.organisers = Group.objects.create(name="Organisers")
+        self.other.groups.add(self.organisers)
+        self.manager.is_staff = True
+        self.manager.save()
+
+    def assign(self, *groups, user=None):
+        return self.client.patch(
+            self.url(user), {"groups": [g.pk for g in groups]}, format="json"
+        )
+
+    def test_staff_see_and_set_the_groups(self):
+        self.log_in("change_user")
+        response = self.client.get(self.url())
+        self.assertEqual(response.data["groups"], [self.organisers.pk])
+        response = self.assign(self.examiners)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.data["groups"], [self.examiners.pk])
+        self.assertEqual(list(self.other.groups.all()), [self.examiners])
+
+    def test_all_groups_can_be_removed(self):
+        self.log_in("change_user")
+        response = self.assign()
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertFalse(self.other.groups.exists())
+
+    def test_other_fields_leave_the_groups(self):
+        self.log_in("change_user")
+        response = self.client.patch(self.url(), {"first_name": "X"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(list(self.other.groups.all()), [self.organisers])
+
+    def test_unknown_group(self):
+        self.log_in("change_user")
+        response = self.client.patch(self.url(), {"groups": [9999]}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("groups", response.data)
+        self.assertEqual(list(self.other.groups.all()), [self.organisers])
+
+    def test_not_without_staff_status(self):
+        self.manager.is_staff = False
+        self.manager.save()
+        self.log_in("change_user")
+        self.assertIsNone(self.client.get(self.url()).data["groups"])
+        response = self.assign(self.examiners)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(list(self.other.groups.all()), [self.organisers])
+        # The rest of the user can still be edited.
+        response = self.client.patch(self.url(), {"first_name": "X"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_not_without_change_permission(self):
+        self.log_in("delete_user")
+        response = self.assign(self.examiners)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(list(self.other.groups.all()), [self.organisers])
+
+    def test_not_ones_own_groups(self):
+        self.log_in("change_user")
+        self.assertIsNone(self.client.get(self.url(self.manager)).data["groups"])
+        response = self.assign(self.examiners, user=self.manager)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(self.manager.groups.exists())
+
+    def test_superusers_only_by_superusers(self):
+        self.log_in("change_user")
+        root = User.objects.create_superuser("root", password="s3cret-Pa55word")
+        response = self.assign(self.examiners, user=root)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(root.groups.exists())
+
+    def test_group_list(self):
+        self.log_in("change_user")
+        response = self.client.get(reverse("group-list"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [g["name"] for g in response.data],
+            list(Group.objects.order_by("name").values_list("name", flat=True)),
+        )
+
+    def test_group_list_needs_staff_status(self):
+        self.manager.is_staff = False
+        self.manager.save()
+        self.log_in("change_user")
+        response = self.client.get(reverse("group-list"))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

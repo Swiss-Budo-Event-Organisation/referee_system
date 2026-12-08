@@ -31,7 +31,11 @@
     "title": "Modifier {{name}}",
     "loadFailed": "L'utilisateur n'a pas pu être chargé.",
     "languageHelp": "Des e-mails que l'utilisateur reçoit. Elle change aussi lorsqu'il change lui-même de langue.",
-    "languageUnset": "Non définie (anglais)"
+    "languageUnset": "Non définie (anglais)",
+    "groups": "Groupes",
+    "groupsHelp": "Les membres reçoivent les autorisations de leurs groupes. Vous ne pouvez pas modifier vos propres groupes.",
+    "noGroups": "Aucun groupe",
+    "groupsFailed": "Les groupes n'ont pas pu être chargés."
   },
   "security": {
     "intro": "Ces actions prennent effet immédiatement, sans enregistrement.",

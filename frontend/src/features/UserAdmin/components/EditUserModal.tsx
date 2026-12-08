@@ -11,13 +11,15 @@ import { useDirtyState } from "../../../hooks/useDirtyState";
 import { useFocusOnError } from "../../../hooks/useFocusOnError";
 import { FieldErrors, fieldErrors } from "../../../lib/errors";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
+import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
+import { useGroupsQuery } from "../../Accounts/hooks/useAccountQueries";
 import { useManagedUserQuery, useUpdateManagedUserMutation } from "../hooks/useUserAdminQueries";
 import LanguageOptions from "./LanguageOptions";
 import SecuritySection from "./SecuritySection";
 import { ManagedUserData, ManagedUserType, UserProfileType } from "../utils/Users";
 
 type FieldProps = {
-    name: Exclude<keyof ManagedUserData, "language">;
+    name: Exclude<keyof ManagedUserData, "language" | "groups">;
     type?: string;
     required?: boolean;
     md?: number;
@@ -34,8 +36,20 @@ const FIELDS: FieldProps[] = [
 ];
 
 function initial(user: ManagedUserType): ManagedUserData {
-    const { username, first_name, last_name, email, phone, mobile, dob, language } = user;
-    return { username, first_name, last_name, email, phone, mobile, dob, language: language ?? "" };
+    const { username, first_name, last_name, email, phone, mobile, dob, language, groups } = user;
+    const data: ManagedUserData = {
+        username,
+        first_name,
+        last_name,
+        email,
+        phone,
+        mobile,
+        dob,
+        language: language ?? "",
+    };
+    // Only those who may assign groups get and send them.
+    if (groups !== null) data.groups = groups;
+    return data;
 }
 
 function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => void }) {
@@ -110,6 +124,14 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
                         </Form.Select>
                     </FormField>
                 </Row>
+                {data.groups !== undefined && (
+                    <GroupsField
+                        id={`edit-user-${user.id}-groups`}
+                        selected={data.groups}
+                        onChange={(groups) => setData((current) => ({ ...current, groups }))}
+                        errors={errors.groups}
+                    />
+                )}
                 {user.security && <SecuritySection user={user} security={user.security} />}
                 {dialog}
             </Modal.Body>
@@ -125,9 +147,63 @@ function EditUserForm({ user, onDone }: { user: ManagedUserType; onDone: () => v
     );
 }
 
+/** The groups of the user, which grant them the groups' permissions. */
+function GroupsField({
+    id,
+    selected,
+    onChange,
+    errors,
+}: {
+    id: string;
+    selected: number[];
+    onChange: (groups: number[]) => void;
+    errors?: string[];
+}) {
+    const { t } = useTranslation(["users", "common"]);
+    const groups = useGroupsQuery(true);
+    const helpId = `${id}-help`;
+    const errorId = `${id}-error`;
+    const invalid = Boolean(errors?.length);
+    return (
+        <Form.Group className="mb-3">
+            <Form.Label htmlFor={id}>{t("edit.groups")}</Form.Label>
+            {groups.isLoading ? (
+                <LoadingIndicator center={false} />
+            ) : groups.isError ? (
+                <Alert variant="warning" className="d-flex flex-wrap align-items-center gap-2 mb-0">
+                    <span className="me-auto">{t("edit.groupsFailed")}</span>
+                    <Button variant="outline-secondary" size="sm" onClick={() => groups.refetch()}>
+                        {t("common:actions.tryAgain")}
+                    </Button>
+                </Alert>
+            ) : (
+                <>
+                    <MultiSelectDropdown
+                        id={id}
+                        options={(groups.data ?? []).map((g) => ({ value: g.id, label: g.name }))}
+                        selected={selected}
+                        onChange={onChange}
+                        placeholder={t("edit.noGroups")}
+                        isInvalid={invalid}
+                        aria-invalid={invalid || undefined}
+                        aria-describedby={[helpId, invalid ? errorId : undefined].filter(Boolean).join(" ")}
+                    />
+                    {invalid && (
+                        <Form.Control.Feedback type="invalid" id={errorId} className="d-block">
+                            {errors?.join(" ")}
+                        </Form.Control.Feedback>
+                    )}
+                    <Form.Text id={helpId}>{t("edit.groupsHelp")}</Form.Text>
+                </>
+            )}
+        </Form.Group>
+    );
+}
+
 /**
  * Edits another user's name, username and contact details, for those who
- * may change users. Staff members can also reset the user's login security.
+ * may change users. Staff members can also assign the user's groups and
+ * reset their login security.
  */
 function EditUserModal({ user, show, onHide }: { user: UserProfileType; show: boolean; onHide: () => void }) {
     const { t } = useTranslation(["users", "common"]);
