@@ -53,3 +53,16 @@ export function extractTime(date: string): string {
 export function license(id: number | null, licenses: LicenseType[] | undefined) {
     return licenses?.find((item) => item.id === id)?.name;
 }
+
+/** Text folded for searching: lower case, without accents, so "muller" finds "Müller". */
+export function searchKey(text: string): string {
+    return text
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase();
+}
+
+/** Whether a label contains the search term, ignoring case, accents and the spaces around it. */
+export function matchesSearch(label: string, term: string): boolean {
+    return searchKey(label).includes(searchKey(term.trim()));
+}

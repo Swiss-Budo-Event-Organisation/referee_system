@@ -60,7 +60,8 @@
     "upcomingEvents": "Upcoming",
     "pastEvents": "Past",
     "searchEvents": "Search",
-    "newEvent": "New"
+    "newEvent": "New",
+    "history": "Grades and exams"
   },
   "titles": {
     "newEvent": "New event",
@@ -87,7 +88,8 @@
     "resetPassword": "Reset your password",
     "login": "Log in",
     "logout": "Log out",
-    "register": "Register"
+    "register": "Register",
+    "history": "Grades and exams"
   },
   "notFound": {
     "title": "Page not found",

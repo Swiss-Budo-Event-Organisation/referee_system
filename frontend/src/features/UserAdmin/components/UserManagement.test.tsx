@@ -24,7 +24,13 @@ const MANAGED = {
     dob: null,
     language: "" as "" | "en" | "de" | "fr",
     security: null as SecurityType | null,
+    groups: null as number[] | null,
 };
+
+const GROUPS = [
+    { id: 1, name: "Examiners" },
+    { id: 2, name: "Organisers" },
+];
 
 let managed: typeof MANAGED;
 let profiles: ReturnType<typeof profile>[];
@@ -43,6 +49,7 @@ beforeEach(() => {
     (getRequest as Mock).mockImplementation(async (url: string) => {
         if (url === "/api/profiles/") return profiles;
         if (url === "/api/users/2/manage/") return managed;
+        if (url === "/api/accounts/groups/") return GROUPS;
         throw new Error(`Unexpected request ${url}`);
     });
 });
@@ -220,6 +227,55 @@ describe("Managing users from the list", () => {
 
         expect(await dialog.findByRole("alert")).toHaveTextContent("inviting these competitions: Swiss Open");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+});
+
+describe("Assigning groups", () => {
+    async function openEdit() {
+        const user = userEvent.setup();
+        renderList();
+        await user.click(await screen.findByRole("button", { name: "Edit Beat Keller" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Edit Beat Keller" }));
+        await dialog.findByLabelText("First name");
+        return { user, dialog };
+    }
+
+    it("is only shown to staff members, and the groups are not sent otherwise", async () => {
+        (api.patch as Mock).mockResolvedValue({ data: MANAGED });
+        const { user, dialog } = await openEdit();
+        expect(dialog.queryByRole("button", { name: "Groups" })).not.toBeInTheDocument();
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+        await waitFor(() => expect(api.patch).toHaveBeenCalled());
+        expect((api.patch as Mock).mock.calls[0][1]).not.toHaveProperty("groups");
+    });
+
+    it("sets the groups of the user", async () => {
+        managed = { ...MANAGED, groups: [2] };
+        (api.patch as Mock).mockResolvedValue({ data: managed });
+        const { user, dialog } = await openEdit();
+        const groups = await dialog.findByRole("button", { name: "Groups" });
+        expect(groups).toHaveTextContent("Organisers");
+        expect(groups).toHaveAccessibleDescription(/permissions of their groups/);
+        await expectNoAxeViolations(document.body);
+
+        await user.click(groups);
+        await user.click(screen.getByRole("option", { name: "Examiners" }));
+        await user.click(screen.getByRole("option", { name: "Organisers" }));
+        expect(groups).toHaveTextContent("Examiners");
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(api.patch).toHaveBeenCalled());
+        expect((api.patch as Mock).mock.calls[0][1]).toMatchObject({ groups: [1] });
+    });
+
+    it("shows a refused assignment at the field", async () => {
+        managed = { ...MANAGED, groups: [] };
+        (api.patch as Mock).mockRejectedValue(apiError(400, { groups: ['Invalid pk "9" - object does not exist.'] }));
+        const { user, dialog } = await openEdit();
+        await dialog.findByRole("button", { name: "Groups" });
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+        expect(await dialog.findByText('Invalid pk "9" - object does not exist.')).toBeInTheDocument();
+        expect(dialog.getByRole("button", { name: "Groups" })).toHaveAttribute("aria-invalid", "true");
     });
 });
 

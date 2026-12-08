@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../lib/api";
 import { expectNoAxeViolations } from "../../test/axe";
 import { competition, events, logIn, mockAppRequests, renderApp, responses } from "../../test/app";
+import { chooseOption } from "../../test/utils";
 
 vi.mock("../../lib/api", () => {
     const api = { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
@@ -115,7 +116,7 @@ describe("the invitation page", () => {
             expect(screen.getByRole("checkbox", { name: "Invite Joe Rex" })).toBeDisabled();
             expect(screen.queryByText(/As a member of the commission/)).not.toBeInTheDocument();
             await user.click(screen.getByRole("checkbox", { name: "Invite Jane Roe" }));
-            await user.selectOptions(screen.getByLabelText("Add a referee who did not apply"), "John Doe");
+            await chooseOption(user, "Add a referee who did not apply", "John Doe");
             await user.click(screen.getByRole("button", { name: "Add" }));
             expect(screen.getByRole("checkbox", { name: "Invite John Doe" })).toBeChecked();
             // Selected referees are referees until given another role.
@@ -360,7 +361,7 @@ describe("the invitation page", () => {
             renderApp("/competitions/3/invitation");
             const user = userEvent.setup();
 
-            await user.selectOptions(await screen.findByLabelText("Add a user as recipient"), "Jane Roe");
+            await chooseOption(user, "Add a user as recipient", "Jane Roe");
             await user.click(screen.getByRole("button", { name: "Add user" }));
             const address = screen.getByLabelText("Add an e-mail address as recipient");
             await user.type(address, "not-an-address{Enter}");

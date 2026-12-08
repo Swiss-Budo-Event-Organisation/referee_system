@@ -105,5 +105,21 @@
   },
   "event": {
     "loadFailed": "Die Bewertungen des Anlasses konnten nicht geladen werden."
+  },
+  "history": {
+    "filter": "Noten und Prüfungen filtern",
+    "search": "Suche",
+    "searchPlaceholder": "Anlass, Lizenz, Notiz…",
+    "kind": "Anzeigen",
+    "kinds": {
+      "all": "Noten und Prüfungen",
+      "exams": "Nur Prüfungen",
+      "grades": "Nur Noten"
+    },
+    "year": "Jahr",
+    "anyYear": "Alle Jahre",
+    "reset": "Filter zurücksetzen",
+    "noMatches": "Nichts passt zum Filter.",
+    "count": "{{count}} von {{total}}"
   }
 }

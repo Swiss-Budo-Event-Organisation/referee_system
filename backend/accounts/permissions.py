@@ -15,7 +15,9 @@ their own account from their profile. Only staff members deactivate and
 reactivate other users. Only superusers may manage superusers.
 
 Only staff members may reset another user's login security: remove their
-second factors or send them a link to set a new password.
+second factors or send them a link to set a new password. Only staff
+members who may change users may assign other users to groups, which
+grants them the groups' permissions.
 """
 
 from django.contrib.auth.models import Permission
@@ -123,3 +125,23 @@ def can_reset_security(user, other) -> bool:
     own in their account settings.
     """
     return _may_touch(user, other) and user.is_staff and user.pk != other.pk
+
+
+def can_assign_groups(user, other) -> bool:
+    """
+    Whether the user may set another user's groups from the user list: staff
+    members with the change_user permission, for others than themselves, so
+    nobody raises their own permissions this way.
+    """
+    return can_change_user(user, other) and user.is_staff and user.pk != other.pk
+
+
+def can_list_groups(user) -> bool:
+    """Those who assign groups on approval or from the user list see them."""
+    return can_approve(user) or bool(
+        user
+        and user.is_authenticated
+        and user.is_active
+        and user.is_staff
+        and user.has_perm(CHANGE_USERS)
+    )

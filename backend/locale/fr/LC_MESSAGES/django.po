@@ -263,6 +263,12 @@ msgstr ""
 msgid "You may not approve accounts."
 msgstr "Vous n'êtes pas autorisé·e à approuver des comptes."
 
+msgid "You may not assign groups."
+msgstr "Vous n'êtes pas autorisé·e à attribuer des groupes."
+
+msgid "You may not assign groups to this user."
+msgstr "Vous n'êtes pas autorisé·e à attribuer des groupes à cet utilisateur."
+
 msgid "You may not create users."
 msgstr "Vous n'êtes pas autorisé·e à créer des utilisateurs."
 

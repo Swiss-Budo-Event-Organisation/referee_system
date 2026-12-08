@@ -263,6 +263,12 @@ msgstr "Du darfst die Konten zur Freigabe nicht sehen."
 msgid "You may not approve accounts."
 msgstr "Du darfst keine Konten freigeben."
 
+msgid "You may not assign groups."
+msgstr "Du darfst keine Gruppen zuweisen."
+
+msgid "You may not assign groups to this user."
+msgstr "Du darfst dieser Person keine Gruppen zuweisen."
+
 msgid "You may not create users."
 msgstr "Du darfst keine Benutzer erstellen."
 

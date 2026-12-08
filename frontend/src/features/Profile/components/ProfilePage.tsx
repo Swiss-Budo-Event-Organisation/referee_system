@@ -12,8 +12,6 @@ import { createPersonalAddress, updateAddress } from "../../../lib/requests";
 import { AddressType } from "../../../lib/types";
 import { useProfileQuery } from "../hooks/useUserQueries";
 import { canApproveAccounts } from "../../../hooks/usePermissions";
-import ExaminationCard from "./ExaminationCard";
-import OwnGradesCard from "../../Grades/components/OwnGradesCard";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
 import PushDevice from "./PushDevice";
@@ -302,8 +300,6 @@ function ProfilePage({ pk }: { pk: number }) {
                         footer={<p className="text-body-secondary small mt-2 mb-0">{t("emailNotifications.help")}</p>}
                     />
                 )}
-                <ExaminationCard user={data.id} />
-                <OwnGradesCard />
                 <DeleteOwnAccount name={[data.first_name, data.last_name].join(" ").trim() || data.username} />
             </Stack>
             {dialog}

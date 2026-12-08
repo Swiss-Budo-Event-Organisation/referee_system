@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { UserEvent } from "@testing-library/user-event";
 import { ContextType, ReactNode } from "react";
 import { createMemoryRouter, RouteObject, RouterProvider } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -98,4 +99,14 @@ export function solveBotCheck(payload = "solved-challenge") {
     for (const widget of Array.from(document.querySelectorAll("altcha-widget"))) {
         widget.dispatchEvent(new CustomEvent("statechange", { detail: { state: "verified", payload } }));
     }
+}
+
+/**
+ * Choose an option of a SearchSelect: open it by its field's name, search for
+ * the option and pick it, as a user does.
+ */
+export async function chooseOption(user: UserEvent, field: string | RegExp, option: string) {
+    await user.click(await screen.findByRole("button", { name: field }));
+    await user.type(screen.getByRole("combobox", { name: "Search…" }), option);
+    await user.click(screen.getByRole("option", { name: option }));
 }

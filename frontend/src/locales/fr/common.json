@@ -60,7 +60,8 @@
     "upcomingEvents": "À venir",
     "pastEvents": "Passés",
     "searchEvents": "Recherche",
-    "newEvent": "Nouveau"
+    "newEvent": "Nouveau",
+    "history": "Notes et examens"
   },
   "titles": {
     "newEvent": "Nouvel événement",
@@ -87,7 +88,8 @@
     "resetPassword": "Réinitialiser votre mot de passe",
     "login": "Connexion",
     "logout": "Déconnexion",
-    "register": "Inscription"
+    "register": "Inscription",
+    "history": "Notes et examens"
   },
   "notFound": {
     "title": "Page introuvable",
