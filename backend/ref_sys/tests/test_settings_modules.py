@@ -208,7 +208,7 @@ class TestLocalSettings(SimpleTestCase):
             DATABASE_URL="sqlite:///:memory:",
         )
         self.assertNotEqual(result.returncode, 0)
-        for code in ("E001", "E003", "E004", "E005", "E006", "W001"):
+        for code in ("E001", "E003", "E004", "E005", "E006", "E007", "W001"):
             self.assertIn(f"accounts.{code}", result.stderr)
 
     def test_debug_tools_and_console_mail(self):

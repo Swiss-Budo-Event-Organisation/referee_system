@@ -64,6 +64,15 @@ def check_authentication_settings(app_configs, **kwargs):
                 id="accounts.W001",
             )
         )
+    if not getattr(settings, "REFRESH_TOKEN_COOKIE_SECURE", False):
+        errors.append(
+            Error(
+                "REFRESH_TOKEN_COOKIE_SECURE is off, so the refresh token "
+                "cookie is also sent over plain http.",
+                hint="Only turn it off in the local and test settings.",
+                id="accounts.E007",
+            )
+        )
     if getattr(settings, "HEADLESS_JWT_ALGORITHM", "") != "RS256":
         errors.append(
             Error(

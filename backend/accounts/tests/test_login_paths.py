@@ -5,12 +5,16 @@ and ref_sys.urls).
 """
 
 import time
+from datetime import timedelta
+from unittest import mock
 
 from allauth.mfa.totp.internal import auth as totp_auth
+from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.test import TestCase
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 
 from api.tests.helpers import admin_login_data
@@ -165,3 +169,25 @@ class TestAdminLoginGuard(TestCase):
         response = self.login()
         self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         self.assertLoggedIn(False)
+
+
+class TestAdminLoginLifetime(TestCase):
+    """The admin's login ends after 24 hours; app logins last longer."""
+
+    def setUp(self):
+        cache.clear()
+        make_user("staff", PASSWORD, is_staff=True, is_superuser=True)
+
+    def test_admin_login_lasts_24_hours(self):
+        self.client.post(reverse("account_login"), admin_login_data("staff"))
+        self.assertEqual(
+            self.client.get(reverse("admin:index")).status_code, status.HTTP_200_OK
+        )
+        session = Session.objects.get()
+        lifetime = (session.expire_date - timezone.now()).total_seconds()
+        self.assertAlmostEqual(lifetime, 24 * 60 * 60, delta=5)
+
+        later = timezone.now() + timedelta(hours=25)
+        with mock.patch("django.utils.timezone.now", return_value=later):
+            response = self.client.get(reverse("admin:index"))
+        self.assertEqual(response.status_code, status.HTTP_302_FOUND)

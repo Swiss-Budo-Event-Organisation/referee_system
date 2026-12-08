@@ -24,7 +24,7 @@ export function makeToken(userId: number, expiresInSeconds = 300, use = "access"
 
 /** Log in as the given user, as if allauth had handed out the tokens. */
 export function logInAs(userId: number) {
-    setTokens(makeToken(userId), makeToken(userId, 86400, "refresh"));
+    setTokens(makeToken(userId), Math.floor(Date.now() / 1000) + 86400);
 }
 
 /**

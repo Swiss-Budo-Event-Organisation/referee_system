@@ -19,7 +19,11 @@ class TestMiddleware(APITestCase):
         response = self.client.get(
             reverse("license-list"), HTTP_ORIGIN="http://frontend.example"
         )
-        self.assertEqual(response["Access-Control-Allow-Origin"], "*")
+        # With credentials (the refresh token cookie) the origin is named.
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"], "http://frontend.example"
+        )
+        self.assertEqual(response["Access-Control-Allow-Credentials"], "true")
 
     def test_cors_preflight(self):
         response = self.client.options(
@@ -30,7 +34,9 @@ class TestMiddleware(APITestCase):
             "x-session-token",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["Access-Control-Allow-Origin"], "*")
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"], "http://frontend.example"
+        )
         self.assertIn("POST", response["Access-Control-Allow-Methods"])
         self.assertIn("authorization", response["Access-Control-Allow-Headers"])
         self.assertIn("x-session-token", response["Access-Control-Allow-Headers"])
@@ -86,10 +92,11 @@ class TestSettings(TestCase):
         from allauth.headless import app_settings
 
         self.assertEqual(app_settings.JWT_ACCESS_TOKEN_EXPIRES_IN, 300)
-        self.assertEqual(app_settings.JWT_REFRESH_TOKEN_EXPIRES_IN, 86400)
+        self.assertEqual(app_settings.JWT_REFRESH_TOKEN_EXPIRES_IN, 30 * 86400)
         self.assertTrue(app_settings.JWT_STATEFUL_VALIDATION_ENABLED)
         self.assertTrue(app_settings.JWT_ROTATE_REFRESH_TOKEN)
-        self.assertEqual(type(app_settings.TOKEN_STRATEGY).__name__, "JWTTokenStrategy")
+        strategy = type(app_settings.TOKEN_STRATEGY)
+        self.assertEqual(strategy.__module__, "accounts.token_strategy")
 
     def test_mfa_settings(self):
         from allauth.mfa import app_settings

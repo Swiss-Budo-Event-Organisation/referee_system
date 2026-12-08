@@ -80,6 +80,12 @@ class AllauthClient(APITestCase):
             format="json",
         )
 
+    @staticmethod
+    def tokens(response):
+        """meta with the refresh token from its cookie (accounts.refresh_cookie)."""
+        refresh = response.cookies["refresh_token"].value
+        return {**response.json()["meta"], "refresh_token": refresh}
+
     def bearer(self, access_token=None):
         if access_token is None:
             self.client.credentials()
@@ -94,7 +100,9 @@ class TestLogin(AllauthClient):
         meta = response.json()["meta"]
         self.assertTrue(meta["is_authenticated"])
         self.assertIn("access_token", meta)
-        self.assertIn("refresh_token", meta)
+        # The refresh token is in an HttpOnly cookie (accounts.refresh_cookie).
+        self.assertNotIn("refresh_token", meta)
+        self.assertTrue(response.cookies["refresh_token"].value)
 
     def test_access_token_holds_the_user_id(self):
         access = self.login().json()["meta"]["access_token"]
@@ -132,14 +140,14 @@ class TestLogin(AllauthClient):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_refresh_rotates_the_refresh_token(self):
-        refresh = self.login().json()["meta"]["refresh_token"]
+        refresh = self.login().cookies["refresh_token"].value
         response = self.client.post(
-            f"{APP}/tokens/refresh", {"refresh_token": refresh}, format="json"
+            f"{APP}/tokens/refresh", {}, format="json", HTTP_X_REQUESTED_WITH="app"
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()["data"]
         self.assertIn("access_token", data)
-        self.assertNotEqual(data["refresh_token"], refresh)
+        self.assertNotEqual(response.cookies["refresh_token"].value, refresh)
         # The old refresh token is used up.
         again = self.client.post(
             f"{APP}/tokens/refresh", {"refresh_token": refresh}, format="json"
@@ -147,7 +155,7 @@ class TestLogin(AllauthClient):
         self.assertNotEqual(again.status_code, status.HTTP_200_OK)
 
     def test_logout_revokes_the_tokens(self):
-        meta = self.login().json()["meta"]
+        meta = self.tokens(self.login())
         self.bearer(meta["access_token"])
         response = self.client.delete(f"{APP}/auth/session")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
@@ -327,7 +335,7 @@ class TestPasswordChange(AllauthClient):
         response = self.change()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.json())
-        meta = response.json()["meta"]
+        meta = self.tokens(response)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("N3w-Pa55word!x"))
         self.bearer(meta["access_token"])
@@ -343,7 +351,7 @@ class TestPasswordChange(AllauthClient):
         self.assertEqual(refreshed.status_code, status.HTTP_200_OK)
 
     def test_change_logs_out_other_devices(self):
-        other = self.login().json()["meta"]
+        other = self.tokens(self.login())
         self.bearer(self.login().json()["meta"]["access_token"])
         self.assertEqual(self.change().status_code, status.HTTP_200_OK)
 
