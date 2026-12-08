@@ -55,6 +55,7 @@ describe("the invitation page", () => {
                 created: "2030-10-02T10:00:00+02:00",
                 has_email: false,
                 selectable: true,
+                account: "active",
             },
             {
                 id: 12,
@@ -65,6 +66,7 @@ describe("the invitation page", () => {
                 created: "2030-10-03T10:00:00+02:00",
                 has_email: true,
                 selectable: false,
+                account: "active",
             },
         ],
     };
@@ -414,6 +416,31 @@ describe("the invitation page", () => {
                     expect.objectContaining({ referees: [{ referee: 10, role: "referee" }] }),
                 ),
             );
+        } finally {
+            restore();
+        }
+    });
+
+    it("offers inactive and deleted referees only to take them out", async () => {
+        const restore = withInvitation();
+        const [jane, joe] = invitation.applications;
+        responses["/api/competition/3/invitation/"] = {
+            ...invitation,
+            invitation: { ...invitation.invitation, referees: [{ referee: 10, role: "head_referee" }] },
+            applications: [
+                { ...jane, account: "inactive" },
+                { ...joe, status: 1, status_display: "Selected", selectable: true, account: "deleted" },
+            ],
+        };
+        try {
+            logIn();
+            renderApp("/competitions/3/invitation");
+            const inactive = await screen.findByRole("checkbox", { name: "Invite Jane Roe" });
+            expect(inactive).toBeDisabled();
+            expect(screen.getByText("inactive")).toBeInTheDocument();
+            // Already invited: still there, and may be taken out.
+            expect(screen.getByRole("checkbox", { name: "Invite Joe Rex" })).toBeEnabled();
+            expect(screen.getByText("deleted")).toBeInTheDocument();
         } finally {
             restore();
         }

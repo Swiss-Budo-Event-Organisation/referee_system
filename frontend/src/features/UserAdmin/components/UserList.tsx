@@ -2,7 +2,10 @@ import { ReactNode, useMemo, useState } from "react";
 import { Alert, Button, Form, InputGroup, Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
-import { useUserProfilesQuery } from "../hooks/useUserAdminQueries";
+import { toast } from "react-toastify";
+import { useConfirm } from "../../../hooks/useConfirm";
+import { errorMessages } from "../../../lib/errors";
+import { useSetActiveMutation, useUserProfilesQuery } from "../hooks/useUserAdminQueries";
 import DeleteUserModal from "./DeleteUserModal";
 import EditUserModal from "./EditUserModal";
 import { formatAddress, formatBirthday, searchUsers, UserProfileType } from "../utils/Users";
@@ -31,7 +34,50 @@ function PhoneLink({ label, icon, number }: { label: string; icon: string; numbe
     );
 }
 
-/** The buttons to edit and delete the user, those the logged-in user may use. */
+/**
+ * Deactivates the user after asking, or reactivates them at once: deactivated
+ * users cannot log in and are not offered for invitations.
+ */
+function ActiveButton({ user }: { user: UserProfileType }) {
+    const { t } = useTranslation(["users", "common"]);
+    const { confirm, dialog } = useConfirm();
+    const mutation = useSetActiveMutation(user.id, {
+        onSuccess: (data) =>
+            toast.success(t(data.is_active ? "active.reactivated" : "active.deactivated", { name: user.name })),
+        onError: (error) => toast.error(errorMessages(error, t("active.failed")).join(" ")),
+    });
+
+    async function toggle() {
+        if (user.is_active) {
+            const ok = await confirm({
+                title: t("active.deactivateTitle", { name: user.name }),
+                body: t("active.deactivateBody", { name: user.name }),
+                confirmLabel: t("active.deactivate"),
+                variant: "primary",
+            });
+            if (!ok) return;
+        }
+        mutation.mutate(!user.is_active);
+    }
+
+    return (
+        <>
+            <Button
+                size="sm"
+                variant="outline-primary"
+                onClick={toggle}
+                disabled={mutation.isPending}
+                aria-label={t(user.is_active ? "active.deactivateName" : "active.reactivateName", { name: user.name })}
+            >
+                <i className={`bi ${user.is_active ? "bi-person-slash" : "bi-person-check"} me-1`} aria-hidden="true" />{" "}
+                {t(user.is_active ? "active.deactivate" : "active.reactivate")}
+            </Button>
+            {dialog}
+        </>
+    );
+}
+
+/** The buttons to edit, deactivate and delete the user, those the logged-in user may use. */
 function UserActions({ user }: { user: UserProfileType }) {
     const { t } = useTranslation(["users", "common"]);
     const [editing, setEditing] = useState(false);
@@ -51,6 +97,7 @@ function UserActions({ user }: { user: UserProfileType }) {
                     <EditUserModal user={user} show={editing} onHide={() => setEditing(false)} />
                 </>
             )}
+            {user.can_set_active && <ActiveButton user={user} />}
             {user.can_delete && (
                 <>
                     <Button
@@ -74,7 +121,15 @@ function UserRow({ user, actions }: { user: UserProfileType; actions: boolean })
     return (
         <tr>
             <th scope="row" className="fw-normal">
-                <div className="fw-semibold">{user.name}</div>
+                <div className="fw-semibold">
+                    {user.name}
+                    {!user.is_active && (
+                        <span className="badge text-bg-secondary ms-2 fw-normal">
+                            <i className="bi bi-pause-circle me-1" aria-hidden="true" />
+                            {t("list.inactive")}
+                        </span>
+                    )}
+                </div>
                 {user.name !== user.username && <div className="small text-body-secondary">{user.username}</div>}
             </th>
             <td>
@@ -118,7 +173,8 @@ function UserRow({ user, actions }: { user: UserProfileType; actions: boolean })
 
 /**
  * All active users with their highest license and whatever else they
- * share, searched in the browser.
+ * share, searched in the browser. Staff members also see the deactivated
+ * users, marked inactive.
  */
 function UserList() {
     const { t } = useTranslation(["users", "common"]);
@@ -127,7 +183,10 @@ function UserList() {
     const users = useMemo(() => searchUsers(query.data ?? [], search), [query.data, search]);
     const total = query.data?.length ?? 0;
     // The actions column is only there if the logged-in user may manage anyone.
-    const actions = useMemo(() => (query.data ?? []).some((u) => u.can_change || u.can_delete), [query.data]);
+    const actions = useMemo(
+        () => (query.data ?? []).some((u) => u.can_change || u.can_delete || u.can_set_active),
+        [query.data],
+    );
 
     let content: ReactNode;
     if (query.isPending) {

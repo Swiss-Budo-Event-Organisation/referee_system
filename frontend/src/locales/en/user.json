@@ -106,5 +106,13 @@
     "attendance": "When the attendance at a competition I lead as head referee is still open 5 days after the event",
     "weekly_invitations": "A summary of the competitions I am invited to this week",
     "due_invitations": "When a competition I am the invitor of starts in 14 or 7 days and its invitation is not sent yet"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "intro": "You can no longer log in once your account is deleted. Earlier invitations still show you; your name and personal details are removed after a year.",
+    "button": "Delete my account",
+    "confirmTitle": "Delete your account?",
+    "confirmBody": "You are logged out and can no longer log in. You get an e-mail as confirmation.",
+    "done": "Your account was deleted."
   }
 }

@@ -35,7 +35,9 @@
     "noEmail": "keine E-Mail-Adresse",
     "notApplied": "Nicht angemeldet",
     "remove": "{{name}} entfernen",
-    "roleOf": "Rolle von {{name}}"
+    "roleOf": "Rolle von {{name}}",
+    "inactive": "inaktiv",
+    "deleted": "gelöscht"
   },
   "add": {
     "label": "Einen nicht angemeldeten Kampfrichter hinzufügen",

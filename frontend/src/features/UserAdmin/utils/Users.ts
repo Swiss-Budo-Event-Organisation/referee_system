@@ -15,6 +15,8 @@ export type UserProfileType = {
     first_name: string;
     last_name: string;
     name: string;
+    /** False for deactivated users, whom only staff members see. */
+    is_active: boolean;
     highest_license: { id: number; name: string } | null;
     email: string | null;
     phone: string | null;
@@ -23,8 +25,10 @@ export type UserProfileType = {
     address: AddressType | null;
     /** Whether the logged-in user may edit this user. */
     can_change: boolean;
-    /** Whether the logged-in user may delete this user. */
+    /** Whether the logged-in user may delete this user (staff members). */
     can_delete: boolean;
+    /** Whether the logged-in user may deactivate or reactivate this user (staff members). */
+    can_set_active: boolean;
 };
 
 /**
@@ -95,8 +99,22 @@ export async function updateManagedUser(pk: number, data: ManagedUserData) {
     return api.patch(`/api/users/${pk}/manage/`, data);
 }
 
-export async function deleteUser(pk: number) {
-    return api.delete(`/api/users/${pk}/manage/`);
+/** What confirms deleting an account: its name, typed; staff members may leave out the e-mail. */
+export type DeleteConfirmation = { confirm: string; notify?: boolean };
+
+/** Marks the account deleted; the backend keeps it in earlier invitations and anonymises it a year later. */
+export async function deleteUser(pk: number, data: DeleteConfirmation) {
+    return api.delete(`/api/users/${pk}/manage/`, { data });
+}
+
+/** Deactivates the user, who can then no longer log in, or reactivates them. */
+export async function setUserActive(pk: number, active: boolean): Promise<{ id: number; is_active: boolean }> {
+    return (await api.post(`/api/users/${pk}/active/`, { active })).data;
+}
+
+/** Deletes the logged-in user's own account. */
+export async function deleteOwnAccount(confirm: string) {
+    return api.post("/api/user/delete/", { confirm });
 }
 
 /** The second factors in words, e.g. "an authenticator app and 2 passkeys". */

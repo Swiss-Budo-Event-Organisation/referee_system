@@ -1,12 +1,11 @@
-import { Alert, Button, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import SubmitButton from "../../../components/SubmitButton";
+import DeleteAccountModal from "../../../components/DeleteAccountModal";
 import { fieldErrors } from "../../../lib/errors";
 import { useDeleteUserMutation } from "../hooks/useUserAdminQueries";
 import { UserProfileType } from "../utils/Users";
 
-/** Asks before deleting another user, for those who may delete users. */
+/** Asks before deleting another user, for staff members. */
 function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: boolean; onHide: () => void }) {
     const { t } = useTranslation(["users", "common"]);
     const mutation = useDeleteUserMutation(user.id, {
@@ -16,7 +15,6 @@ function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: 
         },
     });
     const errors = mutation.isError ? Object.values(fieldErrors(mutation.error)).flat() : [];
-    const titleId = `delete-user-title-${user.id}`;
 
     function hide() {
         mutation.reset();
@@ -24,33 +22,17 @@ function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: 
     }
 
     return (
-        <Modal show={show} onHide={hide} aria-labelledby={titleId}>
-            <Modal.Header closeButton>
-                <Modal.Title id={titleId}>{t("delete.title", { name: user.name })}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body className="text-break">
-                <p>{t("delete.body", { name: user.name, username: user.username })}</p>
-                {errors.length > 0 && (
-                    <Alert variant="danger" className="mb-0" role="alert">
-                        {errors.join(" ")}
-                    </Alert>
-                )}
-            </Modal.Body>
-            <Modal.Footer>
-                <Button variant="secondary" onClick={hide}>
-                    {t("common:actions.cancel")}
-                </Button>
-                <SubmitButton
-                    type="button"
-                    variant="danger"
-                    busy={mutation.isPending}
-                    busyLabel={t("delete.deleting")}
-                    onClick={() => mutation.mutate()}
-                >
-                    {t("common:actions.delete")}
-                </SubmitButton>
-            </Modal.Footer>
-        </Modal>
+        <DeleteAccountModal
+            show={show}
+            onHide={hide}
+            name={user.name}
+            title={t("delete.title", { name: user.name })}
+            body={<p>{t("delete.body", { name: user.name, username: user.username })}</p>}
+            withNotify
+            busy={mutation.isPending}
+            errors={errors}
+            onDelete={(confirm, notify) => mutation.mutate({ confirm, notify })}
+        />
     );
 }
 

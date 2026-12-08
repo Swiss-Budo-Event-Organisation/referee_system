@@ -35,7 +35,9 @@
     "noEmail": "pas d'adresse e-mail",
     "notApplied": "Pas de candidature",
     "remove": "Retirer {{name}}",
-    "roleOf": "Rôle de {{name}}"
+    "roleOf": "Rôle de {{name}}",
+    "inactive": "inactif",
+    "deleted": "supprimé"
   },
   "add": {
     "label": "Ajouter un arbitre sans candidature",

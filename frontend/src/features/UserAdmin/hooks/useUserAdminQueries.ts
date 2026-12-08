@@ -3,6 +3,7 @@ import { ALWAYS_FRESH, REFETCH_ON_MOUNT } from "../../../lib/queryClient";
 import { queryKeys } from "../../../lib/queryKeys";
 import {
     createUser,
+    DeleteConfirmation,
     deleteUser,
     getCreateUserOptions,
     getManagedUser,
@@ -11,6 +12,7 @@ import {
     NewUserData,
     removeSecondFactors,
     sendPasswordLink,
+    setUserActive,
     updateManagedUser,
 } from "../utils/Users";
 
@@ -81,11 +83,26 @@ export function useUpdateManagedUserMutation(pk: number, { onSuccess, onError }:
 export function useDeleteUserMutation(pk: number, { onSuccess }: Callbacks<unknown> = {}) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: () => deleteUser(pk),
+        mutationFn: (data: DeleteConfirmation) => deleteUser(pk, data),
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: queryKeys.profiles() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.referees() });
             onSuccess?.(data);
         },
+    });
+}
+
+/** Deactivates or reactivates a user; only active users are offered as referees. */
+export function useSetActiveMutation(pk: number, { onSuccess, onError }: Callbacks<{ is_active: boolean }> = {}) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (active: boolean) => setUserActive(pk, active),
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.profiles() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.referees() });
+            onSuccess?.(data);
+        },
+        onError,
     });
 }
 

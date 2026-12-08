@@ -21,7 +21,7 @@
   "delete": {
     "done": "{{name}} a été supprimé·e.",
     "title": "Supprimer {{name}} ?",
-    "body": "Le compte de {{name}} ({{username}}) sera supprimé, avec son profil, ses candidatures, évaluations et examens. Cette action est irréversible.",
+    "body": "Le compte de {{name}} ({{username}}) est supprimé : la personne ne peut plus se connecter et n'apparaît ni dans la liste des utilisateurs ni dans les nouvelles convocations, mais reste dans les précédentes. Son nom et ses données personnelles sont effacés après un an.",
     "deleting": "Suppression…"
   },
   "edit": {
@@ -64,6 +64,18 @@
     "searchLabel": "Rechercher des utilisateurs",
     "found_one": "{{found}} utilisateur sur {{count}} trouvé.",
     "found_other": "{{found}} utilisateurs sur {{count}} trouvés.",
-    "found_many": "{{found}} utilisateurs sur {{count}} trouvés."
+    "found_many": "{{found}} utilisateurs sur {{count}} trouvés.",
+    "inactive": "Inactif"
+  },
+  "active": {
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "deactivateName": "Désactiver {{name}}",
+    "reactivateName": "Réactiver {{name}}",
+    "deactivateTitle": "Désactiver {{name}} ?",
+    "deactivateBody": "{{name}} ne peut plus se connecter et n'est plus proposé·e pour les convocations. Les données restent, et vous pouvez réactiver la personne à tout moment.",
+    "deactivated": "{{name}} a été désactivé·e.",
+    "reactivated": "{{name}} a été réactivé·e.",
+    "failed": "L'utilisateur n'a pas pu être modifié."
   }
 }

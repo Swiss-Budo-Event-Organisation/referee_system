@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
+import { expectNoAxeViolations } from "../../../test/axe";
 import { renderWithProviders } from "../../../test/utils";
 import ProfilePage from "./ProfilePage";
 
@@ -70,7 +71,10 @@ beforeEach(() => {
 function renderPage() {
     const { router } = renderWithProviders(<ProfilePage pk={9} />, {
         path: "/profile",
-        routes: [{ path: "/events", element: <h1>Events</h1> }],
+        routes: [
+            { path: "/events", element: <h1>Events</h1> },
+            { path: "/logout", element: <h1>Logged out</h1> },
+        ],
         toasts: true,
     });
     return router;
@@ -473,6 +477,27 @@ describe("ProfilePage", () => {
         expect(iban).toHaveAttribute("autocomplete", "off");
         expect(iban).toHaveAttribute("spellcheck", "false");
         expect(iban).toHaveAttribute("autocapitalize", "characters");
+    });
+
+    it("deletes the own account once its name is typed, then logs out", async () => {
+        (api.post as Mock).mockResolvedValue({ status: 204 });
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Delete account" }));
+        await user.click(screen.getByRole("button", { name: "Delete my account" }));
+        const modal = await screen.findByRole("dialog", { name: "Delete your account?" });
+        const dialog = within(modal);
+        await expectNoAxeViolations(modal);
+        const button = dialog.getByRole("button", { name: "Delete" });
+        await user.type(dialog.getByLabelText("Type Nina Newbie to confirm"), "nina");
+        expect(button).toBeDisabled();
+        expect(dialog.queryByLabelText("Tell the user by e-mail")).not.toBeInTheDocument();
+        await user.clear(dialog.getByLabelText("Type Nina Newbie to confirm"));
+        await user.type(dialog.getByLabelText("Type Nina Newbie to confirm"), "Nina Newbie");
+        await user.click(button);
+
+        expect(await screen.findByRole("heading", { name: "Logged out" })).toBeInTheDocument();
+        expect(api.post).toHaveBeenCalledWith("/api/user/delete/", { confirm: "Nina Newbie" });
     });
 });
 
