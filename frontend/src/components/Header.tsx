@@ -51,7 +51,7 @@ function AccountMenu({ pk }: { pk: number }) {
             title={title}
             id="account-menu"
             align="end"
-            active={["/profile", "/applications", "/security"].some((path) => within(pathname, path))}
+            active={["/profile", "/applications", "/history", "/security"].some((path) => within(pathname, path))}
         >
             {profile && (
                 <>
@@ -65,6 +65,7 @@ function AccountMenu({ pk }: { pk: number }) {
             {[
                 { to: "/profile", icon: "bi-person", label: t("nav.profile") },
                 { to: "/applications", icon: "bi-card-checklist", label: t("nav.applications") },
+                { to: "/history", icon: "bi-award", label: t("nav.history") },
                 { to: "/security", icon: "bi-shield-lock", label: t("nav.security") },
             ].map(({ to, icon, label }) => (
                 <NavDropdown.Item

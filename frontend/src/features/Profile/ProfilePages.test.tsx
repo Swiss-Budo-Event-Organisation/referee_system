@@ -21,8 +21,15 @@ describe("the profile pages", () => {
         expect(screen.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual(["Profile"]);
         expect(screen.getByRole("heading", { level: 2, name: "Address" })).toHaveClass("card-title");
         expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
+    });
+
+    it("shows the grades and exams on a page of their own", async () => {
+        logIn();
+        renderApp("/history");
+        expect(await screen.findByRole("heading", { level: 1, name: "Grades and exams" })).toBeInTheDocument();
         expect(await screen.findByText(/Regional \(1 May 2024\)/)).toBeInTheDocument();
         expect(screen.getByText(", passed")).toBeInTheDocument();
+        expect(screen.getByRole("searchbox", { name: "Search" })).toBeInTheDocument();
     });
 
     it("shows the invitation of invited applications in a read-only window", async () => {

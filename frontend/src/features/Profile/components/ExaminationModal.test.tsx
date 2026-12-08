@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import ExaminationCard from "./ExaminationCard";
+import ExaminationItem from "../../Grades/components/ExaminationItem";
 import { getRequest } from "../../../lib/api";
 import { renderWithProviders } from "../../../test/utils";
 
@@ -36,7 +36,6 @@ const exams = [
 ];
 
 const responses: Record<string, unknown> = {
-    "/api/examinations/user/": exams,
     "/api/licenses/": [
         { id: 10, name: "Regional", parent: null },
         { id: 11, name: "National", parent: 10 },
@@ -46,7 +45,13 @@ const responses: Record<string, unknown> = {
 };
 
 function renderCard() {
-    return renderWithProviders(<ExaminationCard user={3} />);
+    return renderWithProviders(
+        <>
+            {exams.map((exam) => (
+                <ExaminationItem key={exam.id} exam={exam} />
+            ))}
+        </>,
+    );
 }
 
 describe("ExaminationModal", () => {

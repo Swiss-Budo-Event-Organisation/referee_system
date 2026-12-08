@@ -142,22 +142,22 @@ How the structure keeps it short:
 
 Click map (desktop, logged in, starting on _Upcoming events_). Paths use the labels of the interface ([`src/locales/en/`](src/locales/en/)); a button on the event page is there only for those who may use it.
 
-| Clicks | Where                                           | Path                                                                             |
-| ------ | ----------------------------------------------- | -------------------------------------------------------------------------------- |
-| 0      | Upcoming events                                 | Start page                                                                       |
-| 1      | Event                                           | Event card → _Open event_                                                        |
-| 1–2    | Language · Theme                                | Language menu → language · Theme button                                          |
-| 2      | Past events · Search events · New event         | _Events_ menu → _Past_ · _Search_ · _New_                                        |
-| 2      | Profile · My applications · Security · Log out  | Account menu → item                                                              |
-| 2      | All users · Add user · Pending accounts         | _Users_ menu → item                                                              |
-| 2      | Applications overview · Edit event · Invitation | Event → button (_Invitation_ per competition day)                                |
-| 3      | Attendance and grades                           | _Events_ menu → _Past_ → _Attendance and grades_                                 |
-| 3      | Event that has started                          | _Events_ menu → _Past_ → _Open event_                                            |
-| 3      | Edit or delete a user · Approve an account      | _Users_ menu → page → button                                                     |
-| 3      | Add a key · Set up an authenticator app         | Account menu → _Security_ → _Add key_ · _Set up_                                 |
-| 4      | Change an application's status                  | Event → _Edit_ → _Remove_ → _Set to cancelled_ · _Set to declined_               |
-| 4      | Grades                                          | _Events_ menu → _Past_ → _Attendance and grades_ → _Save and continue to grades_ |
-| 5      | Notes on a grade                                | … → _Save and continue to grades_ → _Notes_                                      |
+| Clicks | Where                                                             | Path                                                                             |
+| ------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 0      | Upcoming events                                                   | Start page                                                                       |
+| 1      | Event                                                             | Event card → _Open event_                                                        |
+| 1–2    | Language · Theme                                                  | Language menu → language · Theme button                                          |
+| 2      | Past events · Search events · New event                           | _Events_ menu → _Past_ · _Search_ · _New_                                        |
+| 2      | Profile · My applications · Grades and exams · Security · Log out | Account menu → item                                                              |
+| 2      | All users · Add user · Pending accounts                           | _Users_ menu → item                                                              |
+| 2      | Applications overview · Edit event · Invitation                   | Event → button (_Invitation_ per competition day)                                |
+| 3      | Attendance and grades                                             | _Events_ menu → _Past_ → _Attendance and grades_                                 |
+| 3      | Event that has started                                            | _Events_ menu → _Past_ → _Open event_                                            |
+| 3      | Edit or delete a user · Approve an account                        | _Users_ menu → page → button                                                     |
+| 3      | Add a key · Set up an authenticator app                           | Account menu → _Security_ → _Add key_ · _Set up_                                 |
+| 4      | Change an application's status                                    | Event → _Edit_ → _Remove_ → _Set to cancelled_ · _Set to declined_               |
+| 4      | Grades                                                            | _Events_ menu → _Past_ → _Attendance and grades_ → _Save and continue to grades_ |
+| 5      | Notes on a grade                                                  | … → _Save and continue to grades_ → _Notes_                                      |
 
 An event leaves _Upcoming events_ when it starts, so the attendance and the grades are reached through _Past events_. _Past events_ opens on _My open attendance_ when the user has any; another tab adds one click.
 
@@ -199,6 +199,7 @@ For every pull request that changes the interface:
 
 The maintainers own this guideline. Change it in the same pull request as the code it describes.
 
+- **2026-12** — _Grades and exams_ in the account menu: the grades and the examinations moved from the profile to a page of their own, with a search and filters by kind and year.
 - **2026-12** — `SearchSelect`: a searchable dropdown to choose one referee or user, in the invitation and the attendance (was a plain select). The search of `MultiSelectDropdown` ignores accents too.
 - **2026-12** — `MultiSelectDropdown`: one pattern for its menu everywhere, a search combobox controlling a listbox of options to pick several from, picked with the arrow keys and Enter (was menu items without a menu).
 - **2026-12** — Event statuses: colours and icons in `EVENT_STATUS` ([`EventSearch.ts`](src/features/Events/utils/EventSearch.ts)); _Search_ in the _Events_ menu for those who may delete events.

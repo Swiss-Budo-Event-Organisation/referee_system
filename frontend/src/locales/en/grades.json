@@ -105,5 +105,21 @@
   },
   "event": {
     "loadFailed": "The grades of the event could not be loaded."
+  },
+  "history": {
+    "filter": "Filter grades and exams",
+    "search": "Search",
+    "searchPlaceholder": "Event, license, note…",
+    "kind": "Show",
+    "kinds": {
+      "all": "Grades and examinations",
+      "exams": "Examinations only",
+      "grades": "Grades only"
+    },
+    "year": "Year",
+    "anyYear": "Any year",
+    "reset": "Reset filter",
+    "noMatches": "Nothing matches the filter.",
+    "count": "{{count}} of {{total}}"
   }
 }

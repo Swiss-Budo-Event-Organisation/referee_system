@@ -35,6 +35,7 @@ const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
 const Register = lazy(() => import("./pages/Register"));
 const Security = lazy(() => import("./pages/Security"));
 const UserApplications = lazy(() => import("./pages/UserApplications"));
+const GradesHistory = lazy(() => import("./pages/GradesHistory"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
 const Users = lazy(() => import("./pages/Users"));
 const UserCreate = lazy(() => import("./pages/UserCreate"));
@@ -113,6 +114,7 @@ const routes = createRoutesFromElements(
         {protectedRoute("users/new", UserCreate)}
         {protectedRoute("profile", UserProfile)}
         {protectedRoute("applications", UserApplications)}
+        {protectedRoute("history", GradesHistory)}
         {protectedRoute("security", Security)}
         {protectedRoute("onboarding", Onboarding)}
         {protectedRoute("users/pending", PendingAccounts)}
