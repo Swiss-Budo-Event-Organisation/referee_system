@@ -1,7 +1,8 @@
 import datetime
 
 import django.utils.timezone
-from django.db import migrations, models
+from django.db import migrations
+from django.db import models
 
 
 def date_recorded_exams(apps, schema_editor):
