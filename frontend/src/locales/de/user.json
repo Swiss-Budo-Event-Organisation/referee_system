@@ -109,7 +109,7 @@
   },
   "deleteAccount": {
     "title": "Konto löschen",
-    "intro": "Sobald dein Konto gelöscht ist, kannst du dich nicht mehr anmelden. Frühere Aufgebote zeigen dich weiterhin; dein Name und deine persönlichen Angaben werden nach einem Jahr entfernt.",
+    "intro": "Sobald dein Konto gelöscht ist, kannst du dich nicht mehr anmelden. Frühere Aufgebote zeigen dich weiterhin; dein Name und deine persönlichen Angaben werden nach einem Jahr entfernt. Dabei werden auch deine Noten und Prüfungen gelöscht, ausser der Prüfung deiner höchsten Lizenz, die ohne Note und Notizen erhalten bleibt.",
     "button": "Mein Konto löschen",
     "confirmTitle": "Dein Konto löschen?",
     "confirmBody": "Du wirst abgemeldet und kannst dich nicht mehr anmelden. Du bekommst eine E-Mail als Bestätigung.",

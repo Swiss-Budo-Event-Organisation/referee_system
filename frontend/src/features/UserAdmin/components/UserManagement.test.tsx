@@ -175,6 +175,8 @@ describe("Managing users from the list", () => {
 
         const dialog = within(await screen.findByRole("dialog", { name: "Delete Beat Keller?" }));
         expect(dialog.getByText(/removed after a year/)).toBeInTheDocument();
+        // #104: the grades and exams go with the account.
+        expect(dialog.getByText(/Their grades and exams are deleted then too/)).toBeInTheDocument();
         await expectNoAxeViolations(document.body);
         // The button works only once the name is typed.
         const button = dialog.getByRole("button", { name: "Delete" });
