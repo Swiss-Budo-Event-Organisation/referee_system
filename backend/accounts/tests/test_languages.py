@@ -67,7 +67,7 @@ class TestRegistration(APITestCase):
         message = mail.outbox[0]
         self.assertEqual(message.subject, "Bitte bestätige deine Registrierung")
         self.assertIn("Hallo Nina Newbie", message.body)
-        self.assertIn("48 Stunden", message.body)
+        self.assertIn("eine Stunde gültig", message.body)
 
     def test_english_without_a_language(self):
         user = self.register()

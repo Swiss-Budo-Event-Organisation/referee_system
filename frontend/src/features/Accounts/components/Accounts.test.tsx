@@ -114,7 +114,7 @@ describe("RegisterForm", () => {
         await user.click(screen.getByRole("button", { name: "Register" }));
 
         expect(await screen.findByText("Please confirm your e-mail address")).toBeInTheDocument();
-        expect(screen.getByText(/within 48 hours/)).toBeInTheDocument();
+        expect(screen.getByText(/within one hour/)).toBeInTheDocument();
         expect(api.get).toHaveBeenCalledWith("/api/user/form-guard/", { params: { purpose: "register" } });
         expect(api.post).toHaveBeenCalledWith("/api/user/register/", {
             first_name: "Nina",

@@ -80,7 +80,7 @@ class TestOwnEmailChange(APITestCase):
     def test_expired_link(self):
         self.change("new@example.com")
         token = self.link_token()
-        with mock.patch("accounts.tokens.MAX_AGE", timedelta(seconds=-1)):
+        with mock.patch("accounts.tokens.CONFIRMATION_MAX_AGE", timedelta(seconds=-1)):
             self.assertEqual(self.confirm(token).status_code, 400)
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "john@example.com")

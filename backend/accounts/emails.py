@@ -14,7 +14,6 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import PENDING_DAYS
-from accounts.models import UNCONFIRMED_HOURS
 from accounts.models import Account
 from accounts.models import notified_approvers
 from accounts.models import pending_users
@@ -57,7 +56,6 @@ def confirm_registration(user: User) -> None:
         user,
         name=_name(user),
         url=registration_confirmation_url(user),
-        hours=UNCONFIRMED_HOURS,
         days=PENDING_DAYS,
     )
 

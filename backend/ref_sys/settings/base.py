@@ -165,6 +165,9 @@ ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
 # (accounts/templates/account/email/password_reset_key_*). Its subject has no
 # prefix, like the other e-mails.
 ACCOUNT_EMAIL_SUBJECT_PREFIX = ""
+# The link works for 24 hours, like the other links to set a password
+# (accounts.tokens.PASSWORD_MAX_AGE).
+PASSWORD_RESET_TIMEOUT = 24 * 60 * 60
 # allauth's built-in rate limits (login, failed logins, MFA codes) stay on.
 
 # django-allauth: headless API and JWTs

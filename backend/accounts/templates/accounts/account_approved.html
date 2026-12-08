@@ -4,7 +4,7 @@
   {% if url %}
   <p>{% translate "Your account has been approved. Please open this link to confirm your e-mail address and complete your profile:" %}</p>
   {% include "email/link.html" %}
-  <p>{% translate "The link is valid for 14 days." %}</p>
+  <p>{% translate "The link is valid for one hour." %}</p>
   {% else %}
   <p>{% translate "Your account has been approved. You can now log in and complete your profile:" %}</p>
   {% include "email/link.html" with url=login_url %}
