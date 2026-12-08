@@ -1184,6 +1184,15 @@ msgstr "Seuls les membres de la commission peuvent désactiver ou réactiver des
 msgid "You cannot deactivate your own account."
 msgstr "Vous ne pouvez pas désactiver votre propre compte."
 
+msgid "The grade was recorded more than four weeks ago; only members of the commission may change it now."
+msgstr "L'évaluation a été saisie il y a plus de quatre semaines ; seuls les membres de la commission peuvent encore la modifier."
+
+msgid "The exam was recorded more than four weeks ago; only members of the commission may change it now."
+msgstr "L'examen a été saisi il y a plus de quatre semaines ; seuls les membres de la commission peuvent encore le modifier."
+
+msgid "The grade or exam was recorded more than four weeks ago; only members of the commission may remove it now."
+msgstr "L'évaluation ou l'examen a été saisi il y a plus de quatre semaines ; seuls les membres de la commission peuvent encore le supprimer."
+
 msgid "When the event was deleted."
 msgstr "Date à laquelle l'événement a été supprimé."
 

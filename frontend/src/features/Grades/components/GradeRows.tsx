@@ -34,8 +34,11 @@ function GradeCell({ row, entry, disabled, onChange, onNotes }: RowProps) {
             <td className="text-body-secondary">
                 {row.grade ? (
                     <>
-                        <strong className="text-body">{row.grade.grade ?? "–"}</strong> {t("step.notSelfShort")}
+                        <strong className="text-body">{row.grade.grade ?? "–"}</strong>{" "}
+                        {row.locked ? t("step.lockedShort") : t("step.notSelfShort")}
                     </>
+                ) : row.locked ? (
+                    t("step.locked")
                 ) : (
                     t("step.notSelf")
                 )}

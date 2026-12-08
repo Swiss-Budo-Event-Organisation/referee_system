@@ -36,6 +36,7 @@ export function row(overrides: Partial<AttendanceRowType> = {}): AttendanceRowTy
         attendance: null,
         attended_other_day: false,
         can_grade: true,
+        locked: false,
         grade: null,
         exam: null,
         next_license: null,

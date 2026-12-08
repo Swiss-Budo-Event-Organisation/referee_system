@@ -845,7 +845,7 @@ class GradeSerializer(serializers.ModelSerializer):
         return grades.can_change_grade(self._user(), grade)
 
     def get_can_edit_admin_note(self, grade) -> bool:
-        return grades.can_see_admin_note(self._user(), grade)
+        return grades.can_change_admin_note(self._user(), grade)
 
     def get_can_edit_personal_note(self, grade) -> bool:
         return grades.can_edit_personal_note(self._user(), grade)

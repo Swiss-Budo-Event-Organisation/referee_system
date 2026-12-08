@@ -188,7 +188,7 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
                 <NotesModal
                     row={notesRow}
                     entry={entryOf(notesRow.application)}
-                    canEditAdminNote={data.can_edit_admin_note}
+                    canEditAdminNote={data.can_edit_admin_note && !notesRow.locked}
                     licenses={licenses}
                     examinable={data.examinable_licenses}
                     onHide={() => setNotesFor(null)}

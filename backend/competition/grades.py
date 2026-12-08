@@ -23,12 +23,16 @@ Who may do what with a grade:
   members; those who may grade may change it.
 - The personal note is the graded referee's own: only they may read and
   change it.
+- Grades and exams can be changed for EDIT_WINDOW after they were
+  recorded. After that, only staff members may change them; the personal
+  note can always be changed.
 - Only users with Django's delete permission (competition.delete_grade)
   may delete a grade. Deleting only marks it deleted (see
   helper.models.SoftDeleteModel); superusers restore it in the Django
   admin.
 """
 
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db.models import Exists
@@ -53,6 +57,10 @@ Status = Application.Status
 MIN_GRADE = Decimal("1")
 MAX_GRADE = Decimal("10")
 
+# How long after they were recorded others than staff may change grades and
+# exams.
+EDIT_WINDOW = timedelta(weeks=4)
+
 
 def _active(user) -> bool:
     return user is not None and user.is_authenticated and user.is_active
@@ -61,6 +69,17 @@ def _active(user) -> bool:
 def is_staff(user) -> bool:
     """Kept for the callers here; see ``accounts.permissions.is_privileged``."""
     return is_privileged(user)
+
+
+def is_locked(user, recorded) -> bool:
+    """
+    Is the grade or exam `recorded` read-only for the user? It is once
+    EDIT_WINDOW has passed since it was created, except for staff members.
+    None (nothing recorded yet) is never locked.
+    """
+    if recorded is None or recorded.created is None:
+        return False
+    return recorded.created <= timezone.now() - EDIT_WINDOW and not is_staff(user)
 
 
 def head_referee_competitions(user, event: Event) -> list[Competition]:
@@ -109,10 +128,12 @@ def can_grade(user, event: Event, referee: Referee) -> bool:
 
 def can_change_grade(user, grade: Grade) -> bool:
     """
-    May the user change or delete the grade? See can_grade for grades of an
-    event; grades of exams outside an event are for staff members and the
-    examiners of the exam's license.
+    May the user change the grade? See can_grade for grades of an event;
+    grades of exams outside an event are for staff members and the
+    examiners of the exam's license. See is_locked for older grades.
     """
+    if is_locked(user, grade):
+        return False
     if grade.event is not None:
         if not _active(user) or grade.referee.user_id == user.pk:
             return False
@@ -175,6 +196,11 @@ def can_see_admin_note(user, grade: Grade) -> bool:
     if _admins_event_of(user, grade):
         return True
     return grade.event is not None and _active(user) and _heads_event_of(user, grade)
+
+
+def can_change_admin_note(user, grade: Grade) -> bool:
+    """See can_edit_admin_note and is_locked."""
+    return can_see_admin_note(user, grade) and not is_locked(user, grade)
 
 
 def can_see_feedback_note(user, grade: Grade) -> bool:

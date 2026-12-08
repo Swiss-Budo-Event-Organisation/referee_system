@@ -189,6 +189,8 @@ class Examination(SoftDeleteModel):
             are the grade's: the note to the examinee and the administrative
             note.
         passed (bool): Indication whether the exam was passed or not
+        created (datetime): When the exam was recorded; four weeks later
+            only staff members may change it (see competition.grades)
 
     Deleting an exam only marks it deleted (see SoftDeleteModel); superusers
     can restore it, and it is deleted for good a year later. Deleted exams
@@ -244,6 +246,7 @@ class Examination(SoftDeleteModel):
         verbose_name=_("Grade"),
     )
     passed = models.BooleanField(verbose_name=_("Passed"), default=True)
+    created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = _("Examination")

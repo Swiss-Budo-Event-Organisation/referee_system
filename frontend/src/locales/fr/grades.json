@@ -94,7 +94,9 @@
     "candidate": "Candidat",
     "examResult": "Résultat d'examen",
     "submit": "Enregistrer les évaluations",
-    "back": "Retour à la présence"
+    "back": "Retour à la présence",
+    "lockedShort": "(lecture seule : saisi il y a plus de quatre semaines)",
+    "locked": "Lecture seule : saisi il y a plus de quatre semaines. Seuls les membres de la commission peuvent le modifier."
   },
   "notes": {
     "enteredBy": "Évaluation saisie par {{name}}",

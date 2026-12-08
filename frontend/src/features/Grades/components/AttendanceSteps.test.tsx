@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { expectNoAxeViolations } from "../../../test/axe";
 import { chooseOption, renderWithProviders } from "../../../test/utils";
-import { sample } from "../test/fixtures";
+import { grade, sample } from "../test/fixtures";
 import { AttendanceOverviewType } from "../utils/Grades";
 import AttendanceStep from "./AttendanceStep";
 import GradesStep from "./GradesStep";
@@ -274,5 +274,21 @@ describe("notes of exam candidates", () => {
         expect(dialog.getByLabelText("License")).toBeInTheDocument();
         expect(dialog.queryByLabelText("Note to the candidate")).not.toBeInTheDocument();
         expect(dialog.queryByLabelText("Internal note")).not.toBeInTheDocument();
+    });
+});
+
+describe("grades recorded more than four weeks ago", () => {
+    it("are read only, without the administrative note", async () => {
+        const user = userEvent.setup();
+        data = sample("attended");
+        data.referees[0] = { ...data.referees[0], can_grade: false, locked: true, grade: grade({ grade: "8.00" }) };
+        renderAt("/competitions/3/attendance/grades");
+        expect(await screen.findByText("(read only: recorded more than four weeks ago)")).toBeInTheDocument();
+        expect(screen.queryByLabelText("Grade of Anna Arm")).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Grade of Eva Exam")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Notes for Anna Arm" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Notes for Anna Arm" }));
+        expect(dialog.queryByLabelText("Administrative note")).not.toBeInTheDocument();
+        expect(dialog.queryByLabelText("Note to Anna Arm")).not.toBeInTheDocument();
     });
 });
