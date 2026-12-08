@@ -192,8 +192,12 @@ class ProfileQuerysetMixin:
 
 class ListProfilesView(ProfileQuerysetMixin, generics.ListAPIView):
     """
-    The redacted profiles of all active users, for any logged-in user.
+    The redacted profiles of all active users that are not hidden, for any
+    logged-in user.
     """
+
+    def get_queryset(self):
+        return super().get_queryset().exclude(account__hidden=True)
 
 
 class DetailProfileView(ProfileQuerysetMixin, generics.RetrieveAPIView):
@@ -583,8 +587,12 @@ class ListCompetitionCategoriesView(generics.ListAPIView):
 
 
 class ListRefereesView(generics.ListAPIView):
-    queryset = Referee.objects.select_related("user").order_by(
-        "user__last_name", "user__first_name", "user__username"
+    """The referees to pick from in forms, without hidden accounts."""
+
+    queryset = (
+        Referee.objects.exclude(user__account__hidden=True)
+        .select_related("user")
+        .order_by("user__last_name", "user__first_name", "user__username")
     )
     serializer_class = RefereeOptionSerializer
     permission_classes = [IsAuthenticated]
