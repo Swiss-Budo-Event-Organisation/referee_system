@@ -92,6 +92,7 @@ from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
 from referee.models import linked_licenses
+from referee.permissions import can_delete_examination
 from referee.permissions import can_examine
 from referee.serializers import ExaminationSerializer
 from referee.serializers import OwnExaminationSerializer
@@ -1056,6 +1057,26 @@ class CreateExaminationView(generics.CreateAPIView):
         serializer.save()
 
 
+class CanDeleteExamination(BasePermission):
+    message = _("You may not delete this examination.")
+
+    def has_permission(self, request, view):
+        return can_delete_examination(request.user)
+
+
+class ExaminationDetailView(generics.DestroyAPIView):
+    """
+    Delete an examination, with the delete permission. It is only marked
+    deleted; superusers can restore it in the Django admin.
+    """
+
+    queryset = Examination.objects.all()
+    permission_classes = [IsAuthenticated, CanDeleteExamination]
+
+    def perform_destroy(self, instance):
+        instance.soft_delete()
+
+
 class ListExaminationsView(generics.ListAPIView):
     """
     The logged-in referee's own examinations, without the internal note.
@@ -1187,7 +1208,7 @@ GRADE_FIELD_RULES = {
 class GradePermission(BasePermission):
     """
     Everyone logged in may read a grade. Changing it checks each field sent
-    against GRADE_FIELD_RULES; deleting it is for those who may grade.
+    against GRADE_FIELD_RULES; deleting it takes the delete permission.
     """
 
     message = _("You may not change this grade.")
@@ -1197,7 +1218,7 @@ class GradePermission(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         if request.method == "DELETE":
-            return grades.can_change_grade(user, obj)
+            return grades.can_delete_grade(user, obj)
         fields = GRADE_FIELD_RULES.keys() & request.data.keys()
         allowed = {f for f, rule in GRADE_FIELD_RULES.items() if rule(user, obj)}
         return bool(allowed) and fields <= allowed
@@ -1206,7 +1227,8 @@ class GradePermission(BasePermission):
 class GradeDetailView(generics.RetrieveUpdateDestroyAPIView):
     """
     Read a grade, change the parts the user may change, or delete it. A new
-    grade value records the user as the one who entered it.
+    grade value records the user as the one who entered it. Deleting only
+    marks the grade deleted; superusers can restore it in the Django admin.
     """
 
     serializer_class = GradeSerializer
@@ -1232,4 +1254,4 @@ class GradeDetailView(generics.RetrieveUpdateDestroyAPIView):
     def perform_destroy(self, instance):
         if instance.event is not None:
             ensure_not_archived(instance.event)
-        instance.delete()
+        instance.soft_delete()

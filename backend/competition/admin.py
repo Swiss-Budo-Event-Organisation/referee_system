@@ -17,6 +17,7 @@ from competition.permissions import can_assign_categories
 from competition.permissions import can_manage_competition
 from competition.permissions import managed_competitions
 from competition.permissions import observed_competitions
+from helper.admin import SoftDeleteAdmin
 
 
 class CompetitionAdminForm(forms.ModelForm):
@@ -194,9 +195,9 @@ admin.site.register(Accommodation)
 
 
 @admin.register(Grade)
-class GradeAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "event", "referee", "grade", "entered_by"]
-    list_filter = ["event"]
+class GradeAdmin(SoftDeleteAdmin):
+    list_display = ["__str__", "event", "referee", "grade", "entered_by", "deleted_at"]
+    list_filter = ["event", ("deleted_at", admin.EmptyFieldListFilter)]
     raw_id_fields = ["event", "referee", "entered_by"]
     # The personal note is for the graded referee only.
     exclude = ["personal_note"]

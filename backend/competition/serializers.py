@@ -781,6 +781,7 @@ class GradeSerializer(serializers.ModelSerializer):
     can_edit_grade = serializers.SerializerMethodField()
     can_edit_admin_note = serializers.SerializerMethodField()
     can_edit_personal_note = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Grade
@@ -803,6 +804,7 @@ class GradeSerializer(serializers.ModelSerializer):
             "can_edit_grade",
             "can_edit_admin_note",
             "can_edit_personal_note",
+            "can_delete",
         ]
         read_only_fields = ["event", "referee", "entered_by", "created", "modified"]
 
@@ -847,6 +849,9 @@ class GradeSerializer(serializers.ModelSerializer):
 
     def get_can_edit_personal_note(self, grade) -> bool:
         return grades.can_edit_personal_note(self._user(), grade)
+
+    def get_can_delete(self, grade) -> bool:
+        return grades.can_delete_grade(self._user(), grade)
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

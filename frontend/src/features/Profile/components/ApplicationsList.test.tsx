@@ -248,6 +248,7 @@ function grade(event: number) {
         can_edit_grade: false,
         can_edit_admin_note: false,
         can_edit_personal_note: true,
+        can_delete: false,
     };
 }
 

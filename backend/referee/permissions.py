@@ -2,7 +2,9 @@
 License-scoped permissions for examinations.
 
 Members of a license's examiner group may record examinations for that
-license. Superusers may record any examination.
+license. Superusers may record any examination. Only users with Django's
+delete permission (referee.delete_examination) may delete one; deleting
+only marks it deleted (see helper.models.SoftDeleteModel).
 """
 
 from django.db.models import QuerySet
@@ -38,3 +40,12 @@ def sees_all_examinations(user) -> bool:
     return user.groups.filter(
         examined_licenses__isnull=True, permissions__codename=codename
     ).exists()
+
+
+def can_delete_examination(user, exam=None) -> bool:
+    return bool(
+        user is not None
+        and user.is_authenticated
+        and user.is_active
+        and user.has_perm("referee.delete_examination")
+    )

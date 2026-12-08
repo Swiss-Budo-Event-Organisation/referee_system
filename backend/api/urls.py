@@ -38,6 +38,7 @@ from api.views import EventApplicationDetailView
 from api.views import EventApplicationsView
 from api.views import EventGradesView
 from api.views import EventStatusView
+from api.views import ExaminationDetailView
 from api.views import GradeDetailView
 from api.views import ListCompetitionCategoriesView
 from api.views import ListEventsView
@@ -215,6 +216,11 @@ urlpatterns = [
     path("grades/user/", OwnGradesView.as_view(), name="grades-user"),
     path("grades/<int:pk>/", GradeDetailView.as_view(), name="grade-detail"),
     path("examinations/", CreateExaminationView.as_view(), name="examination-create"),
+    path(
+        "examinations/<int:pk>/",
+        ExaminationDetailView.as_view(),
+        name="examination-detail",
+    ),
     path(
         "examinations/user/", ListExaminationsView.as_view(), name="examinations-user"
     ),

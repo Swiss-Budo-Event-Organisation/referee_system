@@ -39,6 +39,8 @@ export type GradeType = {
     can_edit_grade: boolean;
     can_edit_admin_note: boolean;
     can_edit_personal_note: boolean;
+    /** With the delete permission; deleting only marks the grade deleted. */
+    can_delete: boolean;
 };
 
 export type Attendance = "attended" | "no_show" | "cancelled";

@@ -12,7 +12,7 @@ def date_deleted_events(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("competition", "0004_event_status"),
+        ("competition", "0005_soft_delete"),
     ]
 
     operations = [

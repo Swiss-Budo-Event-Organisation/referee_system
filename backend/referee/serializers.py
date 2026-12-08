@@ -31,6 +31,10 @@ class ExamGradeMixin:
 
         data = super().to_representation(instance)
         grade = instance.grade
+        if grade is None or grade.deleted:
+            # A deleted grade is hidden, but the link stays for a restore.
+            grade = None
+            data["grade"] = None
         data["grade_value"] = (
             serializers.DecimalField(max_digits=4, decimal_places=2).to_representation(
                 grade.grade
