@@ -1,6 +1,9 @@
 from django import forms
 from django.contrib import admin
+from django.contrib import messages
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from competition.models import Accommodation
 from competition.models import Application
@@ -146,18 +149,45 @@ class InvitedRefereeAdmin(CompetitionScopedAdmin):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ["name", "start", "location", "status"]
+    list_display = ["name", "start", "location", "status", "deleted_at"]
     list_filter = ["status"]
     search_fields = ["name"]
-    actions = ["archive", "mark_deleted"]
+    readonly_fields = ["deleted_at"]
+    actions = ["archive", "mark_deleted", "restore"]
 
     @admin.action(description=_("Archive the selected events"))
     def archive(self, request, queryset):
-        queryset.update(status=Event.Status.ARCHIVED)
+        queryset.update(
+            status=Event.Status.ARCHIVED, deleted_at=None, modified=timezone.now()
+        )
 
     @admin.action(description=_("Mark the selected events as deleted"))
     def mark_deleted(self, request, queryset):
-        queryset.update(status=Event.Status.DELETED)
+        now = timezone.now()
+        queryset.exclude(status=Event.Status.DELETED).update(
+            status=Event.Status.DELETED, deleted_at=now, modified=now
+        )
+
+    def has_restore_permission(self, request) -> bool:
+        return request.user.is_superuser
+
+    @admin.action(
+        description=_("Restore the selected deleted events"), permissions=["restore"]
+    )
+    def restore(self, request, queryset):
+        count = queryset.filter(status=Event.Status.DELETED).update(
+            status=Event.Status.ACTIVE, deleted_at=None, modified=timezone.now()
+        )
+        self.message_user(
+            request,
+            ngettext(
+                "%(count)d event was restored.",
+                "%(count)d events were restored.",
+                count,
+            )
+            % {"count": count},
+            messages.SUCCESS,
+        )
 
 
 admin.site.register(CompetitionCategory)
