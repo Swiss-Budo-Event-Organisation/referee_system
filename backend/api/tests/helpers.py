@@ -41,3 +41,13 @@ def login_data(username="john", password="s3cret-Pa55word", **extra):
         **guard_fields(guard.Purpose.LOGIN),
         **extra,
     }
+
+
+def admin_login_data(username="john", password="s3cret-Pa55word", **extra):
+    """What the admin's login page (allauth's login form) sends."""
+    return {
+        "login": username,
+        "password": password,
+        **guard_fields(guard.Purpose.LOGIN),
+        **extra,
+    }

@@ -205,7 +205,11 @@ jobs:
           expect 200 https://localhost/events/2 '<div id="root">'
           expect 200 https://localhost/api/user/challenge/ '"algorithm"'
           expect 401 https://localhost/api/events/ '"detail"'
-          expect 200 https://localhost/admin/login/ 'csrfmiddlewaretoken'
+          # The admin's login sends visitors on to allauth's login, which
+          # asks for the second factor.
+          expect 302 https://localhost/admin/login/
+          expect 200 https://localhost/admin/sign-in/ 'form_token'
+          expect 200 https://localhost/static/mfa/js/webauthn.js 'webauthn'
           expect 200 https://localhost/static/admin/css/base.css 'body'
 
           running=$(docker compose ps --status running --services)
