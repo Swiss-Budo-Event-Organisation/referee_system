@@ -25,6 +25,7 @@ from api.views import CreateCompetitionView
 from api.views import CreateEventWithCompetitionsView
 from api.views import CreateExaminationView
 from api.views import CreateListApplicationView
+from api.views import DashboardView
 from api.views import DeleteOwnAccountView
 from api.views import DetailCompetitionView
 from api.views import DetailEventView
@@ -62,6 +63,7 @@ from push.views import PushKeyView
 from push.views import PushSubscriptionView
 
 urlpatterns = [
+    path("dashboard/", DashboardView.as_view(), name="dashboard"),
     path("user/register/", RegisterView.as_view(), name="user-register"),
     path("user/form-guard/", FormGuardView.as_view(), name="form-guard"),
     path("user/challenge/", ChallengeView.as_view(), name="challenge"),
