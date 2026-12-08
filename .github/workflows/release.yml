@@ -7,12 +7,18 @@ name: Release
 # The names come from docker-compose.production.yml, with SWISSREF_VERSION
 # set to the tag without the "v". The frontend image is built without
 # API_DOMAIN, for the one-domain setup.
+#
+# Each image also gets an SBOM (CycloneDX JSON, made by Syft through
+# anchore/sbom-action), named like swissref-backend-0.2.0-alpha.1.cdx.json.
+# The SBOMs are kept as workflow artifacts and attached to the GitHub release
+# of the tag. If the release doesn't exist yet, it is created with generated
+# notes, as a pre-release for tags such as v0.2.0-alpha.1.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write # create the release and attach the SBOMs
   packages: write
 
 jobs:
@@ -41,6 +47,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push
         # Same cache scopes as the production-images job of CI.
+        id: bake
         uses: docker/bake-action@v7
         with:
           source: .
@@ -56,3 +63,40 @@ jobs:
             django.cache-to=type=gha,scope=production-django,mode=max,ignore-error=true
             caddy.cache-from=type=gha,scope=production-caddy
             caddy.cache-to=type=gha,scope=production-caddy,mode=max,ignore-error=true
+      - name: SBOM of the backend image
+        # Scans the pushed image by its digest, so the SBOM describes exactly
+        # what was published.
+        uses: anchore/sbom-action@v0.24.4 # bundles Syft v1.57.2
+        with:
+          image: ghcr.io/swiss-budo-event-organisation/swissref-backend@${{ fromJSON(steps.bake.outputs.metadata).django['containerimage.digest'] }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: cyclonedx-json
+          output-file: swissref-backend-${{ env.SWISSREF_VERSION }}.cdx.json
+          artifact-name: swissref-backend-${{ env.SWISSREF_VERSION }}.cdx.json
+          # The action only uploads to releases on release events; the step
+          # below attaches the files.
+          upload-release-assets: false
+      - name: SBOM of the frontend image
+        uses: anchore/sbom-action@v0.24.4 # bundles Syft v1.57.2
+        with:
+          image: ghcr.io/swiss-budo-event-organisation/swissref-frontend@${{ fromJSON(steps.bake.outputs.metadata).caddy['containerimage.digest'] }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: cyclonedx-json
+          output-file: swissref-frontend-${{ env.SWISSREF_VERSION }}.cdx.json
+          artifact-name: swissref-frontend-${{ env.SWISSREF_VERSION }}.cdx.json
+          upload-release-assets: false
+      - name: Attach the SBOMs to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            create=(--verify-tag --generate-notes)
+            if [[ "$GITHUB_REF_NAME" == *-* ]]; then create+=(--prerelease); fi
+            gh release create "$GITHUB_REF_NAME" "${create[@]}"
+          fi
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            "swissref-backend-${SWISSREF_VERSION}.cdx.json" \
+            "swissref-frontend-${SWISSREF_VERSION}.cdx.json"
