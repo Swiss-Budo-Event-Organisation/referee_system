@@ -6,6 +6,7 @@ import LoadError from "../../../../components/LoadError";
 import LoadingIndicator from "../../../../components/LoadingIndicator";
 import SubmitButton from "../../../../components/SubmitButton";
 import { endOtherSessions, endSessions, errorMessage, UserSession } from "../../../../lib/allauth";
+import { formatDateTime } from "../../../../lib/helper";
 import { describeUserAgent } from "../../../../lib/userAgent";
 import { useReloadSessions, useSessionsQuery } from "../../hooks/useSessionsQuery";
 import { Confirm, date } from "./shared";
@@ -61,6 +62,11 @@ function Session({ session, confirm }: { session: UserSession; confirm: Confirm 
                     </Badge>
                 )}
                 <div className="small text-body-secondary">
+                    {session.is_current
+                        ? t("security.sessions.inUse")
+                        : t("security.sessions.lastUsed", {
+                              used: formatDateTime(new Date(session.last_seen_at * 1000)),
+                          })}{" "}
                     {ip
                         ? t("security.sessions.statusWithIp", { created: date(session.created_at), ip })
                         : t("security.sessions.status", { created: date(session.created_at) })}

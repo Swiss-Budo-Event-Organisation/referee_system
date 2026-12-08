@@ -10,6 +10,7 @@ from django.urls import path
 
 from accounts.login_guard import login
 from accounts.other_sessions import end_other_sessions_view
+from accounts.other_sessions import sessions_view
 from accounts.password_change import change_password
 
 # The admin's own login checks the password only. It sends visitors to
@@ -34,12 +35,13 @@ urlpatterns = [
     # Login, second factors and tokens (django-allauth, headless). The
     # password change comes first: it also hands out new tokens. So do
     # logging out the other sessions and the login, which is guarded against
-    # bots.
+    # bots. The list of sessions also says when each was last used.
     path(
         "_allauth/app/v1/account/password/change",
         change_password,
         name="change-password",
     ),
+    path("_allauth/app/v1/auth/sessions", sessions_view, name="sessions"),
     path(
         "_allauth/app/v1/auth/sessions/others",
         end_other_sessions_view,

@@ -220,6 +220,8 @@ export type UserSession = {
     ip: string;
     user_agent: string;
     created_at: number;
+    /** When it last got a new refresh token, i.e. was last used, within a few minutes. */
+    last_seen_at: number;
     is_current: boolean;
 };
 

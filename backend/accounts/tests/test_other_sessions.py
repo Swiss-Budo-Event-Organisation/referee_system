@@ -1,5 +1,7 @@
 """Logging out the other sessions of a user (see accounts.other_sessions)."""
 
+import time
+from datetime import timedelta
 from importlib import import_module
 
 from allauth.usersessions.models import UserSession
@@ -8,6 +10,7 @@ from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -144,7 +147,24 @@ class TestSessionList(TestCase):
         current = [s["id"] for s in sessions if s["is_current"]]
         from_other = [s["id"] for s in self.sessions(other) if s["is_current"]]
         self.assertNotEqual(current, from_other)
-        self.assertTrue({"id", "ip", "user_agent", "created_at"} <= set(sessions[0]))
+        self.assertTrue(
+            {"id", "ip", "user_agent", "created_at", "last_seen_at"} <= set(sessions[0])
+        )
+
+    def test_a_refresh_notes_the_last_use(self):
+        this = Device()
+        record = UserSession.objects.get()
+        long_ago = timezone.now() - timedelta(days=3)
+        UserSession.objects.update(last_seen_at=long_ago)
+        # Requests with the access token don't write.
+        self.assertTrue(this.can_use_the_api())
+        record.refresh_from_db()
+        self.assertEqual(record.last_seen_at, long_ago)
+        self.assertEqual(self.sessions(this)[0]["last_seen_at"], long_ago.timestamp())
+
+        self.assertEqual(this.refresh().status_code, status.HTTP_200_OK)
+        record.refresh_from_db()
+        self.assertAlmostEqual(record.last_seen_at.timestamp(), time.time(), delta=5)
 
     def test_ends_one_session(self):
         this, other, third = Device(), Device(), Device()

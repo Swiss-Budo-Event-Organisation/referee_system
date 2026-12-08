@@ -54,6 +54,7 @@ const sessions = [
         ip: "192.0.2.1",
         user_agent: "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
         created_at: 1735689600,
+        last_seen_at: 1735776000,
         is_current: false,
     },
     {
@@ -61,9 +62,10 @@ const sessions = [
         ip: "192.0.2.2",
         user_agent: "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
         created_at: 1735689000,
+        last_seen_at: 1735776000,
         is_current: true,
     },
-    { id: 3, ip: "0.0.0.0", user_agent: "", created_at: 1735600000, is_current: false },
+    { id: 3, ip: "0.0.0.0", user_agent: "", created_at: 1735600000, last_seen_at: 1735600000, is_current: false },
 ];
 const reauthRequired = {
     status: 401,
@@ -249,6 +251,8 @@ describe("SecuritySettings", () => {
         ]);
         expect(within(items[0]).getByText("This device")).toBeInTheDocument();
         expect(within(items[0]).queryByRole("button")).not.toBeInTheDocument();
+        expect(within(items[0]).getByText(/In use now\./)).toBeInTheDocument();
+        expect(within(items[1]).getByText(/Last used .*2025/)).toBeInTheDocument();
         expect(within(items[1]).getByText(/from 192\.0\.2\.1/)).toBeInTheDocument();
         expect(within(items[2]).queryByText(/0\.0\.0\.0/)).not.toBeInTheDocument();
     });
