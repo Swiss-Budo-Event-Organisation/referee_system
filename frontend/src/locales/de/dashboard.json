@@ -1,0 +1,36 @@
+{
+  "loadFailed": "Die Übersicht konnte nicht geladen werden.",
+  "actions": {
+    "title": "Zu erledigen",
+    "none": "Im Moment gibt es nichts zu tun.",
+    "waiting": "offen",
+    "attendance": "Anwesenheit erfassen",
+    "invitation": "Aufgebot senden",
+    "pendingAccounts_one": "{{count}} Konto wartet auf Bestätigung",
+    "pendingAccounts_other": "{{count}} Konten warten auf Bestätigung"
+  },
+  "invitations": {
+    "title": "Deine nächsten Aufgebote",
+    "none": "Keine bevorstehenden Aufgebote.",
+    "all": "Alle meine Anmeldungen"
+  },
+  "participation": {
+    "title": "Dein letzter Einsatz",
+    "none": "Du hast noch an keinem Wettkampf teilgenommen.",
+    "grades": "Noten und Prüfungen"
+  },
+  "birthdays": {
+    "title": "Nächste Geburtstage",
+    "none_one": "Keine Geburtstage am nächsten {{count}} Tag.",
+    "none_other": "Keine Geburtstage in den nächsten {{count}} Tagen."
+  },
+  "missing": {
+    "title": "Kampfrichter gesucht",
+    "none": "Für alle kommenden Wettkämpfe gibt es genug Anmeldungen.",
+    "all": "Alle kommenden Anlässe",
+    "count_one": "{{count}} von {{referees}} Kampfrichtern",
+    "count_other": "{{count}} von {{referees}} Kampfrichtern",
+    "applied": "Du bist angemeldet",
+    "closed": "Anmeldung geschlossen"
+  }
+}

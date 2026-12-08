@@ -118,6 +118,13 @@ export const responses: Record<string, unknown> = {
         referee: { address: 5 },
         permissions: ["competition.add_event"],
     },
+    "/api/dashboard/": {
+        invitations: [],
+        last_participation: null,
+        actions: { open_attendance: [], invitations_to_send: [], pending_accounts: null },
+        birthdays: [],
+        missing_referees: [],
+    },
     "/api/examinations/user/": [{ id: 1, candidate: 7, license: 1, passed: true, date: "2024-05-01" }],
     "/api/applications/": { count: 0, next: null, previous: null, results: [] },
     "/api/locations/": [location],

@@ -34,6 +34,7 @@ from accounts.serializers import SetActiveSerializer
 from accounts.serializers import UserSerializer
 from accounts.users import display_name
 from competition import attendance
+from competition import dashboard
 from competition import grades
 from competition.application_search import search_applications
 from competition.applications import check_application
@@ -777,6 +778,30 @@ class OwnApplicationInvitationView(APIView):
         if invitation is None:
             raise NotFound(detail=_("You were not invited for this competition."))
         return Response(received_invitation(invitation, application))
+
+
+class DashboardView(APIView):
+    """
+    The overview shown after login, for the user who asks: see
+    competition.dashboard.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        user = request.user
+        birthdays = listed_users(user).exclude(account__hidden=True)
+        return Response(
+            {
+                "invitations": dashboard.upcoming_invitations(user),
+                "last_participation": dashboard.last_participation(user),
+                "actions": dashboard.due_actions(user),
+                "birthdays": dashboard.upcoming_birthdays(
+                    birthdays, timezone.localdate()
+                ),
+                "missing_referees": dashboard.missing_referees(user),
+            }
+        )
 
 
 class ManageApplicationView(generics.RetrieveUpdateAPIView):

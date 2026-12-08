@@ -1,0 +1,36 @@
+{
+  "loadFailed": "The overview could not be loaded.",
+  "actions": {
+    "title": "To do",
+    "none": "Nothing to do right now.",
+    "waiting": "waiting",
+    "attendance": "Record attendance",
+    "invitation": "Send the invitation",
+    "pendingAccounts_one": "{{count}} account awaiting approval",
+    "pendingAccounts_other": "{{count}} accounts awaiting approval"
+  },
+  "invitations": {
+    "title": "Your upcoming invitations",
+    "none": "No upcoming invitations.",
+    "all": "All my applications"
+  },
+  "participation": {
+    "title": "Your last participation",
+    "none": "You have not taken part in a competition yet.",
+    "grades": "Grades and exams"
+  },
+  "birthdays": {
+    "title": "Upcoming birthdays",
+    "none_one": "No birthdays in the next {{count}} day.",
+    "none_other": "No birthdays in the next {{count}} days."
+  },
+  "missing": {
+    "title": "Still looking for referees",
+    "none": "Every upcoming competition has enough applications.",
+    "all": "All upcoming events",
+    "count_one": "{{count}} of {{referees}} referees",
+    "count_other": "{{count}} of {{referees}} referees",
+    "applied": "You applied",
+    "closed": "Registration closed"
+  }
+}

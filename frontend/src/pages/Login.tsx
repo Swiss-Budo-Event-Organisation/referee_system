@@ -13,7 +13,7 @@ function Login() {
     useEffect(() => {
         if (loggedIn && !user.isAuthenticated) setUser({ id: userID, isAuthenticated: true });
     }, [loggedIn, user.isAuthenticated, userID, setUser]);
-    if (loggedIn) return <Navigate to={next ? next : "/events"} />;
+    if (loggedIn) return <Navigate to={next ? next : "/"} />;
     return <LoginForm next={next} />;
 }
 

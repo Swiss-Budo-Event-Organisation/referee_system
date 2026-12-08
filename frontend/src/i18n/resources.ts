@@ -1,6 +1,7 @@
 // The translations, one file per language and area (namespace) in src/locales.
 
 import en_common from "../locales/en/common.json";
+import en_dashboard from "../locales/en/dashboard.json";
 import en_accounts from "../locales/en/accounts.json";
 import en_auth from "../locales/en/auth.json";
 import en_events from "../locales/en/events.json";
@@ -9,6 +10,7 @@ import en_invitations from "../locales/en/invitations.json";
 import en_user from "../locales/en/user.json";
 import en_users from "../locales/en/users.json";
 import de_common from "../locales/de/common.json";
+import de_dashboard from "../locales/de/dashboard.json";
 import de_accounts from "../locales/de/accounts.json";
 import de_auth from "../locales/de/auth.json";
 import de_events from "../locales/de/events.json";
@@ -17,6 +19,7 @@ import de_invitations from "../locales/de/invitations.json";
 import de_user from "../locales/de/user.json";
 import de_users from "../locales/de/users.json";
 import fr_common from "../locales/fr/common.json";
+import fr_dashboard from "../locales/fr/dashboard.json";
 import fr_accounts from "../locales/fr/accounts.json";
 import fr_auth from "../locales/fr/auth.json";
 import fr_events from "../locales/fr/events.json";
@@ -28,6 +31,7 @@ import fr_users from "../locales/fr/users.json";
 export const resources = {
     en: {
         common: en_common,
+        dashboard: en_dashboard,
         accounts: en_accounts,
         auth: en_auth,
         events: en_events,
@@ -38,6 +42,7 @@ export const resources = {
     },
     de: {
         common: de_common,
+        dashboard: de_dashboard,
         accounts: de_accounts,
         auth: de_auth,
         events: de_events,
@@ -48,6 +53,7 @@ export const resources = {
     },
     fr: {
         common: fr_common,
+        dashboard: fr_dashboard,
         accounts: fr_accounts,
         auth: fr_auth,
         events: fr_events,

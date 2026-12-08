@@ -49,7 +49,7 @@ function LoginForm({ next }: { next: string | null }) {
     function handle(res: AllauthResponse, fallback: string) {
         if (isLoggedIn(res)) {
             setUser({ id: getUser(res.meta?.access_token), isAuthenticated: true });
-            navigate(next ? next : "/events");
+            navigate(next ? next : "/");
             return;
         }
         const flow = pendingFlow(res);

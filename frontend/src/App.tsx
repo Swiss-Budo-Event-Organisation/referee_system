@@ -1,13 +1,6 @@
 import { ComponentType, lazy, useContext, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-    Route,
-    Navigate,
-    createBrowserRouter,
-    createRoutesFromElements,
-    RouterProvider,
-    useNavigate,
-} from "react-router-dom";
+import { Route, createBrowserRouter, createRoutesFromElements, RouterProvider, useNavigate } from "react-router-dom";
 import LoadingIndicator from "./components/LoadingIndicator";
 import { UserContext } from "./layouts/UserContext";
 import { logout } from "./lib/allauth";
@@ -19,6 +12,7 @@ const CompetitionAttendance = lazy(() => import("./pages/CompetitionAttendance")
 const CompetitionGrades = lazy(() => import("./pages/CompetitionGrades"));
 const CompetitionInvitation = lazy(() => import("./pages/CompetitionInvitation"));
 const ConfirmEmail = lazy(() => import("./pages/ConfirmEmail"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 const EventOverview = lazy(() => import("./pages/EventOverview"));
 const EventCreate = lazy(() => import("./pages/EventCreate"));
 const EventDetail = lazy(() => import("./pages/EventDetail"));
@@ -99,7 +93,14 @@ function protectedRoute(path: string, Page: ComponentType) {
 /** The pages; MainLayout shows a loading indicator while one is loaded. */
 const routes = createRoutesFromElements(
     <Route path="/" element={<MainLayout />}>
-        <Route index element={<Navigate to="/events/" />} />
+        <Route
+            index
+            element={
+                <ProtectedRoute>
+                    <Dashboard />
+                </ProtectedRoute>
+            }
+        />
         {protectedRoute("events/", EventOverview)}
         {protectedRoute("events/new", EventCreate)}
         {protectedRoute("events/past", PastEvents)}

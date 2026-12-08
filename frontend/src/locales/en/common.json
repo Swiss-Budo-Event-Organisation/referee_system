@@ -64,6 +64,7 @@
     "history": "Grades and exams"
   },
   "titles": {
+    "dashboard": "Overview",
     "newEvent": "New event",
     "pastEvents": "Past events",
     "eventSearch": "Search events",

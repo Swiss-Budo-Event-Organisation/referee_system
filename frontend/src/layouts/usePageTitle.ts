@@ -5,6 +5,7 @@ import i18n from "../i18n";
 
 /** The keys of the pages' titles (in "common", under "titles") by path, the most specific first. */
 const TITLES: [RegExp, string][] = [
+    [/^\/$/, "dashboard"],
     [/^\/events\/new$/, "newEvent"],
     [/^\/events\/past$/, "pastEvents"],
     [/^\/events\/search$/, "eventSearch"],
