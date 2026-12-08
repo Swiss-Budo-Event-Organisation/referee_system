@@ -7,8 +7,10 @@ import {
     changePassword,
     deleteWebAuthn,
     endOtherSessions,
+    endSessions,
     getAuthenticators,
     getRecoveryCodes,
+    getSessions,
     getTOTP,
     reauthenticate,
     renameWebAuthn,
@@ -46,6 +48,23 @@ const recovery = {
     total_code_count: 10,
     unused_code_count: 9,
 };
+const sessions = [
+    {
+        id: 1,
+        ip: "192.0.2.1",
+        user_agent: "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+        created_at: 1735689600,
+        is_current: false,
+    },
+    {
+        id: 2,
+        ip: "192.0.2.2",
+        user_agent: "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+        created_at: 1735689000,
+        is_current: true,
+    },
+    { id: 3, ip: "0.0.0.0", user_agent: "", created_at: 1735600000, is_current: false },
+];
 const reauthRequired = {
     status: 401,
     data: { flows: [{ id: "reauthenticate" }, { id: "mfa_reauthenticate", types: ["webauthn"] }] },
@@ -59,6 +78,7 @@ function renderSettings(page: ReactNode) {
 
 beforeEach(() => {
     (getAuthenticators as Mock).mockResolvedValue({ status: 200, data: [key, recovery] });
+    (getSessions as Mock).mockResolvedValue({ status: 200, data: sessions });
 });
 
 describe("SecuritySettings", () => {
@@ -216,6 +236,46 @@ describe("SecuritySettings", () => {
         const dialog = await screen.findByRole("dialog", { name: "Remove “Laptop”?" });
         await user.click(within(dialog).getByRole("button", { name: "Remove" }));
         await waitFor(() => expect(deleteWebAuthn).toHaveBeenCalledWith([3]));
+    });
+
+    it("lists the logged-in devices, this one first", async () => {
+        renderSettings(<SecuritySettings />);
+        const list = await screen.findByRole("list", { name: "Logged-in devices" });
+        const items = within(list).getAllByRole("listitem");
+        expect(items.map((item) => item.querySelector("strong")?.textContent)).toEqual([
+            "Chrome on Windows",
+            "Firefox on Linux",
+            "Unknown device",
+        ]);
+        expect(within(items[0]).getByText("This device")).toBeInTheDocument();
+        expect(within(items[0]).queryByRole("button")).not.toBeInTheDocument();
+        expect(within(items[1]).getByText(/from 192\.0\.2\.1/)).toBeInTheDocument();
+        expect(within(items[2]).queryByText(/0\.0\.0\.0/)).not.toBeInTheDocument();
+    });
+
+    it("logs out one device after asking", async () => {
+        (endSessions as Mock).mockResolvedValue({ status: 200, data: sessions.slice(1) });
+        const user = userEvent.setup();
+        renderSettings(
+            <>
+                <SecuritySettings />
+                <ToastContainer />
+            </>,
+        );
+
+        await user.click(await screen.findByRole("button", { name: "Log out Firefox on Linux" }));
+        const dialog = await screen.findByRole("dialog", { name: "Log out “Firefox on Linux”?" });
+        await user.click(within(dialog).getByRole("button", { name: "Log out" }));
+        expect(endSessions).toHaveBeenCalledWith([1]);
+        expect(await screen.findByText("“Firefox on Linux” was logged out.")).toBeInTheDocument();
+        expect(getSessions).toHaveBeenCalledTimes(2);
+    });
+
+    it("offers no logging out of others when there are none", async () => {
+        (getSessions as Mock).mockResolvedValue({ status: 200, data: [sessions[1]] });
+        renderSettings(<SecuritySettings />);
+        await screen.findByText("This device");
+        expect(screen.getByRole("button", { name: "Log out other devices" })).toBeDisabled();
     });
 
     it("logs out the other devices after asking", async () => {

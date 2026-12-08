@@ -119,6 +119,68 @@ class TestEndOtherSessions(TestCase):
         self.assertTrue(other.can_use_the_api())
 
 
+class TestSessionList(TestCase):
+    """allauth's list of the user's sessions, each of which can be ended."""
+
+    SESSIONS = f"{APP}/auth/sessions"
+
+    def setUp(self):
+        cache.clear()
+        make_user("john")
+        make_user("jane")
+
+    def sessions(self, device):
+        device.client.credentials(HTTP_AUTHORIZATION=f"Bearer {device.access}")
+        response = device.client.get(self.SESSIONS)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.json())
+        return response.json()["data"]
+
+    def test_lists_the_sessions_of_the_user_and_marks_this_one(self):
+        this, other = Device(), Device()
+        Device("jane")
+        sessions = self.sessions(this)
+        self.assertEqual(len(sessions), 2)
+        self.assertEqual([s["is_current"] for s in sessions].count(True), 1)
+        current = [s["id"] for s in sessions if s["is_current"]]
+        from_other = [s["id"] for s in self.sessions(other) if s["is_current"]]
+        self.assertNotEqual(current, from_other)
+        self.assertTrue({"id", "ip", "user_agent", "created_at"} <= set(sessions[0]))
+
+    def test_ends_one_session(self):
+        this, other, third = Device(), Device(), Device()
+        target = UserSession.objects.get(session_key=self._key(other))
+        this.client.credentials(HTTP_AUTHORIZATION=f"Bearer {this.access}")
+        response = this.client.delete(
+            self.SESSIONS, {"sessions": [target.pk]}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.json())
+        self.assertEqual(len(response.json()["data"]), 2)
+
+        self.assertFalse(other.can_use_the_api())
+        self.assertNotEqual(other.refresh().status_code, status.HTTP_200_OK)
+        self.assertTrue(this.can_use_the_api())
+        self.assertTrue(third.can_use_the_api())
+
+    def test_cannot_end_the_session_of_someone_else(self):
+        this, jane = Device(), Device("jane")
+        target = UserSession.objects.get(user__username="jane")
+        this.client.credentials(HTTP_AUTHORIZATION=f"Bearer {this.access}")
+        response = this.client.delete(
+            self.SESSIONS, {"sessions": [target.pk]}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(jane.can_use_the_api())
+
+    @staticmethod
+    def _key(device):
+        """The session key of a device, from its access token."""
+        import jwt
+        from allauth.headless.tokens.strategies.jwt.internal import session_key_from_sid
+
+        payload = jwt.decode(device.access, options={"verify_signature": False})
+        return session_key_from_sid(payload["sid"])
+
+
 class TestExistingSessionsAreRecorded(TestCase):
     """Migration 0004 records the logins from before allauth.usersessions."""
 
@@ -144,7 +206,7 @@ class TestExistingSessionsAreRecorded(TestCase):
         self.migration.record_existing_sessions(apps, None)
 
         self.assertEqual(UserSession.objects.count(), 2)
-        self.assertEqual(UserSession.objects.filter(ip="0.0.0.0").count(), 2)  # noqa: S104
+        self.assertEqual(UserSession.objects.filter(ip="0.0.0.0").count(), 2)
         # Running it again adds nothing.
         self.migration.record_existing_sessions(apps, None)
         self.assertEqual(UserSession.objects.count(), 2)

@@ -213,6 +213,25 @@ export async function changePassword(currentPassword: string, newPassword: strin
 
 // Sessions ------------------------------------------------------------------------
 
+/** A browser or device where the user is logged in (allauth.usersessions). */
+export type UserSession = {
+    id: number;
+    /** The address and browser of the login; 0.0.0.0 and empty for logins from before the list. */
+    ip: string;
+    user_agent: string;
+    created_at: number;
+    is_current: boolean;
+};
+
+export async function getSessions() {
+    return call<UserSession[]>("get", "/auth/sessions");
+}
+
+/** Logs out the given sessions; answers with the ones left. */
+export async function endSessions(ids: number[]) {
+    return call<UserSession[]>("delete", "/auth/sessions", { sessions: ids });
+}
+
 /**
  * Logs out every other device and browser. This one stays logged in, with
  * new tokens in the response, which call() keeps.

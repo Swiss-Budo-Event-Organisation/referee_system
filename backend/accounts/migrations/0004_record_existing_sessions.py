@@ -41,7 +41,7 @@ def record_existing_sessions(apps, schema_editor):
                 UserSession(
                     user_id=user_id,
                     session_key=session.session_key,
-                    ip="0.0.0.0",  # noqa: S104 - an unknown address, not a bind
+                    ip="0.0.0.0",
                     user_agent="",
                 )
             )
