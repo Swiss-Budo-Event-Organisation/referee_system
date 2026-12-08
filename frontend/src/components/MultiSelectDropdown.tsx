@@ -1,6 +1,7 @@
 import { CSSProperties, KeyboardEvent, useEffect, useState } from "react";
 import { Dropdown, Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
+import { matchesSearch } from "../lib/helper";
 
 export type MultiSelectOption = {
     value: number;
@@ -53,8 +54,7 @@ function MultiSelectDropdown({
     placeholder ??= t("select.choose");
     searchPlaceholder ??= t("select.search");
 
-    const term = query.trim().toLowerCase();
-    const filtered = term ? options.filter((o) => o.label.toLowerCase().includes(term)) : options;
+    const filtered = options.filter((o) => matchesSearch(o.label, query));
     const chosen = options.filter((o) => selected.includes(o.value));
     const summary = chosen.map((o) => o.label).join(", ");
     const requiredId = `${id}-required`;

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../../lib/api";
 import { expectNoAxeViolations } from "../../../../test/axe";
-import { renderWithProviders } from "../../../../test/utils";
+import { chooseOption, renderWithProviders } from "../../../../test/utils";
 import i18n from "../../../../i18n";
 import { useRefetchOnLanguageChange } from "../../../../hooks/useRefetchOnLanguageChange";
 import InvitationView from "./InvitationView";
@@ -199,7 +199,7 @@ describe("InvitationView", () => {
     it("keeps the role selectable and the remove buttons named", async () => {
         const user = userEvent.setup();
         renderView();
-        await user.selectOptions(await screen.findByLabelText("Add a referee who did not apply"), "John Doe");
+        await chooseOption(user, "Add a referee who did not apply", "John Doe");
         await user.click(screen.getByRole("button", { name: "Add" }));
         expect(screen.getByRole("combobox", { name: "Role of John Doe" })).toHaveClass("table-select-wide");
         expect(screen.getByRole("button", { name: "Remove John Doe" })).toHaveClass("px-2", "py-1");

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
 import { expectNoAxeViolations } from "../../../test/axe";
-import { renderWithProviders } from "../../../test/utils";
+import { chooseOption, renderWithProviders } from "../../../test/utils";
 import { sample } from "../test/fixtures";
 import { AttendanceOverviewType } from "../utils/Grades";
 import AttendanceStep from "./AttendanceStep";
@@ -65,7 +65,7 @@ describe("attendance step", () => {
         expect(screen.getByRole("combobox", { name: "Attendance of Eva Exam" })).toHaveValue("attended");
         await user.selectOptions(screen.getByRole("combobox", { name: "Attendance of Hanna Head" }), "Cancelled");
 
-        await user.selectOptions(await screen.findByLabelText("Add a referee who was not invited"), "Dora Dan");
+        await chooseOption(user, "Add a referee who was not invited", "Dora Dan");
         await user.click(screen.getByRole("button", { name: "Add as attended" }));
         expect(screen.getByRole("row", { name: /Dora Dan/ })).toBeInTheDocument();
 

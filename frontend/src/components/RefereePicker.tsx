@@ -1,15 +1,16 @@
 import { ReactNode, useState } from "react";
-import { Button, Form, InputGroup } from "react-bootstrap";
+import { Button, Form } from "react-bootstrap";
 import { RefereeOptionType } from "../lib/types";
+import SearchSelect from "./SearchSelect";
 
 type Props = {
-    /** The id of the select; its help gets "<id>-help". */
+    /** The id of the field; its help gets "<id>-help". */
     id: string;
     label: string;
     /** The referees to choose from. */
     options: RefereeOptionType[];
     onAdd: (referee: RefereeOptionType) => void;
-    /** The first option, while none is chosen. */
+    /** Shown while none is chosen. */
     placeholder: string;
     /** The text of the button. */
     addLabel: ReactNode;
@@ -18,39 +19,36 @@ type Props = {
     className?: string;
 };
 
-/** Choose a referee from a list and add them, e.g. one who did not apply. */
+/** Search a referee in a list and add them, e.g. one who did not apply. */
 function RefereePicker({ id, label, options, onAdd, placeholder, addLabel, help, disabled, className }: Props) {
-    const [selected, setSelected] = useState("");
+    const [selected, setSelected] = useState<number | null>(null);
     const helpId = help ? `${id}-help` : undefined;
+    // A referee added elsewhere in the meantime can't be added again.
+    const referee = options.find((r) => r.id === selected);
 
     function add() {
-        const referee = options.find((r) => String(r.id) === selected);
         if (!referee) return;
         onAdd(referee);
-        setSelected("");
+        setSelected(null);
     }
 
     return (
-        <Form.Group controlId={id} className={className}>
-            <Form.Label>{label}</Form.Label>
-            <InputGroup>
-                <Form.Select
-                    value={selected}
+        <Form.Group className={className}>
+            <Form.Label htmlFor={id}>{label}</Form.Label>
+            <div className="d-flex gap-2">
+                <SearchSelect
+                    id={id}
+                    options={options.map((r) => ({ value: r.id, label: r.name }))}
+                    value={referee ? referee.id : null}
+                    onChange={setSelected}
+                    placeholder={placeholder}
                     disabled={disabled}
-                    onChange={(e) => setSelected(e.target.value)}
                     aria-describedby={helpId}
-                >
-                    <option value="">{placeholder}</option>
-                    {options.map((r) => (
-                        <option key={r.id} value={r.id}>
-                            {r.name}
-                        </option>
-                    ))}
-                </Form.Select>
-                <Button variant="outline-primary" onClick={add} disabled={disabled || !selected}>
+                />
+                <Button variant="outline-primary" className="text-nowrap" onClick={add} disabled={disabled || !referee}>
                     {addLabel}
                 </Button>
-            </InputGroup>
+            </div>
             {help && <Form.Text id={helpId}>{help}</Form.Text>}
         </Form.Group>
     );
