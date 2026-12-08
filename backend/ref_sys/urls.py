@@ -1,5 +1,8 @@
 """The URLs of the project: the admin, the API and the login (allauth)."""
 
+from allauth.account import views as account_views
+from allauth.account.decorators import secure_admin_login
+from allauth.mfa.base import views as mfa_views
 from django.apps import apps
 from django.contrib import admin
 from django.urls import include
@@ -8,7 +11,23 @@ from django.urls import path
 from accounts.login_guard import login
 from accounts.password_change import change_password
 
+# The admin's own login checks the password only. It sends visitors to
+# allauth's login instead (LOGIN_URL), which asks for the second factor and
+# applies the rate limits and the bot protection of the app's login.
+# https://docs.allauth.org/en/latest/common/admin.html
+admin.site.login = secure_admin_login(admin.site.login)
+
+# allauth's server-rendered login, only as far as the admin needs it. It is
+# under /admin/, so it is reachable from the same addresses as the admin.
+admin_login_urls = [
+    path("", account_views.login, name="account_login"),
+    path("2fa/", mfa_views.authenticate, name="mfa_authenticate"),
+    path("cancel/", account_views.logout, name="account_logout"),
+    path("inactive/", account_views.account_inactive, name="account_inactive"),
+]
+
 urlpatterns = [
+    path("admin/sign-in/", include(admin_login_urls)),
     path("admin/", admin.site.urls),
     path("api/", include("api.urls")),
     # Login, second factors and tokens (django-allauth, headless). The

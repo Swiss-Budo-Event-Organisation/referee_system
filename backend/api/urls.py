@@ -1,4 +1,3 @@
-from django.urls import include
 from django.urls import path
 
 from accounts.views import ApproveAccountView
@@ -97,7 +96,6 @@ urlpatterns = [
         SendPasswordLinkView.as_view(),
         name="user-password-link",
     ),
-    path("auth/", include("rest_framework.urls", namespace="rest_framework")),
     path("events/", ListEventsView.as_view(), name="event-list"),
     path(
         "events/create/",

@@ -30,6 +30,12 @@ msgstr "Bitte bestätige deine E-Mail-Adresse"
 msgid "Accounts awaiting approval"
 msgstr "Konten, die auf Freigabe warten"
 
+msgid "Too many failed attempts. Try again in 15 minutes."
+msgstr "Zu viele fehlgeschlagene Versuche. Versuche es in 15 Minuten wieder."
+
+msgid "Leave this field empty"
+msgstr "Lass dieses Feld leer"
+
 msgid "The username and/or password you specified are not correct."
 msgstr "Benutzername und/oder Passwort sind nicht korrekt."
 

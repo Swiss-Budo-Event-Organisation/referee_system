@@ -1,0 +1,43 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n %}
+{% load allauth %}
+{% comment %}
+    allauth's login page, which only the admin uses (see ref_sys.urls). New
+    accounts register in the app, so there is no link to a signup page.
+    The honeypot (accounts.guard) is out of sight for people.
+{% endcomment %}
+{% block head_title %}
+    {% trans "Sign In" %}
+{% endblock head_title %}
+{% block content %}
+    {% element h1 %}
+        {% trans "Sign In" %}
+    {% endelement %}
+    {% url 'account_login' as login_url %}
+    {% element form form=form method="post" action=login_url tags="entrance,login" %}
+        {% slot body %}
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form.visible_fields %}
+                {% if field.name != "website" %}
+                    <p>
+                        {{ field.errors }}
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </p>
+                {% endif %}
+            {% endfor %}
+            <div aria-hidden="true" style="position: absolute; left: -10000px;">
+                {{ form.website.label_tag }}
+                {{ form.website }}
+            </div>
+            {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+            {{ redirect_field }}
+        {% endslot %}
+        {% slot actions %}
+            {% element button type="submit" tags="prominent,login" %}
+                {% trans "Sign In" %}
+            {% endelement %}
+        {% endslot %}
+    {% endelement %}
+{% endblock content %}

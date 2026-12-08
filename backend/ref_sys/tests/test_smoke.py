@@ -13,6 +13,7 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from api.tests.helpers import admin_login_data
 from competition.models import Accommodation
 from competition.models import Application
 from competition.models import Grade
@@ -104,10 +105,12 @@ class TestAdmin(TestCase):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
 
     def test_admin_login_with_password(self):
+        # Without a second factor, the password is enough (see
+        # accounts.tests.test_login_paths for the rest).
         self.client.logout()
         response = self.client.post(
-            reverse("admin:login"),
-            {"username": "root", "password": "s3cret-Pa55word", "next": "/admin/"},
+            reverse("account_login"),
+            admin_login_data("root", next="/admin/"),
         )
         self.assertRedirects(response, "/admin/")
 

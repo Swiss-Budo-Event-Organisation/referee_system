@@ -179,9 +179,10 @@ class TestLogin(AllauthClient):
         response = self.client.post("/api/token/", {}, format="json")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_browsable_api_login_page(self):
-        response = self.client.get(reverse("rest_framework:login"))
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+    def test_browsable_api_login_is_gone(self):
+        # It checked the password only, and its session opened the admin.
+        response = self.client.get("/api/auth/login/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
 
 # A code is created a moment before the server checks it, and a new 30-second
