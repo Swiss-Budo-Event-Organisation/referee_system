@@ -26,6 +26,7 @@ export const queryKeys = {
     pendingAccounts: () => ["accounts", "pending"] as const,
     groups: () => ["accounts", "groups"] as const,
     authenticators: () => ["authenticators"] as const,
+    sessions: () => ["sessions"] as const,
     pushKey: () => ["push", "key"] as const,
     notifications: (channel: "push" | "email") => ["notifications", channel] as const,
 

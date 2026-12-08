@@ -9,8 +9,9 @@ import AuthenticatorApp from "./AuthenticatorApp";
 import Password from "./Password";
 import RecoveryCodes from "./RecoveryCodes";
 import SecurityKeys from "./SecurityKeys";
+import Sessions from "./Sessions";
 
-/** The password and second factors of the logged-in user. */
+/** The password, the second factors and the sessions of the logged-in user. */
 function SecuritySettings() {
     const { t } = useTranslation(["auth", "common"]);
     const query = useAuthenticatorsQuery();
@@ -36,6 +37,7 @@ function SecuritySettings() {
             <SecurityKeys keys={keys} withReauth={withReauth} confirm={confirm} />
             <AuthenticatorApp active={totp} withReauth={withReauth} confirm={confirm} />
             <RecoveryCodes summary={recovery} withReauth={withReauth} confirm={confirm} />
+            <Sessions confirm={confirm} />
             {confirmDialog}
             {dialog}
         </>

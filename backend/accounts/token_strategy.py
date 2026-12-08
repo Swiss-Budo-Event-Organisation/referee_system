@@ -10,10 +10,19 @@ token's lifetime instead. It is counted from each save of the session, and
 every refresh saves it, as the refresh token is rotated.
 
 The admin's sessions keep SESSION_COOKIE_AGE.
+
+Every new refresh token also notes when its login was last used, in
+allauth.usersessions' record of the session (last_seen_at), for the list of
+logged-in devices. allauth's own tracking (USERSESSIONS_TRACK_ACTIVITY)
+would write on every request instead; refreshes come every few minutes
+while the app is in use, which is precise enough.
 """
 
+import jwt
 from allauth.headless import app_settings
 from allauth.headless.tokens.strategies.jwt import JWTTokenStrategy as Base
+from allauth.headless.tokens.strategies.jwt.internal import session_key_from_sid
+from django.utils import timezone
 
 
 class JWTTokenStrategy(Base):
@@ -22,3 +31,18 @@ class JWTTokenStrategy(Base):
         if payload is not None:
             request.session.set_expiry(app_settings.JWT_REFRESH_TOKEN_EXPIRES_IN)
         return payload
+
+    def refresh_token(self, refresh_token):
+        result = super().refresh_token(refresh_token)
+        if result is not None:
+            _, next_refresh_token = result
+            # Signed by allauth just now.
+            sid = jwt.decode(next_refresh_token, options={"verify_signature": False})
+            session_key = session_key_from_sid(sid.get("sid", ""))
+            if session_key:
+                from allauth.usersessions.models import UserSession
+
+                UserSession.objects.filter(session_key=session_key).update(
+                    last_seen_at=timezone.now()
+                )
+        return result

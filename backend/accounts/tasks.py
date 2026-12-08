@@ -76,3 +76,18 @@ def anonymise_deleted_accounts() -> int:
     from accounts.deletion import anonymise_deleted_accounts
 
     return anonymise_deleted_accounts()
+
+
+@shared_task
+def clear_expired_sessions() -> int:
+    """
+    Delete the expired sessions, and allauth's records of them with the
+    address and browser they were used from. Returns how many records went.
+    """
+    from importlib import import_module
+
+    from allauth.usersessions.internal.flows.sessions import clear_expired
+    from django.conf import settings
+
+    import_module(settings.SESSION_ENGINE).SessionStore.clear_expired()
+    return clear_expired()
