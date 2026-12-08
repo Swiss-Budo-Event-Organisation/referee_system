@@ -7,6 +7,8 @@ import {
     formatTimeRange,
     formattedDateRange,
     license,
+    matchesSearch,
+    searchKey,
 } from "./helper";
 import i18n from "../i18n";
 
@@ -62,5 +64,17 @@ describe("helper", () => {
         ];
         expect(license(2, licenses)).toBe("National B");
         expect(license(3, licenses)).toBeUndefined();
+    });
+
+    it("folds text for searching", () => {
+        expect(searchKey("Müller")).toBe("muller");
+        expect(searchKey("FRANÇOIS Gérard")).toBe("francois gerard");
+    });
+
+    it("matches a search term ignoring case, accents and spaces around it", () => {
+        expect(matchesSearch("Anna Müller", " muller ")).toBe(true);
+        expect(matchesSearch("Anna Muller", "Mül")).toBe(true);
+        expect(matchesSearch("Anna Müller", "")).toBe(true);
+        expect(matchesSearch("Anna Müller", "meier")).toBe(false);
     });
 });

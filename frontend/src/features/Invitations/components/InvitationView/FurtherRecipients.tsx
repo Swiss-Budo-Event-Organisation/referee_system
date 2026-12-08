@@ -3,6 +3,7 @@ import { Badge, Button, Form, InputGroup } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { RefereeOptionType } from "../../../../lib/types";
 import { addCopyEmail, InvitationForm } from "../../utils/Invitation";
+import SearchSelect from "../../../../components/SearchSelect";
 
 type RecipientsProps = {
     form: InvitationForm;
@@ -14,16 +15,16 @@ type RecipientsProps = {
 /** Users and e-mail addresses that get a copy of the e-mail. */
 function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProps) {
     const { t } = useTranslation(["invitations", "common", "grades"]);
-    const [user, setUser] = useState("");
+    const [user, setUser] = useState<number | null>(null);
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState<string | null>(null);
     const users = new Map(referees.filter((r) => r.user !== undefined).map((r) => [r.user as number, r.name]));
     const options = [...users].filter(([id]) => !form.copyUsers.includes(id));
 
     function addUser() {
-        if (!user) return;
-        setForm({ ...form, copyUsers: [...form.copyUsers, Number(user)] });
-        setUser("");
+        if (user === null) return;
+        setForm({ ...form, copyUsers: [...form.copyUsers, user] });
+        setUser(null);
     }
 
     function addEmail() {
@@ -79,24 +80,27 @@ function FurtherRecipients({ form, setForm, referees, disabled }: RecipientsProp
                     ))}
                 </ul>
             )}
-            <InputGroup size="sm" className="mb-2">
-                <Form.Select
+            <div className="d-flex gap-2 mb-2">
+                <SearchSelect
+                    id="copy-user"
+                    size="sm"
                     aria-label={t("recipients.addUserLabel")}
+                    placeholder={t("recipients.chooseUser")}
+                    options={options.map(([id, name]) => ({ value: id, label: name }))}
                     value={user}
-                    onChange={(e) => setUser(e.target.value)}
+                    onChange={setUser}
                     disabled={disabled}
+                />
+                <Button
+                    variant="outline-primary"
+                    size="sm"
+                    className="text-nowrap"
+                    onClick={addUser}
+                    disabled={disabled || user === null}
                 >
-                    <option value="">{t("recipients.chooseUser")}</option>
-                    {options.map(([id, name]) => (
-                        <option key={id} value={id}>
-                            {name}
-                        </option>
-                    ))}
-                </Form.Select>
-                <Button variant="outline-primary" onClick={addUser} disabled={disabled || !user}>
                     {t("recipients.addUser")}
                 </Button>
-            </InputGroup>
+            </div>
             <InputGroup size="sm" hasValidation>
                 <Form.Control
                     type="email"
