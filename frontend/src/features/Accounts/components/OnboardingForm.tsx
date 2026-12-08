@@ -107,7 +107,7 @@ function OnboardingForm({ pk }: { pk: number }) {
             await updateUser(pk, { ...required, referee: refereeData, account: { onboarded: true } });
             await queryClient.invalidateQueries({ queryKey: queryKeys.fullProfiles() });
             await queryClient.invalidateQueries({ queryKey: queryKeys.addresses() });
-            navigate("/events");
+            navigate("/");
         } catch (error) {
             setErrors(fieldErrors(error));
         } finally {

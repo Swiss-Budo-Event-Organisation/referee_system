@@ -1,0 +1,39 @@
+{
+  "loadFailed": "L'aperçu n'a pas pu être chargé.",
+  "actions": {
+    "title": "À faire",
+    "none": "Rien à faire pour le moment.",
+    "waiting": "en attente",
+    "attendance": "Saisir les présences",
+    "invitation": "Envoyer la convocation",
+    "pendingAccounts_one": "{{count}} compte en attente d'approbation",
+    "pendingAccounts_many": "{{count}} comptes en attente d'approbation",
+    "pendingAccounts_other": "{{count}} comptes en attente d'approbation"
+  },
+  "invitations": {
+    "title": "Vos prochaines convocations",
+    "none": "Aucune convocation à venir.",
+    "all": "Toutes mes candidatures"
+  },
+  "participation": {
+    "title": "Votre dernière participation",
+    "none": "Vous n'avez encore participé à aucune compétition.",
+    "grades": "Notes et examens"
+  },
+  "birthdays": {
+    "title": "Prochains anniversaires",
+    "none_one": "Aucun anniversaire dans le prochain {{count}} jour.",
+    "none_many": "Aucun anniversaire dans les {{count}} prochains jours.",
+    "none_other": "Aucun anniversaire dans les {{count}} prochains jours."
+  },
+  "missing": {
+    "title": "Arbitres recherchés",
+    "none": "Toutes les compétitions à venir ont assez de candidatures.",
+    "all": "Tous les événements à venir",
+    "count_one": "{{count}} arbitre sur {{referees}}",
+    "count_many": "{{count}} arbitres sur {{referees}}",
+    "count_other": "{{count}} arbitres sur {{referees}}",
+    "applied": "Vous êtes inscrit·e",
+    "closed": "Inscriptions closes"
+  }
+}

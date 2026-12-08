@@ -4,7 +4,7 @@ import { pageTitle } from "./usePageTitle";
 describe("pageTitle", () => {
     it("names the page and the app", () => {
         expect(pageTitle("/profile")).toBe("Profile – SwissRef");
-        expect(pageTitle("/")).toBe("SwissRef");
+        expect(pageTitle("/")).toBe("Overview – SwissRef");
     });
 
     it("gives both steps of the attendance the name of the flow", () => {

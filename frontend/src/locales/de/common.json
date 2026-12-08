@@ -64,6 +64,7 @@
     "history": "Noten und Prüfungen"
   },
   "titles": {
+    "dashboard": "Übersicht",
     "newEvent": "Neuer Anlass",
     "pastEvents": "Vergangene Anlässe",
     "eventSearch": "Anlässe suchen",

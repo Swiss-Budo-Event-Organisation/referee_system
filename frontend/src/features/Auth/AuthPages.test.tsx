@@ -20,7 +20,7 @@ vi.mock("../../lib/allauth", async (importOriginal) => ({
 beforeEach(mockAppRequests);
 
 describe("the login and logout", () => {
-    it("logs in and shows the events", async () => {
+    it("logs in and shows the overview", async () => {
         (login as Mock).mockImplementation(async () => loggedIn());
         renderApp("/login");
         const user = userEvent.setup();
@@ -28,7 +28,7 @@ describe("the login and logout", () => {
         await user.type(screen.getByLabelText("Password"), "s3cret");
         await user.click(screen.getByRole("button", { name: "Log in" }));
 
-        expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
         expect(login).toHaveBeenCalledWith("john", "s3cret", expect.objectContaining({ website: "" }));
         expect(getUser()).toBe(7);
         // The theme and who is logged in, no tokens.
@@ -98,7 +98,7 @@ describe("the login and logout", () => {
         await user.clear(code);
         await user.type(code, " 123456 ");
         await user.click(screen.getByRole("button", { name: "Verify" }));
-        expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
         expect(mfaAuthenticate).toHaveBeenLastCalledWith("123456");
     });
 

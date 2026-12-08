@@ -60,8 +60,9 @@ const pending = [
 
 let responses: Record<string, unknown>;
 
-function renderWith(ui: ReactNode, path = "/") {
-    return renderWithProviders(ui, { path, route: "*", routes: [{ path: "/events", element: <h1>Events page</h1> }] });
+/** Renders the page at a path of its own; "/" is the overview the forms lead to. */
+function renderWith(ui: ReactNode, path = "/page") {
+    return renderWithProviders(ui, { path, route: "*", routes: [{ path: "/", element: <h1>Overview page</h1> }] });
 }
 
 function axiosError(data: object) {
@@ -223,7 +224,7 @@ describe("OnboardingForm", () => {
         await user.click(screen.getByLabelText("My mobile phone number"));
         await user.click(screen.getByRole("button", { name: "Save and continue" }));
 
-        expect(await screen.findByRole("heading", { name: "Events page" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Overview page" })).toBeInTheDocument();
         expect(api.patch).toHaveBeenCalledWith("/api/user/9/", {
             first_name: "Nina",
             last_name: "Newbie",
@@ -257,7 +258,7 @@ describe("OnboardingForm", () => {
         await user.click(screen.getByLabelText("My address"));
         await user.click(screen.getByRole("button", { name: "Save and continue" }));
 
-        expect(await screen.findByRole("heading", { name: "Events page" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Overview page" })).toBeInTheDocument();
         expect(api.post).toHaveBeenCalledWith("/api/address/", {
             street: "Main Street",
             house_number: "4",
@@ -308,7 +309,7 @@ describe("OnboardingForm", () => {
         await user.type(street, "New Street");
         await user.click(screen.getByRole("button", { name: "Save and continue" }));
 
-        expect(await screen.findByRole("heading", { name: "Events page" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Overview page" })).toBeInTheDocument();
         expect(api.patch).toHaveBeenCalledWith("/api/address/12/", {
             street: "New Street",
             house_number: "1",

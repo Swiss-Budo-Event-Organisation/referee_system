@@ -47,6 +47,9 @@ export const queryKeys = {
     invitation: (competition: number) => ["competition", competition, "invitation"] as const,
     attendance: (competition: number) => ["competition", competition, "attendance"] as const,
 
+    // The overview after login.
+    dashboard: () => ["dashboard"] as const,
+
     // The user's own applications, grades and exams.
     applications: () => ["applications"] as const,
     /** Without criteria all of them, with criteria (null while there are none yet) a search. */
