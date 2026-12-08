@@ -101,7 +101,9 @@ class RefreshTokenCookieMiddleware:
         token = request.COOKIES.get(COOKIE_NAME)
         if token:
             # Read by allauth's view in place of the sent body.
-            request._body = json.dumps({**(data or {}), "refresh_token": token}).encode()
+            request._body = json.dumps(
+                {**(data or {}), "refresh_token": token}
+            ).encode()
         return None
 
     @staticmethod
