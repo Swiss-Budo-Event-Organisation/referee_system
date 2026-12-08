@@ -107,5 +107,21 @@
   },
   "event": {
     "loadFailed": "Les évaluations de l'événement n'ont pas pu être chargées."
+  },
+  "history": {
+    "filter": "Filtrer les notes et les examens",
+    "search": "Recherche",
+    "searchPlaceholder": "Événement, licence, note…",
+    "kind": "Afficher",
+    "kinds": {
+      "all": "Notes et examens",
+      "exams": "Examens seulement",
+      "grades": "Notes seulement"
+    },
+    "year": "Année",
+    "anyYear": "Toutes les années",
+    "reset": "Réinitialiser le filtre",
+    "noMatches": "Aucun résultat pour ce filtre.",
+    "count": "{{count}} sur {{total}}"
   }
 }

@@ -60,7 +60,8 @@
     "upcomingEvents": "Kommende",
     "pastEvents": "Vergangene",
     "searchEvents": "Suche",
-    "newEvent": "Neu"
+    "newEvent": "Neu",
+    "history": "Noten und Prüfungen"
   },
   "titles": {
     "newEvent": "Neuer Anlass",
@@ -87,7 +88,8 @@
     "resetPassword": "Passwort zurücksetzen",
     "login": "Anmelden",
     "logout": "Abmelden",
-    "register": "Registrieren"
+    "register": "Registrieren",
+    "history": "Noten und Prüfungen"
   },
   "notFound": {
     "title": "Seite nicht gefunden",

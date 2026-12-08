@@ -54,7 +54,7 @@ describe("the login and logout", () => {
         await user.click(screen.getByRole("button", { name: "John" }));
         await user.click(screen.getByRole("link", { name: "Profile" }));
         expect(await screen.findByRole("heading", { name: "Profile", level: 1 })).toBeInTheDocument();
-        expect(await screen.findByRole("button", { name: "Examinations" })).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: "Contact" })).toBeInTheDocument();
         expect(screen.queryByRole("searchbox", { name: "Search applications" })).not.toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "John" }));

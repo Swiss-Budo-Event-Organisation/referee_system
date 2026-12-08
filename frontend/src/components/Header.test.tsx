@@ -87,6 +87,14 @@ describe("Header", () => {
         expect(screen.getByRole("link", { name: "Profile" })).not.toHaveAttribute("aria-current");
     });
 
+    it("has the grades and exams in the account menu", async () => {
+        renderHeader([], [], "/history");
+        await userEvent.setup().click(await screen.findByRole("button", { name: "John" }));
+        const link = screen.getByRole("link", { name: "Grades and exams" });
+        expect(link).toHaveAttribute("href", "/history");
+        expect(link).toHaveAttribute("aria-current", "page");
+    });
+
     it("combines the user list and the pending accounts in one menu", async () => {
         renderHeader(["accounts.view_account"], []);
         const menu = await openUsersMenu();

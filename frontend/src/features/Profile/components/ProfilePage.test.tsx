@@ -52,8 +52,6 @@ beforeEach(() => {
     responses = {
         "/api/user/9/": profile,
         "/api/address/12/": home,
-        "/api/examinations/user/": [],
-        "/api/grades/user/": [],
         "/api/licenses/": [],
         "/api/notifications/push/": kinds(),
         "/api/notifications/email/": kinds([], ["attendance", "weekly_invitations", "due_invitations"]),
@@ -104,9 +102,12 @@ describe("ProfilePage", () => {
         const toggle = await screen.findByRole("button", { name: "Bank details" });
         expect(toggle).toHaveAttribute("aria-expanded", "false");
         expect(screen.getByRole("button", { name: "Personal details" })).toHaveAttribute("aria-expanded", "true");
-        for (const title of ["Contact", "Address", "Visible to other users", "Examinations"]) {
+        for (const title of ["Contact", "Address", "Visible to other users"]) {
             expect(screen.getByRole("button", { name: title })).toHaveAttribute("aria-expanded", "false");
         }
+        // Grades and examinations have a page of their own.
+        expect(screen.queryByRole("button", { name: "Examinations" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Grades" })).not.toBeInTheDocument();
         await user.click(toggle);
         expect(toggle).toHaveAttribute("aria-expanded", "true");
         await user.click(toggle);
@@ -412,53 +413,6 @@ describe("ProfilePage", () => {
         responses["/api/address/12/"] = home;
         await user.click(screen.getByRole("button", { name: "Try again" }));
         expect(await screen.findByText(/Main Street 4/)).toBeInTheDocument();
-    });
-
-    it("says when the examinations could not be loaded", async () => {
-        delete responses["/api/examinations/user/"];
-        const user = userEvent.setup();
-        renderPage();
-        await user.click(await screen.findByRole("button", { name: "Examinations" }));
-        expect(await screen.findByText("Your examinations could not be loaded.")).toBeInTheDocument();
-
-        responses["/api/examinations/user/"] = [];
-        await user.click(screen.getByRole("button", { name: "Try again" }));
-        expect(await screen.findByText("No examinations yet.")).toBeInTheDocument();
-    });
-
-    it("lists the own grades and saves the personal note", async () => {
-        responses["/api/grades/user/"] = [
-            {
-                id: 4,
-                event: 1,
-                event_name: "Swiss Open",
-                event_start: "2030-12-01T09:00:00+01:00",
-                referee: 9,
-                referee_name: "Nina Newbie",
-                grade: "8.50",
-                entered_by: 7,
-                entered_by_name: "Hanna Head",
-                examinations: [{ id: 2, license: 1, license_name: "Regional", date: "2030-12-01", passed: true }],
-                created: "2030-12-02T09:00:00+01:00",
-                modified: "2030-12-02T09:00:00+01:00",
-                feedback_note: "Good positioning.",
-                personal_note: "",
-                can_edit_grade: false,
-                can_edit_admin_note: false,
-                can_edit_personal_note: true,
-            },
-        ];
-        const user = userEvent.setup();
-        renderPage();
-        await user.click(await screen.findByRole("button", { name: "Grades" }));
-        expect(await screen.findByText("8.50")).toBeInTheDocument();
-        expect(screen.getByText(/entered by Hanna Head/)).toBeInTheDocument();
-        expect(screen.getByText("Good positioning.")).toBeInTheDocument();
-        expect(screen.getByText(/Counts for the exam: Regional/)).toBeInTheDocument();
-
-        await user.type(screen.getByLabelText("Personal note"), "Watch the corners");
-        await user.click(screen.getByRole("button", { name: "Save Personal note" }));
-        expect(api.patch).toHaveBeenCalledWith("/api/grades/4/", { personal_note: "Watch the corners" });
     });
 
     it("asks the browser for the right phone numbers and leaves the IBAN alone", async () => {

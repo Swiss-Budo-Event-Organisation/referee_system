@@ -1,37 +1,14 @@
 import { useState } from "react";
 import { Button, CardText } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import CollapsibleCard from "../../../components/CollapsibleCard";
 import { ExamType } from "../../../lib/types";
 import { formatDate, license } from "../../../lib/helper";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useLicenseQuery } from "../../../hooks/useQueries";
-import { useExaminationQuery } from "../hooks/useUserQueries";
-import ExaminationModal from "./ExaminationModal";
+import ExaminationModal from "../../Profile/components/ExaminationModal";
 
-function ExaminationCard({ user }: { user: number }) {
-    const { t } = useTranslation(["user", "common"]);
-    const examinationQuery = useExaminationQuery(user);
-    return (
-        <CollapsibleCard title={t("exams.title")}>
-            {examinationQuery.isError && examinationQuery.data == null ? (
-                <div className="d-flex flex-wrap align-items-center gap-2">
-                    <CardText className="text-danger mb-0 me-auto">{t("exams.loadFailed")}</CardText>
-                    <Button variant="outline-danger" size="sm" onClick={() => examinationQuery.refetch()}>
-                        {t("common:actions.tryAgain")}
-                    </Button>
-                </div>
-            ) : examinationQuery.data == null ? (
-                <LoadingIndicator center={false} />
-            ) : examinationQuery.data.length === 0 ? (
-                <CardText className="text-body-secondary">{t("exams.none")}</CardText>
-            ) : (
-                examinationQuery.data.map((elem) => <Examination exam={elem} key={elem.id} />)
-            )}
-        </CollapsibleCard>
-    );
-}
-function Examination({ exam }: { exam: ExamType }) {
+/** One of the user's examinations, with a button for its details. */
+function ExaminationItem({ exam }: { exam: ExamType }) {
     const { t } = useTranslation(["user", "common"]);
     const licenseQuery = useLicenseQuery();
     if (licenseQuery.isLoading) return <LoadingIndicator center={false}></LoadingIndicator>;
@@ -78,4 +55,4 @@ function ShowExamination({ exam, name }: { exam: ExamType; name: string }) {
     );
 }
 
-export default ExaminationCard;
+export default ExaminationItem;

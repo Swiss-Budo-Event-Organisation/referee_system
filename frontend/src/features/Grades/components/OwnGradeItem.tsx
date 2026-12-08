@@ -1,15 +1,12 @@
-import { Button, CardText } from "react-bootstrap";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import CollapsibleCard from "../../../components/CollapsibleCard";
-import LoadingIndicator from "../../../components/LoadingIndicator";
 import { formatDate } from "../../../lib/helper";
-import { useOwnGradesQuery } from "../hooks/useGradeQueries";
 import { GradeType } from "../utils/Grades";
 import ExamsCounted from "./ExamsCounted";
 import GradeNote from "./GradeNote";
 
-function OwnGrade({ grade }: { grade: GradeType }) {
+/** One of the user's own grades, with the notes they may read and their personal note. */
+function OwnGradeItem({ grade }: { grade: GradeType }) {
     const { t } = useTranslation(["grades", "common", "user"]);
     return (
         <li className="border-bottom pb-3 mb-3">
@@ -60,32 +57,4 @@ function OwnGrade({ grade }: { grade: GradeType }) {
     );
 }
 
-/** The user's own grades, with the notes they may read and their personal note. */
-function OwnGradesCard() {
-    const { t } = useTranslation(["grades", "common", "user"]);
-    const query = useOwnGradesQuery();
-    return (
-        <CollapsibleCard title={t("common:titles.grades")}>
-            {query.isError && query.data == null ? (
-                <div className="d-flex flex-wrap align-items-center gap-2">
-                    <CardText className="text-danger mb-0 me-auto">{t("own.loadFailed")}</CardText>
-                    <Button variant="outline-danger" size="sm" onClick={() => query.refetch()}>
-                        {t("common:actions.tryAgain")}
-                    </Button>
-                </div>
-            ) : query.data == null ? (
-                <LoadingIndicator center={false} />
-            ) : query.data.length === 0 ? (
-                <CardText className="text-body-secondary">{t("own.none")}</CardText>
-            ) : (
-                <ul className="list-unstyled mb-0">
-                    {query.data.map((grade) => (
-                        <OwnGrade key={grade.id} grade={grade} />
-                    ))}
-                </ul>
-            )}
-        </CollapsibleCard>
-    );
-}
-
-export default OwnGradesCard;
+export default OwnGradeItem;
