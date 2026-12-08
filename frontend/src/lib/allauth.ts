@@ -211,6 +211,16 @@ export async function changePassword(currentPassword: string, newPassword: strin
     });
 }
 
+// Sessions ------------------------------------------------------------------------
+
+/**
+ * Logs out every other device and browser. This one stays logged in, with
+ * new tokens in the response, which call() keeps.
+ */
+export async function endOtherSessions() {
+    return call("delete", "/auth/sessions/others");
+}
+
 // Managing the factors ------------------------------------------------------------
 
 export async function getAuthenticators() {

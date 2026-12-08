@@ -6,6 +6,7 @@ import {
     activateTOTP,
     changePassword,
     deleteWebAuthn,
+    endOtherSessions,
     getAuthenticators,
     getRecoveryCodes,
     getTOTP,
@@ -85,6 +86,7 @@ describe("SecuritySettings", () => {
         expect(primary.map((button) => button.textContent)).toEqual(["Change password"]);
         expect(screen.getByRole("button", { name: "Rename Laptop" })).toHaveClass("btn-outline-primary");
         expect(screen.getByRole("button", { name: "Create new codes" })).toHaveClass("btn-outline-danger");
+        expect(screen.getByRole("button", { name: "Log out other devices" })).toHaveClass("btn-outline-danger");
     });
 
     it("sets up the authenticator app after confirming the password", async () => {
@@ -214,6 +216,44 @@ describe("SecuritySettings", () => {
         const dialog = await screen.findByRole("dialog", { name: "Remove “Laptop”?" });
         await user.click(within(dialog).getByRole("button", { name: "Remove" }));
         await waitFor(() => expect(deleteWebAuthn).toHaveBeenCalledWith([3]));
+    });
+
+    it("logs out the other devices after asking", async () => {
+        (endOtherSessions as Mock).mockResolvedValue({ status: 200, meta: { access_token: "new" } });
+        const user = userEvent.setup();
+        renderSettings(
+            <>
+                <SecuritySettings />
+                <ToastContainer />
+            </>,
+        );
+
+        await user.click(await screen.findByRole("button", { name: "Log out other devices" }));
+        let dialog = await screen.findByRole("dialog", { name: "Log out all other devices?" });
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        expect(endOtherSessions).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole("button", { name: "Log out other devices" }));
+        dialog = await screen.findByRole("dialog", { name: "Log out all other devices?" });
+        await user.click(within(dialog).getByRole("button", { name: "Log out other devices" }));
+        expect(endOtherSessions).toHaveBeenCalledTimes(1);
+        expect(await screen.findByText("You were logged out on all other devices.")).toBeInTheDocument();
+    });
+
+    it("says when the other devices could not be logged out", async () => {
+        (endOtherSessions as Mock).mockResolvedValue({ status: 500 });
+        const user = userEvent.setup();
+        renderSettings(
+            <>
+                <SecuritySettings />
+                <ToastContainer />
+            </>,
+        );
+
+        await user.click(await screen.findByRole("button", { name: "Log out other devices" }));
+        const dialog = await screen.findByRole("dialog", { name: "Log out all other devices?" });
+        await user.click(within(dialog).getByRole("button", { name: "Log out other devices" }));
+        expect(await screen.findByText("The other devices could not be logged out.")).toBeInTheDocument();
     });
 
     it("changes the password", async () => {
