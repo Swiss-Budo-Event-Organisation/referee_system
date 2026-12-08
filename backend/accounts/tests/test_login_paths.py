@@ -45,7 +45,9 @@ class TestPasswordOnlyIsNotEnough(TestCase):
 
     def test_admin_sends_to_allauths_login(self):
         response = self.client.get(reverse("admin:index"), follow=True)
-        self.assertEqual(response.redirect_chain[-1][0].split("?")[0], "/admin/sign-in/")
+        self.assertEqual(
+            response.redirect_chain[-1][0].split("?")[0], "/admin/sign-in/"
+        )
         self.assertContains(response, 'name="form_token"')
 
     def test_admins_own_login_does_not_log_in(self):
