@@ -109,7 +109,7 @@
   },
   "deleteAccount": {
     "title": "Delete account",
-    "intro": "You can no longer log in once your account is deleted. Earlier invitations still show you; your name and personal details are removed after a year.",
+    "intro": "You can no longer log in once your account is deleted. Earlier invitations still show you; your name and personal details are removed after a year. Your grades and exams are deleted then too, except the exam of your highest license, which is kept without grade and notes.",
     "button": "Delete my account",
     "confirmTitle": "Delete your account?",
     "confirmBody": "You are logged out and can no longer log in. You get an e-mail as confirmation.",

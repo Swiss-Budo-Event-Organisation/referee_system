@@ -438,6 +438,7 @@ describe("ProfilePage", () => {
         const user = userEvent.setup();
         renderPage();
         await user.click(await screen.findByRole("button", { name: "Delete account" }));
+        expect(screen.getByText(/Your grades and exams are deleted then too/)).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Delete my account" }));
         const modal = await screen.findByRole("dialog", { name: "Delete your account?" });
         const dialog = within(modal);

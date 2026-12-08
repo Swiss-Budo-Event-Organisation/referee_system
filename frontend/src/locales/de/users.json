@@ -20,7 +20,7 @@
   "delete": {
     "done": "{{name}} wurde gelöscht.",
     "title": "{{name}} löschen?",
-    "body": "Das Konto von {{name}} ({{username}}) wird gelöscht: Die Person kann sich nicht mehr anmelden und erscheint weder in der Benutzerliste noch in neuen Aufgeboten, bleibt aber in früheren. Name und persönliche Angaben werden nach einem Jahr entfernt.",
+    "body": "Das Konto von {{name}} ({{username}}) wird gelöscht: Die Person kann sich nicht mehr anmelden und erscheint weder in der Benutzerliste noch in neuen Aufgeboten, bleibt aber in früheren. Name und persönliche Angaben werden nach einem Jahr entfernt. Dabei werden auch ihre Noten und Prüfungen gelöscht, ausser der Prüfung der höchsten Lizenz, die ohne Note und Notizen erhalten bleibt.",
     "deleting": "Wird gelöscht…"
   },
   "edit": {

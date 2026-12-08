@@ -21,7 +21,7 @@
   "delete": {
     "done": "{{name}} a été supprimé·e.",
     "title": "Supprimer {{name}} ?",
-    "body": "Le compte de {{name}} ({{username}}) est supprimé : la personne ne peut plus se connecter et n'apparaît ni dans la liste des utilisateurs ni dans les nouvelles convocations, mais reste dans les précédentes. Son nom et ses données personnelles sont effacés après un an.",
+    "body": "Le compte de {{name}} ({{username}}) est supprimé : la personne ne peut plus se connecter et n'apparaît ni dans la liste des utilisateurs ni dans les nouvelles convocations, mais reste dans les précédentes. Son nom et ses données personnelles sont effacés après un an. Ses évaluations et examens sont alors supprimés aussi, sauf l'examen de sa licence la plus élevée, conservé sans évaluation ni notes.",
     "deleting": "Suppression…"
   },
   "edit": {

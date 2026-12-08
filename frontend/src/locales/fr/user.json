@@ -111,7 +111,7 @@
   },
   "deleteAccount": {
     "title": "Supprimer le compte",
-    "intro": "Une fois votre compte supprimé, vous ne pouvez plus vous connecter. Les convocations précédentes vous affichent toujours ; votre nom et vos données personnelles sont effacés après un an.",
+    "intro": "Une fois votre compte supprimé, vous ne pouvez plus vous connecter. Les convocations précédentes vous affichent toujours ; votre nom et vos données personnelles sont effacés après un an. Vos évaluations et examens sont alors supprimés aussi, sauf l'examen de votre licence la plus élevée, conservé sans évaluation ni notes.",
     "button": "Supprimer mon compte",
     "confirmTitle": "Supprimer votre compte ?",
     "confirmBody": "Vous êtes déconnecté·e et ne pouvez plus vous connecter. Vous recevez un e-mail de confirmation.",

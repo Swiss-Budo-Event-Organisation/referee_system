@@ -20,7 +20,7 @@
   "delete": {
     "done": "{{name}} was deleted.",
     "title": "Delete {{name}}?",
-    "body": "The account of {{name}} ({{username}}) is deleted: they can no longer log in and are left out of the user list and new invitations, but stay in earlier ones. Their name and personal details are removed after a year.",
+    "body": "The account of {{name}} ({{username}}) is deleted: they can no longer log in and are left out of the user list and new invitations, but stay in earlier ones. Their name and personal details are removed after a year. Their grades and exams are deleted then too, except the exam of their highest license, which is kept without grade and notes.",
     "deleting": "Deleting…"
   },
   "edit": {
