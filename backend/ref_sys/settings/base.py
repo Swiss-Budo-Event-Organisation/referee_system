@@ -175,6 +175,9 @@ PASSWORD_RESET_TIMEOUT = 24 * 60 * 60
 # The admin signs in through allauth's server-rendered login and second
 # factor (see ref_sys.urls), with the bot protection of the app's login.
 LOGIN_URL = "account_login"
+# The admin's login lasts 24 hours. App logins keep their sessions as long as
+# their refresh tokens (accounts.token_strategy).
+SESSION_COOKIE_AGE = 24 * 60 * 60
 LOGIN_REDIRECT_URL = "admin:index"
 ACCOUNT_FORMS = {"login": "accounts.forms.AdminLoginForm"}
 
