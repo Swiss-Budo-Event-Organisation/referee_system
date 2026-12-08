@@ -101,6 +101,13 @@ msgid "Of the interface and the e-mails. E-mails are English if unset."
 msgstr ""
 "De l'interface et des e-mails. Sans indication, les e-mails sont en anglais."
 
+msgid ""
+"Leaves the account out of the lists of users and referees in the app, e.g. a "
+"system account."
+msgstr ""
+"Exclut le compte des listes d'utilisateurs et d'arbitres de l'application, "
+"p. ex. un compte système."
+
 msgid "Theme"
 msgstr "Thème"
 
