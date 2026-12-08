@@ -22,6 +22,7 @@ from rest_framework.views import APIView
 
 from accounts import deletion
 from accounts.permissions import CHANGE_USERS
+from accounts.permissions import DELETE_USERS
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
 from accounts.permissions import can_set_active
@@ -225,15 +226,13 @@ class DetailProfileView(ProfileQuerysetMixin, generics.RetrieveAPIView):
 
 
 class MayManageUser(BasePermission):
-    """Editing needs the change_user permission; only staff members delete."""
+    """Editing needs the change_user permission, deleting delete_user."""
 
     message = _("You may not manage this user.")
 
     def has_permission(self, request, view):
-        if request.method == "DELETE":
-            self.message = _("Only members of the commission may delete other users.")
-            return bool(request.user and request.user.is_staff)
-        return request.user.has_perm(CHANGE_USERS)
+        perm = DELETE_USERS if request.method == "DELETE" else CHANGE_USERS
+        return request.user.has_perm(perm)
 
     def has_object_permission(self, request, view, obj):
         if request.method == "DELETE":

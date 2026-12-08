@@ -6,12 +6,14 @@ cannot log in, and staff members may reactivate them. Their details stay.
 
 Deleting an account only marks it deleted (Account.deleted) and deactivates
 it: it is left out of the user list and of new invitations, but stays in the
-earlier ones. Staff members delete other users, and every user may delete
-their own account; both confirm it by typing the account's name. A monthly
-task anonymises the accounts deleted more than ANONYMISE_AFTER_DAYS ago:
-their name, contact details, address, date of birth, IBAN and grades are
-removed, and earlier invitations show them as "Deleted user". Deactivated accounts
-are never anonymised.
+earlier ones. Users with the delete_user permission delete other users, and
+every user may delete their own account; both confirm it by typing the
+account's name. A monthly task anonymises the accounts deleted more than
+ANONYMISE_AFTER_DAYS ago: their name, contact details, address, date of
+birth, IBAN and grades are removed, only the exam of their highest license
+is kept (its license, date, place and chief examiner), and earlier
+invitations show them as "Deleted user". Deactivated accounts are never
+anonymised.
 """
 
 from datetime import timedelta
@@ -95,7 +97,9 @@ def anonymise(user: User) -> None:
     Remove the personal details of a deleted account: the name, the contact
     details, the address, the date of birth and the IBAN. The username
     becomes "deleted:<id>", and the user can never log in again. Their grades are
-    deleted; their applications, invitations and examinations stay.
+    deleted, and only the exam of their highest license stays, reduced to
+    its license, date, place and chief examiner. Their applications and
+    invitations stay.
     """
     from competition.models import Grade
     from helper.models import Address
@@ -127,7 +131,8 @@ def anonymise(user: User) -> None:
     user.set_unusable_password()
     user.save()
 
-    # Their grades go too; examinations stay, without the grade (SET_NULL).
+    if referee is not None:
+        _reduce_examinations(referee)
     Grade.objects.filter(referee__user=user).delete()
     EmailAddress.objects.filter(user=user).delete()
     Authenticator.objects.filter(user=user).delete()
@@ -138,6 +143,39 @@ def anonymise(user: User) -> None:
     account.pending_email_sent = None
     account.anonymised = timezone.now()
     account.save()
+
+
+def _reduce_examinations(referee) -> None:
+    """
+    Keep only the exam of the highest license the referee passed (the latest
+    one if they passed it more than once), with nothing but the license, the
+    date, the place and the chief examiner. The other exams are deleted, and
+    so are the grades and notes (see anonymise).
+    """
+    from helper.models import Address
+    from referee.models import highest_license
+
+    exams = list(
+        referee.exams.filter(passed=True)
+        .select_related("license__parent", "competition__event__location")
+        .order_by("-date", "-pk")
+    )
+    highest = highest_license(exam.license for exam in exams)
+    kept = next((exam for exam in exams if exam.license == highest), None)
+    others = referee.exams.all()
+    if kept is not None:
+        others = others.exclude(pk=kept.pk)
+    addresses = set(others.exclude(address=None).values_list("address_id", flat=True))
+    others.delete()
+    if kept is not None:
+        if kept.address_id is None and kept.competition is not None:
+            # The place stays even without the competition.
+            kept.address_id = kept.competition.event.location.address_id
+        kept.competition = None
+        kept.grade = None
+        kept.save()
+    for address in addresses:
+        Address.objects.delete_unused(address)
 
 
 def due_for_anonymisation():

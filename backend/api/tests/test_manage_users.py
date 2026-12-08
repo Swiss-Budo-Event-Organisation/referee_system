@@ -47,30 +47,29 @@ class TestProfileFlags(ManageUsersTestCase):
         self.log_in("change_user", "delete_user")
         data = self.profile(self.other)
         self.assertTrue(data["can_change"])
-        # Only staff members delete other users (#74).
-        self.assertFalse(data["can_delete"])
+        self.assertTrue(data["can_delete"])
+        # Only staff members deactivate users.
         self.assertFalse(data["can_set_active"])
+        # Nobody deletes their own account from the list.
+        own = self.profile(self.manager)
+        self.assertTrue(own["can_change"])
+        self.assertFalse(own["can_delete"])
 
     def test_staff(self):
         self.manager.is_staff = True
         self.manager.save()
         self.log_in()
         data = self.profile(self.other)
-        self.assertTrue(data["can_delete"])
+        # Deleting takes the permission, also for staff members.
+        self.assertFalse(data["can_delete"])
         self.assertTrue(data["can_set_active"])
         self.assertTrue(data["is_active"])
-        # Nobody deletes or deactivates their own account from the list.
         own = self.profile(self.manager)
-        self.assertFalse(own["can_delete"])
         self.assertFalse(own["can_set_active"])
 
     def test_superusers_only_by_superusers(self):
         self.log_in("change_user", "delete_user")
-        self.manager.is_staff = True
-        self.manager.save()
         root = User.objects.create_superuser("root", password="s3cret-Pa55word")
-        self.manager = User.objects.get(pk=self.manager.pk)
-        self.client.force_authenticate(self.manager)
         data = self.profile(root)
         self.assertFalse(data["can_change"])
         self.assertFalse(data["can_delete"])
@@ -168,27 +167,22 @@ class TestEditUser(ManageUsersTestCase):
 class TestDeleteUser(ManageUsersTestCase):
     """Deleting only marks the account deleted (#74), see test_account_deletion."""
 
-    def setUp(self):
-        super().setUp()
-        self.manager.is_staff = True
-        self.manager.save()
-
     def delete(self, user=None, confirm="Jane Roe", **data):
         return self.client.delete(
             self.url(user), {"confirm": confirm, **data}, format="json"
         )
 
-    def test_needs_staff(self):
-        self.manager.is_staff = False
+    def test_needs_delete_permission(self):
+        self.manager.is_staff = True
         self.manager.save()
-        self.log_in("delete_user")
+        self.log_in("change_user")
         response = self.delete()
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.other.account.refresh_from_db()
         self.assertFalse(self.other.account.deleted)
 
     def test_delete(self):
-        self.log_in()
+        self.log_in("delete_user")
         referee = self.other.referee
         referee.address = Address.objects.create(street="Home Street", city="Thun")
         referee.save()
@@ -205,7 +199,7 @@ class TestDeleteUser(ManageUsersTestCase):
         self.assertIsNotNone(Referee.objects.get(user=self.other).address)
 
     def test_needs_the_name(self):
-        self.log_in()
+        self.log_in("delete_user")
         for confirm in ["", "jane", "Jane"]:
             response = self.delete(confirm=confirm)
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -214,7 +208,7 @@ class TestDeleteUser(ManageUsersTestCase):
         self.assertFalse(self.other.account.deleted)
 
     def test_not_oneself(self):
-        self.log_in()
+        self.log_in("delete_user")
         response = self.delete(self.manager, confirm="Mia Manager")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertIn("own account", str(response.data["detail"]))
@@ -222,7 +216,7 @@ class TestDeleteUser(ManageUsersTestCase):
         self.assertFalse(self.manager.account.deleted)
 
     def test_invitor_cannot_be_deleted(self):
-        self.log_in()
+        self.log_in("delete_user")
         make_competition(make_event("Swiss Open"), self.other.referee)
 
         response = self.delete()
@@ -233,7 +227,7 @@ class TestDeleteUser(ManageUsersTestCase):
         self.assertFalse(self.other.account.deleted)
 
     def test_invitor_of_archived_events_can_be_deleted(self):
-        self.log_in()
+        self.log_in("delete_user")
         event = make_event("Swiss Open")
         make_competition(event, self.other.referee)
         event.status = event.Status.ARCHIVED
@@ -244,7 +238,7 @@ class TestDeleteUser(ManageUsersTestCase):
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
     def test_invitor_conflict_is_translated(self):
-        self.log_in()
+        self.log_in("delete_user")
         make_competition(make_event("Swiss Open"), self.other.referee)
 
         response = self.client.delete(

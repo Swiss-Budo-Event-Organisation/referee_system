@@ -20,6 +20,7 @@ from competition.invitations import send_invitation
 from competition.models import Application
 from competition.models import Grade
 from helper.models import Address
+from ref_sys.tests.factories import grant
 from ref_sys.tests.factories import make_competition
 from ref_sys.tests.factories import make_event
 from ref_sys.tests.factories import make_user
@@ -149,6 +150,10 @@ class TestDeleteOwnAccount(AccountsTestCase):
 
 
 class TestStaffDeletes(AccountsTestCase):
+    def setUp(self):
+        super().setUp()
+        self.staff = grant(self.staff, "delete_user")
+
     def delete(self, user, confirm, **data):
         self.client.force_authenticate(self.staff)
         with self.captureOnCommitCallbacks(execute=True):
@@ -228,20 +233,33 @@ class TestAnonymisation(AccountsTestCase):
         # Done once only.
         self.assertEqual(anonymise_deleted_accounts(), 0)
 
-    def test_grades_are_deleted_exams_stay(self):
+    def exam(self, license, date, **kwargs):
+        return Examination.objects.create(
+            candidate=self.jane.referee,
+            license=RefereeLicense.objects.get(name=license),
+            date=date,
+            **kwargs,
+        )
+
+    def test_grades_go_only_the_highest_exam_stays(self):
         event = make_event("Swiss Open")
+        competition = make_competition(event, self.john.referee)
         grade = Grade.objects.create(
             event=event, referee=self.jane.referee, grade=Decimal("8.50")
         )
         other = Grade.objects.create(
             event=event, referee=self.john.referee, grade=Decimal("7.00")
         )
-        exam = Examination.objects.create(
-            candidate=self.jane.referee,
-            license=RefereeLicense.objects.get(name="Regional"),
-            date=timezone.now().date(),
+        today = timezone.now().date()
+        lower = self.exam("Regional", today - timedelta(days=900))
+        failed = self.exam("National A", today - timedelta(days=50), passed=False)
+        earlier = self.exam("National B", today - timedelta(days=600))
+        highest = self.exam(
+            "National B",
+            today - timedelta(days=100),
+            chief_examiner=self.john.referee,
+            competition=competition,
             grade=grade,
-            passed=True,
         )
         self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS + 1)
         # Kept while the account may still be restored.
@@ -251,9 +269,19 @@ class TestAnonymisation(AccountsTestCase):
 
         self.assertFalse(Grade.objects.filter(pk=grade.pk).exists())
         self.assertTrue(Grade.objects.filter(pk=other.pk).exists())
-        exam.refresh_from_db()
-        self.assertIsNone(exam.grade)
-        self.assertTrue(exam.passed)
+        self.assertEqual(
+            list(Examination.objects.filter(candidate=self.jane.referee)), [highest]
+        )
+        for exam in (lower, failed, earlier):
+            self.assertFalse(Examination.objects.filter(pk=exam.pk).exists())
+        highest.refresh_from_db()
+        self.assertEqual(highest.date, today - timedelta(days=100))
+        self.assertEqual(highest.chief_examiner, self.john.referee)
+        # The place of the competition stays, the competition and grade go.
+        self.assertEqual(highest.address_id, event.location.address_id)
+        self.assertIsNone(highest.competition)
+        self.assertIsNone(highest.grade)
+        self.assertTrue(highest.passed)
 
     def test_not_within_the_year(self):
         self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS - 1)

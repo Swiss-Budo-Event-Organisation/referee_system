@@ -5,7 +5,7 @@ import { fieldErrors } from "../../../lib/errors";
 import { useDeleteUserMutation } from "../hooks/useUserAdminQueries";
 import { UserProfileType } from "../utils/Users";
 
-/** Asks before deleting another user, for staff members. */
+/** Asks before deleting another user, for those who may delete users. */
 function DeleteUserModal({ user, show, onHide }: { user: UserProfileType; show: boolean; onHide: () => void }) {
     const { t } = useTranslation(["users", "common"]);
     const mutation = useDeleteUserMutation(user.id, {

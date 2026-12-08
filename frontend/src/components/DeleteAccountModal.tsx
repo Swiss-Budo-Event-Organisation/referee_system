@@ -11,7 +11,7 @@ type Props = {
     title: string;
     /** What deleting means, above the field. */
     body: ReactNode;
-    /** Offers to leave out the e-mail to the user, for staff members deleting someone else. */
+    /** Offers to leave out the e-mail to the user, when deleting someone else. */
     withNotify?: boolean;
     busy: boolean;
     errors: string[];

@@ -25,7 +25,7 @@ export type UserProfileType = {
     address: AddressType | null;
     /** Whether the logged-in user may edit this user. */
     can_change: boolean;
-    /** Whether the logged-in user may delete this user (staff members). */
+    /** Whether the logged-in user may delete this user (the delete_user permission). */
     can_delete: boolean;
     /** Whether the logged-in user may deactivate or reactivate this user (staff members). */
     can_set_active: boolean;
@@ -99,7 +99,7 @@ export async function updateManagedUser(pk: number, data: ManagedUserData) {
     return api.patch(`/api/users/${pk}/manage/`, data);
 }
 
-/** What confirms deleting an account: its name, typed; staff members may leave out the e-mail. */
+/** What confirms deleting an account: its name, typed; those who delete others may leave out the e-mail. */
 export type DeleteConfirmation = { confirm: string; notify?: boolean };
 
 /** Marks the account deleted; the backend keeps it in earlier invitations and anonymises it a year later. */
