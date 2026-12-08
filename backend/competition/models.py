@@ -13,6 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from helper.models import Address
 from helper.models import Category
 from helper.models import Location
+from helper.models import SoftDeleteModel
 from referee.models import Referee
 from referee.models import RefereeLicense
 
@@ -469,7 +470,7 @@ class InvitedReferee(models.Model):
         return self.invitation.competition
 
 
-class Grade(models.Model):
+class Grade(SoftDeleteModel):
     """
     The grade a referee got for their work at an event, entered by a head
     referee of the event or a staff member once the referee's attendance
@@ -485,6 +486,9 @@ class Grade(models.Model):
     referees and staff members, the feedback from the head referee also by
     the graded referee, and the personal note only by the referee, who
     alone may change it.
+
+    Deleting a grade only marks it deleted (see SoftDeleteModel); superusers
+    can restore it, and it is deleted for good a year later.
     """
 
     event = models.ForeignKey(
@@ -534,6 +538,7 @@ class Grade(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["event", "referee"],
+                condition=models.Q(deleted_at__isnull=True),
                 name="one_grade_per_event_and_referee",
                 violation_error_message=_("A referee gets only one grade per event."),
             ),

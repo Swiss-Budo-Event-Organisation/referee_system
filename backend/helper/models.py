@@ -1,6 +1,7 @@
 from typing import Any
 
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
@@ -9,6 +10,52 @@ def _list_items_as_string(*args):
     Helper function returning a list of strings from *args
     """
     return [str(item) for item in args if item is not None and str(item) != ""]
+
+
+class NotDeletedManager(models.Manager):
+    """The rows that are not soft-deleted."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(deleted_at__isnull=True)
+
+
+class SoftDeleteModel(models.Model):
+    """
+    A model whose rows are soft-deleted: deleting one sets `deleted_at`, and
+    the default manager (`objects`) leaves it out. `all_objects` includes
+    the deleted rows, for the Django admin, the pruning and the cascades of
+    a hard delete. Related managers leave deleted rows out too; use
+    `related(manager="all_objects")` to include them.
+    """
+
+    deleted_at = models.DateTimeField(
+        verbose_name=_("Deleted"),
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text=_(
+            "Deleted entries are hidden. They can be restored, and are deleted "
+            "for good a year later."
+        ),
+    )
+
+    objects = NotDeletedManager()
+    all_objects = models.Manager()  # noqa: DJ012 (ruff takes it for a field)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def deleted(self) -> bool:
+        return self.deleted_at is not None
+
+    def soft_delete(self) -> None:
+        self.deleted_at = timezone.now()
+        self.save(update_fields=["deleted_at"])
+
+    def restore(self) -> None:
+        self.deleted_at = None
+        self.save(update_fields=["deleted_at"])
 
 
 class AddressManager(models.Manager):
@@ -84,7 +131,8 @@ class Address(models.Model):
             referees.exists()
             or self.location_set.exists()
             or self.accommodation_set.exists()
-            or self.exams.exists()
+            # Soft-deleted exams still hold on to their address.
+            or self.exams(manager="all_objects").exists()
         )
 
 

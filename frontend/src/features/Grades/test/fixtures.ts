@@ -18,6 +18,7 @@ export function grade(overrides: Partial<GradeType> = {}): GradeType {
         can_edit_grade: false,
         can_edit_admin_note: false,
         can_edit_personal_note: false,
+        can_delete: false,
         ...overrides,
     };
 }

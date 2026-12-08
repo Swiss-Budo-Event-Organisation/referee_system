@@ -109,6 +109,35 @@ describe("EventGrades", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Administrative note could not be saved.");
     });
 
+    it("deletes a grade after asking, for those who may", async () => {
+        answer([grade({ can_delete: true }), grade({ id: 6, referee: 9, referee_name: "Eva Exam" })]);
+        (api.delete as Mock).mockResolvedValue({ data: null });
+        const user = userEvent.setup();
+        renderGrades();
+
+        const [anna, eva] = await screen.findAllByRole("listitem");
+        expect(within(eva).queryByRole("button", { name: /Delete/ })).not.toBeInTheDocument();
+        await user.click(within(anna).getByRole("button", { name: "Delete Anna Arm" }));
+        const dialog = await screen.findByRole("dialog", { name: "Delete the grade of Anna Arm?" });
+        expect(dialog).toHaveTextContent("The administrators can restore it within a year.");
+        await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+        expect(api.delete).toHaveBeenCalledWith("/api/grades/5/");
+        expect(await screen.findByText("Grade deleted.")).toBeInTheDocument();
+        await expectNoAxeViolations();
+    });
+
+    it("tells when the grade could not be deleted", async () => {
+        answer([grade({ can_delete: true })]);
+        (api.delete as Mock).mockRejectedValue(new Error("Network Error"));
+        const user = userEvent.setup();
+        renderGrades();
+
+        await user.click(await screen.findByRole("button", { name: "Delete Anna Arm" }));
+        await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("The grade could not be deleted.");
+    });
+
     it("offers to load the grades again when they could not be loaded", async () => {
         answer(new Error("Network Error"));
         const user = userEvent.setup();

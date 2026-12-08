@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from helper.admin import SoftDeleteAdmin
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
@@ -8,9 +9,9 @@ from referee.permissions import sees_all_examinations
 
 
 @admin.register(Examination)
-class ExaminationAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "date", "license", "passed"]
-    list_filter = ["license", "passed"]
+class ExaminationAdmin(SoftDeleteAdmin):
+    list_display = ["__str__", "date", "license", "passed", "deleted_at"]
+    list_filter = ["license", "passed", ("deleted_at", admin.EmptyFieldListFilter)]
     raw_id_fields = ["grade"]
 
     def get_queryset(self, request):

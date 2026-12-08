@@ -121,5 +121,13 @@
     "reset": "Reset filter",
     "noMatches": "Nothing matches the filter.",
     "count": "{{count}} of {{total}}"
+  },
+  "delete": {
+    "button": "Delete",
+    "title": "Delete the grade of {{name}}?",
+    "body": "The grade and its notes are no longer shown. The administrators can restore it within a year.",
+    "done": "Grade deleted.",
+    "failed": "The grade could not be deleted.",
+    "busy": "Deleting…"
   }
 }
