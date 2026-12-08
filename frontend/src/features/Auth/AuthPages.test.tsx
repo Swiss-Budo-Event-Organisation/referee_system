@@ -31,7 +31,9 @@ describe("the login and logout", () => {
         expect(await screen.findByRole("heading", { name: "Upcoming events" })).toBeInTheDocument();
         expect(login).toHaveBeenCalledWith("john", "s3cret", expect.objectContaining({ website: "" }));
         expect(getUser()).toBe(7);
-        expect(localStorage.length).toBe(1); // Only the theme, no tokens.
+        // The theme and who is logged in, no tokens.
+        expect(Object.keys(localStorage).sort()).toEqual(["session", "theme"]);
+        expect(JSON.stringify(localStorage)).not.toMatch(/token|ey[A-Za-z0-9_-]+\./);
         expect(screen.queryByRole("link", { name: /Log in/ })).not.toBeInTheDocument();
         await user.click(await screen.findByRole("button", { name: "John" }));
         expect(screen.getByRole("link", { name: "Profile" })).toHaveAttribute("href", "/profile");

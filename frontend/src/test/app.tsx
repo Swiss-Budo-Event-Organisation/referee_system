@@ -18,9 +18,9 @@ import { createTestQueryClient, logInAs, makeToken } from "./utils";
 /** allauth's answer once the user is fully logged in. */
 export function loggedIn(userId = 7) {
     const access = makeToken(userId);
-    const refresh = makeToken(userId, 86400, "refresh");
-    setTokens(access, refresh);
-    return { status: 200, meta: { is_authenticated: true, access_token: access, refresh_token: refresh } };
+    const expires = Math.floor(Date.now() / 1000) + 86400;
+    setTokens(access, expires);
+    return { status: 200, meta: { is_authenticated: true, access_token: access, refresh_token_expires_at: expires } };
 }
 
 export const location = { id: 1, name: "Dojo Bern", description: "", address: 5 };

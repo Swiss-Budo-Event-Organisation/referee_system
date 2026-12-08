@@ -68,6 +68,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    # Keeps the refresh token in an HttpOnly cookie.
+    "accounts.refresh_cookie.RefreshTokenCookieMiddleware",
 ]
 
 TEMPLATES = [
@@ -196,6 +198,10 @@ HEADLESS_JWT_REFRESH_TOKEN_EXPIRES_IN = 24 * 60 * 60
 # Tokens are checked against the server-side session, so logging out
 # revokes them at once.
 HEADLESS_JWT_STATEFUL_VALIDATION_ENABLED = True
+# The refresh token is not in the response body but in an HttpOnly cookie
+# (accounts.refresh_cookie). Browsers only keep Secure cookies from https
+# origins, localhost aside in some, so it is Secure in production only.
+REFRESH_TOKEN_COOKIE_SECURE = False
 
 # django-allauth: second factors
 # ------------------------------------------------------------------------------
@@ -249,7 +255,9 @@ ALTCHA_COST = 2000
 LOGIN_CHALLENGE_AFTER = 3
 
 CORS_ALLOW_ALL_ORIGINS = True
-CORS_ALLOWS_CREDENTIALS = True
+# The app sends the refresh token cookie to tokens/refresh (see
+# accounts.refresh_cookie), also from another origin than the API's.
+CORS_ALLOW_CREDENTIALS = True
 # allauth's app client sends the session token during login.
 CORS_ALLOW_HEADERS = (*default_headers, "x-session-token")
 

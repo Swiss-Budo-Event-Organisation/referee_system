@@ -19,7 +19,11 @@ class TestMiddleware(APITestCase):
         response = self.client.get(
             reverse("license-list"), HTTP_ORIGIN="http://frontend.example"
         )
-        self.assertEqual(response["Access-Control-Allow-Origin"], "*")
+        # With credentials (the refresh token cookie) the origin is named.
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"], "http://frontend.example"
+        )
+        self.assertEqual(response["Access-Control-Allow-Credentials"], "true")
 
     def test_cors_preflight(self):
         response = self.client.options(
@@ -30,7 +34,9 @@ class TestMiddleware(APITestCase):
             "x-session-token",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["Access-Control-Allow-Origin"], "*")
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"], "http://frontend.example"
+        )
         self.assertIn("POST", response["Access-Control-Allow-Methods"])
         self.assertIn("authorization", response["Access-Control-Allow-Headers"])
         self.assertIn("x-session-token", response["Access-Control-Allow-Headers"])

@@ -4,8 +4,9 @@
  *
  * During login allauth identifies the attempt by a session token, sent back
  * as X-Session-Token. Once the user is fully authenticated the response
- * carries the access and refresh token, which lib/auth.ts keeps. Further
- * calls authenticate with the access token.
+ * carries the access token, which lib/auth.ts keeps, and sets the refresh
+ * token as an HttpOnly cookie. Further calls authenticate with the access
+ * token.
  *
  * Every function resolves with allauth's response body, also for 4xx
  * answers: a 401 is how allauth asks for the next step (see pendingFlow
@@ -38,7 +39,8 @@ export type AllauthResponse<T = unknown> = {
         is_authenticated?: boolean;
         session_token?: string;
         access_token?: string;
-        refresh_token?: string;
+        /** When the refresh token in the cookie expires, in seconds since the epoch. */
+        refresh_token_expires_at?: number;
         [key: string]: unknown;
     };
     errors?: AllauthError[];
@@ -56,7 +58,9 @@ export type Authenticator = {
     unused_codes?: string[];
 };
 
-const client = axios.create({ baseURL: ALLAUTH_URL, validateStatus: () => true });
+// With credentials, so that the browser keeps the refresh token cookie and
+// sends it back to delete it on logout, also from another origin.
+const client = axios.create({ baseURL: ALLAUTH_URL, validateStatus: () => true, withCredentials: true });
 
 let sessionToken: string | null = null;
 
@@ -79,7 +83,7 @@ async function call<T = unknown>(
     const body: AllauthResponse<T> = res.data && typeof res.data === "object" ? res.data : { status: res.status };
     const meta = body.meta;
     if (meta?.access_token) {
-        setTokens(meta.access_token, meta.refresh_token);
+        setTokens(meta.access_token, meta.refresh_token_expires_at);
         sessionToken = null;
     } else if (meta?.session_token) {
         sessionToken = meta.session_token;
