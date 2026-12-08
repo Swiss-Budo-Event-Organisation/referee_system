@@ -282,6 +282,54 @@ class TestAnonymisation(AccountsTestCase):
         self.assertIsNone(highest.grade)
         self.assertTrue(highest.passed)
 
+    def test_the_kept_exam_loses_its_grade_and_notes(self):
+        event = make_event("Swiss Open")
+        competition = make_competition(event, self.john.referee)
+        place = Address.objects.create(street="Dojo Street", city="Bern")
+        grade = Grade.objects.create(
+            event=event,
+            referee=self.jane.referee,
+            grade=Decimal("9.00"),
+            admin_note="Administrative note",
+            feedback_note="Feedback",
+            personal_note="Personal note",
+        )
+        date = timezone.now().date() - timedelta(days=100)
+        kept = self.exam(
+            "National B",
+            date,
+            chief_examiner=self.john.referee,
+            competition=competition,
+            address=place,
+            grade=grade,
+        )
+        self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS + 1)
+
+        anonymise_deleted_accounts()
+
+        kept.refresh_from_db()
+        self.assertEqual(kept.license.name, "National B")
+        self.assertEqual(kept.date, date)
+        self.assertEqual(kept.address, place)
+        self.assertEqual(kept.chief_examiner, self.john.referee)
+        self.assertEqual(kept.competition, competition)
+        self.assertTrue(kept.passed)
+        # The grade holds the notes, so both go.
+        self.assertIsNone(kept.grade)
+        self.assertFalse(Grade.objects.filter(pk=grade.pk).exists())
+        self.assertFalse(Grade.objects.filter(referee=self.jane.referee).exists())
+
+    def test_no_exam_stays_without_a_passed_one(self):
+        today = timezone.now().date()
+        self.exam("Regional", today - timedelta(days=50), passed=False)
+        Grade.objects.create(event=None, referee=self.jane.referee)
+        self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS + 1)
+
+        anonymise_deleted_accounts()
+
+        self.assertFalse(Examination.objects.filter(candidate=self.jane.referee))
+        self.assertFalse(Grade.objects.filter(referee=self.jane.referee))
+
     def test_not_within_the_year(self):
         self.delete_ago(self.jane, ANONYMISE_AFTER_DAYS - 1)
         self.assertEqual(anonymise_deleted_accounts(), 0)
@@ -334,3 +382,67 @@ class TestAnonymisation(AccountsTestCase):
         self.jane.refresh_from_db()
         self.assertTrue(self.jane.is_active)
         self.assertFalse(self.jane.account.deleted)
+
+
+class TestHardDelete(APITestCase):
+    """
+    Removing a user for good removes their grades and exams with them (#104):
+    Referee.user, Grade.referee and Examination.candidate all cascade.
+    """
+
+    def setUp(self):
+        self.jane = make_user("jane", first_name="Jane", last_name="Roe")
+        self.john = make_user("john", first_name="John", last_name="Doe")
+        event = make_event("Swiss Open")
+        competition = make_competition(event, self.john.referee)
+        self.grade = Grade.objects.create(
+            event=event,
+            referee=self.jane.referee,
+            grade=Decimal("8.50"),
+            admin_note="Administrative note",
+        )
+        self.exam = Examination.objects.create(
+            candidate=self.jane.referee,
+            license=RefereeLicense.objects.get(name="National B"),
+            date=timezone.now().date() - timedelta(days=100),
+            chief_examiner=self.john.referee,
+            competition=competition,
+            grade=self.grade,
+        )
+        self.other_grade = Grade.objects.create(
+            event=event, referee=self.john.referee, grade=Decimal("7.00")
+        )
+        # An exam the user examined stays, without its examiner.
+        self.examined = Examination.objects.create(
+            candidate=self.john.referee,
+            license=RefereeLicense.objects.get(name="Regional"),
+            date=timezone.now().date() - timedelta(days=200),
+            chief_examiner=self.jane.referee,
+        )
+
+    def assert_removed_with_the_user(self):
+        self.assertFalse(User.objects.filter(pk=self.jane.pk).exists())
+        self.assertFalse(Grade.objects.filter(pk=self.grade.pk).exists())
+        self.assertFalse(Examination.objects.filter(pk=self.exam.pk).exists())
+        self.assertTrue(Grade.objects.filter(pk=self.other_grade.pk).exists())
+        self.examined.refresh_from_db()
+        self.assertIsNone(self.examined.chief_examiner)
+
+    def test_delete(self):
+        self.jane.delete()
+        self.assert_removed_with_the_user()
+
+    def test_delete_in_the_admin(self):
+        admin = User.objects.create_superuser("admin", password="s3cret-Pa55word")
+        self.client.force_login(admin)
+        url = reverse("admin:auth_user_delete", args=[self.jane.pk])
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # The confirmation lists the grades and exams that go too.
+        self.assertContains(response, "<li>Grades: 1</li>", html=True)
+        self.assertContains(response, "<li>Examinations: 1</li>", html=True)
+
+        response = self.client.post(url, {"post": "yes"})
+        self.assertEqual(response.status_code, status.HTTP_302_FOUND)
+        self.assert_removed_with_the_user()
