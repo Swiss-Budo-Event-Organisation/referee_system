@@ -147,5 +147,10 @@
   "update": {
     "available": "Une nouvelle version de SwissRef est disponible.",
     "reload": "Recharger"
+  },
+  "deleteAccount": {
+    "confirmLabel": "Saisissez {{name}} pour confirmer",
+    "notify": "Informer la personne par e-mail",
+    "deleting": "Suppression…"
   }
 }

@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Prefetch
-from django.db.models import ProtectedError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.translation import gettext
@@ -20,14 +20,19 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts import deletion
 from accounts.permissions import CHANGE_USERS
 from accounts.permissions import DELETE_USERS
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
+from accounts.permissions import can_set_active
 from accounts.permissions import is_privileged
+from accounts.serializers import DeleteAccountSerializer
 from accounts.serializers import ManagedUserSerializer
 from accounts.serializers import ProfileSerializer
+from accounts.serializers import SetActiveSerializer
 from accounts.serializers import UserSerializer
+from accounts.users import display_name
 from competition import attendance
 from competition import grades
 from competition.application_search import search_applications
@@ -170,21 +175,35 @@ class DetailUserView(generics.RetrieveUpdateAPIView):
         )
 
 
+def listed_users(requester):
+    """
+    The users of the user list: the active ones, and for staff members also
+    the deactivated ones. Deleted accounts and registrations awaiting
+    approval are never listed (see accounts.deletion).
+    """
+    users = User.objects.exclude(account__deleted=True)
+    if is_privileged(requester):
+        return users.filter(Q(is_active=True) | Q(account__approved__isnull=False))
+    return users.filter(is_active=True)
+
+
 class ProfileQuerysetMixin:
-    queryset = (
-        User.objects.filter(is_active=True)
-        .select_related("referee", "referee__address")
-        .prefetch_related(
-            Prefetch(
-                "referee__exams",
-                queryset=Examination.objects.filter(passed=True),
-                to_attr="passed_exam_list",
-            )
-        )
-        .order_by("last_name", "first_name", "username")
-    )
     serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            listed_users(self.request.user)
+            .select_related("referee", "referee__address")
+            .prefetch_related(
+                Prefetch(
+                    "referee__exams",
+                    queryset=Examination.objects.filter(passed=True),
+                    to_attr="passed_exam_list",
+                )
+            )
+            .order_by("last_name", "first_name", "username")
+        )
 
     def get_serializer_context(self):
         return {**super().get_serializer_context(), "licenses": linked_licenses()}
@@ -193,7 +212,7 @@ class ProfileQuerysetMixin:
 class ListProfilesView(ProfileQuerysetMixin, generics.ListAPIView):
     """
     The redacted profiles of all active users that are not hidden, for any
-    logged-in user.
+    logged-in user; staff members also see the deactivated ones.
     """
 
     def get_queryset(self):
@@ -218,48 +237,115 @@ class MayManageUser(BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.method == "DELETE":
             if obj.pk == request.user.pk:
-                self.message = _("You cannot delete your own account here.")
+                self.message = _("Delete your own account from your profile.")
             return can_delete_user(request.user, obj)
         return can_change_user(request.user, obj)
 
 
+def managed_users():
+    """Approved users who are not deleted, active or deactivated."""
+    return User.objects.filter(account__approved__isnull=False).exclude(
+        account__deleted=True
+    )
+
+
+def _delete_account(user, request, by=None, notify=True):
+    """
+    Delete the account once the typed name confirms it (see
+    accounts.deletion), unless the user still invites open competitions.
+    """
+    serializer = DeleteAccountSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    if not deletion.confirms(user, serializer.validated_data["confirm"]):
+        raise ValidationError(
+            {
+                "confirm": [
+                    _("Type the name %(name)s to confirm.")
+                    % {"name": display_name(user)}
+                ]
+            }
+        )
+    competitions = deletion.open_invited_competitions(user)
+    if competitions:
+        raise UserInUse(user, competitions)
+    if by is not None:
+        notify = serializer.validated_data["notify"]
+    deletion.delete_account(user, by=by, notify=notify)
+
+
 class ManageUserView(generics.RetrieveUpdateDestroyAPIView):
     """
-    Edit or delete another active user from the user list (see
-    accounts.permissions). Registrations awaiting approval are handled at
-    the API's accounts/pending/. A user who invites competitions cannot be deleted
-    until someone else invites them.
+    Edit or delete another user from the user list (see
+    accounts.permissions), active or deactivated. Registrations awaiting
+    approval are handled at the API's accounts/pending/. Deleting only marks
+    the account deleted (see accounts.deletion): the request confirms it with
+    the user's name (confirm) and may leave out the e-mail to them
+    (notify). A user who invites competitions cannot be deleted until
+    someone else invites them.
     """
 
-    queryset = User.objects.filter(is_active=True).select_related("referee")
+    queryset = managed_users().select_related("referee")
     serializer_class = ManagedUserSerializer
     permission_classes = [IsAuthenticated, MayManageUser]
 
-    @transaction.atomic
-    def perform_destroy(self, instance):
-        referee = getattr(instance, "referee", None)
-        address = referee.address_id if referee is not None else None
-        try:
-            with transaction.atomic():
-                instance.delete()
-        except ProtectedError as error:
-            raise UserInUse(instance, error) from error
-        if address is not None:
-            Address.objects.delete_unused(address)
+    def destroy(self, request, *args, **kwargs):
+        _delete_account(self.get_object(), request, by=request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MaySetActive(BasePermission):
+    message = _("Only members of the commission may deactivate or reactivate users.")
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_staff)
+
+    def has_object_permission(self, request, view, obj):
+        if obj.pk == request.user.pk:
+            self.message = _("You cannot deactivate your own account.")
+        return can_set_active(request.user, obj)
+
+
+class SetUserActiveView(generics.GenericAPIView):
+    """
+    Deactivate another user ({"active": false}), who can then no longer log
+    in, or reactivate them ({"active": true}). Staff members only.
+    """
+
+    queryset = managed_users()
+    permission_classes = [IsAuthenticated, MaySetActive]
+
+    def post(self, request, *args, **kwargs):
+        user = self.get_object()
+        serializer = SetActiveSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        deletion.set_active(user, serializer.validated_data["active"])
+        return Response({"id": user.pk, "is_active": user.is_active})
+
+
+class DeleteOwnAccountView(APIView):
+    """
+    Delete one's own account, confirmed with its name (confirm). The user is
+    logged out, as they are no longer active, and told by e-mail.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        _delete_account(request.user, request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class UserInUse(APIException):
     status_code = status.HTTP_409_CONFLICT
 
-    def __init__(self, user, error):
-        competitions = sorted({str(obj) for obj in error.protected_objects})
-        name = " ".join([user.first_name, user.last_name]).strip() or user.username
+    def __init__(self, user, competitions):
+        names = sorted({str(competition) for competition in competitions})
         super().__init__(
             gettext(
                 "%(name)s cannot be deleted while inviting these competitions: "
                 "%(competitions)s. Choose another invitor first."
             )
-            % {"name": name, "competitions": ", ".join(competitions)}
+            % {"name": display_name(user), "competitions": ", ".join(names)}
         )
 
 
@@ -587,10 +673,16 @@ class ListCompetitionCategoriesView(generics.ListAPIView):
 
 
 class ListRefereesView(generics.ListAPIView):
-    """The referees to pick from in forms, without hidden accounts."""
+    """
+    The referees to pick from in forms: active users only, without hidden
+    accounts, so deactivated and deleted users are not offered for new
+    invitations.
+    """
 
     queryset = (
-        Referee.objects.exclude(user__account__hidden=True)
+        Referee.objects.filter(user__is_active=True)
+        .exclude(user__account__hidden=True)
+        .exclude(user__account__deleted=True)
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__username")
     )

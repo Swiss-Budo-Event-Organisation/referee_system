@@ -9,6 +9,7 @@ export function profile(id: number, name: string, changes: Partial<UserProfileTy
         first_name,
         last_name,
         name,
+        is_active: true,
         highest_license: null,
         email: null,
         phone: null,
@@ -17,6 +18,7 @@ export function profile(id: number, name: string, changes: Partial<UserProfileTy
         address: null,
         can_change: false,
         can_delete: false,
+        can_set_active: false,
         ...changes,
     };
 }

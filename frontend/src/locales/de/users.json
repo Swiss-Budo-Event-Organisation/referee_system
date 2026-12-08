@@ -20,7 +20,7 @@
   "delete": {
     "done": "{{name}} wurde gelöscht.",
     "title": "{{name}} löschen?",
-    "body": "Das Konto von {{name}} ({{username}}) wird mit Profil, Anmeldungen, Bewertungen und Prüfungen gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "body": "Das Konto von {{name}} ({{username}}) wird gelöscht: Die Person kann sich nicht mehr anmelden und erscheint weder in der Benutzerliste noch in neuen Aufgeboten, bleibt aber in früheren. Name und persönliche Angaben werden nach einem Jahr entfernt.",
     "deleting": "Wird gelöscht…"
   },
   "edit": {
@@ -66,6 +66,18 @@
     "searchPlaceholder": "Nach Name, Lizenz, E-Mail, Telefon oder Adresse suchen…",
     "searchLabel": "Benutzer suchen",
     "found_one": "{{found}} von {{count}} Benutzer gefunden.",
-    "found_other": "{{found}} von {{count}} Benutzern gefunden."
+    "found_other": "{{found}} von {{count}} Benutzern gefunden.",
+    "inactive": "Inaktiv"
+  },
+  "active": {
+    "deactivate": "Deaktivieren",
+    "reactivate": "Reaktivieren",
+    "deactivateName": "{{name}} deaktivieren",
+    "reactivateName": "{{name}} reaktivieren",
+    "deactivateTitle": "{{name}} deaktivieren?",
+    "deactivateBody": "{{name}} kann sich nicht mehr anmelden und wird für Aufgebote nicht mehr angeboten. Die Angaben bleiben, und du kannst die Person jederzeit reaktivieren.",
+    "deactivated": "{{name}} wurde deaktiviert.",
+    "reactivated": "{{name}} wurde reaktiviert.",
+    "failed": "Der Benutzer konnte nicht geändert werden."
   }
 }

@@ -48,8 +48,10 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
             </thead>
             <tbody>
                 {rows.map(({ referee, name, application }) => {
-                    const selectable = application?.selectable ?? true;
                     const selected = isInvited(form, referee);
+                    const account = application?.account ?? "active";
+                    // Inactive and deleted referees may be taken out, but not invited anew.
+                    const selectable = (application?.selectable ?? true) && (account === "active" || selected);
                     return (
                         <tr key={referee} className={selectable ? undefined : "text-body-secondary"}>
                             <td>
@@ -65,6 +67,15 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                 <label htmlFor={`invite-${referee}`} className="mb-0">
                                     {name}
                                 </label>
+                                {account !== "active" && (
+                                    <Badge bg="secondary" className="ms-2 fw-normal">
+                                        <i
+                                            className={`bi ${account === "deleted" ? "bi-person-x" : "bi-pause-circle"}`}
+                                            aria-hidden="true"
+                                        />{" "}
+                                        {t(account === "deleted" ? "table.deleted" : "table.inactive")}
+                                    </Badge>
+                                )}
                                 {application && !application.has_email && (
                                     <Badge
                                         bg="warning"

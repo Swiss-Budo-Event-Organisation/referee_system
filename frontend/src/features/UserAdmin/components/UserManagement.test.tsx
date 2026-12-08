@@ -174,11 +174,44 @@ describe("Managing users from the list", () => {
         await user.click(await screen.findByRole("button", { name: "Delete Beat Keller" }));
 
         const dialog = within(await screen.findByRole("dialog", { name: "Delete Beat Keller?" }));
-        expect(dialog.getByText(/cannot be undone/)).toBeInTheDocument();
-        await user.click(dialog.getByRole("button", { name: "Delete" }));
+        expect(dialog.getByText(/removed after a year/)).toBeInTheDocument();
+        await expectNoAxeViolations(document.body);
+        // The button works only once the name is typed.
+        const button = dialog.getByRole("button", { name: "Delete" });
+        expect(button).toBeDisabled();
+        await user.type(dialog.getByLabelText("Type Beat Keller to confirm"), "Beat");
+        expect(button).toBeDisabled();
+        await user.type(dialog.getByLabelText("Type Beat Keller to confirm"), " Keller");
+        await user.click(dialog.getByLabelText("Tell the user by e-mail"));
+        await user.click(button);
 
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-        expect(api.delete).toHaveBeenCalledWith("/api/users/2/manage/");
+        expect(api.delete).toHaveBeenCalledWith("/api/users/2/manage/", {
+            data: { confirm: "Beat Keller", notify: false },
+        });
+    });
+
+    it("marks inactive users and reactivates them", async () => {
+        profiles = [profile(2, "Beat Keller", { is_active: false, can_set_active: true })];
+        (api.post as Mock).mockResolvedValue({ data: { id: 2, is_active: true } });
+        const user = userEvent.setup();
+        renderList();
+        const row = within((await screen.findByText("Beat Keller")).closest("tr") as HTMLElement);
+        expect(row.getByText("Inactive")).toBeInTheDocument();
+        await user.click(row.getByRole("button", { name: "Reactivate Beat Keller" }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith("/api/users/2/active/", { active: true }));
+    });
+
+    it("deactivates a user after asking", async () => {
+        profiles = [profile(2, "Beat Keller", { can_set_active: true })];
+        (api.post as Mock).mockResolvedValue({ data: { id: 2, is_active: false } });
+        const user = userEvent.setup();
+        renderList();
+        await user.click(await screen.findByRole("button", { name: "Deactivate Beat Keller" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Deactivate Beat Keller?" }));
+        expect(api.post).not.toHaveBeenCalled();
+        await user.click(dialog.getByRole("button", { name: "Deactivate" }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith("/api/users/2/active/", { active: false }));
     });
 
     it("explains why a user could not be deleted", async () => {
@@ -189,6 +222,7 @@ describe("Managing users from the list", () => {
         renderList();
         await user.click(await screen.findByRole("button", { name: "Delete Beat Keller" }));
         const dialog = within(await screen.findByRole("dialog"));
+        await user.type(dialog.getByLabelText("Type Beat Keller to confirm"), "Beat Keller");
         await user.click(dialog.getByRole("button", { name: "Delete" }));
 
         expect(await dialog.findByRole("alert")).toHaveTextContent("inviting these competitions: Swiss Open");

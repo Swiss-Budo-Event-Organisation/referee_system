@@ -106,5 +106,13 @@
     "attendance": "Wenn die Anwesenheit an einem Wettkampf, bei dem ich Hauptkampfrichter bin, 5 Tage nach dem Anlass noch offen ist",
     "weekly_invitations": "Eine Übersicht über die Wettkämpfe dieser Woche, für die ich aufgeboten bin",
     "due_invitations": "Wenn ein Wettkampf, für den ich die einladende Person bin, in 14 oder 7 Tagen beginnt und das Aufgebot noch nicht verschickt ist"
+  },
+  "deleteAccount": {
+    "title": "Konto löschen",
+    "intro": "Sobald dein Konto gelöscht ist, kannst du dich nicht mehr anmelden. Frühere Aufgebote zeigen dich weiterhin; dein Name und deine persönlichen Angaben werden nach einem Jahr entfernt.",
+    "button": "Mein Konto löschen",
+    "confirmTitle": "Dein Konto löschen?",
+    "confirmBody": "Du wirst abgemeldet und kannst dich nicht mehr anmelden. Du bekommst eine E-Mail als Bestätigung.",
+    "done": "Dein Konto wurde gelöscht."
   }
 }

@@ -65,3 +65,14 @@ def delete_expired_registrations() -> int:
     for user in expired:
         user.delete()
     return len(expired)
+
+
+@shared_task
+def anonymise_deleted_accounts() -> int:
+    """
+    Monthly: remove the personal details of the accounts deleted a year ago
+    or earlier (see accounts.deletion).
+    """
+    from accounts.deletion import anonymise_deleted_accounts
+
+    return anonymise_deleted_accounts()

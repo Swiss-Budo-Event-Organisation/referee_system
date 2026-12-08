@@ -18,8 +18,10 @@ from accounts.permissions import can_assign_groups
 from accounts.permissions import can_change_user
 from accounts.permissions import can_delete_user
 from accounts.permissions import can_reset_security
+from accounts.permissions import can_set_active
 from accounts.security import second_factors
 from accounts.tokens import check_password_token
+from accounts.users import display_name
 from accounts.users import email_taken
 from accounts.users import free_username
 from helper.serializers import AddressSerializer
@@ -490,7 +492,9 @@ class ProfileSerializer(serializers.ModelSerializer):
     permissions are never shown. The highest license the user passed an
     exam for is always shown, null without one. `can_change` and
     `can_delete` tell whether the requester may edit or delete the user
-    (see ManagedUserSerializer).
+    (see ManagedUserSerializer), `can_set_active` whether they may
+    deactivate or reactivate them; `is_active` is false for deactivated
+    users, whom only staff members see.
 
     A list of profiles passes the licenses (see linked_licenses) in the
     context and prefetches the passed exams as `passed_exam_list`, so that
@@ -506,6 +510,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     highest_license = serializers.SerializerMethodField()
     can_change = serializers.SerializerMethodField()
     can_delete = serializers.SerializerMethodField()
+    can_set_active = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -515,6 +520,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "name",
+            "is_active",
             "highest_license",
             "email",
             "phone",
@@ -523,6 +529,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "address",
             "can_change",
             "can_delete",
+            "can_set_active",
         ]
         read_only_fields = fields
 
@@ -536,6 +543,9 @@ class ProfileSerializer(serializers.ModelSerializer):
     def get_can_delete(self, user) -> bool:
         return can_delete_user(self._requester(), user)
 
+    def get_can_set_active(self, user) -> bool:
+        return can_set_active(self._requester(), user)
+
     @staticmethod
     def _referee(user):
         return getattr(user, "referee", None)
@@ -548,8 +558,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         return None
 
     def get_name(self, user) -> str:
-        full = " ".join([user.first_name, user.last_name]).strip()
-        return full or user.username
+        return display_name(user)
 
     def get_email(self, user) -> str | None:
         return user.email if self._shared(user, "share_email") else None
@@ -682,3 +691,17 @@ class ManagedUserSerializer(serializers.ModelSerializer):
             instance.account.language = account_data["language"]
             instance.account.save(update_fields=["language"])
         return instance
+
+
+class DeleteAccountSerializer(serializers.Serializer):
+    """
+    Confirms deleting an account with the name it is shown by (confirm).
+    Staff members may leave out the e-mail to the user (notify).
+    """
+
+    confirm = serializers.CharField(allow_blank=True, trim_whitespace=True)
+    notify = serializers.BooleanField(default=True)
+
+
+class SetActiveSerializer(serializers.Serializer):
+    active = serializers.BooleanField()

@@ -25,6 +25,7 @@ from api.views import CreateCompetitionView
 from api.views import CreateEventWithCompetitionsView
 from api.views import CreateExaminationView
 from api.views import CreateListApplicationView
+from api.views import DeleteOwnAccountView
 from api.views import DetailCompetitionView
 from api.views import DetailEventView
 from api.views import DetailLicenseView
@@ -54,6 +55,7 @@ from api.views import OwnApplicationInvitationView
 from api.views import OwnGradesView
 from api.views import SearchEventsView
 from api.views import SendCompetitionInvitationView
+from api.views import SetUserActiveView
 from push.views import NotificationsView
 from push.views import PushKeyView
 from push.views import PushSubscriptionView
@@ -86,6 +88,8 @@ urlpatterns = [
     path("profiles/", ListProfilesView.as_view(), name="profile-list"),
     path("profiles/<int:pk>/", DetailProfileView.as_view(), name="profile-detail"),
     path("users/<int:pk>/manage/", ManageUserView.as_view(), name="user-manage"),
+    path("users/<int:pk>/active/", SetUserActiveView.as_view(), name="user-active"),
+    path("user/delete/", DeleteOwnAccountView.as_view(), name="user-delete-own"),
     path(
         "users/<int:pk>/security/remove-factors/",
         RemoveSecondFactorsView.as_view(),

@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
+from accounts.users import display_name
 from competition import attendance
 from competition import grades
 from competition.backends import has_event_perm
@@ -513,10 +514,17 @@ class InvitationFormSerializer(serializers.Serializer):
 
 
 class InvitationApplicationSerializer(serializers.ModelSerializer):
+    """
+    An application on the invitation page. `account` is "active", "inactive"
+    (deactivated) or "deleted": the frontend offers only active referees for
+    new invitations, but keeps those already invited.
+    """
+
     name = serializers.CharField(source="user.name", read_only=True)
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     has_email = serializers.SerializerMethodField()
     selectable = serializers.SerializerMethodField()
+    account = serializers.SerializerMethodField()
 
     class Meta:
         model = Application
@@ -529,10 +537,18 @@ class InvitationApplicationSerializer(serializers.ModelSerializer):
             "created",
             "has_email",
             "selectable",
+            "account",
         ]
 
     def get_has_email(self, application) -> bool:
         return bool(application.user.user.email)
+
+    def get_account(self, application) -> str:
+        user = application.user.user
+        account = getattr(user, "account", None)
+        if account is not None and account.deleted:
+            return "deleted"
+        return "active" if user.is_active else "inactive"
 
     def get_selectable(self, application) -> bool:
         return application.status in self.context["invitable"]
@@ -821,7 +837,7 @@ class GradeSerializer(serializers.ModelSerializer):
         user = grade.entered_by
         if user is None:
             return None
-        return user.get_full_name() or user.username
+        return display_name(user)
 
     def get_can_edit_grade(self, grade) -> bool:
         return grades.can_change_grade(self._user(), grade)

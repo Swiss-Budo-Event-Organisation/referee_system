@@ -9,8 +9,10 @@ them edit other users' profiles.
 
 Who may manage other users from the user list: Django's add_user,
 change_user and delete_user permissions (auth.add_user, auth.change_user,
-auth.delete_user), granted to a user directly or by a group. Only
-superusers may manage superusers.
+auth.delete_user), granted to a user directly or by a group. Deleting only
+marks the account deleted (see accounts.deletion); every user may delete
+their own account from their profile. Only staff members deactivate and
+reactivate other users. Only superusers may manage superusers.
 
 Only staff members may reset another user's login security: remove their
 second factors or send them a link to set a new password. Only staff
@@ -89,11 +91,20 @@ def can_change_user(user, other) -> bool:
 def can_delete_user(user, other) -> bool:
     """
     Whether the user may delete another user (the delete_user permission).
-    Nobody deletes their own account this way.
+    Nobody deletes their own account this way: they do it from their
+    profile.
     """
     return (
         _may_touch(user, other) and user.pk != other.pk and user.has_perm(DELETE_USERS)
     )
+
+
+def can_set_active(user, other) -> bool:
+    """
+    Whether the user may deactivate or reactivate another user: staff
+    members, for others than themselves.
+    """
+    return _may_touch(user, other) and user.is_staff and user.pk != other.pk
 
 
 def can_add_users(user) -> bool:

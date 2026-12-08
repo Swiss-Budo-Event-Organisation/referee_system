@@ -74,14 +74,14 @@ The design is built on Bootstrap 5.3 ([docs](https://getbootstrap.com/docs/5.3/)
 
 One meaning per colour, everywhere in the app. Same variant in light and dark; Bootstrap's theme variables adjust the shade.
 
-| Colour           | Meaning               | Used for                                                                                              |
-| ---------------- | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `success` green  | Done, confirmed       | Application _participated_, _invited_; attendance recorded; e-mail confirmed; approve; event _active_ |
-| `info` cyan      | Chosen, informational | Application _selected_; passkey; informational notes; event _preview_                                 |
-| `primary` blue   | Waiting, in progress  | Application _applied_; main actions                                                                   |
-| `warning` yellow | Needs attention       | Application _declined_; attendance missing; e-mail unconfirmed                                        |
-| `danger` red     | Problem, irreversible | Application _no-show_; errors; delete; count of accounts waiting for approval; event _deleted_        |
-| `secondary` grey | Inactive, closed      | Application _not selected_, _cancelled_ (title struck through); event _hidden_, _archived_            |
+| Colour           | Meaning               | Used for                                                                                                               |
+| ---------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `success` green  | Done, confirmed       | Application _participated_, _invited_; attendance recorded; e-mail confirmed; approve; event _active_                  |
+| `info` cyan      | Chosen, informational | Application _selected_; passkey; informational notes; event _preview_                                                  |
+| `primary` blue   | Waiting, in progress  | Application _applied_; main actions                                                                                    |
+| `warning` yellow | Needs attention       | Application _declined_; attendance missing; e-mail unconfirmed                                                         |
+| `danger` red     | Problem, irreversible | Application _no-show_; errors; delete; count of accounts waiting for approval; event _deleted_                         |
+| `secondary` grey | Inactive, closed      | Application _not selected_, _cancelled_ (title struck through); event _hidden_, _archived_; user _inactive_, _deleted_ |
 
 Rules:
 

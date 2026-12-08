@@ -11,6 +11,8 @@ from django.utils.translation import gettext_lazy as _
 PENDING_DAYS = 30
 # Registrations whose address is not confirmed within this time are deleted.
 UNCONFIRMED_HOURS = 1
+# Deleted accounts are anonymised this long after they were deleted.
+ANONYMISE_AFTER_DAYS = 365
 
 
 class Account(models.Model):
@@ -33,6 +35,13 @@ class Account(models.Model):
 
     Hidden accounts, such as system accounts, are left out of the lists of
     users and referees in the app; they are managed in the admin.
+
+    Approved users who are inactive (User.is_active) are deactivated: they
+    cannot log in, and staff members may reactivate them. Deleted accounts
+    (deleted) are deactivated too, and left out of the user list and of new
+    invitations, but stay in earlier ones. ANONYMISE_AFTER_DAYS after they
+    were deleted, their personal details are removed (anonymised, see
+    accounts.deletion); they are then shown as "Deleted user".
 
     E-mails to the user are written in their language, which the frontend
     keeps in step with the language it shows them. The frontend does the same
@@ -113,6 +122,23 @@ class Account(models.Model):
             "app, e.g. a system account."
         ),
     )
+    deleted = models.BooleanField(
+        default=False,
+        verbose_name=_("Deleted"),
+        help_text=_(
+            "Deleted accounts cannot log in and are left out of the user list "
+            "and of new invitations. They are anonymised a year later."
+        ),
+    )
+    deleted_at = models.DateTimeField(
+        null=True, blank=True, verbose_name=_("Deleted on")
+    )
+    anonymised = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Anonymised"),
+        help_text=_("When the personal details of the deleted account were removed."),
+    )
     theme = models.CharField(
         max_length=5,
         choices=Theme,
@@ -137,6 +163,13 @@ class Account(models.Model):
     @property
     def is_pending(self) -> bool:
         return not self.user.is_active and self.approved is None
+
+    @property
+    def is_deactivated(self) -> bool:
+        """Approved, but inactive and not deleted."""
+        return (
+            not self.user.is_active and self.approved is not None and not self.deleted
+        )
 
     @property
     def expires(self):
@@ -174,7 +207,9 @@ def user_language(user: User | None, default: str | None = None) -> str:
 
 def registrations():
     """Users who registered and are not approved yet, confirmed or not."""
-    return User.objects.filter(is_active=False, account__approved=None)
+    return User.objects.filter(
+        is_active=False, account__approved=None, account__deleted=False
+    )
 
 
 def pending_users():

@@ -12,6 +12,8 @@ export type InvitationApplicationType = {
     has_email: boolean;
     /** False for cancelled applications and those of a past competition. */
     selectable: boolean;
+    /** Deactivated and deleted referees are not offered for new invitations, but stay where they are invited. */
+    account: "active" | "inactive" | "deleted";
 };
 
 /** InvitedReferee.Role in the backend. */

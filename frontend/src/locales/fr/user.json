@@ -108,5 +108,13 @@
     "attendance": "Quand la présence à une compétition dont je suis arbitre en chef n'est toujours pas confirmée 5 jours après l'événement",
     "weekly_invitations": "Un récapitulatif des compétitions de la semaine auxquelles je suis convoqué·e",
     "due_invitations": "Quand une compétition dont j'envoie la convocation commence dans 14 ou 7 jours et que la convocation n'est pas encore envoyée"
+  },
+  "deleteAccount": {
+    "title": "Supprimer le compte",
+    "intro": "Une fois votre compte supprimé, vous ne pouvez plus vous connecter. Les convocations précédentes vous affichent toujours ; votre nom et vos données personnelles sont effacés après un an.",
+    "button": "Supprimer mon compte",
+    "confirmTitle": "Supprimer votre compte ?",
+    "confirmBody": "Vous êtes déconnecté·e et ne pouvez plus vous connecter. Vous recevez un e-mail de confirmation.",
+    "done": "Votre compte a été supprimé."
   }
 }

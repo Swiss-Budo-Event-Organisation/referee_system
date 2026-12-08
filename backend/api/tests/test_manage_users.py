@@ -11,6 +11,7 @@ from ref_sys.tests.factories import grant
 from ref_sys.tests.factories import make_competition
 from ref_sys.tests.factories import make_event
 from ref_sys.tests.factories import make_user
+from referee.models import Referee
 
 
 class ManageUsersTestCase(APITestCase):
@@ -48,10 +49,24 @@ class TestProfileFlags(ManageUsersTestCase):
         data = self.profile(self.other)
         self.assertTrue(data["can_change"])
         self.assertTrue(data["can_delete"])
+        # Only staff members deactivate users.
+        self.assertFalse(data["can_set_active"])
         # Nobody deletes their own account from the list.
         own = self.profile(self.manager)
         self.assertTrue(own["can_change"])
         self.assertFalse(own["can_delete"])
+
+    def test_staff(self):
+        self.manager.is_staff = True
+        self.manager.save()
+        self.log_in()
+        data = self.profile(self.other)
+        # Deleting takes the permission, also for staff members.
+        self.assertFalse(data["can_delete"])
+        self.assertTrue(data["can_set_active"])
+        self.assertTrue(data["is_active"])
+        own = self.profile(self.manager)
+        self.assertFalse(own["can_set_active"])
 
     def test_superusers_only_by_superusers(self):
         self.log_in("change_user", "delete_user")
@@ -133,57 +148,106 @@ class TestEditUser(ManageUsersTestCase):
         response = self.client.patch(self.url(root), {"first_name": "X"})
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_inactive_users_are_not_managed_here(self):
+    def test_registrations_are_not_managed_here(self):
+        self.log_in("change_user")
+        self.other.is_active = False
+        self.other.save()
+        self.other.account.approved = None
+        self.other.account.save()
+        response = self.client.get(self.url())
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_deactivated_users_are_managed_here(self):
         self.log_in("change_user")
         self.other.is_active = False
         self.other.save()
         response = self.client.get(self.url())
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
 
 class TestDeleteUser(ManageUsersTestCase):
+    """Deleting only marks the account deleted (#74), see test_account_deletion."""
+
+    def delete(self, user=None, confirm="Jane Roe", **data):
+        return self.client.delete(
+            self.url(user), {"confirm": confirm, **data}, format="json"
+        )
+
     def test_needs_delete_permission(self):
+        self.manager.is_staff = True
+        self.manager.save()
         self.log_in("change_user")
-        response = self.client.delete(self.url())
+        response = self.delete()
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertTrue(User.objects.filter(pk=self.other.pk).exists())
+        self.other.account.refresh_from_db()
+        self.assertFalse(self.other.account.deleted)
 
     def test_delete(self):
         self.log_in("delete_user")
         referee = self.other.referee
         referee.address = Address.objects.create(street="Home Street", city="Thun")
         referee.save()
-        address = referee.address_id
 
-        response = self.client.delete(self.url())
+        response = self.delete()
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(User.objects.filter(pk=self.other.pk).exists())
-        # The personal address goes with the user.
-        self.assertFalse(Address.objects.filter(pk=address).exists())
+        self.other.refresh_from_db()
+        self.assertTrue(self.other.account.deleted)
+        self.assertIsNotNone(self.other.account.deleted_at)
+        self.assertFalse(self.other.is_active)
+        # Nothing is removed until the account is anonymised a year later.
+        self.assertEqual(self.other.first_name, "Jane")
+        self.assertIsNotNone(Referee.objects.get(user=self.other).address)
+
+    def test_needs_the_name(self):
+        self.log_in("delete_user")
+        for confirm in ["", "jane", "Jane"]:
+            response = self.delete(confirm=confirm)
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertIn("Jane Roe", str(response.data["confirm"]))
+        self.other.account.refresh_from_db()
+        self.assertFalse(self.other.account.deleted)
 
     def test_not_oneself(self):
         self.log_in("delete_user")
-        response = self.client.delete(self.url(self.manager))
+        response = self.delete(self.manager, confirm="Mia Manager")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertIn("own account", str(response.data["detail"]))
-        self.assertTrue(User.objects.filter(pk=self.manager.pk).exists())
+        self.manager.account.refresh_from_db()
+        self.assertFalse(self.manager.account.deleted)
 
     def test_invitor_cannot_be_deleted(self):
         self.log_in("delete_user")
         make_competition(make_event("Swiss Open"), self.other.referee)
 
-        response = self.client.delete(self.url())
+        response = self.delete()
 
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
         self.assertIn("Swiss Open", str(response.data["detail"]))
-        self.assertTrue(User.objects.filter(pk=self.other.pk).exists())
+        self.other.account.refresh_from_db()
+        self.assertFalse(self.other.account.deleted)
+
+    def test_invitor_of_archived_events_can_be_deleted(self):
+        self.log_in("delete_user")
+        event = make_event("Swiss Open")
+        make_competition(event, self.other.referee)
+        event.status = event.Status.ARCHIVED
+        event.save()
+
+        response = self.delete()
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
     def test_invitor_conflict_is_translated(self):
         self.log_in("delete_user")
         make_competition(make_event("Swiss Open"), self.other.referee)
 
-        response = self.client.delete(self.url(), HTTP_ACCEPT_LANGUAGE="de")
+        response = self.client.delete(
+            self.url(),
+            {"confirm": "Jane Roe"},
+            format="json",
+            HTTP_ACCEPT_LANGUAGE="de",
+        )
 
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
         detail = str(response.data["detail"])

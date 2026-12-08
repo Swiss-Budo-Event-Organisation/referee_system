@@ -1,0 +1,6 @@
+{% extends "email/base.html" %}{% load i18n %}
+{% block content %}
+  <p>{% blocktranslate %}Dear {{ name }}{% endblocktranslate %}</p>
+  <p>{% if by %}{% blocktranslate trimmed %}{{ by }} deleted your SwissRef account.{% endblocktranslate %}{% else %}{% translate "You deleted your SwissRef account." %}{% endif %} {% translate "You can no longer log in." %}</p>
+  <p>{% blocktranslate trimmed %}Your name and personal details are removed {{ days }} days after the deletion. Until then, contact the commission if the account should be restored.{% endblocktranslate %}</p>
+{% endblock %}

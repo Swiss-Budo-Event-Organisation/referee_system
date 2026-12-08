@@ -35,7 +35,9 @@
     "noEmail": "no e-mail address",
     "notApplied": "Not applied",
     "remove": "Remove {{name}}",
-    "roleOf": "Role of {{name}}"
+    "roleOf": "Role of {{name}}",
+    "inactive": "inactive",
+    "deleted": "deleted"
   },
   "add": {
     "label": "Add a referee who did not apply",

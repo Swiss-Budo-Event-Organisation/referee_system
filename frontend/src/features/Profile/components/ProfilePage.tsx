@@ -15,6 +15,7 @@ import { canApproveAccounts } from "../../../hooks/usePermissions";
 import ProfileSection, { SectionField, SectionValues } from "./ProfileSection";
 import EmailStatus from "../../Accounts/components/EmailStatus";
 import PushDevice from "./PushDevice";
+import DeleteOwnAccount from "./DeleteOwnAccount";
 import { getNotifications, NotificationChannel, NotificationKind, saveNotifications } from "../../../lib/push";
 import { notificationChoices, updateUser } from "../../Accounts/utils/Accounts";
 import { FieldErrors } from "../../../lib/errors";
@@ -299,6 +300,7 @@ function ProfilePage({ pk }: { pk: number }) {
                         footer={<p className="text-body-secondary small mt-2 mb-0">{t("emailNotifications.help")}</p>}
                     />
                 )}
+                <DeleteOwnAccount name={[data.first_name, data.last_name].join(" ").trim() || data.username} />
             </Stack>
             {dialog}
         </>

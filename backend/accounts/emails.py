@@ -13,6 +13,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
+from accounts.models import ANONYMISE_AFTER_DAYS
 from accounts.models import PENDING_DAYS
 from accounts.models import Account
 from accounts.models import notified_approvers
@@ -22,6 +23,7 @@ from accounts.tokens import confirmation_url
 from accounts.tokens import email_change_url
 from accounts.tokens import registration_confirmation_url
 from accounts.tokens import set_password_url
+from accounts.users import display_name
 
 
 def _queue(template: str, subject: str, to: User, address: str = "", **context) -> None:
@@ -45,7 +47,7 @@ def _queue(template: str, subject: str, to: User, address: str = "", **context) 
 
 
 def _name(user: User) -> str:
-    return user.get_full_name() or user.username
+    return display_name(user)
 
 
 def confirm_registration(user: User) -> None:
@@ -120,6 +122,20 @@ def confirm_email_change(user: User) -> None:
         name=_name(user),
         url=email_change_url(user),
         current=user.email,
+    )
+
+
+def account_deleted(user: User, by: User | None = None) -> None:
+    """
+    The user's account was deleted, by a staff member (by) or by themselves.
+    """
+    _queue(
+        "account_deleted",
+        _("Your SwissRef account was deleted"),
+        user,
+        name=_name(user),
+        by=_name(by) if by is not None and by.pk != user.pk else None,
+        days=ANONYMISE_AFTER_DAYS,
     )
 
 
