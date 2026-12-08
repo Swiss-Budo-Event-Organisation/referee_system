@@ -170,6 +170,12 @@ ACCOUNT_EMAIL_SUBJECT_PREFIX = ""
 PASSWORD_RESET_TIMEOUT = 24 * 60 * 60
 # allauth's built-in rate limits (login, failed logins, MFA codes) stay on.
 
+# The admin signs in through allauth's server-rendered login and second
+# factor (see ref_sys.urls), with the bot protection of the app's login.
+LOGIN_URL = "account_login"
+LOGIN_REDIRECT_URL = "admin:index"
+ACCOUNT_FORMS = {"login": "accounts.forms.AdminLoginForm"}
+
 # django-allauth: headless API and JWTs
 # ------------------------------------------------------------------------------
 HEADLESS_ONLY = True
