@@ -1,25 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { applyErrorMessages, registrationClosedReason } from "./Competition";
-import { type CompetitionType } from "../../../lib/types";
+import { makeCompetition } from "../../../test/factories";
 
-const competition: CompetitionType = {
-    id: 3,
-    event: 1,
-    category: [1],
-    competition_fields: null,
-    invitor: 7,
-    desired_level: 2,
-    minimum_level: 1,
-    start: "2030-12-01T09:00",
-    info: "",
-    observers: null,
-    referees: null,
-    duration: "08:00:00",
-    application: true,
-    application_open: null,
-    application_close: null,
-    modified: "2024-01-01T00:00",
-};
+const competition = makeCompetition({ competition_fields: null, info: "", referees: null });
 const now = new Date("2030-06-01T12:00");
 
 describe("registrationClosedReason", () => {
