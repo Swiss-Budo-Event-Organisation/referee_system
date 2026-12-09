@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Button, Modal } from "react-bootstrap";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { GradeType } from "../utils/Grades";
-import ExamsCounted from "./ExamsCounted";
-import GradeNote from "./GradeNote";
+import GradeSummary from "./GradeSummary";
+import NoteModal from "./NoteModal";
+import { NoteField } from "./notes";
 
 type Props = {
     grade: GradeType;
@@ -13,9 +14,16 @@ type Props = {
     onHide: () => void;
 };
 
-/** The user's grade with the notes they may read, and their personal note to edit. */
+/**
+ * The user's grade with the notes they may read. A note to edit replaces
+ * it with the note's modal, which returns to the grade when closed.
+ */
 export function GradeModal({ grade, title, show, onHide }: Props) {
     const { t } = useTranslation(["grades", "common"]);
+    const [editing, setEditing] = useState<NoteField | null>(null);
+    if (show && editing) {
+        return <NoteModal grade={grade} field={editing} title={title} onHide={() => setEditing(null)} />;
+    }
     return (
         <Modal show={show} onHide={onHide} aria-labelledby={`grade-${grade.id}-title`}>
             <Modal.Header closeButton>
@@ -24,41 +32,7 @@ export function GradeModal({ grade, title, show, onHide }: Props) {
                 </Modal.Title>
             </Modal.Header>
             <Modal.Body>
-                <div>
-                    <Trans
-                        t={t}
-                        i18nKey="grade.value"
-                        values={{ grade: grade.grade ?? t("grade.none") }}
-                        components={{ strong: <strong /> }}
-                    />
-                    {grade.entered_by_name && (
-                        <span className="text-body-secondary small">
-                            {" "}
-                            {t("grade.enteredByShort", { name: grade.entered_by_name })}
-                        </span>
-                    )}
-                </div>
-                <ExamsCounted grade={grade} className="mt-1" />
-                {grade.feedback_note && (
-                    <div className="mt-2">
-                        <span className="fw-semibold">{t("grade.feedbackNote")}</span>{" "}
-                        <span className="text-pre-line">{grade.feedback_note}</span>
-                    </div>
-                )}
-                {grade.admin_note && (
-                    <div className="mt-2">
-                        <span className="fw-semibold">{t("grade.adminNoteLabel")}</span>{" "}
-                        <span className="text-pre-line">{grade.admin_note}</span>
-                    </div>
-                )}
-                {grade.can_edit_personal_note && (
-                    <GradeNote
-                        grade={grade}
-                        field="personal_note"
-                        label={t("grade.personalNote")}
-                        help={t("grade.personalNoteHelp")}
-                    />
-                )}
+                <GradeSummary grade={grade} title={title} stacked onEdit={setEditing} />
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={onHide}>

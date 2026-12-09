@@ -5,42 +5,18 @@ import LoadingIndicator from "../../../components/LoadingIndicator";
 import { useEventGradesQuery } from "../hooks/useGradeQueries";
 import { GradeType } from "../utils/Grades";
 import DeleteGradeButton from "./DeleteGradeButton";
-import ExamsCounted from "./ExamsCounted";
-import GradeNote from "./GradeNote";
+import GradeSummary from "./GradeSummary";
 
+/** A grade given at the event, with the notes the user may read or edit. */
 function EventGrade({ grade }: { grade: GradeType }) {
-    const { t } = useTranslation(["grades", "common"]);
     return (
         <li className="border-bottom py-2">
-            <div className="d-flex flex-wrap align-items-baseline column-gap-2">
-                <span className="me-auto text-break">{grade.referee_name}</span>
-                <strong>{grade.grade ?? t("grade.noGrade")}</strong>
-                {grade.can_delete && <DeleteGradeButton grade={grade} />}
-            </div>
-            {grade.entered_by_name && (
-                <div className="small text-body-secondary">{t("grade.enteredBy", { name: grade.entered_by_name })}</div>
-            )}
-            <ExamsCounted grade={grade} className="small" />
-            {grade.feedback_note && (
-                <div className="small mt-1">
-                    <span className="fw-semibold">{t("grade.feedbackNote")}</span>{" "}
-                    <span className="text-pre-line">{grade.feedback_note}</span>
-                </div>
-            )}
-            {grade.personal_note !== undefined && grade.personal_note !== "" && (
-                <div className="small mt-1">
-                    <span className="fw-semibold">{t("grade.yourPersonalNote")}</span>{" "}
-                    <span className="text-pre-line">{grade.personal_note}</span>
-                </div>
-            )}
-            {grade.can_edit_admin_note && (
-                <GradeNote
-                    grade={grade}
-                    field="admin_note"
-                    label={t("grade.adminNote")}
-                    help={t("grade.adminNoteHelp")}
-                />
-            )}
+            <GradeSummary
+                grade={grade}
+                title={grade.referee_name}
+                heading={<span className="fw-semibold">{grade.referee_name}</span>}
+                actions={grade.can_delete && <DeleteGradeButton grade={grade} />}
+            />
         </li>
     );
 }

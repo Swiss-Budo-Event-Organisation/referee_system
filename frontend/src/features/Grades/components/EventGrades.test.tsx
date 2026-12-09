@@ -62,8 +62,7 @@ describe("EventGrades", () => {
         renderGrades();
 
         const [anna, eva] = await screen.findAllByRole("listitem");
-        expect(anna).toHaveTextContent("Anna Arm8.50");
-        expect(within(anna).getByText("Entered by Hanna Head")).toBeInTheDocument();
+        expect(anna).toHaveTextContent("Anna ArmEntered by Hanna HeadGrade 8.50");
         expect(within(anna).getByText("Counts for the exam: National B")).toBeInTheDocument();
         expect(within(anna).getByText("Note from the head referee:").parentElement).toHaveTextContent(
             "Note from the head referee: Clear signals.",
@@ -71,42 +70,54 @@ describe("EventGrades", () => {
         expect(within(anna).getByText("Your personal note:").parentElement).toHaveTextContent(
             "Your personal note: Ask about the final.",
         );
-        // Without the permission, no administrative note to edit.
-        expect(within(anna).queryByLabelText("Administrative note")).not.toBeInTheDocument();
+        // Without the permission, no administrative note to edit, and nothing to type in.
+        expect(within(anna).queryByRole("button", { name: /administrative note/ })).not.toBeInTheDocument();
+        expect(within(anna).queryByRole("textbox")).not.toBeInTheDocument();
 
-        expect(eva).toHaveTextContent("Eva ExamNo grade");
+        // A grade with notes only shows no grade.
+        expect(eva).toHaveTextContent("Eva Exam");
+        expect(eva).not.toHaveTextContent("Grade");
         expect(within(eva).queryByText(/Entered by/)).not.toBeInTheDocument();
         expect(within(eva).queryByText(/Note from the head referee/)).not.toBeInTheDocument();
         await expectNoAxeViolations();
     });
 
-    it("saves the administrative note for those who may edit it", async () => {
-        answer([grade({ admin_note: "", can_edit_admin_note: true })]);
-        (api.patch as Mock).mockResolvedValue({ data: grade({ admin_note: "Ready for B." }) });
+    it("shows the administrative note read only, with a modal to edit it", async () => {
+        answer([grade({ admin_note: "Ready for B.", can_edit_admin_note: true })]);
+        (api.patch as Mock).mockResolvedValue({ data: grade({ admin_note: "Ready for National B." }) });
         const user = userEvent.setup();
         renderGrades();
 
-        const note = await screen.findByLabelText("Administrative note");
-        expect(note).toHaveAccessibleDescription(/Only admins, head referees and members of the commission/);
-        const save = screen.getByRole("button", { name: "Save Administrative note" });
-        expect(save).toBeDisabled();
-        await user.type(note, "Ready for B.");
-        await user.click(save);
+        const [anna] = await screen.findAllByRole("listitem");
+        expect(anna).toHaveTextContent("Administrative note: Ready for B.");
+        expect(within(anna).queryByRole("textbox")).not.toBeInTheDocument();
+        await user.click(within(anna).getByRole("button", { name: "Edit administrative note for Anna Arm" }));
 
-        expect(api.patch).toHaveBeenCalledWith("/api/grades/5/", { admin_note: "Ready for B." });
+        const dialog = within(await screen.findByRole("dialog", { name: "Administrative note for Anna Arm" }));
+        const note = dialog.getByLabelText("Administrative note");
+        expect(note).toHaveAccessibleDescription(/Only admins, head referees and members of the commission/);
+        expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
+        await user.clear(note);
+        await user.type(note, "Ready for National B.");
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+
+        expect(api.patch).toHaveBeenCalledWith("/api/grades/5/", { admin_note: "Ready for National B." });
         expect(await screen.findByText("Administrative note saved.")).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         await expectNoAxeViolations();
     });
 
-    it("tells when the note could not be saved", async () => {
+    it("tells in the modal when the note could not be saved", async () => {
         answer([grade({ admin_note: "", can_edit_admin_note: true })]);
         (api.patch as Mock).mockRejectedValue(new Error("Network Error"));
         const user = userEvent.setup();
         renderGrades();
 
-        await user.type(await screen.findByLabelText("Administrative note"), "Ready.");
-        await user.click(screen.getByRole("button", { name: "Save Administrative note" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Administrative note could not be saved.");
+        await user.click(await screen.findByRole("button", { name: "Add administrative note for Anna Arm" }));
+        const dialog = within(await screen.findByRole("dialog"));
+        await user.type(dialog.getByLabelText("Administrative note"), "Ready.");
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+        expect(await dialog.findByRole("alert")).toHaveTextContent("Administrative note could not be saved.");
     });
 
     it("deletes a grade after asking, for those who may", async () => {
