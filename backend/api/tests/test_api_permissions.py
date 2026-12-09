@@ -74,6 +74,46 @@ class TestCompetitionApi(PermissionTestCase):
         data["category"] = [self.region2.pk]
         self.assertEqual(self.client.post(url, data).status_code, 403)
 
+    def region2_event(self):
+        """An event with only a Region 2 day, which admin1 doesn't administer."""
+        event = make_event("Region 2 Cup")
+        make_competition(event, self.admin1.referee, ["Region 2"])
+        return event
+
+    def test_admin_adds_days_only_to_own_events(self):
+        other = self.region2_event()
+        self.client.force_authenticate(self.admin1)
+        data = {
+            "event": other.pk,
+            "invitor": self.admin1.referee.pk,
+            "minimum_level": self.regional.pk,
+            "desired_level": self.regional.pk,
+            "start": self.event.start.isoformat(),
+            "duration": "08:00:00",
+            "category": [self.region1.pk],
+        }
+        response = self.client.post(reverse("competition-create"), data)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(other.competitions.count(), 1)
+
+    def test_admin_cannot_move_a_day_into_another_categorys_event(self):
+        self.client.force_authenticate(self.admin1)
+        url = reverse("competition-detail", args=[self.comp1.pk])
+        response = self.client.patch(url, {"event": self.region2_event().pk})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.comp1.refresh_from_db()
+        self.assertEqual(self.comp1.event, self.event)
+
+    def test_admin_moves_a_day_between_own_events(self):
+        other = make_event("Region 1 Cup")
+        make_competition(other, self.admin1.referee, ["Region 1"])
+        self.client.force_authenticate(self.admin1)
+        url = reverse("competition-detail", args=[self.comp1.pk])
+        response = self.client.patch(url, {"event": other.pk})
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.comp1.refresh_from_db()
+        self.assertEqual(self.comp1.event, other)
+
     def test_staff_changes_any_competition(self):
         staff = member_of("staff")
         staff.is_staff = True

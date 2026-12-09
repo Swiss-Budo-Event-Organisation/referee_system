@@ -55,6 +55,7 @@ export function overview(referees: AttendanceRowType[], overrides: Partial<Atten
             days: 1,
             desired_level: 2,
         },
+        can_confirm_attendance: true,
         can_edit_admin_note: true,
         examinable_licenses: [2],
         referees,

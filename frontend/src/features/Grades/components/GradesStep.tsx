@@ -96,7 +96,12 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
     if (rows.length === 0) {
         return (
             <p className="text-body-secondary">
-                {t("step.nobody")} <Link to={stepPath(competition.id, "attendance")}>{t("step.confirmFirst")}</Link>
+                {t("step.nobody")}{" "}
+                {data.can_confirm_attendance ? (
+                    <Link to={stepPath(competition.id, "attendance")}>{t("step.confirmFirst")}</Link>
+                ) : (
+                    t("step.waitForAttendance")
+                )}
             </p>
         );
     }
@@ -175,9 +180,11 @@ function GradesContent({ data }: { data: AttendanceOverviewType }) {
                     </Alert>
                 )}
                 <div className="d-flex flex-wrap gap-2">
-                    <Link to={stepPath(competition.id, "attendance")} className="btn btn-outline-secondary">
-                        {t("step.back")}
-                    </Link>
+                    {data.can_confirm_attendance && (
+                        <Link to={stepPath(competition.id, "attendance")} className="btn btn-outline-secondary">
+                            {t("step.back")}
+                        </Link>
+                    )}
                     <SubmitButton busy={busy} busyLabel={t("common:saving")}>
                         {t("step.submit")}
                     </SubmitButton>

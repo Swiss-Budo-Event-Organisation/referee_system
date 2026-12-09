@@ -31,7 +31,13 @@ class TestCategoryGroups(TestCase):
         )
         self.assertIn("view_competition", observer)
         self.assertIn("view_address", observer)
-        self.assertFalse(any(not c.startswith("view_") for c in observer))
+        # Observers only view, apart from entering grades.
+        self.assertEqual(
+            {c for c in observer if not c.startswith("view_")}, {"change_grade"}
+        )
+        self.assertIn("view_grade", observer)
+        # Admins grade only if they are observers too.
+        self.assertNotIn("change_grade", admin)
         member = Group.objects.get(name="Kata")
         self.assertFalse(member.permissions.exists())
 

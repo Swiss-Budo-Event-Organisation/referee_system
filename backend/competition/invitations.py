@@ -161,6 +161,24 @@ def head_referee_user_id(competition: Competition) -> int | None:
     return referee.user_id if referee is not None else None
 
 
+def current_invited_as(user, role: str) -> QuerySet[InvitedReferee]:
+    """
+    The user's places with the role in the invitation sent last for each
+    competition. Referees left out of an update, or given another role in
+    it, no longer count. Filter it further, e.g. by the competition's event.
+    """
+    latest = (
+        Invitation.objects.filter(
+            competition=OuterRef("invitation__competition"), sent__isnull=False
+        )
+        .order_by("-sent")
+        .values("pk")[:1]
+    )
+    return InvitedReferee.objects.filter(
+        invitation=Subquery(latest), role=role, application__user__user=user
+    )
+
+
 def draft(competition: Competition) -> Invitation | None:
     """The invitation that is being prepared and not sent yet."""
     return (

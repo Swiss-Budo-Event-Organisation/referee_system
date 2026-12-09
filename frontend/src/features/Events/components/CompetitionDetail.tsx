@@ -102,9 +102,13 @@ function CompetitionDetail({ competition }: { competition: CompetitionType }) {
                                     <span className="visually-hidden"> {t("competition.forDay", { day })}</span>
                                 </Link>
                             )}
-                            {competition.can_confirm_attendance && (
+                            {(competition.can_confirm_attendance || competition.can_enter_grades) && (
                                 <Link
-                                    to={`/competitions/${competition.id}/attendance`}
+                                    to={
+                                        competition.can_confirm_attendance
+                                            ? `/competitions/${competition.id}/attendance`
+                                            : `/competitions/${competition.id}/attendance/grades`
+                                    }
                                     className="btn btn-outline-primary"
                                 >
                                     <i className="bi bi-clipboard-check" aria-hidden="true" /> {t("grades:page.title")}

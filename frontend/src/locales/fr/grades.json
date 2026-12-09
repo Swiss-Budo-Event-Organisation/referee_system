@@ -13,7 +13,7 @@
   },
   "page": {
     "steps": "Étapes",
-    "forbidden": "Seuls l'arbitre en chef et les membres de la commission peuvent confirmer la présence, une fois la compétition commencée.",
+    "forbidden": "Seuls les admins, les arbitres en chef et les observateurs de l'événement et les membres de la commission peuvent ouvrir la présence, une fois la compétition commencée.",
     "loadFailed": "La présence n'a pas pu être chargée.",
     "back": "Retour à l'événement",
     "title": "Présence et évaluations"
@@ -83,6 +83,7 @@
     "saveFailed": "Les évaluations n'ont pas pu être enregistrées.",
     "nobody": "Personne n'est encore marqué comme présent.",
     "confirmFirst": "Confirmez d'abord la présence.",
+    "waitForAttendance": "L'arbitre en chef ou un admin la confirme d'abord.",
     "help": "Évaluez les personnes présentes de {{min}} à {{max}}, avec au plus deux décimales. Chaque arbitre n'a pas besoin d'une évaluation.",
     "helpDays_one": "L'événement dure {{count}} jour, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",
     "helpDays_other": "L'événement dure {{count}} jours, mais chaque arbitre ne reçoit qu'une seule évaluation pour l'ensemble.",

@@ -13,7 +13,7 @@
   },
   "page": {
     "steps": "Schritte",
-    "forbidden": "Nur der Hauptkampfrichter und Mitglieder der Kommission können die Anwesenheit bestätigen, sobald der Wettkampf begonnen hat.",
+    "forbidden": "Nur die Admins, Hauptkampfrichter und Beobachter des Anlasses und Mitglieder der Kommission können die Anwesenheit öffnen, sobald der Wettkampf begonnen hat.",
     "loadFailed": "Die Anwesenheit konnte nicht geladen werden.",
     "back": "Zurück zum Anlass",
     "title": "Anwesenheit und Bewertungen"
@@ -82,6 +82,7 @@
     "saveFailed": "Die Bewertungen konnten nicht gespeichert werden.",
     "nobody": "Noch niemand ist als anwesend markiert.",
     "confirmFirst": "Bestätige zuerst die Anwesenheit.",
+    "waitForAttendance": "Zuerst bestätigt der Hauptkampfrichter oder ein Admin die Anwesenheit.",
     "help": "Bewerte die Anwesenden von {{min}} bis {{max}} mit höchstens zwei Nachkommastellen. Nicht jeder Kampfrichter braucht eine Bewertung.",
     "helpDays_one": "Der Anlass dauert {{count}} Tag, aber jeder Kampfrichter bekommt nur eine Bewertung für alles.",
     "helpDays_other": "Der Anlass dauert {{count}} Tage, aber jeder Kampfrichter bekommt nur eine Bewertung für alles.",

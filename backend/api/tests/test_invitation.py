@@ -5,6 +5,7 @@ from rest_framework.test import APITestCase
 
 from competition.invitations import head_referee as competition_head_referee
 from competition.models import Application
+from competition.models import CompetitionCategory
 from competition.models import Invitation
 from competition.models import InvitedReferee
 from ref_sys.tests.factories import make_competition
@@ -34,6 +35,10 @@ class InvitationTestCase(APITestCase):
         self.ben = referee("ben", "Ben", "Bein")
         self.cleo = referee("cleo", "Cleo", "Clinch")
         self.dan = referee("dan", "Dan", "Dojo", email=False)
+        # Only observers of the competition's category can be observers.
+        self.observers = CompetitionCategory.objects.get(name="National").observers
+        for observer in (self.anna, self.ben, self.cleo):
+            observer.user.groups.add(self.observers)
         self.applied = {
             r.pk: Application.objects.create(user=r, competition=self.competition)
             for r in (self.anna, self.ben, self.cleo)

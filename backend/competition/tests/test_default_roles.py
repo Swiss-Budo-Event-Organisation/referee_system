@@ -46,3 +46,10 @@ class TestDefaultCategoriesAndRoles(TestCase):
                 ]
             ).exists()
         )
+
+    def test_only_observer_groups_may_change_grades(self):
+        groups = Group.objects.filter(permissions__codename="change_grade")
+        self.assertEqual(
+            set(groups.values_list("name", flat=True)),
+            set(CompetitionCategory.objects.values_list("observers__name", flat=True)),
+        )

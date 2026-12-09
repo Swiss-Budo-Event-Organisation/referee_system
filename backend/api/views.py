@@ -114,6 +114,17 @@ class CompetitionPermission(DjangoModelPermissions):
         return can_manage_competition(request.user, obj)
 
 
+def _check_event(user, event):
+    """
+    A day may only be added to, or moved into, an event the user may change:
+    as an admin of one of its categories, or as a staff member.
+    """
+    if not user.has_perm("competition.change_event", event):
+        raise PermissionDenied(
+            detail=_("You may only add days to events of categories you administer.")
+        )
+
+
 def _check_categories(user, categories, current=()):
     if categories is None:
         return
@@ -621,6 +632,7 @@ class CreateCompetitionView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         ensure_not_archived(serializer.validated_data["event"])
+        _check_event(self.request.user, serializer.validated_data["event"])
         _check_categories(
             self.request.user, serializer.validated_data.get("category", [])
         )
@@ -638,8 +650,10 @@ class DetailCompetitionView(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_update(self, serializer):
         ensure_not_archived(serializer.instance.event)
-        if "event" in serializer.validated_data:
-            ensure_not_archived(serializer.validated_data["event"])
+        event = serializer.validated_data.get("event")
+        if event is not None and event != serializer.instance.event:
+            ensure_not_archived(event)
+            _check_event(self.request.user, event)
         _check_categories(
             self.request.user,
             serializer.validated_data.get("category"),
@@ -1121,14 +1135,21 @@ class ListExaminationsView(generics.ListAPIView):
 
 
 class CanConfirmAttendance(BasePermission):
-    """The head referee of the competition or a staff member, once it started."""
+    """
+    Once the competition has started, the admins and head referees of the
+    event and staff members may confirm the attendance; those who may grade
+    at the event may read it and enter grades (see competition.grades).
+    """
 
     message = _(
-        "Only the head referee and members of the commission may confirm the "
-        "attendance, once the competition has started."
+        "Only the admins and head referees of the event and members of the "
+        "commission may confirm the attendance, once the competition has "
+        "started."
     )
 
     def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS or view.grades_step:
+            return grades.can_open_attendance(request.user, obj)
         return grades.can_confirm_attendance(request.user, obj)
 
 
@@ -1144,6 +1165,8 @@ class CompetitionAttendanceView(APIView):
 
     permission_classes = [IsAuthenticated, CanConfirmAttendance]
     http_method_names = ["get", "put", "options"]
+    # The grades step is open to those who may grade (see CanConfirmAttendance).
+    grades_step = False
 
     def get_competition(self):
         competition = get_object_or_404(
@@ -1183,6 +1206,7 @@ class CompetitionGradesView(CompetitionAttendanceView):
     """
 
     http_method_names = ["put", "options"]
+    grades_step = True
 
     def put(self, request, *args, **kwargs):
         competition = self.get_competition()

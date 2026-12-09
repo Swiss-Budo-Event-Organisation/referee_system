@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import LoadingIndicator from "../../../components/LoadingIndicator";
+import { extractDay } from "../../../lib/helper";
 import { useConfirm } from "../../../hooks/useConfirm";
 import { useUnsavedChangesGuard } from "../../../hooks/useUnsavedChangesGuard";
 import SubmitButton from "../../../components/SubmitButton";
@@ -24,6 +25,7 @@ import {
     EventStatus,
     formChanged,
     hasErrors,
+    invitedDaysWithChangedCategories,
     nextCompetitionDay,
     parseServerErrors,
     SELECTABLE_STATUSES,
@@ -151,7 +153,7 @@ function EventForm({ event }: Props) {
         setErrors((prev) => ({ ...prev, competitions: {} }));
     }
 
-    function handleSubmit(e: FormEvent) {
+    async function handleSubmit(e: FormEvent) {
         e.preventDefault();
         const current = { ...form, locationMode };
         const found = validateEventForm(current);
@@ -160,6 +162,18 @@ function EventForm({ event }: Props) {
         // Each submit button names the page to show after saving.
         const submitter = (e.nativeEvent as SubmitEvent).submitter;
         const next: NextPage = submitter?.dataset.next === "edit" ? "edit" : "detail";
+        const changed = invitedDaysWithChangedCategories(event, initial, current);
+        if (changed.length > 0) {
+            const confirmed = await confirm({
+                title: t("form.categoriesChangedTitle"),
+                body: t("form.categoriesChangedBody", {
+                    days: changed.map((day) => extractDay(day.date)).join(", "),
+                }),
+                confirmLabel: t("form.categoriesChangedConfirm"),
+                variant: "primary",
+            });
+            if (!confirmed) return;
+        }
         mutation.mutate({ payload: buildEventPayload(current), next });
     }
 

@@ -239,6 +239,9 @@
     "addDay": "Add competition day",
     "saveAndContinue": "Save and continue editing",
     "discardTitle": "Discard your changes?",
+    "categoriesChangedTitle": "Categories changed after the invitation",
+    "categoriesChangedBody": "The invitation of {{days}} was already sent. Its observers were checked against the categories when it was sent and are only checked again with a new invitation. Until then, everyone who is an observer in the invitation sent last can enter grades.",
+    "categoriesChangedConfirm": "Save anyway",
     "discardBody": "Your changes to this event have not been saved.",
     "status": "Status",
     "statusHelp": "Only active events are listed in the overview. Hidden and preview events can be reached by their link."

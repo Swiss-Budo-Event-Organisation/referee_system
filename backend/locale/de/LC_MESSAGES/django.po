@@ -356,6 +356,9 @@ msgstr "Diese Adresse wird anderswo verwendet."
 msgid "Choose at least one category."
 msgstr "Wähle mindestens eine Kategorie."
 
+msgid "You may only add days to events of categories you administer."
+msgstr "Du darfst Tage nur zu Anlässen der Kategorien hinzufügen, die du verwaltest."
+
 msgid "You may only assign categories you administer."
 msgstr "Du darfst nur Kategorien zuweisen, die du verwaltest."
 
@@ -435,11 +438,12 @@ msgid "You may not record examinations for this license."
 msgstr "Du darfst für diese Lizenz keine Prüfungen erfassen."
 
 msgid ""
-"Only the head referee and members of the commission may confirm the "
-"attendance, once the competition has started."
+"Only the admins and head referees of the event and members of the "
+"commission may confirm the attendance, once the competition has started."
 msgstr ""
-"Nur der Hauptkampfrichter und Mitglieder der Kommission dürfen die "
-"Anwesenheit bestätigen, sobald der Wettkampf begonnen hat."
+"Nur die Admins und Hauptkampfrichter des Anlasses und Mitglieder der "
+"Kommission dürfen die Anwesenheit bestätigen, sobald der Wettkampf "
+"begonnen hat."
 
 msgid "You may not change this grade."
 msgstr "Du darfst diese Bewertung nicht ändern."
@@ -728,6 +732,14 @@ msgstr "Dieser Wettkampf gehört nicht zum Anlass."
 
 msgid "Slug must be unique for each calendar year."
 msgstr "Der Kurzname muss pro Kalenderjahr eindeutig sein."
+
+#, python-format
+msgid ""
+"Only members of an observer group of the competition's categories can be "
+"observers: %(names)s."
+msgstr ""
+"Nur Mitglieder einer Beobachtergruppe der Kategorien des Wettkampfs können "
+"Beobachter sein: %(names)s."
 
 msgid "Each referee can be selected only once."
 msgstr "Jeder Kampfrichter kann nur einmal ausgewählt werden."

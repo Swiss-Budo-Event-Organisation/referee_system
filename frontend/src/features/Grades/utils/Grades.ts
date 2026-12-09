@@ -87,6 +87,8 @@ export type AttendanceOverviewType = {
         /** The license exam candidates take by default. */
         desired_level: number;
     };
+    /** False for observers: they enter grades but don't confirm the attendance. */
+    can_confirm_attendance: boolean;
     can_edit_admin_note: boolean;
     /** The licenses whose exams the user may record: those of their examiner groups. */
     examinable_licenses: number[];
