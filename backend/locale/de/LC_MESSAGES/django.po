@@ -356,6 +356,9 @@ msgstr "Diese Adresse wird anderswo verwendet."
 msgid "Choose at least one category."
 msgstr "Wähle mindestens eine Kategorie."
 
+msgid "You may only add days to events of categories you administer."
+msgstr "Du darfst Tage nur zu Anlässen der Kategorien hinzufügen, die du verwaltest."
+
 msgid "You may only assign categories you administer."
 msgstr "Du darfst nur Kategorien zuweisen, die du verwaltest."
 

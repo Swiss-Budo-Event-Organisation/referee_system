@@ -25,9 +25,11 @@ def add_grade_permissions(apps, schema_editor):
             content_type__app_label="competition", codename__in=CODENAMES
         )
     )
-    for group in Group.objects.using(db_alias).filter(
-        observed_categories__isnull=False
-    ).distinct():
+    for group in (
+        Group.objects.using(db_alias)
+        .filter(observed_categories__isnull=False)
+        .distinct()
+    ):
         group.permissions.add(*permissions)
 
 
@@ -38,9 +40,11 @@ def remove_grade_permissions(apps, schema_editor):
     permissions = Permission.objects.using(db_alias).filter(
         content_type__app_label="competition", codename__in=CODENAMES
     )
-    for group in Group.objects.using(db_alias).filter(
-        observed_categories__isnull=False
-    ).distinct():
+    for group in (
+        Group.objects.using(db_alias)
+        .filter(observed_categories__isnull=False)
+        .distinct()
+    ):
         group.permissions.remove(*permissions)
 
 

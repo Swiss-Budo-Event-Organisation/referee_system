@@ -114,6 +114,17 @@ class CompetitionPermission(DjangoModelPermissions):
         return can_manage_competition(request.user, obj)
 
 
+def _check_event(user, event):
+    """
+    A day may only be added to, or moved into, an event the user may change:
+    as an admin of one of its categories, or as a staff member.
+    """
+    if not user.has_perm("competition.change_event", event):
+        raise PermissionDenied(
+            detail=_("You may only add days to events of categories you administer.")
+        )
+
+
 def _check_categories(user, categories, current=()):
     if categories is None:
         return
@@ -621,6 +632,7 @@ class CreateCompetitionView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         ensure_not_archived(serializer.validated_data["event"])
+        _check_event(self.request.user, serializer.validated_data["event"])
         _check_categories(
             self.request.user, serializer.validated_data.get("category", [])
         )
@@ -638,8 +650,10 @@ class DetailCompetitionView(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_update(self, serializer):
         ensure_not_archived(serializer.instance.event)
-        if "event" in serializer.validated_data:
-            ensure_not_archived(serializer.validated_data["event"])
+        event = serializer.validated_data.get("event")
+        if event is not None and event != serializer.instance.event:
+            ensure_not_archived(event)
+            _check_event(self.request.user, event)
         _check_categories(
             self.request.user,
             serializer.validated_data.get("category"),
