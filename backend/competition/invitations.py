@@ -179,6 +179,15 @@ def current_invited_as(user, role: str) -> QuerySet[InvitedReferee]:
     )
 
 
+def observer_referees(competition: Competition) -> QuerySet[Referee]:
+    """
+    The referees who may be invited as observers: members of the observer
+    group of one of the competition's categories.
+    """
+    groups = competition.category.values("observers")
+    return Referee.objects.filter(user__groups__in=groups).distinct()
+
+
 def draft(competition: Competition) -> Invitation | None:
     """The invitation that is being prepared and not sent yet."""
     return (
@@ -659,8 +668,8 @@ def received_invitation(invitation, application=None):
 def invitation_overview(competition, user=None):
     """
     What the invitation page shows: the competition, the draft (or the
-    invitation sent last as starting point), the last sent invitation and
-    all applications.
+    invitation sent last as starting point), the last sent invitation, all
+    applications and the referees who may be observers.
     """
     # Imported here: competition.serializers imports this module.
     from competition.serializers import InvitationApplicationSerializer
@@ -717,4 +726,8 @@ def invitation_overview(competition, user=None):
         "applications": InvitationApplicationSerializer(
             applications, many=True, context={"invitable": invitable_statuses(user)}
         ).data,
+        # Only these may be given the observer role (see observer_referees).
+        "observers": sorted(
+            observer_referees(competition).values_list("pk", flat=True)
+        ),
     }

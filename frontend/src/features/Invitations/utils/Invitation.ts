@@ -69,6 +69,8 @@ export type InvitationOverviewType = {
     invitation: InvitationDataType;
     last_sent: InvitationDataType | null;
     applications: InvitationApplicationType[];
+    /** The referees in an observer group of one of the competition's categories: only they can be observers. */
+    observers: number[];
     /** Only after sending: invited referees without an e-mail address. */
     missing_email?: string[];
     /** Only after marking it as sent: the e-mail to send yourself. */
@@ -182,6 +184,16 @@ export function setRole(form: InvitationForm, referee: number, role: Role): Invi
     });
     if (!isInvited(form, referee)) referees.push({ referee, role });
     return { ...form, referees };
+}
+
+/**
+ * The roles a referee can be given. Only members of an observer group of one
+ * of the competition's categories can be observers; a referee who is one
+ * already keeps the option, so the role shows until it is changed.
+ */
+export function rolesFor(roles: RoleOption[], observers: ReadonlySet<number>, referee: number, role: Role | null) {
+    if (observers.has(referee) || role === "observer") return roles;
+    return roles.filter((r) => r.value !== "observer");
 }
 
 /** The groups of the invited referees, in the order of the e-mail. */

@@ -9,6 +9,7 @@ import {
     Role,
     RoleOption,
     roleOf,
+    rolesFor,
     setRole,
     toggleReferee,
 } from "../../utils/Invitation";
@@ -23,13 +24,15 @@ export type Row = {
 type TableProps = {
     rows: Row[];
     roles: RoleOption[];
+    /** The referees who can be observers. */
+    observers: ReadonlySet<number>;
     form: InvitationForm;
     setForm: (form: InvitationForm) => void;
     disabled: boolean;
     onRemove: (referee: number) => void;
 };
 
-function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableProps) {
+function RefereeTable({ rows, roles, observers, form, setForm, disabled, onRemove }: TableProps) {
     const { t } = useTranslation(["invitations", "common", "grades"]);
     if (rows.length === 0) {
         return <p className="text-body-secondary">{t("table.none")}</p>;
@@ -49,6 +52,7 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
             <tbody>
                 {rows.map(({ referee, name, application }) => {
                     const selected = isInvited(form, referee);
+                    const role = roleOf(form, referee);
                     const account = application?.account ?? "active";
                     // Inactive and deleted referees may be taken out, but not invited anew.
                     const selectable = (application?.selectable ?? true) && (account === "active" || selected);
@@ -115,11 +119,11 @@ function RefereeTable({ rows, roles, form, setForm, disabled, onRemove }: TableP
                                         size="sm"
                                         className="table-select-wide"
                                         aria-label={t("table.roleOf", { name })}
-                                        value={roleOf(form, referee) ?? "referee"}
+                                        value={role ?? "referee"}
                                         disabled={disabled || !selectable}
                                         onChange={(e) => setForm(setRole(form, referee, e.target.value as Role))}
                                     >
-                                        {roles.map((r) => (
+                                        {rolesFor(roles, observers, referee, role).map((r) => (
                                             <option key={r.value} value={r.value}>
                                                 {r.label}
                                             </option>
