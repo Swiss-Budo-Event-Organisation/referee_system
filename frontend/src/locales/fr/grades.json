@@ -35,7 +35,12 @@
     "value": "Évaluation : <strong>{{grade}}</strong>",
     "personalNote": "Note personnelle",
     "personalNoteHelp": "Vous seul·e pouvez la voir.",
-    "show": "Afficher l'évaluation"
+    "show": "Afficher l'évaluation",
+    "label": "Évaluation",
+    "personalNoteFor": "Note personnelle pour {{title}}",
+    "addPersonalNote": "Ajouter une note personnelle",
+    "addPersonalNoteFor": "Ajouter une note personnelle pour {{title}}",
+    "editPersonalNoteFor": "Modifier la note personnelle pour {{title}}"
   },
   "note": {
     "saved": "{{label}} : enregistrée.",

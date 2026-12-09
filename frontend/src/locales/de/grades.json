@@ -34,7 +34,12 @@
     "value": "Bewertung: <strong>{{grade}}</strong>",
     "personalNote": "Persönliche Notiz",
     "personalNoteHelp": "Nur du kannst sie sehen.",
-    "show": "Bewertung anzeigen"
+    "show": "Bewertung anzeigen",
+    "label": "Bewertung",
+    "personalNoteFor": "Persönliche Notiz zu {{title}}",
+    "addPersonalNote": "Persönliche Notiz hinzufügen",
+    "addPersonalNoteFor": "Persönliche Notiz hinzufügen ({{title}})",
+    "editPersonalNoteFor": "Persönliche Notiz zu {{title}} bearbeiten"
   },
   "note": {
     "saved": "{{label}} gespeichert.",

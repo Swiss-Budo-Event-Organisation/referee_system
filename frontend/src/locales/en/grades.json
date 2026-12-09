@@ -34,7 +34,12 @@
     "value": "Grade: <strong>{{grade}}</strong>",
     "personalNote": "Personal note",
     "personalNoteHelp": "Only you can see it.",
-    "show": "Show the grade"
+    "show": "Show the grade",
+    "label": "Grade",
+    "personalNoteFor": "Personal note for {{title}}",
+    "addPersonalNote": "Add personal note",
+    "addPersonalNoteFor": "Add personal note for {{title}}",
+    "editPersonalNoteFor": "Edit personal note for {{title}}"
   },
   "note": {
     "saved": "{{label}} saved.",

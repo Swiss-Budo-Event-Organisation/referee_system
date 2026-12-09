@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
@@ -97,14 +97,16 @@ describe("GradesHistory", () => {
 
         // Entered later on the same day, the grade of the exam comes first.
         const [outside, atEvent] = await section("Grades").findAllByRole("listitem");
-        expect(within(atEvent).getByText("1 Dec 2030")).toBeInTheDocument();
-        expect(atEvent).toHaveTextContent("Grade: 8.50 (entered by Hanna Head)");
+        expect(atEvent).toHaveTextContent("1 Dec 2030 · Entered by Hanna Head");
+        expect(atEvent).toHaveTextContent("Grade 8.50");
         // Nothing to edit without the permission.
         expect(within(atEvent).queryByRole("textbox")).not.toBeInTheDocument();
+        expect(within(atEvent).queryByRole("button")).not.toBeInTheDocument();
 
         expect(within(outside).getByText("Examination")).toBeInTheDocument();
         expect(within(outside).queryByRole("link")).not.toBeInTheDocument();
-        expect(outside).toHaveTextContent("Grade: none");
+        // A grade with notes only shows no grade.
+        expect(outside).not.toHaveTextContent("Grade");
         expect(outside).toHaveTextContent("Note from the head referee: Well prepared.");
         await expectNoAxeViolations();
 
@@ -113,14 +115,80 @@ describe("GradesHistory", () => {
         expect(router.state.location.pathname).toBe("/events/1");
     });
 
-    it("saves the personal note of a grade", async () => {
-        responses["/api/grades/user/"] = [grade({ id: 4, personal_note: "", can_edit_personal_note: true })];
+    it("shows the notes read only, the personal note next to the note from the head referee", async () => {
+        responses["/api/grades/user/"] = [
+            grade({
+                feedback_note: "Clear signals.",
+                personal_note: "Watch the corners",
+                can_edit_personal_note: true,
+            }),
+        ];
+        renderHistory();
+        const [item] = await section("Grades").findAllByRole("listitem");
+        expect(item).toHaveTextContent("Note from the head referee: Clear signals.");
+        expect(item).toHaveTextContent("Your personal note: Watch the corners");
+        expect(within(item).queryByRole("textbox")).not.toBeInTheDocument();
+        expect(within(item).getByRole("button", { name: "Edit personal note for Swiss Open" })).toBeInTheDocument();
+        await expectNoAxeViolations();
+    });
+
+    it("edits the personal note in a modal", async () => {
+        responses["/api/grades/user/"] = [grade({ id: 4, personal_note: "Watch", can_edit_personal_note: true })];
         (api.patch as Mock).mockResolvedValue({ data: grade({ id: 4, personal_note: "Watch the corners" }) });
         const user = userEvent.setup();
         renderHistory();
-        await user.type(await screen.findByLabelText("Personal note"), "Watch the corners");
-        await user.click(screen.getByRole("button", { name: "Save Personal note" }));
+        await user.click(await screen.findByRole("button", { name: "Edit personal note for Swiss Open" }));
+
+        const dialog = within(await screen.findByRole("dialog", { name: "Personal note for Swiss Open" }));
+        const note = dialog.getByLabelText("Personal note");
+        expect(note).toHaveValue("Watch");
+        expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
+        await user.type(note, " the corners");
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+
         expect(api.patch).toHaveBeenCalledWith("/api/grades/4/", { personal_note: "Watch the corners" });
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("adds a personal note to a grade without one", async () => {
+        responses["/api/grades/user/"] = [grade({ id: 4, personal_note: "", can_edit_personal_note: true })];
+        (api.patch as Mock).mockResolvedValue({ data: grade({ id: 4, personal_note: "Good day" }) });
+        const user = userEvent.setup();
+        renderHistory();
+        const [item] = await section("Grades").findAllByRole("listitem");
+        expect(item).not.toHaveTextContent("Your personal note");
+        await user.click(within(item).getByRole("button", { name: "Add personal note for Swiss Open" }));
+        const dialog = within(await screen.findByRole("dialog"));
+        await user.type(dialog.getByLabelText("Personal note"), "Good day");
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+        expect(api.patch).toHaveBeenCalledWith("/api/grades/4/", { personal_note: "Good day" });
+    });
+
+    it("keeps the personal note when the modal is cancelled", async () => {
+        responses["/api/grades/user/"] = [grade({ id: 4, personal_note: "Watch", can_edit_personal_note: true })];
+        const user = userEvent.setup();
+        renderHistory();
+        await user.click(await screen.findByRole("button", { name: "Edit personal note for Swiss Open" }));
+        const dialog = within(await screen.findByRole("dialog"));
+        await user.type(dialog.getByLabelText("Personal note"), " more");
+        await user.click(dialog.getByRole("button", { name: "Cancel" }));
+
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(api.patch).not.toHaveBeenCalled();
+        expect(section("Grades").getByRole("listitem")).toHaveTextContent("Your personal note: Watch");
+    });
+
+    it("shows the error in the modal when the personal note could not be saved", async () => {
+        responses["/api/grades/user/"] = [grade({ id: 4, personal_note: "", can_edit_personal_note: true })];
+        (api.patch as Mock).mockRejectedValue(new Error("Network Error"));
+        const user = userEvent.setup();
+        renderHistory();
+        await user.click(await screen.findByRole("button", { name: "Add personal note for Swiss Open" }));
+        const dialog = within(await screen.findByRole("dialog"));
+        await user.type(dialog.getByLabelText("Personal note"), "Good day");
+        await user.click(dialog.getByRole("button", { name: "Save" }));
+        expect(await dialog.findByRole("alert")).toHaveTextContent("Personal note could not be saved.");
+        expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
 
     it("offers to load them again when they could not be loaded", async () => {
