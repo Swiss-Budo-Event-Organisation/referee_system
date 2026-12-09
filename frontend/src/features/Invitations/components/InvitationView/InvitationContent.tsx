@@ -47,6 +47,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
     useUnsavedChangesGuard(dirty, confirm);
     const competition = data.competition;
     const applied = new Set(data.applications.map((a) => a.user));
+    const observers = new Set(data.observers);
     const names = new Map(referees.map((r) => [r.id, r.name]));
     data.applications.forEach((a) => names.set(a.user, a.name));
 
@@ -157,6 +158,7 @@ function InvitationContent({ data, referees, onCopyEmail, onShowEmail }: Content
                             <RefereeTable
                                 rows={rows}
                                 roles={data.roles}
+                                observers={observers}
                                 form={form}
                                 setForm={setForm}
                                 disabled={disabled}

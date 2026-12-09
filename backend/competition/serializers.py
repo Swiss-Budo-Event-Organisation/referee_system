@@ -14,6 +14,7 @@ from competition.backends import has_event_perm
 from competition.backends import with_category_roles
 from competition.invitations import current_invitation
 from competition.invitations import locked_referees
+from competition.invitations import observer_referees
 from competition.invitations import with_head_referee_user
 from competition.models import Accommodation
 from competition.models import Application
@@ -522,12 +523,10 @@ class InvitationFormSerializer(serializers.Serializer):
         """
         if not referees:
             return
-        competition = self.context["competition"]
-        groups = competition.category.values("observers")
         allowed = set(
-            Referee.objects.filter(
-                pk__in=[r.pk for r in referees], user__groups__in=groups
-            ).values_list("pk", flat=True)
+            observer_referees(self.context["competition"])
+            .filter(pk__in=[r.pk for r in referees])
+            .values_list("pk", flat=True)
         )
         refused = [r for r in referees if r.pk not in allowed]
         if refused:

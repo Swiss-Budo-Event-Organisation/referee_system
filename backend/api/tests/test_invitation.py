@@ -119,6 +119,15 @@ class TestInvitationAccess(InvitationTestCase):
             ],
         )
 
+    def test_lists_the_referees_who_may_be_observers(self):
+        # Dan is in no observer group, the invitor only in another category's.
+        other = CompetitionCategory.objects.exclude(name="National").first()
+        self.invitor.groups.add(other.observers)
+        observers = self.client.get(self.url()).data["observers"]
+        self.assertEqual(
+            observers, sorted(r.pk for r in (self.anna, self.ben, self.cleo))
+        )
+
     def test_defaults_to_the_selected_applications_as_referees(self):
         for referee in (self.anna, self.ben):
             application = self.applied[referee.pk]

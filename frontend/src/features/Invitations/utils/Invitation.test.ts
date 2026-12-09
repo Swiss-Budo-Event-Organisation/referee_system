@@ -7,6 +7,8 @@ import {
     invitedGroups,
     payloadSnapshot,
     roleOf,
+    RoleOption,
+    rolesFor,
     setRole,
     toggleReferee,
 } from "./Invitation";
@@ -120,5 +122,25 @@ describe("invitation form", () => {
         expect(payloadSnapshot(one)).toBe(payloadSnapshot(other));
         expect(payloadSnapshot(one)).not.toBe(payloadSnapshot({ ...one, message: "Hello" }));
         expect(payloadSnapshot(one)).not.toBe(payloadSnapshot(invitationPayload(toggleReferee(form, 1))));
+    });
+});
+
+describe("roles for a referee", () => {
+    const roles: RoleOption[] = [
+        { value: "head_referee", label: "Head referee" },
+        { value: "observer", label: "Observer" },
+        { value: "referee", label: "Referee" },
+    ];
+    const observers = new Set([1]);
+    const values = (options: RoleOption[]) => options.map((r) => r.value);
+
+    it("offers the observer role only to members of an observer group", () => {
+        expect(values(rolesFor(roles, observers, 1, "referee"))).toEqual(["head_referee", "observer", "referee"]);
+        expect(values(rolesFor(roles, observers, 2, "referee"))).toEqual(["head_referee", "referee"]);
+        expect(values(rolesFor(roles, observers, 2, null))).toEqual(["head_referee", "referee"]);
+    });
+
+    it("keeps the observer role of a referee who is one already", () => {
+        expect(values(rolesFor(roles, observers, 2, "observer"))).toEqual(["head_referee", "observer", "referee"]);
     });
 });

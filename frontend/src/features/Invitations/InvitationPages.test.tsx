@@ -70,6 +70,8 @@ describe("the invitation page", () => {
                 account: "active",
             },
         ],
+        // Only John Doe is in an observer group of the competition's categories.
+        observers: [7],
     };
 
     function withInvitation() {
@@ -131,6 +133,13 @@ describe("the invitation page", () => {
             // Only one head referee: the previous one becomes a referee.
             await user.selectOptions(screen.getByRole("combobox", { name: "Role of Jane Roe" }), "Head referee");
             expect(screen.getByRole("combobox", { name: "Role of John Doe" })).toHaveValue("referee");
+            // Only members of an observer group can be observers.
+            const roleOptions = (name: string) =>
+                within(screen.getByRole("combobox", { name }))
+                    .getAllByRole("option")
+                    .map((o) => o.textContent);
+            expect(roleOptions("Role of John Doe")).toContain("Observer");
+            expect(roleOptions("Role of Jane Roe")).not.toContain("Observer");
             await user.selectOptions(screen.getByRole("combobox", { name: "Role of John Doe" }), "Observer");
             expect(
                 preview.getAllByRole("list").map((list) => [list.getAttribute("aria-labelledby"), list.textContent]),

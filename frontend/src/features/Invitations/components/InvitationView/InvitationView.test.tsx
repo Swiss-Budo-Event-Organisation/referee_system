@@ -53,6 +53,7 @@ const invitation = {
             selectable: true,
         },
     ],
+    observers: [],
 };
 
 beforeEach(() => {
