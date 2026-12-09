@@ -239,6 +239,9 @@
     "addDay": "Wettkampftag hinzufügen",
     "saveAndContinue": "Speichern und weiter bearbeiten",
     "discardTitle": "Änderungen verwerfen?",
+    "categoriesChangedTitle": "Kategorien nach der Einladung geändert",
+    "categoriesChangedBody": "Die Einladung für {{days}} wurde bereits verschickt. Ihre Beobachter wurden beim Verschicken mit den Kategorien abgeglichen und werden erst mit einer neuen Einladung wieder geprüft. Bis dahin kann jeder, der in der zuletzt verschickten Einladung Beobachter ist, Bewertungen eintragen.",
+    "categoriesChangedConfirm": "Trotzdem speichern",
     "discardBody": "Deine Änderungen an diesem Anlass wurden nicht gespeichert.",
     "status": "Status",
     "statusHelp": "In der Übersicht werden nur aktive Anlässe angezeigt. Verborgene Anlässe und Vorschauen sind über ihren Link erreichbar."

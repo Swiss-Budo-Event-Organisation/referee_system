@@ -218,6 +218,15 @@ describe("EventDetail", () => {
     });
 });
 
+describe("CompetitionDetail for observers", () => {
+    it("links straight to the grades", async () => {
+        const day = makeCompetition({ can_confirm_attendance: false, can_enter_grades: true });
+        renderAt(<CompetitionDetail competition={day} />, "/events/1");
+        const link = await screen.findByRole("link", { name: /^Attendance and grades/ });
+        expect(link).toHaveAttribute("href", "/competitions/3/attendance/grades");
+    });
+});
+
 describe("EventApplications", () => {
     it("asks before declining an application", async () => {
         (api.patch as Mock).mockResolvedValue({ data: {} });
@@ -353,5 +362,44 @@ describe("EventForm", () => {
         await user.click(toggle);
         await user.click(screen.getByRole("option", { name: "National" }));
         expect(toggle).toHaveTextContent("1 selected: National");
+    });
+
+    it("tells that observers are checked again only with a new invitation", async () => {
+        responses["/api/categories/"] = [
+            { id: 1, name: "National", parent: null },
+            { id: 2, name: "Region 1", parent: null },
+        ];
+        (api.put as Mock).mockResolvedValue({ data: { ...event, competitions: [competition] } });
+        const user = userEvent.setup();
+        renderAt(
+            <EventForm
+                event={{
+                    id: 1,
+                    name: "Swiss Open",
+                    info: "",
+                    location: location.id,
+                    status: 0,
+                    competitions: [makeCompetition({ invitation_sent: true })],
+                }}
+            />,
+            "/events/1/edit",
+        );
+
+        await user.click(await screen.findByLabelText(/^Categories/));
+        await user.click(screen.getByRole("option", { name: "Region 1" }));
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        const dialog = await screen.findByRole("dialog", { name: "Categories changed after the invitation" });
+        expect(dialog).toHaveTextContent(/checked again with a new invitation/);
+        await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+        expect(api.put).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(
+            within(await screen.findByRole("dialog", { name: "Categories changed after the invitation" })).getByRole(
+                "button",
+                { name: "Save anyway" },
+            ),
+        );
+        await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
     });
 });

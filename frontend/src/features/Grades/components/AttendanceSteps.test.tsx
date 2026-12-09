@@ -292,3 +292,23 @@ describe("grades recorded more than four weeks ago", () => {
         expect(dialog.queryByLabelText("Note to Anna Arm")).not.toBeInTheDocument();
     });
 });
+
+describe("observers", () => {
+    beforeEach(() => {
+        data = { ...sample("attended"), can_confirm_attendance: false, can_edit_admin_note: false };
+    });
+
+    it("go straight to the grades, without the attendance step", async () => {
+        renderAt("/competitions/3/attendance");
+        expect(await screen.findByRole("heading", { name: "Exam candidates" })).toBeInTheDocument();
+        expect(screen.queryByRole("navigation", { name: "Steps" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Back to attendance" })).not.toBeInTheDocument();
+    });
+
+    it("wait for the attendance while nobody attended", async () => {
+        data = { ...sample(), can_confirm_attendance: false };
+        renderAt("/competitions/3/attendance/grades");
+        expect(await screen.findByText(/The head referee or an admin confirms it first\./)).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Confirm the attendance first." })).not.toBeInTheDocument();
+    });
+});

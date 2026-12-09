@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { extractDay } from "../../../lib/helper";
 import QueryStatus from "../../../components/QueryStatus";
 import { useAttendanceQuery } from "../hooks/useGradeQueries";
@@ -35,8 +35,9 @@ type Props = {
 };
 
 /**
- * A step of confirming the attendance at a competition, for its head
- * referee and staff members: loads the referees and shows the steps.
+ * A step of confirming the attendance at a competition, for the admins and
+ * head referees of the event and staff members: loads the referees and
+ * shows the steps. Observers only get the grades step.
  */
 function AttendancePage({ pk, step, children }: Props) {
     const { t } = useTranslation("grades");
@@ -57,8 +58,13 @@ function AttendancePage({ pk, step, children }: Props) {
                     <p className="mb-3">
                         {data.competition.event_name}, {extractDay(data.competition.start)}
                     </p>
-                    <Steps competition={data.competition.id} current={step} />
-                    {children(data)}
+                    {data.can_confirm_attendance && <Steps competition={data.competition.id} current={step} />}
+                    {/* Observers only enter grades. */}
+                    {data.can_confirm_attendance || step === "grades" ? (
+                        children(data)
+                    ) : (
+                        <Navigate to={stepPath(data.competition.id, "grades")} replace />
+                    )}
                 </>
             )}
         </QueryStatus>

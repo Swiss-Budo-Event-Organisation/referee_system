@@ -480,3 +480,23 @@ export type EventApplicationType = {
 export async function getEventApplications(pk: number, signal: AbortSignal): Promise<EventApplicationType[]> {
     return getRequest(`/api/events/${pk}/applications/`, signal);
 }
+
+/**
+ * The saved days with a sent invitation whose categories the form changes
+ * from `initial`. Their observers were checked against the categories when
+ * the invitation was sent and are checked again only with a new one.
+ */
+export function invitedDaysWithChangedCategories(
+    event: EditableEventType | undefined,
+    initial: EventForm,
+    form: EventForm,
+): CompetitionDayForm[] {
+    if (!event) return [];
+    const sent = new Set(event.competitions.filter((c) => c.invitation_sent).map((c) => c.id));
+    const before = new Map(initial.competitions.map((day) => [day.id, new Set(day.category)]));
+    return form.competitions.filter((day) => {
+        const categories = day.id === null || !sent.has(day.id) ? undefined : before.get(day.id);
+        if (!categories) return false;
+        return day.category.length !== categories.size || day.category.some((c) => !categories.has(c));
+    });
+}

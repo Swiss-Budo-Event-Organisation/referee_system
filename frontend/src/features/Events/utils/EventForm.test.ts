@@ -10,6 +10,7 @@ import {
     eventToForm,
     formChanged,
     hasErrors,
+    invitedDaysWithChangedCategories,
     nextCompetitionDay,
     nowLocal,
     parseServerErrors,
@@ -327,5 +328,51 @@ describe("formChanged", () => {
         expect(formChanged(initial, emptyEventForm())).toBe(false);
         expect(formChanged(initial, { ...initial, name: "Swiss Open" })).toBe(true);
         expect(formChanged(initial, { ...initial, competitions: [] })).toBe(true);
+    });
+});
+
+describe("invitedDaysWithChangedCategories", () => {
+    const day = {
+        id: 4,
+        event: 1,
+        category: [1, 2],
+        competition_fields: null,
+        invitor: 7,
+        desired_level: 2,
+        minimum_level: null,
+        start: "2030-12-01T08:30:00+01:00",
+        info: "",
+        observers: null,
+        referees: null,
+        duration: "09:30:00",
+        application: true,
+        application_open: null,
+        application_close: null,
+        modified: "2030-01-01T00:00:00+01:00",
+    };
+    const event = (invitationSent: boolean) => ({
+        id: 1,
+        name: "Cup",
+        info: "",
+        location: 3,
+        status: 0 as const,
+        competitions: [{ ...day, invitation_sent: invitationSent }],
+    });
+
+    function withCategories(form: EventForm, category: number[]): EventForm {
+        return { ...form, competitions: form.competitions.map((d) => ({ ...d, category })) };
+    }
+
+    it("names the invited days whose categories change", () => {
+        const initial = eventToForm(event(true));
+        expect(invitedDaysWithChangedCategories(event(true), initial, withCategories(initial, [1]))).toHaveLength(1);
+        expect(invitedDaysWithChangedCategories(event(true), initial, withCategories(initial, [2, 1]))).toEqual([]);
+    });
+
+    it("ignores days without a sent invitation and new events", () => {
+        const initial = eventToForm(event(false));
+        expect(invitedDaysWithChangedCategories(event(false), initial, withCategories(initial, [3]))).toEqual([]);
+        const form = withCategories(filledForm(), [3]);
+        expect(invitedDaysWithChangedCategories(undefined, filledForm(), form)).toEqual([]);
     });
 });

@@ -243,6 +243,9 @@
     "addDay": "Ajouter un jour de compétition",
     "saveAndContinue": "Enregistrer et continuer à modifier",
     "discardTitle": "Abandonner vos modifications ?",
+    "categoriesChangedTitle": "Catégories modifiées après l'invitation",
+    "categoriesChangedBody": "L'invitation pour {{days}} a déjà été envoyée. Ses observateurs ont été vérifiés par rapport aux catégories lors de l'envoi et ne le seront à nouveau qu'avec une nouvelle invitation. D'ici là, toute personne observatrice dans la dernière invitation envoyée peut saisir des évaluations.",
+    "categoriesChangedConfirm": "Enregistrer quand même",
     "discardBody": "Vos modifications de cet événement n'ont pas été enregistrées.",
     "status": "Statut",
     "statusHelp": "Seuls les événements actifs figurent dans l'aperçu. Les événements masqués et en aperçu sont accessibles par leur lien."

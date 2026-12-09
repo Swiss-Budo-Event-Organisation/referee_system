@@ -13,7 +13,7 @@
   },
   "page": {
     "steps": "Steps",
-    "forbidden": "Only the head referee and members of the commission can confirm the attendance, once the competition has started.",
+    "forbidden": "Only the admins, head referees and observers of the event and members of the commission can open the attendance, once the competition has started.",
     "loadFailed": "The attendance could not be loaded.",
     "back": "Back to event",
     "title": "Attendance and grades"
@@ -82,6 +82,7 @@
     "saveFailed": "The grades could not be saved.",
     "nobody": "Nobody is marked as attended yet.",
     "confirmFirst": "Confirm the attendance first.",
+    "waitForAttendance": "The head referee or an admin confirms it first.",
     "help": "Grade those who attended, from {{min}} to {{max}} with up to two decimal places. Not every referee needs a grade.",
     "helpDays_one": "The event lasts {{count}} day, but each referee gets only one grade for all of it.",
     "helpDays_other": "The event lasts {{count}} days, but each referee gets only one grade for all of it.",

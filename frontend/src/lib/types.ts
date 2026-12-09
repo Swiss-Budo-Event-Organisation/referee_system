@@ -45,8 +45,12 @@ export type CompetitionType = {
     modified: string;
     /** Whether the user may prepare the invitation (its invitor, staff). */
     can_invite?: boolean;
-    /** Whether the user may confirm the attendance and grade (head referee, staff). */
+    /** Whether the user may confirm the attendance (admins and head referees of the event, staff). */
     can_confirm_attendance?: boolean;
+    /** Whether the user may open the attendance to enter grades (observers, also those who confirm it). */
+    can_enter_grades?: boolean;
+    /** Whether an invitation was sent; observers are checked against the categories only then. */
+    invitation_sent?: boolean;
     /** The user's own application for the competition, if any. */
     own_application?: OwnApplicationSummary | null;
 };
