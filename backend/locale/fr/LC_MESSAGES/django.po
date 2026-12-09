@@ -440,11 +440,11 @@ msgstr ""
 "Vous n'êtes pas autorisé·e à enregistrer des examens pour cette licence."
 
 msgid ""
-"Only the head referee and members of the commission may confirm the "
-"attendance, once the competition has started."
+"Only the admins and head referees of the event and members of the "
+"commission may confirm the attendance, once the competition has started."
 msgstr ""
-"Seuls l'arbitre en chef et les membres de la commission peuvent confirmer la "
-"présence, une fois la compétition commencée."
+"Seuls les admins et les arbitres en chef de l'événement et les membres de la "
+"commission peuvent confirmer la présence, une fois la compétition commencée."
 
 msgid "You may not change this grade."
 msgstr "Vous n'êtes pas autorisé·e à modifier cette évaluation."
@@ -734,6 +734,14 @@ msgstr "Cette compétition n'appartient pas à l'événement."
 
 msgid "Slug must be unique for each calendar year."
 msgstr "Le nom court doit être unique pour chaque année civile."
+
+#, python-format
+msgid ""
+"Only members of an observer group of the competition's categories can be "
+"observers: %(names)s."
+msgstr ""
+"Seuls les membres d'un groupe d'observateurs des catégories de la "
+"compétition peuvent être observateurs : %(names)s."
 
 msgid "Each referee can be selected only once."
 msgstr "Chaque arbitre ne peut être sélectionné qu'une fois."

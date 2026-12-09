@@ -1121,14 +1121,21 @@ class ListExaminationsView(generics.ListAPIView):
 
 
 class CanConfirmAttendance(BasePermission):
-    """The head referee of the competition or a staff member, once it started."""
+    """
+    Once the competition has started, the admins and head referees of the
+    event and staff members may confirm the attendance; those who may grade
+    at the event may read it and enter grades (see competition.grades).
+    """
 
     message = _(
-        "Only the head referee and members of the commission may confirm the "
-        "attendance, once the competition has started."
+        "Only the admins and head referees of the event and members of the "
+        "commission may confirm the attendance, once the competition has "
+        "started."
     )
 
     def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS or view.grades_step:
+            return grades.can_open_attendance(request.user, obj)
         return grades.can_confirm_attendance(request.user, obj)
 
 
@@ -1144,6 +1151,8 @@ class CompetitionAttendanceView(APIView):
 
     permission_classes = [IsAuthenticated, CanConfirmAttendance]
     http_method_names = ["get", "put", "options"]
+    # The grades step is open to those who may grade (see CanConfirmAttendance).
+    grades_step = False
 
     def get_competition(self):
         competition = get_object_or_404(
@@ -1183,6 +1192,7 @@ class CompetitionGradesView(CompetitionAttendanceView):
     """
 
     http_method_names = ["put", "options"]
+    grades_step = True
 
     def put(self, request, *args, **kwargs):
         competition = self.get_competition()

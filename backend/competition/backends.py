@@ -22,10 +22,12 @@ from django.db.models import Q
 from django.db.models import QuerySet
 
 from accounts.permissions import is_privileged
+from competition.invitations import current_invited_as
 
 from .models import Competition
 from .models import CompetitionCategory
 from .models import Event
+from .models import InvitedReferee
 
 ACTIONS = ("add", "change", "delete", "view")
 MODELS = ("event", "competition")
@@ -79,16 +81,22 @@ def with_category_roles(events: QuerySet[Event], user) -> QuerySet[Event]:
     """
     Annotate whether the user is in the admin group (`user_admins_category`)
     or the observer group (`user_observes_category`) of any category of the
-    event, in the same query. has_event_perm reads them; they are only true
-    for this user.
+    event, and whether they are an observer in the invitation sent last for
+    one of its competitions (`user_invited_observer`), in the same query.
+    has_event_perm and competition.grades read them; they are only true for
+    this user.
     """
     if not user.is_authenticated:
         return events
     groups = user.groups.all()
     categories = CompetitionCategory.objects.filter(competition__event=OuterRef("pk"))
+    invited = current_invited_as(user, InvitedReferee.Role.OBSERVER).filter(
+        invitation__competition__event=OuterRef("pk")
+    )
     return events.annotate(
         user_admins_category=Exists(categories.filter(admins__in=groups)),
         user_observes_category=Exists(categories.filter(observers__in=groups)),
+        user_invited_observer=Exists(invited),
     )
 
 

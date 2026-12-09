@@ -14,6 +14,7 @@ from competition.invitations import invited_referees
 from competition.invitations import save_invitation
 from competition.invitations import send_invitation
 from competition.models import Application
+from competition.models import CompetitionCategory
 from competition.models import InvitedReferee
 from competition.serializers import InvitationFormSerializer
 from ref_sys.tests.factories import make_competition
@@ -36,6 +37,9 @@ class InvitationRolesTestCase(TestCase):
         self.cleo = referee("cleo", "Cleo", "Clinch")
         self.dan = referee("dan", "Dan", "Dojo")
         self.eva = referee("eva", "Eva", "Erste")
+        # Only observers of the competition's category can be observers.
+        national = CompetitionCategory.objects.get(name="National")
+        self.ben.user.groups.add(national.observers)
 
     def save(self, *referees):
         return save_invitation(self.competition, referees, subject="Invitation")
@@ -155,6 +159,26 @@ class TestInvitationFormSerializer(InvitationRolesTestCase):
             serializer.validated_data["referees"],
             [(self.anna, Role.REFEREE), (self.ben, Role.OBSERVER)],
         )
+
+    def test_observers_must_observe_a_category_of_the_competition(self):
+        serializer = self.serializer(
+            [{"referee": self.anna.pk, "role": "observer"}, {"referee": self.ben.pk}]
+        )
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("Anna Arm", str(serializer.errors["referees"]))
+
+    def test_observer_group_of_another_category_is_not_enough(self):
+        region = CompetitionCategory.objects.get(name="Region 1")
+        self.anna.user.groups.add(region.observers, region.admins)
+        serializer = self.serializer([{"referee": self.anna.pk, "role": "observer"}])
+        self.assertFalse(serializer.is_valid())
+
+    def test_observer_of_any_category_of_the_competition(self):
+        region = CompetitionCategory.objects.get(name="Region 1")
+        self.competition.category.add(region)
+        self.anna.user.groups.add(region.observers)
+        serializer = self.serializer([{"referee": self.anna.pk, "role": "observer"}])
+        self.assertTrue(serializer.is_valid(), serializer.errors)
 
     def test_rejects_unknown_roles(self):
         serializer = self.serializer([{"referee": self.anna.pk, "role": "coach"}])

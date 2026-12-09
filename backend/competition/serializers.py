@@ -1,5 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Exists
+from django.db.models import OuterRef
 from django.db.models import Prefetch
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
@@ -19,6 +21,7 @@ from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
 from competition.models import Grade
+from competition.models import Invitation
 from competition.models import InvitedReferee
 from competition.permissions import can_invite
 from helper.models import Address
@@ -164,6 +167,8 @@ class EventApplicationStatusSerializer(serializers.ModelSerializer):
 class CompetitionSerializer(serializers.ModelSerializer):
     can_invite = serializers.SerializerMethodField()
     can_confirm_attendance = serializers.SerializerMethodField()
+    can_enter_grades = serializers.SerializerMethodField()
+    invitation_sent = serializers.SerializerMethodField()
     own_application = serializers.SerializerMethodField()
 
     class Meta:
@@ -188,6 +193,8 @@ class CompetitionSerializer(serializers.ModelSerializer):
             "modified",
             "can_invite",
             "can_confirm_attendance",
+            "can_enter_grades",
+            "invitation_sent",
             "own_application",
         ]
         read_only_fields = ["created", "modified"]
@@ -199,13 +206,35 @@ class CompetitionSerializer(serializers.ModelSerializer):
 
     def get_can_confirm_attendance(self, competition) -> bool:
         """
-        Whether the requesting user may confirm the attendance and enter
-        grades (the head referee and staff members, once it has started).
+        Whether the requesting user may confirm the attendance (the admins
+        and head referees of the event and staff members, once it has
+        started).
         """
         request = self.context.get("request")
         return request is not None and grades.can_confirm_attendance(
             request.user, competition
         )
+
+    def get_can_enter_grades(self, competition) -> bool:
+        """
+        Whether the requesting user may open the attendance to enter grades
+        (see competition.grades.may_grade_event), once it has started.
+        """
+        request = self.context.get("request")
+        return request is not None and grades.can_open_attendance(
+            request.user, competition
+        )
+
+    def get_invitation_sent(self, competition) -> bool:
+        """
+        Whether an invitation was sent. Observers are checked against the
+        categories only when an invitation is saved, so the event form warns
+        when the categories of such a day change. Lists annotate it (see
+        events_for_list).
+        """
+        if hasattr(competition, "has_sent_invitation"):
+            return competition.has_sent_invitation
+        return competition.invitations.filter(sent__isnull=False).exists()
 
     def get_own_application(self, competition) -> dict | None:
         """
@@ -480,7 +509,35 @@ class InvitationFormSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 _("Only one head referee can be selected.")
             )
+        self._check_observers(
+            [e["referee"] for e in entries if e["role"] == InvitedReferee.Role.OBSERVER]
+        )
         return [(entry["referee"], entry["role"]) for entry in entries]
+
+    def _check_observers(self, referees):
+        """
+        Only members of the observer group of one of the competition's
+        categories may be observers. They may grade as long as the
+        invitation sent last names them, also if they leave the group.
+        """
+        if not referees:
+            return
+        competition = self.context["competition"]
+        groups = competition.category.values("observers")
+        allowed = set(
+            Referee.objects.filter(
+                pk__in=[r.pk for r in referees], user__groups__in=groups
+            ).values_list("pk", flat=True)
+        )
+        refused = [r for r in referees if r.pk not in allowed]
+        if refused:
+            raise serializers.ValidationError(
+                _(
+                    "Only members of an observer group of the competition's "
+                    "categories can be observers: %(names)s."
+                )
+                % {"names": ", ".join(sorted(r.name for r in refused))}
+            )
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -940,7 +997,13 @@ def events_for_list(events, user):
     user's permissions from the categories and the competitions with their
     categories, invitor, head referee and the user's own application.
     """
-    competitions = with_head_referee_user(Competition.objects.select_related("invitor"))
+    competitions = with_head_referee_user(
+        Competition.objects.select_related("invitor")
+    ).annotate(
+        has_sent_invitation=Exists(
+            Invitation.objects.filter(competition=OuterRef("pk"), sent__isnull=False)
+        )
+    )
     events = with_category_roles(events, user)
     return events.select_related("location").prefetch_related(
         "accommodations",

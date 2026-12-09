@@ -3,6 +3,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import Group
+from django.contrib.auth.models import User
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -31,9 +32,10 @@ def referee(username, first_name, last_name):
 
 class GradeTestCase(APITestCase):
     """
-    A two day event that started yesterday. Hanna is the head referee of the
-    first day, Ben of the second; Anna, Cleo and Ben referee the first day,
-    an exam candidate Eva too.
+    A two day event that started yesterday, in the National category. Hanna
+    is the head referee of the first day, Ben of the second; Anna, Cleo and
+    Ben referee the first day, an exam candidate Eva too. Hanna and Ben are
+    National observers, so they may grade.
     """
 
     def setUp(self):
@@ -58,6 +60,9 @@ class GradeTestCase(APITestCase):
             (self.eva, Role.EXAM_CANDIDATE),
         )
         self.invite(self.day2, (self.ben, Role.HEAD_REFEREE), self.anna)
+        self.national = CompetitionCategory.objects.get(name="National")
+        for head in (self.hanna, self.ben):
+            head.user.groups.add(self.national.observers)
         self.staff = make_user("staff", is_staff=True)
         self.client.force_authenticate(self.hanna.user)
 
@@ -154,8 +159,24 @@ class TestAttendanceAccess(GradeTestCase):
         self.client.force_authenticate(self.staff)
         self.assertEqual(self.client.get(self.url()).status_code, status.HTTP_200_OK)
 
+    def test_head_referee_of_another_day_may(self):
+        self.client.force_authenticate(self.ben.user)
+        self.assertEqual(self.client.get(self.url()).status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            self.attend((self.anna, "attended")).status_code, status.HTTP_200_OK
+        )
+
+    def test_category_admin_may(self):
+        admin = make_user("admin")
+        admin.groups.add(self.national.admins)
+        self.client.force_authenticate(admin)
+        self.assertEqual(self.client.get(self.url()).status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            self.attend((self.anna, "attended")).status_code, status.HTTP_200_OK
+        )
+
     def test_others_may_not(self):
-        for user in (self.anna.user, self.invitor, self.ben.user):
+        for user in (self.anna.user, self.invitor):
             self.client.force_authenticate(user)
             self.assertEqual(
                 self.client.get(self.url()).status_code, status.HTTP_403_FORBIDDEN
@@ -178,7 +199,14 @@ class TestAttendanceAccess(GradeTestCase):
         response = self.client.get(reverse("event-list"))
         event = next(e for e in response.data if e["id"] == self.event.pk)
         flags = {c["id"]: c["can_confirm_attendance"] for c in event["competitions"]}
-        self.assertEqual(flags, {self.day1.pk: True, self.day2.pk: False})
+        # Hanna heads the event, so she confirms both days.
+        self.assertEqual(flags, {self.day1.pk: True, self.day2.pk: True})
+        self.client.force_authenticate(self.anna.user)
+        response = self.client.get(reverse("event-list"))
+        event = next(e for e in response.data if e["id"] == self.event.pk)
+        self.assertFalse(
+            any(c["can_confirm_attendance"] for c in event["competitions"])
+        )
 
 
 class TestConfirmAttendance(GradeTestCase):
@@ -305,6 +333,155 @@ class TestEnterGrades(GradeTestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(Grade.objects.get().admin_note, "Ask Anna")
         self.assertTrue(response.data["can_edit_admin_note"])
+
+
+class TestWhoGrades(GradeTestCase):
+    """
+    Observers in the invitation sent last enter grades; admins and head
+    referees confirm the attendance, and grade only if they observe one of
+    the event's categories too.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.oscar = referee("oscar", "Oscar", "Observer")
+        self.oscar.user.groups.add(self.national.observers)
+        self.invite_day1((self.oscar, Role.OBSERVER))
+        # Hanna confirms the attendance of the first day.
+        self.attend((self.anna, "attended"), (self.cleo, "attended"))
+
+    def invite_day1(self, *extra):
+        self.invite(
+            self.day1,
+            (self.hanna, Role.HEAD_REFEREE),
+            self.anna,
+            self.ben,
+            self.cleo,
+            (self.eva, Role.EXAM_CANDIDATE),
+            *extra,
+        )
+
+    def as_user(self, user):
+        self.client.force_authenticate(user)
+
+    def test_observer_enters_grades(self):
+        self.as_user(self.oscar.user)
+        response = self.save_grades(
+            self.entry(self.anna, grade="8", feedback_note="Ok")
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        grade = Grade.objects.get()
+        self.assertEqual(grade.entered_by, self.oscar.user)
+        self.assertEqual(grade.feedback_note, "Ok")
+
+    def test_observer_reads_but_does_not_confirm_the_attendance(self):
+        self.as_user(self.oscar.user)
+        response = self.client.get(self.url())
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["can_confirm_attendance"])
+        self.assertFalse(response.data["can_edit_admin_note"])
+        rows = {row["name"]: row for row in response.data["referees"]}
+        self.assertTrue(rows["Anna Arm"]["can_grade"])
+        self.assertFalse(rows["Oscar Observer"]["can_grade"])
+        response = self.attend((self.anna, "no_show"))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.application(self.anna).status, Status.PARTICIPATED)
+
+    def test_observer_does_not_write_the_admin_note(self):
+        self.as_user(self.oscar.user)
+        response = self.save_grades(self.entry(self.anna, admin_note="x"))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_observer_of_one_day_grades_referees_of_every_day(self):
+        self.as_user(self.ben.user)
+        self.attend((self.anna, "attended"), competition=self.day2)
+        self.as_user(self.oscar.user)
+        response = self.save_grades(
+            self.entry(self.anna, competition=self.day2, grade="9"),
+            competition=self.day2,
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+    def test_observer_changes_the_grade_and_reads_the_feedback(self):
+        self.save_grades(self.entry(self.anna, grade="8", feedback_note="Ok"))
+        grade = Grade.objects.get()
+        self.as_user(self.oscar.user)
+        url = reverse("grade-detail", args=[grade.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.data["feedback_note"], "Ok")
+        self.assertTrue(response.data["can_edit_grade"])
+        self.assertNotIn("admin_note", response.data)
+        response = self.client.patch(url, {"grade": "7"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+    def test_observer_keeps_grading_after_leaving_the_group(self):
+        self.oscar.user.groups.remove(self.national.observers)
+        self.as_user(self.oscar.user)
+        response = self.save_grades(self.entry(self.anna, grade="8"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+    def test_observer_left_out_of_a_new_invitation_no_longer_grades(self):
+        self.invite_day1()
+        self.as_user(self.oscar.user)
+        self.assertEqual(
+            self.client.get(self.url()).status_code, status.HTTP_403_FORBIDDEN
+        )
+
+    def test_category_observer_who_was_not_invited_does_not_grade(self):
+        observer = make_user("watcher")
+        observer.groups.add(self.national.observers)
+        self.as_user(observer)
+        self.assertEqual(
+            self.client.get(self.url()).status_code, status.HTTP_403_FORBIDDEN
+        )
+
+    def test_head_referee_without_observer_role_does_not_grade(self):
+        self.hanna.user.groups.remove(self.national.observers)
+        response = self.save_grades(self.entry(self.anna, grade="8"))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Grade.objects.exists())
+        # The attendance and the admin note are still hers.
+        response = self.save_grades(self.entry(self.anna, admin_note="Ask Anna"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(Grade.objects.get().admin_note, "Ask Anna")
+        response = self.attend((self.anna, "attended"), (self.cleo, "no_show"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_observer_role_of_another_category_is_not_enough(self):
+        self.hanna.user.groups.remove(self.national.observers)
+        region = CompetitionCategory.objects.get(name="Region 1")
+        self.hanna.user.groups.add(region.observers)
+        response = self.save_grades(self.entry(self.anna, grade="8"))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_observer_group_needs_the_grade_permission(self):
+        self.national.observers.permissions.remove(
+            *self.national.observers.permissions.filter(codename="change_grade")
+        )
+        self.as_user(User.objects.get(pk=self.hanna.user.pk))
+        response = self.save_grades(self.entry(self.anna, grade="8"))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_category_admin_grades_only_as_an_observer(self):
+        admin = make_user("admin")
+        admin.groups.add(self.national.admins)
+        self.as_user(admin)
+        response = self.save_grades(self.entry(self.anna, grade="8"))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        admin.groups.add(self.national.observers)
+        # A fresh user object: Django caches the permissions on it.
+        self.as_user(User.objects.get(pk=admin.pk))
+        response = self.save_grades(self.entry(self.anna, grade="8"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+    def test_competition_flags(self):
+        self.as_user(self.oscar.user)
+        response = self.client.get(reverse("event-list"))
+        event = next(e for e in response.data if e["id"] == self.event.pk)
+        for competition in event["competitions"]:
+            self.assertFalse(competition["can_confirm_attendance"])
+            self.assertTrue(competition["can_enter_grades"])
+            self.assertTrue(competition["invitation_sent"])
 
 
 class TestGradeVisibility(GradeTestCase):

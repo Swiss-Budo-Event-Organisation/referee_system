@@ -27,6 +27,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from competition.grades import attended
+from competition.grades import can_confirm_attendance
 from competition.grades import can_edit_admin_note
 from competition.grades import can_grade
 from competition.grades import grade_problem
@@ -467,6 +468,8 @@ def attendance_overview(competition, user):
             "days": event.competitions.count(),
             "desired_level": competition.desired_level_id,
         },
+        # Observers enter grades but don't confirm the attendance.
+        "can_confirm_attendance": can_confirm_attendance(user, competition),
         "can_edit_admin_note": can_edit_admin_note(user, event),
         # The licenses whose exams the user may record.
         "examinable_licenses": list(

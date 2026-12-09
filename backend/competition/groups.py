@@ -31,6 +31,13 @@ MANAGED_MODELS = {
 VIEW_ONLY_MODELS = {
     "referee": ["referee", "refereelicense", "examination"],
 }
+# Permissions only observer groups grant: their members enter grades, and
+# admins and head referees only if they are observers too (see
+# competition.grades).
+OBSERVER_ONLY_PERMISSIONS = [
+    ("competition", "view_grade"),
+    ("competition", "change_grade"),
+]
 # Admins must not edit categories, as that would let them change which group
 # administers a category.
 CATEGORY_PERMISSIONS = [
@@ -66,7 +73,11 @@ def admin_codenames() -> list[tuple[str, str]]:
 
 def observer_codenames() -> list[tuple[str, str]]:
     """App label and codename of each permission of an observer group."""
-    return _codenames(MANAGED_MODELS, ["view"]) + _codenames(VIEW_ONLY_MODELS, ["view"])
+    return (
+        _codenames(MANAGED_MODELS, ["view"])
+        + _codenames(VIEW_ONLY_MODELS, ["view"])
+        + OBSERVER_ONLY_PERMISSIONS
+    )
 
 
 def permissions_query(codenames: list[tuple[str, str]]) -> Q:

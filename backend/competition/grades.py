@@ -1,9 +1,10 @@
 """
 Attendance and grades of the referees of an event.
 
-Once a competition (tournament day) has started, its head referee and staff
-members confirm which of the invited referees attended: their application
-becomes participated or no show. A referee who attended any day of the
+Once a competition (tournament day) has started, the admins of the event's
+categories, the head referees of the event and staff members confirm which
+of the invited referees attended: their application becomes participated
+or no show. A referee who attended any day of the
 event may get one grade for the whole event, a decimal number from 1 to 10
 with up to two decimal places. Not every referee gets one. An exam taken at
 the event links to that grade instead of getting one of its own, so only
@@ -13,14 +14,21 @@ an event.
 Who may do what with a grade:
 
 - Every logged-in user may read the grades themselves and who entered them.
-- Head referees of the event and staff members may enter and change
-  them, but nobody may grade themselves. Grades of exams held
-  outside an event are for staff members and the examiners of the exam.
+- The observers of the event may enter and change them: those with the
+  observer role in the invitation sent last for one of its days. The
+  admins of the event's categories and its head referees may too if they
+  are also observers of one of its categories: in the category's observer
+  group, which grants the permission to change grades
+  (competition.change_grade). Staff members may always. Nobody may grade
+  themselves. Whoever may grade at an event may grade every referee who
+  attended one of its days. Grades of exams held outside an event are for
+  staff members and the examiners of the exam.
 - The administrative note may be read and changed by the admins of the
   event's categories, its head referees and staff members.
-- The note from the head referee may be read by the graded referee, the
-  head referees of the event, the admins of its categories and staff
-  members; those who may grade may change it.
+- The note from the head referee (the public note) may be read by the
+  graded referee, those who may grade, the head referees of the event,
+  the admins of its categories and staff members; those who may grade may
+  change it.
 - The personal note is the graded referee's own: only they may read and
   change it.
 - Grades and exams can be changed for EDIT_WINDOW after they were
@@ -42,6 +50,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from accounts.permissions import is_privileged
+from competition.backends import has_event_perm
+from competition.invitations import current_invited_as
 from competition.invitations import head_referee_user_id
 from competition.invitations import with_head_referee_user
 from competition.models import Application
@@ -49,6 +59,7 @@ from competition.models import Competition
 from competition.models import CompetitionCategory
 from competition.models import Event
 from competition.models import Grade
+from competition.models import InvitedReferee
 from referee.models import Referee
 from referee.permissions import can_examine
 
@@ -60,6 +71,10 @@ MAX_GRADE = Decimal("10")
 # How long after they were recorded others than staff may change grades and
 # exams.
 EDIT_WINDOW = timedelta(weeks=4)
+
+# The permission the observer groups grant: admins and head referees need it
+# to grade (see may_grade_event).
+GRADE_PERMISSION = "competition.change_grade"
 
 
 def _active(user) -> bool:
@@ -97,16 +112,76 @@ def is_head_referee_of_event(user, event: Event) -> bool:
     return bool(head_referee_competitions(user, event))
 
 
+def is_invited_observer_of_event(user, event: Event) -> bool:
+    """
+    Is the user an observer in the invitation sent last for one of the
+    event's competitions? Whether they are in an observer group is checked
+    when they are invited (see InvitationFormSerializer), not afterwards.
+    """
+    if not _active(user):
+        return False
+    if hasattr(event, "user_invited_observer"):
+        return event.user_invited_observer
+    return (
+        current_invited_as(user, InvitedReferee.Role.OBSERVER)
+        .filter(invitation__competition__event=event)
+        .exists()
+    )
+
+
+def observes_event_category(user, event: Event) -> bool:
+    """
+    Is the user in the observer group of one of the event's categories,
+    with the permission to change grades that it grants?
+    """
+    if not _active(user) or not user.has_perm(GRADE_PERMISSION):
+        return False
+    if hasattr(event, "user_observes_category"):
+        return event.user_observes_category
+    return CompetitionCategory.objects.filter(
+        competition__event=event, observers__in=user.groups.all()
+    ).exists()
+
+
+def may_grade_event(user, event: Event) -> bool:
+    """
+    May the user enter grades at the event? Staff members and its observers
+    may; its admins and head referees if they also observe one of its
+    categories. See the module docstring.
+    """
+    if not _active(user):
+        return False
+    if is_staff(user) or is_invited_observer_of_event(user, event):
+        return True
+    return observes_event_category(user, event) and (
+        is_event_admin(user, event) or is_head_referee_of_event(user, event)
+    )
+
+
+def _started(competition: Competition) -> bool:
+    return competition.start <= timezone.now()
+
+
 def can_confirm_attendance(user, competition: Competition) -> bool:
     """
-    May the user confirm the attendance at the competition? Its head referee
-    and staff members may, once the competition has started.
+    May the user confirm the attendance at the competition? The admins of
+    the event's categories, its head referees and staff members may, once
+    the competition has started.
     """
-    if not _active(user) or competition.start > timezone.now():
+    if not _active(user) or not _started(competition):
         return False
-    if is_staff(user):
+    event = competition.event
+    return is_event_admin(user, event) or is_head_referee_of_event(user, event)
+
+
+def can_open_attendance(user, competition: Competition) -> bool:
+    """
+    May the user open the attendance of the competition? Those who may
+    confirm it, and those who may grade at the event, once it has started.
+    """
+    if can_confirm_attendance(user, competition):
         return True
-    return head_referee_user_id(competition) == user.pk
+    return _started(competition) and may_grade_event(user, competition.event)
 
 
 def attended(referee: Referee, event: Event) -> bool:
@@ -118,12 +193,12 @@ def attended(referee: Referee, event: Event) -> bool:
 
 def can_grade(user, event: Event, referee: Referee) -> bool:
     """
-    May the user enter or change the grade of the referee at the event? Head
-    referees of the event and staff members may, but not for themselves.
+    May the user enter or change the grade of the referee at the event? See
+    may_grade_event; nobody grades themselves.
     """
     if not _active(user) or referee.user_id == user.pk:
         return False
-    return is_staff(user) or is_head_referee_of_event(user, event)
+    return may_grade_event(user, event)
 
 
 def can_change_grade(user, grade: Grade) -> bool:
@@ -137,7 +212,7 @@ def can_change_grade(user, grade: Grade) -> bool:
     if grade.event is not None:
         if not _active(user) or grade.referee.user_id == user.pk:
             return False
-        return is_staff(user) or _heads_event_of(user, grade)
+        return _grades_event_of(user, grade)
     if not _active(user) or grade.referee.user_id == user.pk:
         return False
     return is_staff(user) or any(
@@ -163,7 +238,7 @@ def is_event_admin(user, event: Event | None) -> bool:
         return False
     if is_staff(user):
         return True
-    return event is not None and user.has_perm("competition.change_event", event)
+    return event is not None and has_event_perm(user, "competition.change_event", event)
 
 
 def can_edit_admin_note(user, event: Event | None) -> bool:
@@ -191,6 +266,18 @@ def _admins_event_of(user, grade: Grade) -> bool:
     )
 
 
+def _grades_event_of(user, grade: Grade) -> bool:
+    """may_grade_event for the grade's event. See with_user_roles."""
+    if grade.event is None or not _active(user):
+        return False
+    if not hasattr(grade, "user_invited_observer"):
+        return may_grade_event(user, grade.event)
+    if is_staff(user) or grade.user_invited_observer:
+        return True
+    observes = user.has_perm(GRADE_PERMISSION) and grade.user_observes_category
+    return observes and (_admins_event_of(user, grade) or _heads_event_of(user, grade))
+
+
 def can_see_admin_note(user, grade: Grade) -> bool:
     """See can_edit_admin_note."""
     if _admins_event_of(user, grade):
@@ -210,6 +297,7 @@ def can_see_feedback_note(user, grade: Grade) -> bool:
         grade.referee.user_id == user.pk
         or grade.entered_by_id == user.pk
         or can_see_admin_note(user, grade)
+        or _grades_event_of(user, grade)
     )
 
 
@@ -220,20 +308,29 @@ def can_edit_personal_note(user, grade: Grade) -> bool:
 def with_user_roles(grades: QuerySet[Grade], user) -> QuerySet[Grade]:
     """
     Annotate whether the user is a head referee of the grade's event
-    (`user_heads_event`) and in the admin group of one of its categories
-    (`user_admins_event`), in the same query, so the checks above need no
-    query per grade. They are only true for this user.
+    (`user_heads_event`), an observer in its invitations
+    (`user_invited_observer`) and in the admin group (`user_admins_event`)
+    or the observer group (`user_observes_category`) of one of its
+    categories, in the same query, so the checks above need no query per
+    grade. They are only true for this user.
     """
     if not _active(user):
         return grades
     heads = with_head_referee_user(
         Competition.objects.filter(event=OuterRef("event"))
     ).filter(head_referee_user=user.pk)
-    admins = CompetitionCategory.objects.filter(
-        competition__event=OuterRef("event"), admins__in=user.groups.all()
+    groups = user.groups.all()
+    categories = CompetitionCategory.objects.filter(
+        competition__event=OuterRef("event")
+    )
+    invited = current_invited_as(user, InvitedReferee.Role.OBSERVER).filter(
+        invitation__competition__event=OuterRef("event")
     )
     return grades.annotate(
-        user_heads_event=Exists(heads), user_admins_event=Exists(admins)
+        user_heads_event=Exists(heads),
+        user_admins_event=Exists(categories.filter(admins__in=groups)),
+        user_observes_category=Exists(categories.filter(observers__in=groups)),
+        user_invited_observer=Exists(invited),
     )
 
 
