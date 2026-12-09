@@ -78,12 +78,12 @@ CI (`.github/workflows/django.yml`) runs these checks on every pull request. Run
 | Check | Run locally |
 |---|---|
 | Pre-commit hooks: Ruff, uv lock file, file checks | `cd backend && uv run pre-commit run --all-files` |
-| Backend tests, on Python 3.13, 3.14 and 3.15 (3.14 is the version of development and the images) | `cd backend && uv sync --locked && uv run manage.py test` |
+| Backend tests with coverage, on Python 3.13, 3.14 and 3.15 (3.14 is the version of development and the images) | `cd backend && uv sync --locked && uv run coverage run manage.py test` |
 | Backend tests on Postgres | `cd backend && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres uv run manage.py test`, with a Postgres server running (the development stack's works) |
 | No missing migrations | `cd backend && uv run manage.py makemigrations --check --dry-run --settings=ref_sys.settings.test` |
 | Frontend lint, including the accessibility rules | `cd frontend && npm run lint` |
 | Frontend formatting | `cd frontend && npm run format:check` |
-| Frontend tests | `cd frontend && npm test` |
+| Frontend tests with coverage | `cd frontend && npm run coverage` |
 | Frontend type check and build | `cd frontend && npm run build` |
 | Production images, then the whole stack started and smoke-tested | `docker compose --env-file .env.prod -f docker-compose.production.yml build` (needs a `.env.prod`, see the [README](README.md#deployment)) |
 
@@ -91,7 +91,25 @@ With the development stack running, the backend and frontend commands also work 
 
 When you add a check to CI, add a row here in the same pull request.
 
-Two more scripts help in the frontend: `npm run typecheck` checks the types without building, and `npm run coverage` shows which code the tests cover. Dependabot opens pull requests for updated dependencies, images and actions every week.
+`npm run typecheck` checks the frontend's types without building. Dependabot opens pull requests for updated dependencies, images and actions every week.
+
+## Test coverage
+
+Both parts report which code the tests run. CI shows the backend's summary on the run's page and keeps both HTML reports as artifacts of the run (`backend-coverage`, `frontend-coverage`).
+
+| Part | Run the tests with coverage | See the report |
+|---|---|---|
+| Backend | `cd backend && uv run coverage run manage.py test` | `uv run coverage report` for the files with uncovered lines, `uv run coverage html` for `backend/htmlcov/index.html` |
+| Frontend | `cd frontend && npm run coverage` | the summary in the terminal, the details in `frontend/coverage/index.html` |
+
+Coverage shows what isn't tested, not that the tests are good: test the behaviour, not the lines.
+
+### Writing tests
+
+- **Factories:** build test data with the factories instead of creating objects by hand: `backend/ref_sys/tests/factories.py` (`make_user`, `make_superuser`, `member_of`, `grant`, `make_event`, `make_competition`, …) and `frontend/src/test/factories.ts` (`makeEvent`, `makeCompetition`, `makeLocation`). Pass only the fields the test is about. Add a factory when the same object is built in more than one file.
+- **Helpers:** the frontend renders with `renderWithProviders()` from `src/test/utils.tsx`; tests of whole pages use `src/test/app.tsx`. The public forms of the backend send `guard_fields()` from `api/tests/helpers.py`.
+- **One behaviour per test**, named after what it checks. Assert the result, not only the status code.
+- **Time:** don't wait with `sleep()`. Mock `django.utils.timezone.now` or use `vi.useFakeTimers()`, and set dates relative to now when the test depends on it.
 
 ## License
 
