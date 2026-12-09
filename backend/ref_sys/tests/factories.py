@@ -22,6 +22,11 @@ def make_user(username="john", password="s3cret-Pa55word", **kwargs):
     return User.objects.create_user(username=username, password=password, **kwargs)
 
 
+def make_superuser(username="root", password="s3cret-Pa55word", **kwargs):
+    kwargs.setdefault("email", f"{username}@example.com")
+    return User.objects.create_superuser(username=username, password=password, **kwargs)
+
+
 def member_of(username, *group_names, **kwargs):
     """A user in the named groups, fresh so no permissions are cached."""
     user = make_user(username, **kwargs)

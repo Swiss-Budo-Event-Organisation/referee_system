@@ -54,10 +54,9 @@ def make_staff(username="staff", notifications=Account.Notifications.NEVER):
 
 def make_pending(username="newbie", days_ago=0, hours_ago=0, confirmed=True):
     """A registration; once confirmed, it waits for approval."""
-    user = User.objects.create_user(
+    user = make_user(
         username,
         email=f"{username}@example.com",
-        password=PASSWORD,
         first_name="Nina",
         last_name="Newbie",
         is_active=False,

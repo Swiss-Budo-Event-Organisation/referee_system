@@ -23,6 +23,7 @@ from helper.models import Address
 from ref_sys.tests.factories import grant
 from ref_sys.tests.factories import make_competition
 from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_superuser
 from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
@@ -433,7 +434,7 @@ class TestHardDelete(APITestCase):
         self.assert_removed_with_the_user()
 
     def test_delete_in_the_admin(self):
-        admin = User.objects.create_superuser("admin", password="s3cret-Pa55word")
+        admin = make_superuser("admin")
         self.client.force_login(admin)
         url = reverse("admin:auth_user_delete", args=[self.jane.pk])
 

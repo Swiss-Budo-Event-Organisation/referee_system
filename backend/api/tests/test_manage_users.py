@@ -1,7 +1,6 @@
 from datetime import date
 
 from django.contrib.auth.models import Group
-from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -10,6 +9,7 @@ from helper.models import Address
 from ref_sys.tests.factories import grant
 from ref_sys.tests.factories import make_competition
 from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_superuser
 from ref_sys.tests.factories import make_user
 from referee.models import Referee
 
@@ -70,7 +70,7 @@ class TestProfileFlags(ManageUsersTestCase):
 
     def test_superusers_only_by_superusers(self):
         self.log_in("change_user", "delete_user")
-        root = User.objects.create_superuser("root", password="s3cret-Pa55word")
+        root = make_superuser()
         data = self.profile(root)
         self.assertFalse(data["can_change"])
         self.assertFalse(data["can_delete"])
@@ -144,7 +144,7 @@ class TestEditUser(ManageUsersTestCase):
 
     def test_superuser_only_by_superuser(self):
         self.log_in("change_user")
-        root = User.objects.create_superuser("root", password="s3cret-Pa55word")
+        root = make_superuser()
         response = self.client.patch(self.url(root), {"first_name": "X"})
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -324,7 +324,7 @@ class TestAssignGroups(ManageUsersTestCase):
 
     def test_superusers_only_by_superusers(self):
         self.log_in("change_user")
-        root = User.objects.create_superuser("root", password="s3cret-Pa55word")
+        root = make_superuser()
         response = self.assign(self.examiners, user=root)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(root.groups.exists())

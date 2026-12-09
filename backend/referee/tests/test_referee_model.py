@@ -1,7 +1,7 @@
-from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import Referee
 from referee.models import RefereeLicense
@@ -9,60 +9,46 @@ from referee.models import RefereeLicense
 
 class RefereeTestCase(TestCase):
     def setUp(self):
-        self.admin = User.objects.create_superuser(
-            username="test-admin",
-            email="admin@test.com",
-            password="test-password",
-            first_name="John",
-        )
-        self.user1 = User.objects.create_user(
-            username="user",
-            email="user@test.com",
-            password="user-password",
-            last_name="Wayne",
-        )
-        self.user2 = User.objects.create_user(
-            username="second-user",
-            email="2@test.com",
-            password="user-password",
-        )
-        self.license1 = RefereeLicense.objects.create(name="test")
-        self.license2 = RefereeLicense.objects.create(
-            name="sub_test", parent=self.license1
-        )
-        self.admin.referee.dob = "01/01/1990"
+        self.higher = RefereeLicense.objects.create(name="test")
+        self.lower = RefereeLicense.objects.create(name="sub_test", parent=self.higher)
 
-    def test_profile(self):
-        self.assertIsInstance(self.admin.referee, Referee)
-        self.assertIsInstance(self.user1.referee, Referee)
-        self.assertIsInstance(self.user2.referee, Referee)
-
-    def test_referee_name(self):
-        self.assertEqual(str(self.admin.referee), "John")
-        self.assertEqual(str(self.user1.referee), "Wayne")
-        self.assertEqual(str(self.user2.referee), "second-user")
-
-    def test_license_property(self):
-        self.assertQuerySetEqual(self.admin.referee.licenses, [])
-
-    def test_is_qualified(self):
-        self.assertQuerySetEqual(self.user1.referee.licenses, [])
-        Examination.objects.create(
-            candidate=self.user1.referee,
-            license=self.license1,
-            date=timezone.now(),
-            passed=True,
+    def pass_exam(self, user, license, passed=True):
+        Examination.create(
+            user, license=license, date=timezone.now().date(), passed=passed
         )
-        self.assertQuerySetEqual(self.user1.referee.licenses, [self.license1.name])
-        self.assertQuerySetEqual(self.user2.referee.licenses, [])
-        Examination.objects.create(
-            candidate=self.user2.referee,
-            license=self.license2,
-            date=timezone.now(),
-            passed=True,
-        )
-        self.assertQuerySetEqual(self.user2.referee.licenses, [self.license2.name])
-        self.assertTrue(self.user1.referee.is_qualified(self.license1))
-        self.assertTrue(self.user1.referee.is_qualified(self.license2))
-        self.assertFalse(self.user2.referee.is_qualified(self.license1))
-        self.assertTrue(self.user2.referee.is_qualified(self.license2))
+
+    def test_every_user_gets_a_profile(self):
+        self.assertIsInstance(make_user("user").referee, Referee)
+
+    def test_name_is_the_full_name_or_the_username(self):
+        self.assertEqual(str(make_user("a", first_name="John").referee), "John")
+        self.assertEqual(str(make_user("b", last_name="Wayne").referee), "Wayne")
+        self.assertEqual(str(make_user("second-user").referee), "second-user")
+        full = make_user("c", first_name="John", last_name="Wayne")
+        self.assertEqual(str(full.referee), "John Wayne")
+
+    def test_no_licenses_without_exams(self):
+        self.assertQuerySetEqual(make_user().referee.licenses, [])
+
+    def test_licenses_are_the_passed_exams(self):
+        user = make_user()
+        self.pass_exam(user, self.higher)
+        self.pass_exam(user, self.lower, passed=False)
+        self.assertQuerySetEqual(user.referee.licenses, [self.higher.name])
+
+    def test_a_license_qualifies_for_itself_and_the_ones_below(self):
+        user = make_user()
+        self.pass_exam(user, self.higher)
+        self.assertTrue(user.referee.is_qualified(self.higher))
+        self.assertTrue(user.referee.is_qualified(self.lower))
+
+    def test_a_license_does_not_qualify_for_the_ones_above(self):
+        user = make_user()
+        self.pass_exam(user, self.lower)
+        self.assertTrue(user.referee.is_qualified(self.lower))
+        self.assertFalse(user.referee.is_qualified(self.higher))
+
+    def test_a_failed_exam_does_not_qualify(self):
+        user = make_user()
+        self.pass_exam(user, self.higher, passed=False)
+        self.assertFalse(user.referee.is_qualified(self.lower))

@@ -1,39 +1,14 @@
 from datetime import date
-from datetime import datetime
 from datetime import timedelta
 
-from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 
-from competition.models import Event
-from helper.models import Location
 from ref_sys.tests.factories import make_competition
 from ref_sys.tests.factories import make_event
 from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
-
-
-class TestCompetitionModel(TestCase):
-    def setUp(self):
-        self.user1 = User.objects.create_user(username="John", email="john@test.com")
-        self.user2 = User.objects.create_user(username="Jane", email="jane@test.com")
-        self.location = Location.objects.create(name="Test Location")
-        self.event1 = Event.create(
-            name="Test Event",
-            location=self.location,
-            start=datetime(2024, 12, 1, 8, 30, tzinfo=timezone.get_current_timezone()),
-        )
-        self.event2 = Event.create(
-            name="Test Event",
-            location=self.location,
-            start=datetime(2024, 12, 10, 9, 32, tzinfo=timezone.get_current_timezone()),
-            end=datetime(2024, 12, 10, 18, 32, tzinfo=timezone.get_current_timezone()),
-        )
-
-    def test_competition_creation(self):
-        pass
 
 
 class TestRegistrationWindow(TestCase):

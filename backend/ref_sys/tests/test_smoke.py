@@ -6,7 +6,6 @@ from datetime import timedelta
 
 from django.apps import apps
 from django.contrib import admin
-from django.contrib.auth.models import User
 from django.core import mail
 from django.test import TestCase
 from django.test import override_settings
@@ -22,6 +21,7 @@ from competition.tasks import send_mails
 from helper.models import Address
 from ref_sys.tests.factories import make_competition
 from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_superuser
 from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import Referee
@@ -32,9 +32,7 @@ PROJECT_APPS = {"accounts", "competition", "referee", "helper"}
 
 class TestAdmin(TestCase):
     def setUp(self):
-        self.superuser = User.objects.create_superuser(
-            "root", "root@example.com", "s3cret-Pa55word"
-        )
+        self.superuser = make_superuser()
         self.client.force_login(self.superuser)
 
         referee = self.superuser.referee
