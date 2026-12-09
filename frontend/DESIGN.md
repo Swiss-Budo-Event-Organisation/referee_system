@@ -201,7 +201,7 @@ For every pull request that changes the interface:
 
 The maintainers own this guideline. Change it in the same pull request as the code it describes.
 
-- **2026-12** — _Grades and exams_: each grade on one compact, read-only line. The grade shows only when there is one, the note from the head referee and the personal note side by side; the personal note is added or edited in a modal.
+- **2026-12** — Grades: one compact, read-only layout everywhere a grade is shown (`GradeSummary`: _Grades and exams_, the grades of an event, the grade of an application). The grade shows only when there is one, the notes side by side; the personal and the administrative note are added or edited in a modal.
 - **2026-12** — _Overview_ as the start page after login (was _Upcoming events_): what is due, the user's upcoming invitations and last participation, upcoming birthdays and the competitions still looking for referees. Click map updated; _Upcoming events_ is one click away through _All upcoming events_.
 - **2026-12** — _Grades and exams_ in the account menu: the grades and the examinations moved from the profile to a page of their own, with a search and filters by kind and year.
 - **2026-12** — `SearchSelect`: a searchable dropdown to choose one referee or user, in the invitation and the attendance (was a plain select). The search of `MultiSelectDropdown` ignores accents too.

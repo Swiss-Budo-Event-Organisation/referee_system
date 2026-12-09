@@ -19,10 +19,8 @@
     "title": "Présence et évaluations"
   },
   "grade": {
-    "noGrade": "Aucune évaluation",
     "none": "aucune",
     "enteredBy": "Saisie par {{name}}",
-    "enteredByShort": "(saisie par {{name}})",
     "feedbackNote": "Note de l'arbitre en chef :",
     "yourPersonalNote": "Votre note personnelle :",
     "adminNote": "Note administrative",
@@ -32,7 +30,6 @@
     "countsFor_other": "Compte pour les examens : {{exams}}",
     "countsFor_many": "Compte pour les examens : {{exams}}",
     "title": "Évaluation pour {{title}}",
-    "value": "Évaluation : <strong>{{grade}}</strong>",
     "personalNote": "Note personnelle",
     "personalNoteHelp": "Vous seul·e pouvez la voir.",
     "show": "Afficher l'évaluation",
@@ -40,7 +37,11 @@
     "personalNoteFor": "Note personnelle pour {{title}}",
     "addPersonalNote": "Ajouter une note personnelle",
     "addPersonalNoteFor": "Ajouter une note personnelle pour {{title}}",
-    "editPersonalNoteFor": "Modifier la note personnelle pour {{title}}"
+    "editPersonalNoteFor": "Modifier la note personnelle pour {{title}}",
+    "adminNoteFor": "Note administrative pour {{title}}",
+    "addAdminNote": "Ajouter une note administrative",
+    "addAdminNoteFor": "Ajouter une note administrative pour {{title}}",
+    "editAdminNoteFor": "Modifier la note administrative pour {{title}}"
   },
   "note": {
     "saved": "{{label}} : enregistrée.",

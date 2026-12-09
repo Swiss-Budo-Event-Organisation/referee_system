@@ -41,7 +41,7 @@ describe("ShowGrade", () => {
             }),
         );
         expect(dialog.getByText("8.50", { selector: "strong" })).toBeInTheDocument();
-        expect(dialog.getByText("(entered by Hanna Head)")).toBeInTheDocument();
+        expect(dialog.getByText("Entered by Hanna Head")).toBeInTheDocument();
         expect(dialog.getByText("Counts for the exams: National B, National A")).toBeInTheDocument();
         expect(dialog.getByText("Clear signals.")).toBeInTheDocument();
         expect(dialog.getByText("Administrative note:").parentElement).toHaveTextContent(
@@ -49,26 +49,33 @@ describe("ShowGrade", () => {
         );
         // Read only without the permission.
         expect(dialog.queryByRole("textbox")).not.toBeInTheDocument();
+        expect(dialog.queryByRole("button", { name: /note/ })).not.toBeInTheDocument();
         await expectNoAxeViolations();
     });
 
     it("shows a grade with notes only", async () => {
         const { dialog } = await openGrade(grade({ grade: null, entered_by_name: null }));
-        expect(dialog.getByText("none", { selector: "strong" })).toBeInTheDocument();
-        expect(dialog.queryByText(/entered by/)).not.toBeInTheDocument();
+        // No grade to show.
+        expect(dialog.queryByText("Grade")).not.toBeInTheDocument();
+        expect(dialog.queryByText(/Entered by/)).not.toBeInTheDocument();
         expect(dialog.queryByText(/Note from the head referee/)).not.toBeInTheDocument();
     });
 
-    it("saves the personal note", async () => {
+    it("edits the personal note in its own modal and returns to the grade", async () => {
         (api.patch as Mock).mockResolvedValue({ data: grade({ personal_note: "Watch the corners" }) });
         const { user, dialog } = await openGrade(grade({ personal_note: "", can_edit_personal_note: true }));
-        const note = dialog.getByLabelText("Personal note");
+        expect(dialog.queryByRole("textbox")).not.toBeInTheDocument();
+        await user.click(dialog.getByRole("button", { name: "Add personal note for Swiss Open" }));
+
+        const edit = within(await screen.findByRole("dialog", { name: "Personal note for Swiss Open" }));
+        const note = edit.getByLabelText("Personal note");
         expect(note).toHaveAccessibleDescription("Only you can see it.");
         await user.type(note, "Watch the corners");
-        await user.click(dialog.getByRole("button", { name: "Save Personal note" }));
+        await user.click(edit.getByRole("button", { name: "Save" }));
 
         expect(api.patch).toHaveBeenCalledWith("/api/grades/5/", { personal_note: "Watch the corners" });
         expect(await screen.findByText("Personal note saved.")).toBeInTheDocument();
+        expect(await screen.findByRole("dialog", { name: "Grade for Swiss Open" })).toBeInTheDocument();
         await expectNoAxeViolations();
     });
 

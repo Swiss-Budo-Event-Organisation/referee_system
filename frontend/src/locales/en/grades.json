@@ -19,10 +19,8 @@
     "title": "Attendance and grades"
   },
   "grade": {
-    "noGrade": "No grade",
     "none": "none",
     "enteredBy": "Entered by {{name}}",
-    "enteredByShort": "(entered by {{name}})",
     "feedbackNote": "Note from the head referee:",
     "yourPersonalNote": "Your personal note:",
     "adminNote": "Administrative note",
@@ -31,7 +29,6 @@
     "countsFor_one": "Counts for the exam: {{exams}}",
     "countsFor_other": "Counts for the exams: {{exams}}",
     "title": "Grade for {{title}}",
-    "value": "Grade: <strong>{{grade}}</strong>",
     "personalNote": "Personal note",
     "personalNoteHelp": "Only you can see it.",
     "show": "Show the grade",
@@ -39,7 +36,11 @@
     "personalNoteFor": "Personal note for {{title}}",
     "addPersonalNote": "Add personal note",
     "addPersonalNoteFor": "Add personal note for {{title}}",
-    "editPersonalNoteFor": "Edit personal note for {{title}}"
+    "editPersonalNoteFor": "Edit personal note for {{title}}",
+    "adminNoteFor": "Administrative note for {{title}}",
+    "addAdminNote": "Add administrative note",
+    "addAdminNoteFor": "Add administrative note for {{title}}",
+    "editAdminNoteFor": "Edit administrative note for {{title}}"
   },
   "note": {
     "saved": "{{label}} saved.",

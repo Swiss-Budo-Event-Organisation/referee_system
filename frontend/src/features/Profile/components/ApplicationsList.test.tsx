@@ -269,14 +269,17 @@ describe("grades of applications", () => {
         await user.click(buttons[0]);
         const dialog = within(await screen.findByRole("dialog", { name: "Grade for Geneva Open" }));
         expect(dialog.getByText("8.50")).toBeInTheDocument();
-        expect(dialog.getByText(/entered by Hanna Head/)).toBeInTheDocument();
+        expect(dialog.getByText(/Entered by Hanna Head/)).toBeInTheDocument();
         expect(dialog.getByText("Keep going")).toBeInTheDocument();
+        expect(dialog.getByText("Work on the timing")).toBeInTheDocument();
 
-        const note = dialog.getByLabelText("Personal note");
+        await user.click(dialog.getByRole("button", { name: "Edit personal note for Geneva Open" }));
+        const edit = within(await screen.findByRole("dialog", { name: "Personal note for Geneva Open" }));
+        const note = edit.getByLabelText("Personal note");
         expect(note).toHaveValue("Work on the timing");
         await user.clear(note);
         await user.type(note, "Better timing");
-        await user.click(dialog.getByRole("button", { name: "Save Personal note" }));
+        await user.click(edit.getByRole("button", { name: "Save" }));
         expect(api.patch).toHaveBeenCalledWith("/api/grades/50/", { personal_note: "Better timing" });
     });
 

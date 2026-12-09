@@ -6,28 +6,31 @@ import SubmitButton from "../../../components/SubmitButton";
 import { errorMessages } from "../../../lib/errors";
 import { useUpdateGradeMutation } from "../hooks/useGradeQueries";
 import { GradeType } from "../utils/Grades";
+import { NOTES, NoteField } from "./notes";
 
 type Props = {
     grade: GradeType;
-    /** What the grade is for, e.g. the event's name. */
+    field: NoteField;
+    /** What the grade is for, e.g. the event's or the referee's name. */
     title: string;
     onHide: () => void;
 };
 
-/** A modal to write or change the personal note of one of the user's grades. */
-function PersonalNoteModal({ grade, title, onHide }: Props) {
+/** A modal to write or change a note of a grade: the personal or the administrative note. */
+function NoteModal({ grade, field, title, onHide }: Props) {
     const { t } = useTranslation(["grades", "common"]);
-    const id = `personal-note-${grade.id}`;
-    const saved = grade.personal_note ?? "";
+    const note = NOTES[field];
+    const id = `${field}-${grade.id}`;
+    const saved = grade[field] ?? "";
     const [value, setValue] = useState(saved);
     const [errors, setErrors] = useState<string[]>([]);
     const mutation = useUpdateGradeMutation();
-    const label = t("grade.personalNote");
+    const label = t(note.label);
 
     function save(e: FormEvent) {
         e.preventDefault();
         mutation.mutate(
-            { id: grade.id, data: { personal_note: value } },
+            { id: grade.id, data: { [field]: value } },
             {
                 onSuccess: () => {
                     toast.success(t("note.saved", { label }));
@@ -43,7 +46,7 @@ function PersonalNoteModal({ grade, title, onHide }: Props) {
             <Form onSubmit={save}>
                 <Modal.Header closeButton>
                     <Modal.Title id={`${id}-title`} as="h2" className="h5">
-                        {t("grade.personalNoteFor", { title })}
+                        {t(note.modalTitle, { title })}
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
@@ -56,7 +59,7 @@ function PersonalNoteModal({ grade, title, onHide }: Props) {
                             aria-describedby={`${id}-help`}
                             onChange={(e) => setValue(e.target.value)}
                         />
-                        <Form.Text id={`${id}-help`}>{t("grade.personalNoteHelp")}</Form.Text>
+                        <Form.Text id={`${id}-help`}>{t(note.help)}</Form.Text>
                     </Form.Group>
                     {errors.length > 0 && (
                         <Alert variant="danger" role="alert" className="py-2 mt-3 mb-0">
@@ -81,4 +84,4 @@ function PersonalNoteModal({ grade, title, onHide }: Props) {
     );
 }
 
-export default PersonalNoteModal;
+export default NoteModal;

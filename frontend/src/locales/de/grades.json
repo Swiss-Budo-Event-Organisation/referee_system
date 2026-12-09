@@ -19,10 +19,8 @@
     "title": "Anwesenheit und Bewertungen"
   },
   "grade": {
-    "noGrade": "Keine Bewertung",
     "none": "keine",
     "enteredBy": "Erfasst von {{name}}",
-    "enteredByShort": "(erfasst von {{name}})",
     "feedbackNote": "Notiz des Hauptkampfrichters:",
     "yourPersonalNote": "Deine persönliche Notiz:",
     "adminNote": "Administrative Notiz",
@@ -31,7 +29,6 @@
     "countsFor_one": "Zählt für die Prüfung: {{exams}}",
     "countsFor_other": "Zählt für die Prüfungen: {{exams}}",
     "title": "Bewertung für {{title}}",
-    "value": "Bewertung: <strong>{{grade}}</strong>",
     "personalNote": "Persönliche Notiz",
     "personalNoteHelp": "Nur du kannst sie sehen.",
     "show": "Bewertung anzeigen",
@@ -39,7 +36,11 @@
     "personalNoteFor": "Persönliche Notiz zu {{title}}",
     "addPersonalNote": "Persönliche Notiz hinzufügen",
     "addPersonalNoteFor": "Persönliche Notiz hinzufügen ({{title}})",
-    "editPersonalNoteFor": "Persönliche Notiz zu {{title}} bearbeiten"
+    "editPersonalNoteFor": "Persönliche Notiz zu {{title}} bearbeiten",
+    "adminNoteFor": "Administrative Notiz zu {{title}}",
+    "addAdminNote": "Administrative Notiz hinzufügen",
+    "addAdminNoteFor": "Administrative Notiz hinzufügen ({{title}})",
+    "editAdminNoteFor": "Administrative Notiz zu {{title}} bearbeiten"
   },
   "note": {
     "saved": "{{label}} gespeichert.",
