@@ -59,6 +59,8 @@ docker compose exec app-backend uv run --no-sync manage.py test   # backend
 docker compose exec app-frontend npm test                          # frontend
 ```
 
+For a coverage report, run the backend with `uv run --no-sync coverage run manage.py test` and then `uv run --no-sync coverage html` (report in `backend/htmlcov/`), and the frontend with `npm run coverage` (report in `frontend/coverage/`). [CONTRIBUTING.md](CONTRIBUTING.md#test-coverage) has the details.
+
 The backend tests use their own temporary database, so they don't touch your development data. They can also run without Docker. CI runs more checks than the tests; [CONTRIBUTING.md](CONTRIBUTING.md#checks) lists them with the commands to run them locally.
 
 The frontend has its own notes in [frontend/README.md](frontend/README.md).

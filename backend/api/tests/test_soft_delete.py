@@ -17,6 +17,7 @@ from competition.models import Grade
 from helper.models import Address
 from ref_sys.tests.factories import grant
 from ref_sys.tests.factories import make_event
+from ref_sys.tests.factories import make_superuser
 from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
@@ -144,9 +145,7 @@ class TestRestoreInAdmin(TestCase):
             date=date(2026, 5, 1),
         )
         self.exam.soft_delete()
-        self.superuser = User.objects.create_superuser(
-            "root", "root@example.com", "s3cret-Pa55word"
-        )
+        self.superuser = make_superuser()
 
     def restore(self, model, *objs):
         meta = model._meta

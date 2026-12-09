@@ -1,8 +1,8 @@
 from django.contrib.auth.models import Group
-from django.contrib.auth.models import User
 from django.test import TestCase
 
 from competition.models import CompetitionCategory
+from ref_sys.tests.factories import member_of
 
 
 class TestCategoryGroups(TestCase):
@@ -116,12 +116,9 @@ class TestCategoryGroups(TestCase):
                 )
 
     def test_category_admins_may_manage_addresses(self):
-        admin = User.objects.create_user("admin1")
-        admin.groups.add(Group.objects.get(name="Region 1 Admin"))
-        observer = User.objects.create_user("observer1")
-        observer.groups.add(Group.objects.get(name="Region 1 Observer"))
-        member = User.objects.create_user("member1")
-        member.groups.add(Group.objects.get(name="Region 1"))
+        admin = member_of("admin1", "Region 1 Admin")
+        observer = member_of("observer1", "Region 1 Observer")
+        member = member_of("member1", "Region 1")
         for perm in ("add_address", "change_address", "delete_address"):
             with self.subTest(perm=perm):
                 self.assertTrue(admin.has_perm(f"helper.{perm}"))

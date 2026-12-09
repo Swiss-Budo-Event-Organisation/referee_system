@@ -24,6 +24,8 @@ lerna-debug.log*
 node_modules
 dist
 coverage
+.coverage
+htmlcov
 dist-ssr
 *.local
 

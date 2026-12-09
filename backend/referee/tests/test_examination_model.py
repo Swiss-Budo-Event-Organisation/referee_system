@@ -1,15 +1,13 @@
-from django.contrib.auth.models import User
 from django.test import TestCase
 
+from ref_sys.tests.factories import make_user
 from referee.models import Examination
 from referee.models import RefereeLicense
 
 
 class TestExamination(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="John", email="john@test.com", password="1234", first_name="John"
-        )
+        self.user = make_user("john", first_name="John")
 
         self.license1 = RefereeLicense.objects.create(name="L1")
         self.license2 = RefereeLicense.objects.create(name="L2", parent=self.license1)
@@ -25,4 +23,4 @@ class TestExamination(TestCase):
         self.assertQuerySetEqual(qs, [self.exam2, self.exam1])
 
     def test_str_representation(self):
-        self.assertEqual(str(self.exam1), f"L1: {self.user.referee.name} (passed)")
+        self.assertEqual(str(self.exam1), "L1: John (passed)")

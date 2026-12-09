@@ -5,6 +5,7 @@ import App from "../App";
 import { getRequest } from "../lib/api";
 import { setTokens } from "../lib/auth";
 import { expectNoAxeViolations } from "./axe";
+import { makeCompetition, makeEvent, makeLocation } from "./factories";
 import { createTestQueryClient, logInAs, makeToken } from "./utils";
 
 /*
@@ -23,51 +24,20 @@ export function loggedIn(userId = 7) {
     return { status: 200, meta: { is_authenticated: true, access_token: access, refresh_token_expires_at: expires } };
 }
 
-export const location = { id: 1, name: "Dojo Bern", description: "", address: 5 };
+export const location = makeLocation();
 export const events = [
-    {
-        id: 1,
-        name: "Swiss Open",
-        info: "Annual tournament",
-        location,
-        slug: "swiss-open",
-        creator: null,
-        created: "2024-01-01T00:00",
-        modified: "2024-01-01T00:00",
-        start: "2030-12-01T09:00",
-        end: "2030-12-02T18:00",
-    },
-    {
+    makeEvent({ location }),
+    makeEvent({
         id: 2,
         name: "Zurich Cup",
         info: "Regional cup",
-        location: { ...location, id: 2, name: "Hall Zurich" },
+        location: makeLocation({ id: 2, name: "Hall Zurich" }),
         slug: "zurich-cup",
-        creator: null,
-        created: "2024-01-01T00:00",
-        modified: "2024-01-01T00:00",
         start: "2030-11-01T09:00",
         end: null,
-    },
+    }),
 ];
-export const competition = {
-    id: 3,
-    event: 1,
-    category: [1],
-    competition_fields: 4,
-    invitor: 7,
-    desired_level: 2,
-    minimum_level: 1,
-    start: "2030-12-01T09:00",
-    info: "Seniors",
-    observers: null,
-    referees: 12,
-    duration: "08:00:00",
-    application: true,
-    application_open: null,
-    application_close: null,
-    modified: "2024-01-01T00:00",
-};
+export const competition = makeCompetition();
 
 export const responses: Record<string, unknown> = {
     "/api/events/future/": events,

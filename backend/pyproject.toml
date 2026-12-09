@@ -73,6 +73,7 @@ docstring-code-format = true
 
 [dependency-groups]
 dev = [
+    "coverage>=7.18.0",
     "django-debug-toolbar>=8.0.0",
     "django-silk>=5.6.0",
     "django-stubs>=6.0,<6.2",
@@ -83,3 +84,30 @@ dev = [
 production = [
     "gunicorn>=23",
 ]
+
+# `uv run coverage run manage.py test`, then `uv run coverage report` for the
+# summary or `uv run coverage html` for the report in htmlcov/index.html.
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = [
+    ".venv/*",
+    "*/migrations/*",
+    "*/tests/*",
+    "manage.py",
+    "ref_sys/asgi.py",
+    "ref_sys/settings/*",
+    "ref_sys/wsgi.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+skip_empty = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"

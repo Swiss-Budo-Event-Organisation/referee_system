@@ -1,20 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { filterWrapperText } from "./Events";
 import { applicationStatusClass, applicationStatusInfo } from "./Application";
-import { type EventType } from "../../../lib/types";
+import { makeEvent } from "../../../test/factories";
 
-const event: EventType = {
-    id: 1,
-    name: "Swiss Open",
-    info: "Annual tournament",
-    location: { id: 1, name: "Dojo Bern", description: "", address: 5 },
-    slug: "swiss-open",
-    creator: null,
-    created: "2024-01-01T00:00",
-    modified: "2024-01-01T00:00",
-    start: "2024-12-01T09:00",
-    end: null,
-};
+const event = makeEvent({ start: "2024-12-01T09:00", end: null });
 
 describe("filterWrapperText", () => {
     it("matches name, info, date and location case-insensitively", () => {

@@ -21,6 +21,7 @@ Run them in `frontend/`, or in the container with `docker compose exec app-front
 | ---------------------- | ---------------------------------------------------- |
 | `npm run dev`          | Starts the dev server on port 8080, with hot reload  |
 | `npm test`             | Runs the tests once                                  |
+| `npm run coverage`     | Runs the tests with a coverage report in `coverage/` |
 | `npm run lint`         | Lints with ESLint, including the accessibility rules |
 | `npm run format`       | Formats with Prettier                                |
 | `npm run format:check` | Checks the formatting without changing files         |

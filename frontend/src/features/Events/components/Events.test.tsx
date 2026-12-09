@@ -4,9 +4,9 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import api, { getRequest } from "../../../lib/api";
-import { CompetitionType } from "../../../lib/types";
 import { logInAs, renderWithProviders } from "../../../test/utils";
 import { expectNoAxeViolations } from "../../../test/axe";
+import { makeCompetition, makeEvent, makeLocation } from "../../../test/factories";
 import CompetitionDetail from "./CompetitionDetail";
 import EventApplications from "./EventApplications";
 import EventDetail from "./EventDetail";
@@ -17,38 +17,9 @@ vi.mock("../../../lib/api", () => {
     return { default: api, api, getRequest: vi.fn() };
 });
 
-const location = { id: 1, name: "Dojo Bern", description: "", address: 5 };
-const competition: CompetitionType = {
-    id: 3,
-    event: 1,
-    category: [1],
-    competition_fields: 4,
-    invitor: 7,
-    desired_level: 2,
-    minimum_level: 1,
-    start: "2030-12-01T09:00",
-    info: "Seniors",
-    observers: null,
-    referees: 12,
-    duration: "08:00:00",
-    application: true,
-    application_open: null,
-    application_close: null,
-    modified: "2024-01-01T00:00",
-};
-const event = {
-    id: 1,
-    name: "Swiss Open",
-    info: "Annual tournament",
-    location,
-    slug: "swiss-open",
-    creator: null,
-    created: "2024-01-01T00:00",
-    modified: "2024-01-01T00:00",
-    start: "2030-12-01T09:00",
-    end: "2030-12-02T18:00",
-    competitions: [competition],
-};
+const location = makeLocation();
+const competition = makeCompetition();
+const event = makeEvent({ location, competitions: [competition] });
 
 let responses: Record<string, unknown>;
 
