@@ -54,7 +54,8 @@
     "result": "Resultat",
     "passed": "Bestanden",
     "failed": "Nicht bestanden",
-    "note": "Notiz"
+    "note": "Notiz",
+    "linkedGrade": "Verknüpfte Bewertung"
   },
   "historic": {
     "title": "Erweiterte Suche",
