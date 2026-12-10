@@ -2,6 +2,33 @@
 
 All notable changes to SwissRef are listed here. Versions follow [Semantic Versioning](https://semver.org); the backend writes pre-releases in the form of [PEP 440](https://peps.python.org/pep-0440/) (`0.2.0a1` for `0.2.0-alpha.1`).
 
+## 0.3.0-alpha.1
+
+The second alpha release. SwissRef is still a work in progress: features, structure and setup can change without notice.
+
+### Features
+
+- **Dashboard:** a start page after login.
+- **Events:** event statuses, event search and automatic archiving; deleted events can be restored in the Django admin and are pruned after a year.
+- **Notifications:** push and e-mail notifications; the app can be installed.
+- **Invitations:** the referees and users to add to an invitation can be searched.
+- **Grades and exams:** a searchable history page with a compact view and notes edited in a modal; the linked grade is shown in the exam details; single grades and exams can be soft deleted and become read-only four weeks after they were recorded.
+- **Observers:** observers can grade; the observer role is offered only to referees in an observer group, and permissions follow the role rules.
+- **User management:** groups can be assigned from the user list; accounts can be deactivated, soft deleted and anonymised, and hidden from the lists of users and referees; on smaller screens the user list folds its details and actions.
+- **Accounts:** the refresh token is kept in an HttpOnly cookie; the logged-in devices are listed and can be logged out.
+- **Interface:** the SwissRef logo, brand colours and HTML e-mails.
+
+### Fixes
+
+- The second factor is required on every login path, and links in e-mails expire sooner.
+- House number, postal code and country are optional; applications of deleted events are hidden.
+- Server texts reload when the language changes; the multi-select menu uses one listbox pattern.
+
+### Operations
+
+- Each release publishes an SBOM of each image; Node 26 in CI and the Docker images; a deployment guide for two domains.
+- Coverage reports, django-silk profiling in development, and dependency updates.
+
 ## 0.2.0-alpha.1
 
 The first alpha release. SwissRef is still a work in progress: features, structure and setup can change without notice.
