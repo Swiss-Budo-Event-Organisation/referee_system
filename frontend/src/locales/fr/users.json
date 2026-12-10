@@ -69,7 +69,10 @@
     "found_one": "{{found}} utilisateur sur {{count}} trouvé.",
     "found_other": "{{found}} utilisateurs sur {{count}} trouvés.",
     "found_many": "{{found}} utilisateurs sur {{count}} trouvés.",
-    "inactive": "Inactif"
+    "inactive": "Inactif",
+    "details": "Détails",
+    "detailsName": "Détails de {{name}}",
+    "actionsName": "Actions pour {{name}}"
   },
   "active": {
     "deactivate": "Désactiver",

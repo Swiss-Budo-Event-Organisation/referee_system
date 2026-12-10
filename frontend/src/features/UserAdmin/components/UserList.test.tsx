@@ -65,6 +65,33 @@ describe("UserList", () => {
         await expectNoAxeViolations(container);
     });
 
+    it("shows the details in the row on smaller screens and the columns only on large ones", async () => {
+        const user = userEvent.setup();
+        const { container } = renderList();
+        await screen.findByRole("rowheader", { name: /Anna Muster/ });
+        expect(screen.getByRole("columnheader", { name: "Contact" })).toHaveClass("d-none", "d-lg-table-cell");
+        expect(screen.getByRole("columnheader", { name: "Highest license" })).not.toHaveClass("d-none");
+
+        const button = row("Anna Muster").getByRole("button", { name: "Details of Anna Muster" });
+        expect(button).toHaveClass("d-lg-none");
+        expect(button).toHaveAttribute("aria-expanded", "false");
+        await user.click(button);
+        expect(button).toHaveAttribute("aria-expanded", "true");
+
+        const details = document.getElementById(button.getAttribute("aria-controls")!)!;
+        expect(details).toHaveClass("d-lg-none");
+        const dl = within(details);
+        expect(dl.getByRole("link", { name: "anna@example.com" })).toHaveAttribute("href", "mailto:anna@example.com");
+        expect(dl.getByRole("link", { name: "079 123 45 67" })).toBeInTheDocument();
+        // Birthday and address are not shared.
+        expect(dl.getAllByText("Not shared")).toHaveLength(2);
+        await expectNoAxeViolations(container);
+
+        await user.click(button);
+        expect(button).toHaveAttribute("aria-expanded", "false");
+        expect(details).not.toBeInTheDocument();
+    });
+
     it("filters the list with the search", async () => {
         const user = userEvent.setup();
         renderList();
