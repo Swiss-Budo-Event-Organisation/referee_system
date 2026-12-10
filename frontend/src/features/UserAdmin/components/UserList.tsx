@@ -1,5 +1,5 @@
 import { ReactNode, useMemo, useState } from "react";
-import { Alert, Button, Form, InputGroup, Table } from "react-bootstrap";
+import { Alert, Button, Dropdown, Form, InputGroup, Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import LoadingIndicator from "../../../components/LoadingIndicator";
 import { toast } from "react-toastify";
@@ -38,7 +38,7 @@ function PhoneLink({ label, icon, number }: { label: string; icon: string; numbe
  * Deactivates the user after asking, or reactivates them at once: deactivated
  * users cannot log in and are not offered for invitations.
  */
-function ActiveButton({ user }: { user: UserProfileType }) {
+function useActiveToggle(user: UserProfileType) {
     const { t } = useTranslation(["users", "common"]);
     const { confirm, dialog } = useConfirm();
     const mutation = useSetActiveMutation(user.id, {
@@ -60,32 +60,25 @@ function ActiveButton({ user }: { user: UserProfileType }) {
         mutation.mutate(!user.is_active);
     }
 
-    return (
-        <>
-            <Button
-                size="sm"
-                variant="outline-primary"
-                onClick={toggle}
-                disabled={mutation.isPending}
-                aria-label={t(user.is_active ? "active.deactivateName" : "active.reactivateName", { name: user.name })}
-            >
-                <i className={`bi ${user.is_active ? "bi-person-slash" : "bi-person-check"} me-1`} aria-hidden="true" />{" "}
-                {t(user.is_active ? "active.deactivate" : "active.reactivate")}
-            </Button>
-            {dialog}
-        </>
-    );
+    return { toggle, pending: mutation.isPending, dialog };
 }
 
-/** The buttons to edit, deactivate and delete the user, those the logged-in user may use. */
+/**
+ * The actions on the user that the logged-in user may use: edit, deactivate
+ * and delete. Buttons on large screens; on smaller ones, where the table has
+ * no room for them, folded into one menu.
+ */
 function UserActions({ user }: { user: UserProfileType }) {
     const { t } = useTranslation(["users", "common"]);
     const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const active = useActiveToggle(user);
+    const activeIcon = `bi ${user.is_active ? "bi-person-slash" : "bi-person-check"} me-1`;
+    const activeLabel = t(user.is_active ? "active.deactivate" : "active.reactivate");
     return (
-        <div className="d-flex justify-content-end gap-2">
-            {user.can_change && (
-                <>
+        <>
+            <div className="d-none d-lg-flex justify-content-end gap-2">
+                {user.can_change && (
                     <Button
                         size="sm"
                         variant="outline-primary"
@@ -94,12 +87,21 @@ function UserActions({ user }: { user: UserProfileType }) {
                     >
                         <i className="bi bi-pencil me-1" aria-hidden="true" /> {t("common:actions.edit")}
                     </Button>
-                    <EditUserModal user={user} show={editing} onHide={() => setEditing(false)} />
-                </>
-            )}
-            {user.can_set_active && <ActiveButton user={user} />}
-            {user.can_delete && (
-                <>
+                )}
+                {user.can_set_active && (
+                    <Button
+                        size="sm"
+                        variant="outline-primary"
+                        onClick={active.toggle}
+                        disabled={active.pending}
+                        aria-label={t(user.is_active ? "active.deactivateName" : "active.reactivateName", {
+                            name: user.name,
+                        })}
+                    >
+                        <i className={activeIcon} aria-hidden="true" /> {activeLabel}
+                    </Button>
+                )}
+                {user.can_delete && (
                     <Button
                         size="sm"
                         variant="outline-danger"
@@ -108,66 +110,141 @@ function UserActions({ user }: { user: UserProfileType }) {
                     >
                         <i className="bi bi-trash me-1" aria-hidden="true" /> {t("common:actions.delete")}
                     </Button>
-                    <DeleteUserModal user={user} show={deleting} onHide={() => setDeleting(false)} />
-                </>
-            )}
-        </div>
+                )}
+            </div>
+            <Dropdown align="end" className="d-lg-none text-end">
+                <Dropdown.Toggle
+                    size="sm"
+                    variant="outline-primary"
+                    aria-label={t("list.actionsName", { name: user.name })}
+                >
+                    <i className="bi bi-three-dots-vertical" aria-hidden="true" />
+                </Dropdown.Toggle>
+                <Dropdown.Menu className="shadow" popperConfig={{ strategy: "fixed" }}>
+                    {user.can_change && (
+                        <Dropdown.Item as="button" onClick={() => setEditing(true)}>
+                            <i className="bi bi-pencil me-2" aria-hidden="true" />
+                            {t("common:actions.edit")}
+                        </Dropdown.Item>
+                    )}
+                    {user.can_set_active && (
+                        <Dropdown.Item as="button" onClick={active.toggle} disabled={active.pending}>
+                            <i className={activeIcon.replace("me-1", "me-2")} aria-hidden="true" />
+                            {activeLabel}
+                        </Dropdown.Item>
+                    )}
+                    {user.can_delete && (
+                        <Dropdown.Item as="button" className="text-danger" onClick={() => setDeleting(true)}>
+                            <i className="bi bi-trash me-2" aria-hidden="true" />
+                            {t("common:actions.delete")}
+                        </Dropdown.Item>
+                    )}
+                </Dropdown.Menu>
+            </Dropdown>
+            {user.can_change && <EditUserModal user={user} show={editing} onHide={() => setEditing(false)} />}
+            {user.can_delete && <DeleteUserModal user={user} show={deleting} onHide={() => setDeleting(false)} />}
+            {active.dialog}
+        </>
     );
 }
 
-function UserRow({ user, actions }: { user: UserProfileType; actions: boolean }) {
+function Contact({ user }: { user: UserProfileType }) {
     const { t } = useTranslation(["users", "common"]);
     const shared = Boolean(user.email || user.phone || user.mobile);
     return (
-        <tr>
-            <th scope="row" className="fw-normal">
-                <div className="fw-semibold">
-                    {user.name}
-                    {!user.is_active && (
-                        <span className="badge text-bg-secondary ms-2 fw-normal">
-                            <i className="bi bi-pause-circle me-1" aria-hidden="true" />
-                            {t("list.inactive")}
-                        </span>
+        <Shared>
+            {shared && (
+                <div className="d-flex flex-column">
+                    {user.email && (
+                        <a href={`mailto:${user.email}`} className="text-break">
+                            {user.email}
+                        </a>
                     )}
+                    {user.phone && <PhoneLink label={t("list.phone")} icon="bi-telephone" number={user.phone} />}
+                    {user.mobile && <PhoneLink label={t("list.mobile")} icon="bi-phone" number={user.mobile} />}
                 </div>
-                {user.name !== user.username && <div className="small text-body-secondary">{user.username}</div>}
-            </th>
-            <td>
-                {user.highest_license ? (
-                    <span className="badge text-bg-secondary">{user.highest_license.name}</span>
-                ) : (
-                    <span className="text-body-secondary">{t("list.noLicense")}</span>
-                )}
-            </td>
-            <td>
-                <Shared>
-                    {shared && (
-                        <div className="d-flex flex-column">
-                            {user.email && (
-                                <a href={`mailto:${user.email}`} className="text-break">
-                                    {user.email}
-                                </a>
-                            )}
-                            {user.phone && (
-                                <PhoneLink label={t("list.phone")} icon="bi-telephone" number={user.phone} />
-                            )}
-                            {user.mobile && <PhoneLink label={t("list.mobile")} icon="bi-phone" number={user.mobile} />}
-                        </div>
-                    )}
-                </Shared>
-            </td>
-            <td className="text-nowrap">
-                <Shared>{user.dob && formatBirthday(user.dob)}</Shared>
-            </td>
-            <td>
-                <Shared>{user.address && formatAddress(user.address)}</Shared>
-            </td>
-            {actions && (
-                <td className="text-nowrap">
-                    <UserActions user={user} />
-                </td>
             )}
-        </tr>
+        </Shared>
+    );
+}
+
+/** The cells hidden on smaller screens, where the details button shows them instead. */
+const WIDE = "d-none d-lg-table-cell";
+
+function UserRow({ user, actions }: { user: UserProfileType; actions: boolean }) {
+    const { t } = useTranslation(["users", "common"]);
+    const [expanded, setExpanded] = useState(false);
+    const detailsId = `user-details-${user.id}`;
+    return (
+        <>
+            <tr>
+                <th scope="row" className="fw-normal">
+                    <div className="fw-semibold">
+                        {user.name}
+                        {!user.is_active && (
+                            <span className="badge text-bg-secondary ms-2 fw-normal">
+                                <i className="bi bi-pause-circle me-1" aria-hidden="true" />
+                                {t("list.inactive")}
+                            </span>
+                        )}
+                    </div>
+                    {user.name !== user.username && <div className="small text-body-secondary">{user.username}</div>}
+                    <Button
+                        variant="link"
+                        size="sm"
+                        className="d-lg-none p-0"
+                        onClick={() => setExpanded((e) => !e)}
+                        aria-expanded={expanded}
+                        aria-controls={expanded ? detailsId : undefined}
+                        aria-label={t("list.detailsName", { name: user.name })}
+                    >
+                        <i className={`bi ${expanded ? "bi-chevron-up" : "bi-chevron-down"} me-1`} aria-hidden="true" />
+                        {t("list.details")}
+                    </Button>
+                </th>
+                <td>
+                    {user.highest_license ? (
+                        <span className="badge text-bg-secondary">{user.highest_license.name}</span>
+                    ) : (
+                        <span className="text-body-secondary">{t("list.noLicense")}</span>
+                    )}
+                </td>
+                <td className={WIDE}>
+                    <Contact user={user} />
+                </td>
+                <td className={`${WIDE} text-nowrap`}>
+                    <Shared>{user.dob && formatBirthday(user.dob)}</Shared>
+                </td>
+                <td className={WIDE}>
+                    <Shared>{user.address && formatAddress(user.address)}</Shared>
+                </td>
+                {actions && (
+                    <td className="text-nowrap">
+                        <UserActions user={user} />
+                    </td>
+                )}
+            </tr>
+            {expanded && (
+                <tr id={detailsId} className="d-lg-none">
+                    <td colSpan={actions ? 6 : 5}>
+                        <dl className="mb-0">
+                            <dt>{t("list.contact")}</dt>
+                            <dd>
+                                <Contact user={user} />
+                            </dd>
+                            <dt>{t("common:fields.dob")}</dt>
+                            <dd>
+                                <Shared>{user.dob && formatBirthday(user.dob)}</Shared>
+                            </dd>
+                            <dt>{t("common:fields.address")}</dt>
+                            <dd className="mb-0">
+                                <Shared>{user.address && formatAddress(user.address)}</Shared>
+                            </dd>
+                        </dl>
+                    </td>
+                </tr>
+            )}
+        </>
     );
 }
 
@@ -214,9 +291,15 @@ function UserList() {
                     <tr>
                         <th scope="col">{t("list.name")}</th>
                         <th scope="col">{t("list.license")}</th>
-                        <th scope="col">{t("list.contact")}</th>
-                        <th scope="col">{t("common:fields.dob")}</th>
-                        <th scope="col">{t("common:fields.address")}</th>
+                        <th scope="col" className={WIDE}>
+                            {t("list.contact")}
+                        </th>
+                        <th scope="col" className={WIDE}>
+                            {t("common:fields.dob")}
+                        </th>
+                        <th scope="col" className={WIDE}>
+                            {t("common:fields.address")}
+                        </th>
                         {actions && (
                             <th scope="col">
                                 <span className="visually-hidden">{t("common:actions.actions")}</span>

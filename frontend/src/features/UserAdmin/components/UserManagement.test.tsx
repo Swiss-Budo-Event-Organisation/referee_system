@@ -81,6 +81,34 @@ describe("Managing users from the list", () => {
         expect(screen.getByRole("button", { name: "Delete Beat Keller" })).toBeInTheDocument();
     });
 
+    it("folds the actions into one menu on smaller screens", async () => {
+        const user = userEvent.setup();
+        renderList();
+        const anna = within((await screen.findByRole("rowheader", { name: /Anna Muster/ })).closest("tr")!);
+        // The buttons are for large screens, the menu for smaller ones.
+        expect(anna.getByRole("button", { name: "Edit Anna Muster" }).parentElement).toHaveClass("d-none", "d-lg-flex");
+        const toggle = anna.getByRole("button", { name: "Actions for Anna Muster" });
+        expect(toggle.closest(".dropdown")).toHaveClass("d-lg-none");
+
+        await user.click(toggle);
+        // Only what the user may do is in the menu.
+        expect(anna.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+        expect(anna.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+        await expectNoAxeViolations(document.body);
+
+        await user.click(anna.getByRole("button", { name: "Edit" }));
+        expect(await screen.findByRole("dialog", { name: "Edit Anna Muster" })).toBeInTheDocument();
+    });
+
+    it("deletes a user from the menu", async () => {
+        const user = userEvent.setup();
+        renderList();
+        const beat = within((await screen.findByRole("rowheader", { name: /Beat Keller/ })).closest("tr")!);
+        await user.click(beat.getByRole("button", { name: "Actions for Beat Keller" }));
+        await user.click(beat.getByRole("button", { name: "Delete" }));
+        expect(await screen.findByRole("dialog", { name: "Delete Beat Keller?" })).toBeInTheDocument();
+    });
+
     it("edits a user in a modal", async () => {
         (api.patch as Mock).mockResolvedValue({ data: MANAGED });
         const user = userEvent.setup();

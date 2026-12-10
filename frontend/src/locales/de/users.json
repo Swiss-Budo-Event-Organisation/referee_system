@@ -67,7 +67,10 @@
     "searchLabel": "Benutzer suchen",
     "found_one": "{{found}} von {{count}} Benutzer gefunden.",
     "found_other": "{{found}} von {{count}} Benutzern gefunden.",
-    "inactive": "Inaktiv"
+    "inactive": "Inaktiv",
+    "details": "Details",
+    "detailsName": "Details zu {{name}}",
+    "actionsName": "Aktionen für {{name}}"
   },
   "active": {
     "deactivate": "Deaktivieren",
