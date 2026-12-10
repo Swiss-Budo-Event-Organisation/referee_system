@@ -54,7 +54,8 @@
     "result": "Result",
     "passed": "Passed",
     "failed": "Failed",
-    "note": "Note"
+    "note": "Note",
+    "linkedGrade": "Linked grade"
   },
   "historic": {
     "title": "Historic search",

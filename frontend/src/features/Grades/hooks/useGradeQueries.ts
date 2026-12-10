@@ -30,11 +30,12 @@ export function useEventGradesQuery(event: number, enabled = true) {
     });
 }
 
-export function useOwnGradesQuery() {
+export function useOwnGradesQuery(enabled = true) {
     return useQuery({
         queryKey: queryKeys.ownGrades(),
         queryFn: (obj) => getOwnGrades(obj.signal),
         ...REFETCH_ON_MOUNT,
+        enabled,
     });
 }
 

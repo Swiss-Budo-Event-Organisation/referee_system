@@ -56,7 +56,8 @@
     "result": "Résultat",
     "passed": "Réussi",
     "failed": "Échoué",
-    "note": "Note"
+    "note": "Note",
+    "linkedGrade": "Évaluation liée"
   },
   "historic": {
     "title": "Recherche historique",
